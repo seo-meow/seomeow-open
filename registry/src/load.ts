@@ -42,6 +42,13 @@ export function loadRegistry(extensionsDir: string): LoadedRegistry {
     seen.add(manifest.id)
     extensions.push(manifest)
   }
+  // A fork names an extension that is in the catalog, and never itself.
+  for (const manifest of extensions) {
+    const from = manifest.forked_from
+    if (from === undefined) continue
+    if (from === manifest.id) errors.push(`${manifest.id}/${MANIFEST_FILE}: /forked_from: must name another extension, not itself`)
+    else if (!seen.has(from)) errors.push(`${manifest.id}/${MANIFEST_FILE}: /forked_from: no extension "${from}" in the registry`)
+  }
   return { extensions, errors }
 }
 

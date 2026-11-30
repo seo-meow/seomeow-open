@@ -4,11 +4,14 @@ name: Контент на свой сайт
 icon: site/assets/icons/site-sync.svg
 media: [site/assets/media/site-sync.svg]
 description:
-  ru: "Каждый новый пост сам попадает на твой сайт — отдельной страницей, а не виджетом. WordPress, Tilda, Next.js или любой сайт через вебхук или API. Ты решаешь, остаётся ли страница на SeoMeow в поиске или единственным домом контента в поиске становится твой сайт."
-  en: "Every new post goes to your website on its own, as a full page rather than a widget. WordPress, Tilda, Next.js or any site via a webhook or API. You decide whether the SeoMeow page stays in search or your site becomes the only indexed home of the content."
+  ru: "Каждый новый пост сам попадает на сайт владельца канала: отдельной страницей, а не виджетом. WordPress, Tilda, Next.js или любой сайт через вебхук или API. Владелец решает, остаётся ли страница на SeoMeow в поиске или единственным домом контента в поиске становится его сайт."
+  en: "Every new post goes to the owner's website on its own, as a full page rather than a widget. WordPress, Tilda, Next.js or any site via a webhook or API. The owner decides whether the SeoMeow page stays in search or the owner's site becomes the only indexed home of the content."
 author:
   name: SeoMeow
+  github: seo-meow
   url: https://seomeow.com
+# Contributors: no code yet. Add your GitHub login here with your first PR to this extension.
+contributors: []
 kind: builtin
 categories: [seo, content]
 sources: [telegram]
@@ -42,10 +45,10 @@ settings:
       oneOf:
         - const: webhook
           title: Вебхук
-          description: SeoMeow отправляет пост на твой адрес при публикации.
+          description: SeoMeow отправляет пост на адрес сайта при публикации.
           x-en:
             title: Webhook
-            description: SeoMeow sends the post to your endpoint when it is published.
+            description: SeoMeow sends the post to the site's endpoint when it is published.
         - const: wordpress
           title: WordPress
           description: Через плагин или REST API WordPress.
@@ -54,10 +57,10 @@ settings:
             description: Through a plugin or the WordPress REST API.
         - const: api_pull
           title: Забирать по API
-          description: Твой сайт сам запрашивает новые посты.
+          description: Сайт сам запрашивает новые посты.
           x-en:
             title: Pull via API
-            description: Your site requests new posts itself.
+            description: The site requests new posts itself.
         - const: rss_pull
           title: Забирать из RSS
           description: Для конструкторов, которые умеют импорт RSS.
@@ -77,10 +80,10 @@ settings:
             title: Publish right away
         - const: draft
           title: Черновиком
-          description: Ты проверишь и опубликуешь сам.
+          description: Публикация после проверки владельцем.
           x-en:
             title: As a draft
-            description: You review and publish it yourself.
+            description: Published after the owner reviews it.
     seomeow_indexing:
       type: string
       title: Где индексировать
@@ -89,23 +92,23 @@ settings:
       default: canonical_to_site
       oneOf:
         - const: keep
-          title: И SeoMeow, и мой сайт
+          title: И SeoMeow, и сайт владельца
           description: Обе страницы в поиске.
           x-en:
-            title: Both SeoMeow and my site
+            title: Both SeoMeow and the owner's site
             description: Both pages stay in search.
         - const: canonical_to_site
-          title: Мой сайт главный
-          description: Страница на SeoMeow остаётся для читателей, но rel=canonical ведёт на твой сайт; она уходит из sitemap, llms.txt и IndexNow SeoMeow.
+          title: Сайт владельца основной
+          description: Страница на SeoMeow остаётся для читателей, но rel=canonical ведёт на сайт владельца; она уходит из sitemap, llms.txt и IndexNow SeoMeow.
           x-en:
-            title: My site is the main one
-            description: The SeoMeow page stays for readers, but rel=canonical points to your site; it leaves SeoMeow's sitemap, llms.txt and IndexNow.
+            title: The owner's site is the main one
+            description: The SeoMeow page stays for readers, but rel=canonical points to the owner's site; it leaves SeoMeow's sitemap, llms.txt and IndexNow.
         - const: redirect_to_site
-          title: Только мой сайт
-          description: Адреса постов на SeoMeow отдают 301 на твои страницы, на SeoMeow — noindex, IndexNow пингует твой домен.
+          title: Только сайт владельца
+          description: Адреса постов на SeoMeow отдают 301 на страницы сайта владельца, на SeoMeow — noindex, IndexNow пингует домен владельца.
           x-en:
-            title: Only my site
-            description: SeoMeow post URLs return 301 to your pages, SeoMeow is noindex, IndexNow pings your domain.
+            title: Only the owner's site
+            description: SeoMeow post URLs return 301 to the owner's pages, SeoMeow is noindex, IndexNow pings the owner's domain.
     ownership_verification:
       type: string
       title: Подтверждение владения сайтом

@@ -67,3 +67,49 @@ export function validateManifestText(text: string): ValidationResult {
   }
   return validateManifest(data)
 }
+
+export interface SettingsResult {
+  valid: boolean
+  errors: string[]
+  /** The settings with schema defaults filled in (only when valid). */
+  settings?: Record<string, unknown>
+}
+
+const settingsAjv = new Ajv({ allErrors: true, strict: false, useDefaults: true, verbose: true })
+
+/** `oneOf` of `const` options (how settings schemas list choices) reads as "must be one of a, b". */
+function formatSettingsErrors(errors: ErrorObject[]): string[] {
+  const choices = new Set(
+    errors.filter((e) => e.keyword === "oneOf" || e.keyword === "anyOf").map((e) => e.instancePath),
+  )
+  const lines = errors.map((error) => {
+    if (error.keyword === "const" && choices.has(error.instancePath)) return null
+    if (error.keyword === "oneOf" || error.keyword === "anyOf") {
+      const options = (error.schema as { const?: unknown }[] | undefined)?.map((o) => o?.const)
+      if (options?.length && options.every((o) => o !== undefined)) {
+        return `${error.instancePath || "/"}: must be one of ${options.map(String).join(", ")}`
+      }
+      return `${error.instancePath || "/"}: ${error.message ?? error.keyword}`
+    }
+    return formatError(error)
+  })
+  return [...new Set(lines.filter((e): e is string => e !== null))]
+}
+addFormats(settingsAjv)
+
+/**
+ * Validate a channel's settings object against an extension's `settings` JSON Schema. Fields the
+ * schema does not describe are reported too: the settings form would silently drop them.
+ */
+export function validateSettings(schema: ExtensionManifest["settings"], input: unknown): SettingsResult {
+  if (!schema) return { valid: false, errors: ["/: this extension has no settings"] }
+  if (input === null || typeof input !== "object" || Array.isArray(input)) {
+    return { valid: false, errors: ["/: settings must be an object"] }
+  }
+  const strict = { ...schema, additionalProperties: schema.additionalProperties ?? false }
+  const check = settingsAjv.compile(strict)
+  const value = structuredClone(input) as Record<string, unknown>
+  if (check(value)) return { valid: true, errors: [], settings: value }
+  const errors = formatSettingsErrors(check.errors ?? [])
+  return { valid: false, errors: errors.length > 0 ? errors : ["/: settings do not match the schema"] }
+}

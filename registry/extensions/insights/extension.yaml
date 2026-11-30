@@ -4,11 +4,14 @@ name: "Аналитика, подсказки и следующие шаги"
 icon: site/assets/icons/insights.svg
 media: [site/assets/media/insights.svg]
 description:
-  ru: "Короткий понятный отчёт о том, как растёт твой канал и блог: просмотры, читатели, заходы из поисковиков и ИИ, переходы в Telegram, самые сильные посты. Раз в два месяца отчёт приходит в бота, а в кабинете рядом с цифрами появляются подсказки и следующие шаги: что сработало и что сделать дальше."
-  en: "A short, clear report on how your channel and blog grow: views, readers, visits from search and AI, clicks to Telegram, your strongest posts. Every two months the report arrives in the bot, and in the dashboard hints and next steps appear next to the numbers: what worked and what to do next."
+  ru: "Короткий понятный отчёт о том, как растут канал и блог: просмотры, читатели, заходы из поисковиков и ИИ, переходы в Telegram, самые сильные посты. Раз в два месяца отчёт приходит в бота, а в кабинете рядом с цифрами появляются подсказки и следующие шаги: что сработало и что стоит сделать дальше."
+  en: "A short, clear report on how the channel and blog grow: views, readers, visits from search and AI, clicks to Telegram, the strongest posts. Every two months the report arrives in the bot, and in the dashboard hints and next steps appear next to the numbers: what worked and what to do next."
 author:
   name: SeoMeow
+  github: seo-meow
   url: https://seomeow.com
+# Contributors: GitHub logins by number of commits to seo-meow/blogs PR #62 and seo-meow/post-bot PR #34, as of 2026-11-30.
+contributors: [AleksandrPalchikov]
 kind: builtin
 categories: [analytics, content]
 sources: [telegram]
@@ -44,10 +47,10 @@ settings:
     recommendations:
       type: boolean
       title: Блок рекомендаций
-      description: Что сделать дальше, на основе твоих цифр.
+      description: Что стоит сделать дальше, на основе цифр канала.
       x-en:
         title: Recommendations block
-        description: What to do next, based on your numbers.
+        description: What to do next, based on the channel's numbers.
       default: true
 homepage: https://seomeow.com
 status: planned

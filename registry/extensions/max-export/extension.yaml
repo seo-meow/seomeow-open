@@ -8,7 +8,10 @@ description:
   en: One-time transfer of a Telegram channel's history to a MAX channel, with media (photos, videos, documents), media groups and pinned messages. Continuous cross-posting is planned as a separate extension.
 author:
   name: SeoMeow
+  github: seo-meow
   url: https://seomeow.com
+# Contributors: GitHub logins by number of commits to seo-meow/tg-to-max-bot, as of 2026-11-30.
+contributors: [alesharik]
 kind: builtin
 categories: [crossposting]
 sources: [telegram, max]

@@ -26,6 +26,8 @@ export interface LocalizedText {
 
 export interface ExtensionAuthor {
   name: string
+  /** GitHub login (person or organization), without @; the avatar is https://github.com/<login>.png. */
+  github?: string
   url?: string
   email?: string
 }
@@ -55,6 +57,10 @@ export interface ExtensionManifest {
   media?: string[]
   description: LocalizedText
   author: ExtensionAuthor
+  /** GitHub logins of the people who worked on the code, most commits first. */
+  contributors?: string[]
+  /** id of the catalog extension this one started from (`create-seomeow-extension --from <id>`). */
+  forked_from?: string
   kind: ExtensionKind
   categories: ExtensionCategory[]
   sources?: ExtensionSource[]
@@ -79,6 +85,8 @@ export const MANIFEST_FIELDS = [
   "media",
   "description",
   "author",
+  "contributors",
+  "forked_from",
   "kind",
   "categories",
   "sources",

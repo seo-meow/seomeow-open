@@ -8,7 +8,10 @@ description:
   en: RSS, Atom and JSON Feed for the channel's blog, so posts reach feed readers and aggregators. The service is built; the /rss route on the blog goes live after deployment.
 author:
   name: SeoMeow
+  github: seo-meow
   url: https://seomeow.com
+# Contributors: GitHub logins by number of commits to seo-meow/rss (default branch and PR #8), as of 2026-11-30.
+contributors: [P40b0s, alesharik, AleksandrPalchikov, AlexanderAbramovPav]
 kind: builtin
 categories: [content, seo]
 sources: [telegram]

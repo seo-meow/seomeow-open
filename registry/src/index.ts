@@ -1,2 +1,9 @@
-export { manifestSchema, type ValidationResult, validateManifest, validateManifestText } from "./validate.js"
+export {
+  manifestSchema,
+  type SettingsResult,
+  type ValidationResult,
+  validateManifest,
+  validateManifestText,
+  validateSettings,
+} from "./validate.js"
 export { buildIndex, type LoadedRegistry, loadRegistry, MANIFEST_FILE } from "./load.js"

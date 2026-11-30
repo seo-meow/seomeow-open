@@ -8,7 +8,10 @@ description:
   en: AI writes alt text for images in posts, making them understandable to search engines, AI assistants and screen readers.
 author:
   name: SeoMeow
+  github: seo-meow
   url: https://seomeow.com
+# Contributors: GitHub logins by number of commits to seo-meow/backend modules/post/resource-image-ai-alt, as of 2026-11-30.
+contributors: [alesharik]
 kind: builtin
 categories: [seo, content]
 sources: [telegram]

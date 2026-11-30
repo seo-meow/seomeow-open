@@ -5,10 +5,13 @@ icon: site/assets/icons/custom-domain.svg
 media: [site/assets/media/custom-domain.svg]
 description:
   ru: Блог канала на своём домене вместо поддомена seomeow.com, с TLS-сертификатом и проверкой CNAME.
-  en: The channel's blog on your own domain instead of a seomeow.com subdomain, with a TLS certificate and CNAME verification.
+  en: The channel's blog on a custom domain instead of a seomeow.com subdomain, with a TLS certificate and CNAME verification.
 author:
   name: SeoMeow
+  github: seo-meow
   url: https://seomeow.com
+# Contributors: no code yet. Add your GitHub login here with your first PR to this extension.
+contributors: []
 kind: builtin
 categories: [seo]
 sources: [telegram]

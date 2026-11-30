@@ -7,6 +7,8 @@ description:
   en: What the extension does for the channel owner, in one or two sentences.
 author:
   name: Your Name
+  # Your GitHub login: the catalog shows your avatar and links to your profile.
+  # github: your-login
   url: https://example.com
 kind: service
 categories: [content]

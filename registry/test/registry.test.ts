@@ -60,6 +60,16 @@ describe("validateManifest", () => {
     expect(result.errors.some((e) => e.startsWith("/endpoints/webhook_url:"))).toBe(true)
   })
 
+  it("accepts author.github, contributors and forked_from, and rejects bad logins", () => {
+    const ok = { ...valid, author: { name: "Dev", github: "dev-person" }, contributors: ["alesharik", "A1-b"], forked_from: "rss" }
+    expect(validateManifest(ok)).toMatchObject({ valid: true, errors: [] })
+    const bad = validateManifest({ ...valid, author: { name: "Dev", github: "@dev" }, contributors: ["-x", "a--b", "x".repeat(40)], forked_from: "RSS" })
+    expect(bad.errors.some((e) => e.startsWith("/author/github:"))).toBe(true)
+    expect(bad.errors.filter((e) => e.startsWith("/contributors/")).length).toBe(3)
+    expect(bad.errors.some((e) => e.startsWith("/forked_from:"))).toBe(true)
+    expect(validateManifest({ ...valid, contributors: ["same", "same"] }).valid).toBe(false)
+  })
+
   it("parses YAML and reports syntax errors", () => {
     expect(validateManifestText("id: [unclosed").errors[0]).toMatch(/^YAML:/)
     expect(validateManifestText("- just\n- a list").errors).toEqual(["/: manifest must be an object (YAML mapping)"])
@@ -103,6 +113,63 @@ describe("registry", () => {
   it("has a committed index.json that matches the manifests", () => {
     const committed = JSON.parse(readFileSync(INDEX_FILE, "utf8"))
     expect(committed).toEqual(buildIndex(extensions))
+  })
+
+  it("credits builtin modules to the SeoMeow team with real GitHub logins", () => {
+    for (const e of extensions.filter((x) => x.kind === "builtin")) {
+      expect(e.author, e.id).toMatchObject({ name: "SeoMeow", github: "seo-meow" })
+      expect(Array.isArray(e.contributors), e.id).toBe(true)
+      if (e.status !== "planned") expect(e.contributors?.length, `${e.id} has code, so it has contributors`).toBeGreaterThan(0)
+    }
+  })
+
+  it("manifest texts address nobody: they show in the marketplace (ты) and in the dashboard (вы) alike", () => {
+    const ADDRESS = /(?<!\p{L})(?:ты|тебя|тебе|тобой|твой|твоя|твоё|твое|твои|твоих|твоим|твоими|твоего|твоему|твоей|твою|вы|вас|вам|вами|ваш|ваша|ваше|ваши|ваших|вашим|вашими|вашего|вашему|вашей|вашу)(?!\p{L})/iu
+    const IMPERATIVE = /(?<!\p{L})(?:выбери|выберите|запусти|запустите|поставь|поставьте|включи|включите|добавь|добавьте)(?!\p{L})/iu
+    const ADDRESS_EN = /\b(?:you|your|yours|yourself)\b/i
+    /** Every title and description in a settings schema, Russian and English (x-en). */
+    const texts = (node: unknown, out: { ru: string[]; en: string[] }, en = false): { ru: string[]; en: string[] } => {
+      if (Array.isArray(node)) node.forEach((n) => texts(n, out, en))
+      else if (node && typeof node === "object") {
+        for (const [key, value] of Object.entries(node)) {
+          if ((key === "title" || key === "description") && typeof value === "string") (en ? out.en : out.ru).push(value)
+          else texts(value, out, en || key === "x-en")
+        }
+      }
+      return out
+    }
+    const problems: string[] = []
+    for (const e of extensions) {
+      const all = texts(e.settings, { ru: [e.description.ru], en: [e.description.en] })
+      for (const text of all.ru) {
+        if (ADDRESS.test(text)) problems.push(`${e.id} (ru, address): ${text}`)
+        if (IMPERATIVE.test(text)) problems.push(`${e.id} (ru, imperative): ${text}`)
+      }
+      for (const text of all.en) if (ADDRESS_EN.test(text)) problems.push(`${e.id} (en, address): ${text}`)
+    }
+    expect(problems).toEqual([])
+    // The checks themselves catch what they should.
+    expect(ADDRESS.test("Выбери посты для твоей книги")).toBe(true)
+    expect(ADDRESS.test("Вы получите отчёт")).toBe(true)
+    expect(ADDRESS.test("Выводы и выборка постов")).toBe(false)
+    expect(IMPERATIVE.test("Запустите перевод")).toBe(true)
+  })
+
+  it("checks forked_from against the registry", () => {
+    const dir = mkdtempSync(join(tmpdir(), "seomeow-registry-"))
+    const write = (id: string, extra: object) => {
+      mkdirSync(join(dir, id))
+      writeFileSync(join(dir, id, "extension.yaml"), JSON.stringify({ ...valid, id, ...extra }))
+    }
+    write("base", {})
+    write("good-fork", { forked_from: "base" })
+    write("self-fork", { forked_from: "self-fork" })
+    write("lost-fork", { forked_from: "nowhere" })
+    const result = loadRegistry(dir)
+    expect(result.errors).toEqual([
+      'lost-fork/extension.yaml: /forked_from: no extension "nowhere" in the registry',
+      "self-fork/extension.yaml: /forked_from: must name another extension, not itself",
+    ])
   })
 
   it("flags a folder/id mismatch and a missing manifest", () => {

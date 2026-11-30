@@ -4,11 +4,14 @@ name: "Цифровой аватар: поговорить с собой"
 icon: site/assets/icons/avatar.svg
 media: [site/assets/media/avatar.svg]
 description:
-  ru: "ИИ, собранный из всех твоих постов, говорит твоим голосом. Задавай вопросы, проверяй идеи и получай разбор себя и контента — главные темы и как они менялись, тон и ценности, что заходит читателям, повторы, пробелы и идеи для новых постов. По умолчанию его видишь только ты."
-  en: "An AI built from all your posts that speaks in your voice. Ask questions, test ideas and get an analysis of yourself and your content, from main themes and how they changed to tone and values, what resonates with readers, repeated ideas, gaps and ideas for new posts. Private by default."
+  ru: "ИИ, собранный из всех постов канала, отвечает голосом автора. Ему можно задавать вопросы, проверять на нём идеи и получать разбор автора и контента: главные темы и как они менялись, тон и ценности, что заходит читателям, повторы, пробелы и идеи для новых постов. По умолчанию аватар видит только владелец канала."
+  en: "An AI built from all of the channel's posts that answers in the author's voice. It takes questions, tests ideas and analyses the author and the content, from main themes and how they changed to tone and values, what resonates with readers, repeated ideas, gaps and ideas for new posts. Only the channel owner sees it by default."
 author:
   name: SeoMeow
+  github: seo-meow
   url: https://seomeow.com
+# Contributors: no code yet. Add your GitHub login here with your first PR to this extension.
+contributors: []
 kind: builtin
 categories: [analytics, content]
 sources: [telegram]
@@ -24,9 +27,9 @@ settings:
       default: private
       oneOf:
         - const: private
-          title: Только я
+          title: Только владелец канала
           x-en:
-            title: Only me
+            title: Channel owner only
         - const: public_on_blog
           title: Читатели блога
           description: Кнопка «Спроси автора» на блоге — позже.
@@ -87,11 +90,11 @@ settings:
       default: close_to_author
       oneOf:
         - const: close_to_author
-          title: Как я
-          description: Близко к твоему голосу и позициям.
+          title: От лица автора
+          description: Близко к голосу и позициям автора.
           x-en:
-            title: Like me
-            description: Close to your voice and positions.
+            title: As the author
+            description: Close to the author's voice and positions.
         - const: assistant
           title: Как ассистент
           description: Опирается на посты, но говорит от третьего лица.

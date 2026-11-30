@@ -8,7 +8,10 @@ description:
   en: Transcribes audio and video from channel posts into text, making their content available to search and AI assistants.
 author:
   name: SeoMeow
+  github: seo-meow
   url: https://seomeow.com
+# Contributors: no code yet. Add your GitHub login here with your first PR to this extension.
+contributors: []
 kind: builtin
 categories: [content, geo]
 sources: [telegram]

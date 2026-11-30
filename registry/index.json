@@ -15,8 +15,12 @@
       },
       "author": {
         "name": "SeoMeow",
+        "github": "seo-meow",
         "url": "https://seomeow.com"
       },
+      "contributors": [
+        "alesharik"
+      ],
       "kind": "builtin",
       "categories": [
         "content"
@@ -43,8 +47,12 @@
       },
       "author": {
         "name": "SeoMeow",
+        "github": "seo-meow",
         "url": "https://seomeow.com"
       },
+      "contributors": [
+        "alesharik"
+      ],
       "kind": "builtin",
       "categories": [
         "seo",
@@ -72,8 +80,10 @@
       },
       "author": {
         "name": "SeoMeow",
+        "github": "seo-meow",
         "url": "https://seomeow.com"
       },
+      "contributors": [],
       "kind": "builtin",
       "categories": [
         "content",
@@ -95,13 +105,15 @@
         "site/assets/media/avatar.svg"
       ],
       "description": {
-        "ru": "ИИ, собранный из всех твоих постов, говорит твоим голосом. Задавай вопросы, проверяй идеи и получай разбор себя и контента — главные темы и как они менялись, тон и ценности, что заходит читателям, повторы, пробелы и идеи для новых постов. По умолчанию его видишь только ты.",
-        "en": "An AI built from all your posts that speaks in your voice. Ask questions, test ideas and get an analysis of yourself and your content, from main themes and how they changed to tone and values, what resonates with readers, repeated ideas, gaps and ideas for new posts. Private by default."
+        "ru": "ИИ, собранный из всех постов канала, отвечает голосом автора. Ему можно задавать вопросы, проверять на нём идеи и получать разбор автора и контента: главные темы и как они менялись, тон и ценности, что заходит читателям, повторы, пробелы и идеи для новых постов. По умолчанию аватар видит только владелец канала.",
+        "en": "An AI built from all of the channel's posts that answers in the author's voice. It takes questions, tests ideas and analyses the author and the content, from main themes and how they changed to tone and values, what resonates with readers, repeated ideas, gaps and ideas for new posts. Only the channel owner sees it by default."
       },
       "author": {
         "name": "SeoMeow",
+        "github": "seo-meow",
         "url": "https://seomeow.com"
       },
+      "contributors": [],
       "kind": "builtin",
       "categories": [
         "analytics",
@@ -128,9 +140,9 @@
             "oneOf": [
               {
                 "const": "private",
-                "title": "Только я",
+                "title": "Только владелец канала",
                 "x-en": {
-                  "title": "Only me"
+                  "title": "Channel owner only"
                 }
               },
               {
@@ -229,11 +241,11 @@
             "oneOf": [
               {
                 "const": "close_to_author",
-                "title": "Как я",
-                "description": "Близко к твоему голосу и позициям.",
+                "title": "От лица автора",
+                "description": "Близко к голосу и позициям автора.",
                 "x-en": {
-                  "title": "Like me",
-                  "description": "Close to your voice and positions."
+                  "title": "As the author",
+                  "description": "Close to the author's voice and positions."
                 }
               },
               {
@@ -260,13 +272,15 @@
         "site/assets/media/book.svg"
       ],
       "description": {
-        "ru": "Выбери посты — за период, по тегам или все. ИИ разложит их по главам, бережно отредактирует (твой голос сохранится), добавит название, оглавление, вступление и обложку. На выходе готовая книга — PDF для чтения, EPUB для читалок и PDF для типографии с вылетами под обрез.",
-        "en": "Pick posts by period, by tags or all of them. AI groups them into chapters, edits them lightly (your voice stays), adds a title, contents, an introduction and a cover. You get a ready book: a PDF for reading, an EPUB for e-readers and a print-ready PDF with bleed for a print shop."
+        "ru": "Посты за период, по тегам или все сразу ИИ раскладывает по главам, бережно редактирует (голос автора сохраняется), добавляет название, оглавление, вступление и обложку. На выходе готовая книга: PDF для чтения, EPUB для читалок и PDF для типографии с вылетами под обрез.",
+        "en": "Posts from a period, by tags or all of them: AI groups them into chapters, edits them lightly (the author's voice stays), adds a title, contents, an introduction and a cover. The result is a ready book: a PDF for reading, an EPUB for e-readers and a print-ready PDF with bleed for a print shop."
       },
       "author": {
         "name": "SeoMeow",
+        "github": "seo-meow",
         "url": "https://seomeow.com"
       },
+      "contributors": [],
       "kind": "builtin",
       "categories": [
         "content"
@@ -426,9 +440,9 @@
               },
               {
                 "const": "upload",
-                "title": "Загрузить свою",
+                "title": "Своя обложка",
                 "x-en": {
-                  "title": "Upload my own"
+                  "title": "Custom cover"
                 }
               }
             ]
@@ -461,8 +475,10 @@
       },
       "author": {
         "name": "SeoMeow",
+        "github": "seo-meow",
         "url": "https://seomeow.com"
       },
+      "contributors": [],
       "kind": "builtin",
       "categories": [
         "content",
@@ -566,10 +582,10 @@
               {
                 "const": "manual",
                 "title": "Вручную",
-                "description": "Комментарий появляется на сайте после твоего одобрения.",
+                "description": "Комментарий появляется на сайте после одобрения владельцем канала.",
                 "x-en": {
                   "title": "Manual",
-                  "description": "A comment appears on the blog after you approve it."
+                  "description": "A comment appears on the blog after the channel owner approves it."
                 }
               }
             ]
@@ -598,12 +614,14 @@
       ],
       "description": {
         "ru": "Блог канала на своём домене вместо поддомена seomeow.com, с TLS-сертификатом и проверкой CNAME.",
-        "en": "The channel's blog on your own domain instead of a seomeow.com subdomain, with a TLS certificate and CNAME verification."
+        "en": "The channel's blog on a custom domain instead of a seomeow.com subdomain, with a TLS certificate and CNAME verification."
       },
       "author": {
         "name": "SeoMeow",
+        "github": "seo-meow",
         "url": "https://seomeow.com"
       },
+      "contributors": [],
       "kind": "builtin",
       "categories": [
         "seo"
@@ -630,8 +648,12 @@
       },
       "author": {
         "name": "SeoMeow",
+        "github": "seo-meow",
         "url": "https://seomeow.com"
       },
+      "contributors": [
+        "AleksandrPalchikov"
+      ],
       "kind": "builtin",
       "categories": [
         "embed",
@@ -661,8 +683,14 @@
       },
       "author": {
         "name": "SeoMeow",
+        "github": "seo-meow",
         "url": "https://seomeow.com"
       },
+      "contributors": [
+        "alesharik",
+        "AlexanderAbramovPav",
+        "ArmoredGull"
+      ],
       "kind": "builtin",
       "categories": [
         "seo"
@@ -684,13 +712,17 @@
         "site/assets/media/insights.svg"
       ],
       "description": {
-        "ru": "Короткий понятный отчёт о том, как растёт твой канал и блог: просмотры, читатели, заходы из поисковиков и ИИ, переходы в Telegram, самые сильные посты. Раз в два месяца отчёт приходит в бота, а в кабинете рядом с цифрами появляются подсказки и следующие шаги: что сработало и что сделать дальше.",
-        "en": "A short, clear report on how your channel and blog grow: views, readers, visits from search and AI, clicks to Telegram, your strongest posts. Every two months the report arrives in the bot, and in the dashboard hints and next steps appear next to the numbers: what worked and what to do next."
+        "ru": "Короткий понятный отчёт о том, как растут канал и блог: просмотры, читатели, заходы из поисковиков и ИИ, переходы в Telegram, самые сильные посты. Раз в два месяца отчёт приходит в бота, а в кабинете рядом с цифрами появляются подсказки и следующие шаги: что сработало и что стоит сделать дальше.",
+        "en": "A short, clear report on how the channel and blog grow: views, readers, visits from search and AI, clicks to Telegram, the strongest posts. Every two months the report arrives in the bot, and in the dashboard hints and next steps appear next to the numbers: what worked and what to do next."
       },
       "author": {
         "name": "SeoMeow",
+        "github": "seo-meow",
         "url": "https://seomeow.com"
       },
+      "contributors": [
+        "AleksandrPalchikov"
+      ],
       "kind": "builtin",
       "categories": [
         "analytics",
@@ -749,10 +781,10 @@
           "recommendations": {
             "type": "boolean",
             "title": "Блок рекомендаций",
-            "description": "Что сделать дальше, на основе твоих цифр.",
+            "description": "Что стоит сделать дальше, на основе цифр канала.",
             "x-en": {
               "title": "Recommendations block",
-              "description": "What to do next, based on your numbers."
+              "description": "What to do next, based on the channel's numbers."
             },
             "default": true
           }
@@ -774,8 +806,14 @@
       },
       "author": {
         "name": "SeoMeow",
+        "github": "seo-meow",
         "url": "https://seomeow.com"
       },
+      "contributors": [
+        "AlexanderAbramovPav",
+        "developersdigest",
+        "alesharik"
+      ],
       "kind": "builtin",
       "categories": [
         "geo",
@@ -803,8 +841,12 @@
       },
       "author": {
         "name": "SeoMeow",
+        "github": "seo-meow",
         "url": "https://seomeow.com"
       },
+      "contributors": [
+        "AlexanderAbramovPav"
+      ],
       "kind": "builtin",
       "categories": [
         "geo",
@@ -833,8 +875,12 @@
       },
       "author": {
         "name": "SeoMeow",
+        "github": "seo-meow",
         "url": "https://seomeow.com"
       },
+      "contributors": [
+        "alesharik"
+      ],
       "kind": "builtin",
       "categories": [
         "crossposting"
@@ -863,8 +909,15 @@
       },
       "author": {
         "name": "SeoMeow",
+        "github": "seo-meow",
         "url": "https://seomeow.com"
       },
+      "contributors": [
+        "P40b0s",
+        "alesharik",
+        "AleksandrPalchikov",
+        "AlexanderAbramovPav"
+      ],
       "kind": "builtin",
       "categories": [
         "content",
@@ -888,13 +941,15 @@
         "site/assets/media/site-sync.svg"
       ],
       "description": {
-        "ru": "Каждый новый пост сам попадает на твой сайт — отдельной страницей, а не виджетом. WordPress, Tilda, Next.js или любой сайт через вебхук или API. Ты решаешь, остаётся ли страница на SeoMeow в поиске или единственным домом контента в поиске становится твой сайт.",
-        "en": "Every new post goes to your website on its own, as a full page rather than a widget. WordPress, Tilda, Next.js or any site via a webhook or API. You decide whether the SeoMeow page stays in search or your site becomes the only indexed home of the content."
+        "ru": "Каждый новый пост сам попадает на сайт владельца канала: отдельной страницей, а не виджетом. WordPress, Tilda, Next.js или любой сайт через вебхук или API. Владелец решает, остаётся ли страница на SeoMeow в поиске или единственным домом контента в поиске становится его сайт.",
+        "en": "Every new post goes to the owner's website on its own, as a full page rather than a widget. WordPress, Tilda, Next.js or any site via a webhook or API. The owner decides whether the SeoMeow page stays in search or the owner's site becomes the only indexed home of the content."
       },
       "author": {
         "name": "SeoMeow",
+        "github": "seo-meow",
         "url": "https://seomeow.com"
       },
+      "contributors": [],
       "kind": "builtin",
       "categories": [
         "seo",
@@ -952,10 +1007,10 @@
               {
                 "const": "webhook",
                 "title": "Вебхук",
-                "description": "SeoMeow отправляет пост на твой адрес при публикации.",
+                "description": "SeoMeow отправляет пост на адрес сайта при публикации.",
                 "x-en": {
                   "title": "Webhook",
-                  "description": "SeoMeow sends the post to your endpoint when it is published."
+                  "description": "SeoMeow sends the post to the site's endpoint when it is published."
                 }
               },
               {
@@ -970,10 +1025,10 @@
               {
                 "const": "api_pull",
                 "title": "Забирать по API",
-                "description": "Твой сайт сам запрашивает новые посты.",
+                "description": "Сайт сам запрашивает новые посты.",
                 "x-en": {
                   "title": "Pull via API",
-                  "description": "Your site requests new posts itself."
+                  "description": "The site requests new posts itself."
                 }
               },
               {
@@ -1005,10 +1060,10 @@
               {
                 "const": "draft",
                 "title": "Черновиком",
-                "description": "Ты проверишь и опубликуешь сам.",
+                "description": "Публикация после проверки владельцем.",
                 "x-en": {
                   "title": "As a draft",
-                  "description": "You review and publish it yourself."
+                  "description": "Published after the owner reviews it."
                 }
               }
             ]
@@ -1023,29 +1078,29 @@
             "oneOf": [
               {
                 "const": "keep",
-                "title": "И SeoMeow, и мой сайт",
+                "title": "И SeoMeow, и сайт владельца",
                 "description": "Обе страницы в поиске.",
                 "x-en": {
-                  "title": "Both SeoMeow and my site",
+                  "title": "Both SeoMeow and the owner's site",
                   "description": "Both pages stay in search."
                 }
               },
               {
                 "const": "canonical_to_site",
-                "title": "Мой сайт главный",
-                "description": "Страница на SeoMeow остаётся для читателей, но rel=canonical ведёт на твой сайт; она уходит из sitemap, llms.txt и IndexNow SeoMeow.",
+                "title": "Сайт владельца основной",
+                "description": "Страница на SeoMeow остаётся для читателей, но rel=canonical ведёт на сайт владельца; она уходит из sitemap, llms.txt и IndexNow SeoMeow.",
                 "x-en": {
-                  "title": "My site is the main one",
-                  "description": "The SeoMeow page stays for readers, but rel=canonical points to your site; it leaves SeoMeow's sitemap, llms.txt and IndexNow."
+                  "title": "The owner's site is the main one",
+                  "description": "The SeoMeow page stays for readers, but rel=canonical points to the owner's site; it leaves SeoMeow's sitemap, llms.txt and IndexNow."
                 }
               },
               {
                 "const": "redirect_to_site",
-                "title": "Только мой сайт",
-                "description": "Адреса постов на SeoMeow отдают 301 на твои страницы, на SeoMeow — noindex, IndexNow пингует твой домен.",
+                "title": "Только сайт владельца",
+                "description": "Адреса постов на SeoMeow отдают 301 на страницы сайта владельца, на SeoMeow — noindex, IndexNow пингует домен владельца.",
                 "x-en": {
-                  "title": "Only my site",
-                  "description": "SeoMeow post URLs return 301 to your pages, SeoMeow is noindex, IndexNow pings your domain."
+                  "title": "Only the owner's site",
+                  "description": "SeoMeow post URLs return 301 to the owner's pages, SeoMeow is noindex, IndexNow pings the owner's domain."
                 }
               }
             ]
@@ -1093,8 +1148,13 @@
       },
       "author": {
         "name": "SeoMeow",
+        "github": "seo-meow",
         "url": "https://seomeow.com"
       },
+      "contributors": [
+        "alesharik",
+        "AlexanderAbramovPav"
+      ],
       "kind": "builtin",
       "categories": [
         "seo"
@@ -1116,13 +1176,15 @@
         "site/assets/media/translate.svg"
       ],
       "description": {
-        "ru": "Выбери языки и запусти перевод — у блога появятся версии на этих языках (например, <канал>.seomeow.com/en/…) со своими страницами, sitemap, llms.txt и ссылками hreflang. Канал находят поисковики и ИИ-ассистенты в других странах. Новые посты переводятся автоматически. Оплачивается отдельно; рассматривается включение в подписку Basic.",
-        "en": "Pick languages and start the translation, and the blog gets versions in those languages (for example <channel>.seomeow.com/en/…) with their own pages, sitemap, llms.txt and hreflang links. Search engines and AI assistants in other countries find the channel. New posts are translated automatically. Paid add-on; inclusion in the Basic plan is being considered."
+        "ru": "Блог получает версии на выбранных языках (например, <канал>.seomeow.com/en/…) со своими страницами, sitemap, llms.txt и ссылками hreflang. Канал находят поисковики и ИИ-ассистенты в других странах. Новые посты переводятся автоматически. Оплачивается отдельно; рассматривается включение в подписку Basic.",
+        "en": "The blog gets versions in the chosen languages (for example <channel>.seomeow.com/en/…) with their own pages, sitemap, llms.txt and hreflang links. Search engines and AI assistants in other countries find the channel. New posts are translated automatically. Paid add-on; inclusion in the Basic plan is being considered."
       },
       "author": {
         "name": "SeoMeow",
+        "github": "seo-meow",
         "url": "https://seomeow.com"
       },
+      "contributors": [],
       "kind": "builtin",
       "categories": [
         "content",
@@ -1252,8 +1314,13 @@
       },
       "author": {
         "name": "SeoMeow",
+        "github": "seo-meow",
         "url": "https://seomeow.com"
       },
+      "contributors": [
+        "alesharik",
+        "AlexanderAbramovPav"
+      ],
       "kind": "builtin",
       "categories": [
         "content",

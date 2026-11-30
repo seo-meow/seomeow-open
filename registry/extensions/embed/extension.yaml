@@ -8,7 +8,10 @@ description:
   en: A feed of the channel's posts on any website, as a web component, a script tag or an iframe for Tilda and WordPress. Cards link to the blog's pages; no cookies.
 author:
   name: SeoMeow
+  github: seo-meow
   url: https://seomeow.com
+# Contributors: GitHub logins by number of commits to seo-meow/seomeow-open packages/embed, as of 2026-11-30.
+contributors: [AleksandrPalchikov]
 kind: builtin
 categories: [embed, seo]
 sources: [telegram]

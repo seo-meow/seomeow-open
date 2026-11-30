@@ -9,7 +9,10 @@ description:
   en: The Telegram discussion (comments from the channel's linked discussion group) under every post on the blog. Comments are part of the page's HTML, so search engines and AI assistants index them like discussion threads. Readers get more value, and an “Discuss on Telegram” button turns readers into channel subscribers.
 author:
   name: SeoMeow
+  github: seo-meow
   url: https://seomeow.com
+# Contributors: no code yet. Add your GitHub login here with your first PR to this extension.
+contributors: []
 kind: builtin
 categories: [content, seo, geo]
 sources: [telegram]
@@ -81,10 +84,10 @@ settings:
             description: Spam and ads are filtered out automatically.
         - const: manual
           title: Вручную
-          description: Комментарий появляется на сайте после твоего одобрения.
+          description: Комментарий появляется на сайте после одобрения владельцем канала.
           x-en:
             title: Manual
-            description: A comment appears on the blog after you approve it.
+            description: A comment appears on the blog after the channel owner approves it.
     max_per_post:
       type: integer
       title: Комментариев под постом, не больше
