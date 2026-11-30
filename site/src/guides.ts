@@ -1,4 +1,5 @@
 import type { ExtensionManifest } from "@seomeow/sdk"
+import { MAX_BOT_URL } from "./config.js"
 import type { Lang } from "./i18n.js"
 
 /**
@@ -38,13 +39,13 @@ export interface Guide {
   channelLinks?: ChannelLink[]
   /** Interactive block on the page. */
   widget?: "embed" | "settings-preview"
-  /** External call to action. */
-  action?: { label: Text; href: string }
+  /** External call to action; href null = the link is not known yet, the button is disabled with "soon". */
+  action?: { label: Text; href: string | null }
   /** Extra facts for the developer block (data source, privacy). */
   devNotes?: { label: Text; text: Text }[]
 }
 
-export const MAX_BOT_URL = "https://max.seomeow.com"
+export { MAX_BOT_URL }
 
 const CONNECT_CHANNEL: Text = {
   ru: "Подключи Telegram-канал к SeoMeow: у канала появится блог на адресе <канал>.seomeow.com.",

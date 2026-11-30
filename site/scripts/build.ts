@@ -4,6 +4,7 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writ
 import { dirname, join } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { build } from "esbuild"
+import { DEFAULT_SITE_URL, siteUrl } from "../src/config.js"
 
 export const SITE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..")
 export const REPO_DIR = join(SITE_DIR, "..")
@@ -15,8 +16,14 @@ export const INDEX_FILE = join(REPO_DIR, "registry", "index.json")
  *   registry.json  copy of registry/index.json, read by app.js at runtime
  *   index.html, styles.css, llms.txt, fonts/, assets/  a self-contained copy for static hosting
  * `site/index.html` itself loads `dist/app.js`, so the site also works served from the repo root.
+ * `url` is the public address of the marketplace (env SITE_URL, else DEFAULT_SITE_URL from
+ * src/config.ts): it becomes the canonical link in index.html and replaces the default in llms.txt.
  */
-export async function buildSite(outDir = join(SITE_DIR, "dist"), { quiet = false } = {}): Promise<void> {
+export async function buildSite(
+  outDir = join(SITE_DIR, "dist"),
+  { quiet = false, url = process.env.SITE_URL }: { quiet?: boolean; url?: string } = {},
+): Promise<void> {
+  const base = siteUrl(url)
   rmSync(outDir, { recursive: true, force: true })
   mkdirSync(outDir, { recursive: true })
   const buildId = Date.now().toString(36)
@@ -35,7 +42,7 @@ export async function buildSite(outDir = join(SITE_DIR, "dist"), { quiet = false
   const index = JSON.parse(readFileSync(INDEX_FILE, "utf8")) as { count: number }
   copyFileSync(INDEX_FILE, join(outDir, "registry.json"))
   copyFileSync(join(SITE_DIR, "styles.css"), join(outDir, "styles.css"))
-  copyFileSync(join(SITE_DIR, "llms.txt"), join(outDir, "llms.txt"))
+  writeFileSync(join(outDir, "llms.txt"), readFileSync(join(SITE_DIR, "llms.txt"), "utf8").replaceAll(DEFAULT_SITE_URL, base))
   for (const dir of ["fonts", "assets"]) cpSync(join(SITE_DIR, dir), join(outDir, dir), { recursive: true })
   writeFileSync(join(outDir, "meta.json"), `${JSON.stringify(siteMeta(), null, 2)}\n`)
   // Self-contained copy: static tags with content hashes instead of the dev cache-buster.
@@ -43,8 +50,9 @@ export async function buildSite(outDir = join(SITE_DIR, "dist"), { quiet = false
   const html = readFileSync(join(SITE_DIR, "index.html"), "utf8")
     .replace('href="styles.css" data-bust', `href="styles.css?v=${hash("styles.css")}"`)
     .replace(/<script data-app>[\s\S]*?<\/script>/, `<script src="app.js?v=${hash("app.js")}" defer></script>`)
+    .replace("</head>", `<link rel="canonical" href="${base}/">\n<meta property="og:url" content="${base}/">\n</head>`)
   writeFileSync(join(outDir, "index.html"), html)
-  if (!quiet) console.log(`Site built in ${outDir}: ${index.count} extension(s).`)
+  if (!quiet) console.log(`Site built in ${outDir} for ${base}: ${index.count} extension(s).`)
 }
 
 /**

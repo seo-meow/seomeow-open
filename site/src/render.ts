@@ -303,9 +303,11 @@ export function renderDetail(registry: RegistryIndex, id: string, lang: Lang): s
   const cats = TOPICS.filter((tp) => tp.match(ext))
     .map((tp) => `<a class="chip chip-link" href="#/?cat=${esc(tp.key)}">${tp.icon}${esc(tp.label[lang])}</a>`)
     .join("")
-  const action = guide.action && safeHref(guide.action.href)
-    ? `<p><a class="btn btn-primary" href="${esc(guide.action.href)}" target="_blank" rel="noopener">${esc(guide.action.label[lang])}</a></p>`
-    : ""
+  const action = !guide.action
+    ? ""
+    : guide.action.href && safeHref(guide.action.href)
+      ? `<p><a class="btn btn-primary" href="${esc(guide.action.href)}" target="_blank" rel="noopener">${esc(guide.action.label[lang])}</a></p>`
+      : `<p><button type="button" class="btn btn-primary" disabled data-action-soon>${esc(guide.action.label[lang])} <span class="btn-soon">${esc(t.actionSoon)}</span></button></p>`
   const steps = guide.steps.map((s) => `<li>${esc(s[lang])}</li>`).join("")
   const widget =
     guide.widget === "embed" ? embedBlock(lang) : guide.widget === "settings-preview" ? renderSettingsPreview(ext, lang) : ""

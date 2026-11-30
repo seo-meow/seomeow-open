@@ -17,6 +17,7 @@ Phase 0: read-only public API, no changes to the SeoMeow core.
 | `packages/embed` | `@seomeow/embed`: a channel feed on any website (`<seomeow-feed>`, `<script>`, iframe) |
 | `packages/mcp` | `@seomeow/mcp`: MCP server for Claude, Cursor and other agents (stdio) |
 | `templates/extension` | extension template: manifest plus a minimal Node service |
+| `site/` | marketplace showcase (`npm run site:build`); address after deploy: https://extensions.seomeow.com (not final yet) |
 | `docs/` | guides: embed, MCP, building an extension |
 
 ## Public API

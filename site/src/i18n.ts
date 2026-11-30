@@ -4,8 +4,7 @@ export type Lang = "ru" | "en"
 
 export const LANGS: readonly Lang[] = ["ru", "en"]
 
-export const REPO_URL = "https://github.com/seo-meow/seomeow-open"
-export const SEOMEOW_URL = "https://seomeow.com"
+export { REPO_URL, SEOMEOW_URL } from "./config.js"
 
 const ru = {
   siteTitle: "Расширения SeoMeow",
@@ -136,6 +135,7 @@ const ru = {
   heroLeadC: "и ИИ-чатах. Без кода.",
   connectChannel: "Подключить канал",
   actSoon: "Скоро",
+  actionSoon: "скоро",
   actDone: "Работает",
   actConnect: "Подключить",
   actView: "Посмотреть",
@@ -287,6 +287,7 @@ const en: Dict = {
   heroLeadC: "and AI chats. No code.",
   connectChannel: "Connect a channel",
   actSoon: "Soon",
+  actionSoon: "soon",
   actDone: "Active",
   actConnect: "Connect",
   actView: "View",

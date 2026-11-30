@@ -69,11 +69,13 @@ seomeow-feed {
 
 ```html
 <iframe
-  src="https://<хост-виджета>/iframe.html?channel=Alexandr_Palchikov&limit=5&theme=auto&lang=ru"
+  src="https://extensions.seomeow.com/embed/iframe.html?channel=Alexandr_Palchikov&limit=5&theme=auto&lang=ru"
   title="Посты канала"
   loading="lazy"
   style="width:100%;height:640px;border:0"></iframe>
 ```
+
+Адрес `https://extensions.seomeow.com` — витрина расширений, страница iframe лежит в ней по пути `/embed/iframe.html`. Адрес пока не утверждён и заработает после первого деплоя витрины. Можно разместить `iframe.html` и `seomeow-embed.js` из пакета `@seomeow/embed` (папка `dist/`) у себя рядом друг с другом.
 
 Страница iframe сообщает свою высоту родительской странице. Чтобы iframe подстраивал высоту автоматически, добавьте рядом:
 

@@ -8,6 +8,7 @@ import { buildIndex, loadRegistry } from "../../registry/src/index.js"
 import { EXTENSIONS_DIR, INDEX_FILE } from "../../registry/scripts/paths.js"
 import { buildSite } from "../scripts/build.js"
 import { featured, isInstalled, recentlyAdded } from "../src/catalog.js"
+import { DEFAULT_SITE_URL, MAX_BOT_URL, siteUrl } from "../src/config.js"
 import { AGENT_TOOLS, customizeId, devPrompt, MAX_PROMPT_LINES, MCP_COMMANDS } from "../src/devprompt.js"
 import { guideFor } from "../src/guides.js"
 import { LANGS } from "../src/i18n.js"
@@ -104,7 +105,15 @@ describe("registry → site", () => {
     const embed = renderDetail(registry, "embed", "ru")
     expect(embed).toContain("<seomeow-feed")
     expect(embed).toContain("data-channel=&quot;Alexandr_Palchikov&quot;")
-    expect(renderDetail(registry, "max-export", "ru")).toContain('href="https://max.seomeow.com"')
+    const max = renderDetail(registry, "max-export", "ru")
+    if (MAX_BOT_URL) {
+      expect(max).toContain(`href="${MAX_BOT_URL}"`)
+    } else {
+      // Link to the bot is not known yet: the button is there, disabled, with "скоро".
+      expect(max).toMatch(/<button type="button" class="btn btn-primary" disabled data-action-soon>Открыть бота в MAX <span class="btn-soon">скоро<\/span><\/button>/)
+      expect(max).not.toContain("max.seomeow.com")
+      expect(renderDetail(registry, "max-export", "en")).toContain('<span class="btn-soon">soon</span>')
+    }
     expect(renderDetail(registry, "rss", "ru")).toContain("https://alexandr-palchikov.seomeow.com/rss")
     expect(renderChannelLinks("t.me/Some_Channel", ["/sitemap.xml"], ["Sitemap"])).toContain("https://some-channel.seomeow.com/sitemap.xml")
     expect(renderChannelLinks("", ["/rss"], ["RSS"])).toBe("")
@@ -269,6 +278,34 @@ describe("site build", () => {
     expect(Object.keys(meta.added).sort()).toEqual(registry.extensions.map((e) => e.id).sort())
     for (const ext of registry.extensions) {
       if (ext.icon?.startsWith("site/")) expect(existsSync(join(out, ext.icon.slice(5)))).toBe(true)
+    }
+  })
+
+  it("puts the configured public address into the canonical link and llms.txt", async () => {
+    const out = mkdtempSync(join(tmpdir(), "seomeow-site-url-"))
+    await buildSite(out, { quiet: true, url: "https://catalog.example.org/" })
+    const html = readFileSync(join(out, "index.html"), "utf8")
+    expect(html).toContain('<link rel="canonical" href="https://catalog.example.org/">')
+    expect(html).toContain('<meta property="og:url" content="https://catalog.example.org/">')
+    const llms = readFileSync(join(out, "llms.txt"), "utf8")
+    expect(llms).toContain("https://catalog.example.org/registry/index.json")
+    expect(llms).not.toContain(DEFAULT_SITE_URL)
+  })
+})
+
+describe("public address config", () => {
+  it("falls back to the default and rejects anything but http(s)", () => {
+    expect(siteUrl(undefined)).toBe(DEFAULT_SITE_URL)
+    expect(siteUrl("  ")).toBe(DEFAULT_SITE_URL)
+    expect(siteUrl("https://x.example/")).toBe("https://x.example")
+    expect(() => siteUrl("javascript:alert(1)")).toThrow()
+    expect(() => siteUrl("not a url")).toThrow()
+  })
+
+  it("docs spell out the same default address as site/src/config.ts", () => {
+    // Change DEFAULT_SITE_URL and this test lists the files to update.
+    for (const file of ["README.md", "README.en.md", "docs/embed.md", "site/llms.txt"]) {
+      expect(readFileSync(join(SITE, "..", file), "utf8"), file).toContain(DEFAULT_SITE_URL)
     }
   })
 })

@@ -142,6 +142,8 @@ img { max-width: 100%; }
 .btn svg { width: 18px; height: 18px; }
 .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); box-shadow: 0 1px 2px rgba(66, 42, 213, 0.25); }
 .btn-primary:hover { background: color-mix(in srgb, var(--primary) 88%, #000); border-color: transparent; }
+.btn[disabled], .btn[disabled]:hover { opacity: 0.55; cursor: not-allowed; background: var(--surface-2); border-color: var(--border); color: var(--muted); box-shadow: none; }
+.btn-soon { font-weight: 500; text-transform: lowercase; }
 .btn-dark { background: var(--dark-btn); border-color: var(--dark-btn); color: var(--on-dark-btn); }
 .btn-dark:hover { background: color-mix(in srgb, var(--dark-btn) 85%, #777); border-color: transparent; }
 .btn-lg { height: 48px; padding: 0 24px; font-size: 1.05rem; }

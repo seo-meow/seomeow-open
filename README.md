@@ -19,7 +19,7 @@
 | `packages/mcp` | `@seomeow/mcp`: MCP-сервер для Claude, Cursor и других агентов (stdio) |
 | `packages/create-extension` | `npx create-seomeow-extension <id>`: проект расширения одной командой |
 | `templates/extension` | шаблон расширения: манифест и минимальный сервис на Node |
-| `site/` | витрина маркетплейса: каталог, страницы расширений, «Сделать своё» (`npm run site:build`) |
+| `site/` | витрина маркетплейса: каталог, страницы расширений, «Сделать своё» (`npm run site:build`); адрес после деплоя: https://extensions.seomeow.com (не утверждён) |
 | `docs/` | инструкции: эмбед, MCP, как сделать расширение |
 
 ## Публичный API

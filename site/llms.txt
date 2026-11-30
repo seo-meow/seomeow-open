@@ -4,6 +4,8 @@
 
 Fastest start for an AI coding agent: connect the MCP server (`claude mcp add seomeow -- npx -y @seomeow/mcp`, or `codex mcp add seomeow -- npx -y @seomeow/mcp`), call `scaffold_extension`, then `npm install && npm test && npm start` and `npm run send-test-event -- 42-test` (expects 200). Without MCP: `npx create-seomeow-extension <id>`.
 
+Marketplace: https://extensions.seomeow.com/ (catalog JSON at https://extensions.seomeow.com/registry/index.json, embed iframe at https://extensions.seomeow.com/embed/iframe.html?channel=<channel>).
+
 ## Docs
 
 - [AGENTS.md](https://github.com/seo-meow/seomeow-open/blob/main/AGENTS.md): how an AI agent works in the repository: commands, structure, rules, adding an extension
