@@ -811,7 +811,6 @@
       },
       "contributors": [
         "AlexanderAbramovPav",
-        "developersdigest",
         "alesharik"
       ],
       "kind": "builtin",
@@ -913,7 +912,6 @@
         "url": "https://seomeow.com"
       },
       "contributors": [
-        "P40b0s",
         "alesharik",
         "AleksandrPalchikov",
         "AlexanderAbramovPav"
