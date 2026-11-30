@@ -1,0 +1,102 @@
+# Выпуск SeoMeow Open: npm-пакеты и витрина
+
+> **Что:** чеклист для команды: какие ключи добавить один раз, как выпустить версию, как проверить и как откатить.
+> **Дата:** 2026-11-30. Конвейер: `.github/workflows/release.yml`.
+> **Главное:**
+> - Один тег `vX.Y.Z` на коммите из `main` выпускает всё: 4 пакета в npm (`@seomeow/sdk`, `@seomeow/embed`, `@seomeow/mcp`, `create-seomeow-extension`) и образ витрины `hb.alesharik.com/seomeow/seomeow-open:X.Y.Z` + `latest`.
+> - Нужны три секрета репозитория: `NPM_TOKEN`, `DOCKER_USERNAME`, `DOCKER_PASSWORD`. Без `NPM_TOKEN` npm-шаг идёт вхолостую и пишет об этом предупреждение, ничего не публикует.
+> - Публикация в npm с provenance работает только из публичного репозитория. Пока репозиторий приватный, тег выпустит только образ, а npm-шаг остановится с понятной ошибкой. Сделать репозиторий публичным решает Алекс.
+
+## 1. Один раз: ключи
+
+| Секрет | Где | Значение |
+|---|---|---|
+| `NPM_TOKEN` | репозиторий `seo-meow/seomeow-open` → Settings → Secrets and variables → Actions → New repository secret | npm-токен из шага 1.2 |
+| `DOCKER_USERNAME` | там же | тот же логин Harbor, что в секретах `seo-meow/blogs` и `seo-meow/sitemapper` (робот с правом push в проект `seomeow`) |
+| `DOCKER_PASSWORD` | там же | пароль или токен этого робота |
+
+В `blogs` и `sitemapper` эти секреты заведены на уровне репозитория, поэтому здесь их тоже нужно добавить в репозиторий. Если удобнее, можно сделать их секретами организации и открыть доступ этому репозиторию: имена те же, менять workflow не нужно.
+
+Необязательно: переменная репозитория `SITE_URL` (вкладка Variables, не Secrets), если адрес витрины будет не `https://extensions.seomeow.com`. Адрес по умолчанию задан в `site/src/config.ts` и пока не утверждён.
+
+### 1.1. Организация `@seomeow` в npm
+
+1. Войти на https://www.npmjs.com (аккаунт с включённой 2FA).
+2. Аватар → **Add Organization** → имя `seomeow` → бесплатный план (публичные пакеты без ограничений).
+3. В организации → **Members** → пригласить второго сопровождающего с ролью Owner, чтобы доступ не зависел от одного человека.
+4. Если имя `seomeow` занято, не выбирать другое самим: написать Алексу, понадобится переименовать пакеты.
+
+Имя `create-seomeow-extension` (без scope) на 30.11 свободно; оно займётся первой публикацией.
+
+### 1.2. Токен npm
+
+1. Аватар → **Access Tokens** → **Generate New Token** (granular access token).
+2. Name: `seomeow-open-release`.
+3. Включить **Bypass two-factor authentication**: при 2FA на аккаунте без этой галочки публикация из CI упадёт с `EOTP`.
+4. Packages and scopes → Permissions: **Read and write (publish and stage)** → **All Packages**. «All Packages» нужен для первой публикации: `create-seomeow-extension` ещё не существует, и выбрать его в списке нельзя. После первого релиза токен можно перевыпустить только на `@seomeow` и `create-seomeow-extension`.
+5. Organizations: No access (публиковать это право не нужно).
+6. Expiration: срок, который вы готовы отслеживать; поставьте напоминание перевыпустить токен до истечения.
+7. Скопировать токен в секрет `NPM_TOKEN`.
+
+## 2. Выпуск версии
+
+1. Смёржить PR в `main` (сначала #1, потом #2).
+2. Тег на последнем коммите `main`:
+
+   ```bash
+   git checkout main && git pull
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+
+   Или в GitHub: Releases → Draft a new release → Choose a tag → `v0.1.0` → Target `main` → Publish release.
+3. Actions → **Release** → три задачи: `check` (типы, эмодзи, реестр, сборка, тесты), `npm`, `image`. Итог каждой задачи виден в Summary запуска.
+
+Правила:
+- Версия берётся из тега: `v0.2.0` → пакеты `0.2.0`. Файлы в репозитории можно не менять, скрипт `scripts/release/version.mjs` проставит версию при сборке.
+- Тег должен указывать на коммит из `main`, иначе `check` падает.
+- Пре-релиз `v0.2.0-rc.1` уходит в npm с тегом `next` (не `latest`), образ получает только `0.2.0-rc.1`, `latest` не двигается.
+- Версия, которая уже есть в npm, пропускается. Повторный запуск после частичного сбоя безопасен: Actions → запуск → **Re-run failed jobs**.
+
+## 3. Проверка
+
+npm:
+
+```bash
+npm view @seomeow/sdk version
+npm view @seomeow/embed version
+npm view @seomeow/mcp version
+npm view create-seomeow-extension version
+npm view @seomeow/sdk@0.1.0 dist.attestations.provenance   # есть provenance
+curl -fsSI https://cdn.jsdelivr.net/npm/@seomeow/embed@0.1.0/dist/seomeow-embed.js | head -1
+npx -y create-seomeow-extension@0.1.0 --help
+```
+
+Образ:
+
+```bash
+docker pull hb.alesharik.com/seomeow/seomeow-open:0.1.0
+docker run --rm -d --name smo -p 8080:8080 hb.alesharik.com/seomeow/seomeow-open:0.1.0
+curl -fsS http://127.0.0.1:8080/healthz                       # ok
+curl -fsSI http://127.0.0.1:8080/ | grep -i content-type       # text/html
+curl -fsSI http://127.0.0.1:8080/registry/index.json | grep -iE "content-type|access-control"
+curl -fsSI http://127.0.0.1:8080/embed/iframe.html | grep -i frame-ancestors
+docker rm -f smo
+```
+
+Что внутри образа: nginx без root на порту 8080; `/` витрина, `/registry/index.json` каталог (CORS `*`), `/embed/iframe.html` страница iframe для конструкторов сайтов, `/healthz` проверка живости. `index.html` и `iframe.html` не кешируются, `app.js` и `styles.css` со ссылкой с хешем кешируются на год, JSON на 5 минут.
+
+Запуск на сервере и маршрут домена (`extensions.seomeow.com` → контейнер, порт 8080) этот PR не делает: это инфраструктура, как для других сервисов.
+
+## 4. Откат
+
+- **Неверный тег, запуск ещё идёт:** Actions → запуск → Cancel, затем `git push --delete origin vX.Y.Z` и `git tag -d vX.Y.Z`.
+- **Плохая версия в npm:** ту же версию повторно опубликовать нельзя. Вернуть `latest` на прошлую и пометить плохую:
+
+  ```bash
+  npm dist-tag add @seomeow/sdk@0.1.0 latest
+  npm deprecate @seomeow/sdk@0.1.1 "broken release, use 0.1.0"
+  ```
+
+  То же для остальных пакетов. Исправление выпускается следующей версией (`v0.1.2`). `npm unpublish` только в крайнем случае: npm разрешает его в первые 72 часа и не для пакетов, от которых уже зависят.
+- **Плохой образ:** на сервере закрепить прошлый тег (`hb.alesharik.com/seomeow/seomeow-open:0.1.0` вместо `latest`) и перезапустить. Тег `latest` руками не двигать: следующий релиз передвинет его сам.

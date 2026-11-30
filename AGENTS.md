@@ -50,6 +50,7 @@
 - No trackers, no cookies, no external scripts in `site/` and `packages/embed`.
 - Keep diffs small; new behaviour comes with a test.
 - Secrets never go into the repo; `.env` is ignored.
+- Releases: a tag `vX.Y.Z` on `main` publishes the npm packages and the showcase image (`RELEASE.md`). Never publish or push images by hand.
 
 ## Public API in one line
 
