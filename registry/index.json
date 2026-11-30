@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "count": 17,
+  "count": 18,
   "extensions": [
     {
       "id": "ads-erid",
@@ -675,6 +675,91 @@
       ],
       "homepage": "https://seomeow.com",
       "status": "stable"
+    },
+    {
+      "id": "insights",
+      "name": "Аналитика, подсказки и следующие шаги",
+      "icon": "site/assets/icons/insights.svg",
+      "media": [
+        "site/assets/media/insights.svg"
+      ],
+      "description": {
+        "ru": "Короткий понятный отчёт о том, как растёт твой канал и блог: просмотры, читатели, заходы из поисковиков и ИИ, переходы в Telegram, самые сильные посты. Раз в два месяца отчёт приходит в бота, а в кабинете рядом с цифрами появляются подсказки и следующие шаги: что сработало и что сделать дальше.",
+        "en": "A short, clear report on how your channel and blog grow: views, readers, visits from search and AI, clicks to Telegram, your strongest posts. Every two months the report arrives in the bot, and in the dashboard hints and next steps appear next to the numbers: what worked and what to do next."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "url": "https://seomeow.com"
+      },
+      "kind": "builtin",
+      "categories": [
+        "analytics",
+        "content"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "channel:read",
+        "posts:read",
+        "stats:read"
+      ],
+      "settings": {
+        "type": "object",
+        "properties": {
+          "digest_frequency": {
+            "type": "string",
+            "title": "Отчёт в бота",
+            "x-en": {
+              "title": "Report in the bot"
+            },
+            "default": "every_2_months",
+            "oneOf": [
+              {
+                "const": "every_2_months",
+                "title": "Раз в два месяца",
+                "x-en": {
+                  "title": "Every two months"
+                }
+              },
+              {
+                "const": "monthly",
+                "title": "Раз в месяц",
+                "x-en": {
+                  "title": "Monthly"
+                }
+              },
+              {
+                "const": "off",
+                "title": "Не присылать",
+                "x-en": {
+                  "title": "Off"
+                }
+              }
+            ]
+          },
+          "dashboard_hints": {
+            "type": "boolean",
+            "title": "Подсказки в кабинете",
+            "x-en": {
+              "title": "Hints in the dashboard"
+            },
+            "default": true
+          },
+          "recommendations": {
+            "type": "boolean",
+            "title": "Блок рекомендаций",
+            "description": "Что сделать дальше, на основе твоих цифр.",
+            "x-en": {
+              "title": "Recommendations block",
+              "description": "What to do next, based on your numbers."
+            },
+            "default": true
+          }
+        }
+      },
+      "homepage": "https://seomeow.com",
+      "status": "planned"
     },
     {
       "id": "is-ai-ready",
