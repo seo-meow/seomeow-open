@@ -24,7 +24,7 @@
     "site:build": "npm run registry:build --silent && tsx --conditions=source site/scripts/build.ts",
     "check:emoji": "tsx scripts/check-emoji.ts",
     "mcp:smoke": "node packages/mcp/scripts/live-smoke.mjs",
-    "test:template": "npm run build -w @seomeow/sdk --silent && node --test templates/extension/test/"
+    "test:template": "npm run build -w @seomeow/sdk --silent && node --test templates/extension/test/*.test.js"
   },
   "devDependencies": {
     "@types/node": "^20.19.0",
