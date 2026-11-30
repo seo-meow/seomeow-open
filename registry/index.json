@@ -1,0 +1,331 @@
+{
+  "schema_version": 1,
+  "count": 13,
+  "extensions": [
+    {
+      "id": "ads-erid",
+      "name": "Маркировка рекламы",
+      "description": {
+        "ru": "Находит в постах рекламную маркировку (токен erid в тексте или ссылках, ИНН рекламодателя) и помечает такие посты как рекламные.",
+        "en": "Detects ad labelling in posts (an erid token in the text or links, the advertiser's tax id) and flags those posts as advertising."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "url": "https://seomeow.com"
+      },
+      "kind": "builtin",
+      "categories": [
+        "content"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read"
+      ],
+      "homepage": "https://seomeow.com",
+      "status": "stable"
+    },
+    {
+      "id": "ai-alt",
+      "name": "AI-alt для картинок",
+      "description": {
+        "ru": "ИИ пишет alt-описания картинок в постах. Картинки становятся понятны поисковикам, ИИ-ассистентам и экранным чтецам.",
+        "en": "AI writes alt text for images in posts, making them understandable to search engines, AI assistants and screen readers."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "url": "https://seomeow.com"
+      },
+      "kind": "builtin",
+      "categories": [
+        "seo",
+        "content"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read"
+      ],
+      "homepage": "https://seomeow.com",
+      "status": "stable"
+    },
+    {
+      "id": "audio2text",
+      "name": "Аудио и видео в текст",
+      "description": {
+        "ru": "Расшифровка аудио и видео из постов канала в текст, чтобы их содержание было доступно поиску и ИИ-ассистентам.",
+        "en": "Transcribes audio and video from channel posts into text, making their content available to search and AI assistants."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "url": "https://seomeow.com"
+      },
+      "kind": "builtin",
+      "categories": [
+        "content",
+        "geo"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "custom-domain",
+      "name": "Свой домен",
+      "description": {
+        "ru": "Блог канала на своём домене вместо поддомена seomeow.com, с TLS-сертификатом и проверкой CNAME.",
+        "en": "The channel's blog on your own domain instead of a seomeow.com subdomain, with a TLS certificate and CNAME verification."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "url": "https://seomeow.com"
+      },
+      "kind": "builtin",
+      "categories": [
+        "seo"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "channel:read"
+      ],
+      "homepage": "https://seomeow.com",
+      "status": "planned"
+    },
+    {
+      "id": "embed",
+      "name": "Канал на вашем сайте",
+      "description": {
+        "ru": "Лента постов канала на любом сайте — web component, тег script или iframe для Tilda и WordPress. Карточки ведут на страницы блога, без cookies.",
+        "en": "A feed of the channel's posts on any website, as a web component, a script tag or an iframe for Tilda and WordPress. Cards link to the blog's pages; no cookies."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "url": "https://seomeow.com"
+      },
+      "kind": "builtin",
+      "categories": [
+        "embed",
+        "seo"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read",
+        "channel:read"
+      ],
+      "homepage": "https://seomeow.com",
+      "license": "Apache-2.0",
+      "status": "beta"
+    },
+    {
+      "id": "indexnow",
+      "name": "IndexNow",
+      "description": {
+        "ru": "Сообщает поисковикам о новых и изменённых постах по протоколу IndexNow (Яндекс, Bing и другие участники протокола), чтобы страницы индексировались быстрее. Включено для всех блогов.",
+        "en": "Notifies search engines about new and updated posts via the IndexNow protocol (Yandex, Bing and other participating engines), so pages get indexed faster. Enabled for every blog."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "url": "https://seomeow.com"
+      },
+      "kind": "builtin",
+      "categories": [
+        "seo"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read"
+      ],
+      "homepage": "https://seomeow.com",
+      "status": "stable"
+    },
+    {
+      "id": "is-ai-ready",
+      "name": "Is AI Ready",
+      "description": {
+        "ru": "Аудит сайта на готовность к ИИ-поиску — что видят ИИ-ассистенты на страницах и что поправить. Сейчас запускается отдельно, проверка по домену канала — в работе.",
+        "en": "Audits a website for AI-search readiness, showing what AI assistants see on its pages and what to fix. Runs standalone today; checking by the channel's domain is in progress."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "url": "https://seomeow.com"
+      },
+      "kind": "builtin",
+      "categories": [
+        "geo",
+        "seo"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "channel:read"
+      ],
+      "homepage": "https://seomeow.com",
+      "status": "beta"
+    },
+    {
+      "id": "komment-bot",
+      "name": "Komment-Bot",
+      "description": {
+        "ru": "Комментарии к постам через Komment-Bot. Подключение по ключу на канал через внешний API.",
+        "en": "Post comments via Komment-Bot, connected through an external API with a per-channel key."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "url": "https://seomeow.com"
+      },
+      "kind": "builtin",
+      "categories": [
+        "content"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read",
+        "channel:read"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "llms-txt",
+      "name": "llms.txt",
+      "description": {
+        "ru": "Файл /llms.txt на адресе блога — описание канала и навигация по постам в формате, удобном для ИИ-ассистентов и ИИ-поиска.",
+        "en": "An /llms.txt file on the blog that describes the channel and lists its posts in a format convenient for AI assistants and AI search."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "url": "https://seomeow.com"
+      },
+      "kind": "builtin",
+      "categories": [
+        "geo",
+        "seo"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read",
+        "channel:read"
+      ],
+      "homepage": "https://seomeow.com",
+      "status": "stable"
+    },
+    {
+      "id": "max-export",
+      "name": "Экспорт в MAX",
+      "description": {
+        "ru": "Разовый перенос истории Telegram-канала в канал MAX с медиа (фото, видео, документы), группами медиа и закреплёнными сообщениями. Постоянный кросспостинг — отдельное расширение в планах.",
+        "en": "One-time transfer of a Telegram channel's history to a MAX channel, with media (photos, videos, documents), media groups and pinned messages. Continuous cross-posting is planned as a separate extension."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "url": "https://seomeow.com"
+      },
+      "kind": "builtin",
+      "categories": [
+        "crossposting"
+      ],
+      "sources": [
+        "telegram",
+        "max"
+      ],
+      "scopes": [
+        "channel:read",
+        "posts:read"
+      ],
+      "homepage": "https://seomeow.com",
+      "status": "stable"
+    },
+    {
+      "id": "rss",
+      "name": "RSS",
+      "description": {
+        "ru": "RSS, Atom и JSON Feed блога канала, чтобы посты попадали в RSS-ридеры и агрегаторы. Сервис готов, маршрут /rss на адресе блога включается после деплоя.",
+        "en": "RSS, Atom and JSON Feed for the channel's blog, so posts reach feed readers and aggregators. The service is built; the /rss route on the blog goes live after deployment."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "url": "https://seomeow.com"
+      },
+      "kind": "builtin",
+      "categories": [
+        "content",
+        "seo"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read",
+        "channel:read"
+      ],
+      "homepage": "https://seomeow.com",
+      "status": "beta"
+    },
+    {
+      "id": "sitemap",
+      "name": "Sitemap",
+      "description": {
+        "ru": "Автоматический sitemap.xml блога со всеми индексируемыми постами. Посты с ручным noindex в карту не попадают.",
+        "en": "Automatic sitemap.xml for the blog with every indexable post. Posts manually set to noindex are left out."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "url": "https://seomeow.com"
+      },
+      "kind": "builtin",
+      "categories": [
+        "seo"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read"
+      ],
+      "homepage": "https://seomeow.com",
+      "status": "stable"
+    },
+    {
+      "id": "youtube-transcript",
+      "name": "Расшифровка YouTube",
+      "description": {
+        "ru": "Если в посте есть видео YouTube, его расшифровка добавляется к посту текстом — содержание видео находят поисковики и ИИ-ассистенты.",
+        "en": "When a post contains a YouTube video, its transcript is added to the post as text, so search engines and AI assistants can find what the video says."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "url": "https://seomeow.com"
+      },
+      "kind": "builtin",
+      "categories": [
+        "content",
+        "seo",
+        "geo"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read"
+      ],
+      "homepage": "https://seomeow.com",
+      "status": "stable"
+    }
+  ]
+}

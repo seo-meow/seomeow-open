@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: embed
+name: Канал на вашем сайте
+description:
+  ru: Лента постов канала на любом сайте — web component, тег script или iframe для Tilda и WordPress. Карточки ведут на страницы блога, без cookies.
+  en: A feed of the channel's posts on any website, as a web component, a script tag or an iframe for Tilda and WordPress. Cards link to the blog's pages; no cookies.
+author:
+  name: SeoMeow
+  url: https://seomeow.com
+kind: builtin
+categories: [embed, seo]
+sources: [telegram]
+scopes: [posts:read, channel:read]
+homepage: https://seomeow.com
+license: Apache-2.0
+status: beta

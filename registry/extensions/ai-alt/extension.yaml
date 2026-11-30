@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: ai-alt
+name: AI-alt для картинок
+description:
+  ru: ИИ пишет alt-описания картинок в постах. Картинки становятся понятны поисковикам, ИИ-ассистентам и экранным чтецам.
+  en: AI writes alt text for images in posts, making them understandable to search engines, AI assistants and screen readers.
+author:
+  name: SeoMeow
+  url: https://seomeow.com
+kind: builtin
+categories: [seo, content]
+sources: [telegram]
+scopes: [posts:read]
+homepage: https://seomeow.com
+status: stable

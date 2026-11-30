@@ -24,6 +24,12 @@ jobs:
         run: npm ci
       - name: Typecheck
         run: npm run typecheck
+      - name: Validate registry
+        run: npm run registry:validate
+      - name: Registry index is up to date
+        run: |
+          npm run registry:build
+          git diff --exit-code -- registry/index.json || (echo "registry/index.json is stale: run npm run registry:build and commit it" && exit 1)
       - name: Build
         run: npm run build
       - name: Test

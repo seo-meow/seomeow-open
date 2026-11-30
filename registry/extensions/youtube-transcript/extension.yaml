@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: youtube-transcript
+name: Расшифровка YouTube
+description:
+  ru: Если в посте есть видео YouTube, его расшифровка добавляется к посту текстом — содержание видео находят поисковики и ИИ-ассистенты.
+  en: When a post contains a YouTube video, its transcript is added to the post as text, so search engines and AI assistants can find what the video says.
+author:
+  name: SeoMeow
+  url: https://seomeow.com
+kind: builtin
+categories: [content, seo, geo]
+sources: [telegram]
+scopes: [posts:read]
+homepage: https://seomeow.com
+status: stable

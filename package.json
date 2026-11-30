@@ -18,8 +18,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:live": "SEOMEOW_LIVE=1 vitest run",
-    "registry:validate": "tsx registry/scripts/validate.ts",
-    "registry:build": "tsx registry/scripts/build.ts"
+    "registry:validate": "tsx --conditions=source registry/scripts/validate.ts",
+    "registry:build": "tsx --conditions=source registry/scripts/build.ts"
   },
   "devDependencies": {
     "@types/node": "^20.19.0",

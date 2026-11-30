@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: audio2text
+name: Аудио и видео в текст
+description:
+  ru: Расшифровка аудио и видео из постов канала в текст, чтобы их содержание было доступно поиску и ИИ-ассистентам.
+  en: Transcribes audio and video from channel posts into text, making their content available to search and AI assistants.
+author:
+  name: SeoMeow
+  url: https://seomeow.com
+kind: builtin
+categories: [content, geo]
+sources: [telegram]
+scopes: [posts:read]
+status: planned

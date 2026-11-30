@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: komment-bot
+name: Komment-Bot
+description:
+  ru: Комментарии к постам через Komment-Bot. Подключение по ключу на канал через внешний API.
+  en: Post comments via Komment-Bot, connected through an external API with a per-channel key.
+author:
+  name: SeoMeow
+  url: https://seomeow.com
+kind: builtin
+categories: [content]
+sources: [telegram]
+scopes: [posts:read, channel:read]
+status: planned

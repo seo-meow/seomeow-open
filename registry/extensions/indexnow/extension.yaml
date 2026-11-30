@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: indexnow
+name: IndexNow
+description:
+  ru: Сообщает поисковикам о новых и изменённых постах по протоколу IndexNow (Яндекс, Bing и другие участники протокола), чтобы страницы индексировались быстрее. Включено для всех блогов.
+  en: Notifies search engines about new and updated posts via the IndexNow protocol (Yandex, Bing and other participating engines), so pages get indexed faster. Enabled for every blog.
+author:
+  name: SeoMeow
+  url: https://seomeow.com
+kind: builtin
+categories: [seo]
+sources: [telegram]
+scopes: [posts:read]
+homepage: https://seomeow.com
+status: stable

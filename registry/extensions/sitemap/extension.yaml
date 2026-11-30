@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: sitemap
+name: Sitemap
+description:
+  ru: Автоматический sitemap.xml блога со всеми индексируемыми постами. Посты с ручным noindex в карту не попадают.
+  en: Automatic sitemap.xml for the blog with every indexable post. Posts manually set to noindex are left out.
+author:
+  name: SeoMeow
+  url: https://seomeow.com
+kind: builtin
+categories: [seo]
+sources: [telegram]
+scopes: [posts:read]
+homepage: https://seomeow.com
+status: stable
