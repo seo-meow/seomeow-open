@@ -98,7 +98,7 @@ export function main(argv: string[], io: CliIo): number {
   }
 
   io.log(`Created ${directory} (${result.files.length} files).`)
-  if (result.manifestErrors.length === 0) io.log("✓ extension.yaml passes the validator")
+  if (result.manifestErrors.length === 0) io.log("[ok] extension.yaml passes the validator")
   else {
     io.log("extension.yaml needs fixes:")
     for (const e of result.manifestErrors) io.log(`  - ${e}`)
@@ -114,7 +114,7 @@ export function main(argv: string[], io: CliIo): number {
       io.error("Tests failed. See the output above.")
       return 1
     }
-    io.log("✓ npm install, npm test")
+    io.log("[ok] npm install, npm test")
   }
 
   const rel = positionals[1] ?? id

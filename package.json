@@ -22,6 +22,7 @@
     "registry:validate": "tsx --conditions=source registry/scripts/validate.ts",
     "registry:build": "tsx --conditions=source registry/scripts/build.ts",
     "site:build": "npm run registry:build --silent && tsx --conditions=source site/scripts/build.ts",
+    "check:emoji": "tsx scripts/check-emoji.ts",
     "mcp:smoke": "node packages/mcp/scripts/live-smoke.mjs",
     "test:template": "npm run build -w @seomeow/sdk --silent && node --test templates/extension/test/"
   },

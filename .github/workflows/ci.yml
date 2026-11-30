@@ -24,6 +24,8 @@ jobs:
         run: npm ci
       - name: Typecheck
         run: npm run typecheck
+      - name: No emoji
+        run: npm run check:emoji
       - name: Validate registry
         run: npm run registry:validate
       - name: Registry index is up to date

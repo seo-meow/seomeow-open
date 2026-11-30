@@ -390,7 +390,8 @@ select.mini-input { font-family: var(--font); }
 .term-bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; border-bottom: 1px solid #27272a; margin-bottom: 8px; color: #a1a1aa; font-size: 0.72rem; }
 .term-bar i { width: 9px; height: 9px; border-radius: 50%; background: #3f3f46; display: block; }
 .term-bar span { margin-left: 6px; }
-.term-line { padding: 3px 12px; }
+.term-line { padding: 3px 12px; display: flex; align-items: center; gap: 8px; }
+.term-line svg { width: 14px; height: 14px; flex: none; }
 .term-line:last-child::after { content: ""; display: inline-block; width: 7px; height: 14px; margin-left: 6px; vertical-align: -2px; background: #e4e4e7; animation: caret 1s steps(1) infinite; }
 @keyframes caret { 50% { opacity: 0; } }
 .term-line .ok { color: #4ade80; }

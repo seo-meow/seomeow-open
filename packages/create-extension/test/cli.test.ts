@@ -37,7 +37,7 @@ describe("create-seomeow-extension", () => {
     expect(existsSync(join(dir, ".gitignore"))).toBe(true)
     expect(readFileSync(join(dir, ".env"), "utf8")).toMatch(/^SEOMEOW_WEBHOOK_SECRET=[0-9a-f]{48}$/m)
     expect(t.runs).toEqual([`npm install --no-audit --no-fund @ ${dir}`, `npm test @ ${dir}`])
-    expect(t.out.join("\n")).toContain("✓ extension.yaml passes the validator")
+    expect(t.out.join("\n")).toContain("[ok] extension.yaml passes the validator")
     expect(t.out.join("\n")).toContain("registry/extensions/post-digest/extension.yaml")
   })
 

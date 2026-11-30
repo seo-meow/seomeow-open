@@ -47,7 +47,7 @@ claude mcp add seomeow -- npx -y @seomeow/mcp
 claude mcp add seomeow -- node /abs/path/seomeow-open/packages/mcp/dist/index.js
 ```
 
-Проверка: `claude mcp list` → `seomeow: ... ✓ Connected`. Дальше в чате: «Покажи последние 3 поста канала Alexandr_Palchikov и найди посты про SeoMeow».
+Проверка: `claude mcp list` → строка `seomeow` со статусом `Connected`. Дальше в чате: «Покажи последние 3 поста канала Alexandr_Palchikov и найди посты про SeoMeow».
 
 ## Claude Desktop
 

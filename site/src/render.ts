@@ -377,9 +377,9 @@ ${kit}
   <h3>extension.yaml</h3>
   ${copyBlock(manifest, lang)}
   <p class="links">
-    <a href="${REPO_URL}/blob/main/templates/extension/README.md" target="_blank" rel="noopener">${esc(t.buildGuideLink)} ↗</a>
-    <a href="${REPO_URL}/blob/main/docs/mcp.md" target="_blank" rel="noopener">${esc(t.buildDocsLink)} ↗</a>
-    <a href="${REPO_URL}/blob/main/AGENTS.md" target="_blank" rel="noopener">AGENTS.md ↗</a>
+    <a href="${REPO_URL}/blob/main/templates/extension/README.md" target="_blank" rel="noopener">${esc(t.buildGuideLink)}</a>
+    <a href="${REPO_URL}/blob/main/docs/mcp.md" target="_blank" rel="noopener">${esc(t.buildDocsLink)}</a>
+    <a href="${REPO_URL}/blob/main/AGENTS.md" target="_blank" rel="noopener">AGENTS.md</a>
   </p>
 </details>`
 }
@@ -434,10 +434,10 @@ export function renderDevKit(registry: RegistryIndex, lang: Lang, state: DevModa
         status: "beta",
       }
   const terminal = t.devTerminal(id)
-    .map((line, i) => `<div class="term-line" style="--i:${i}"><span class="${line.ok ? "ok" : "arrow"}">${line.ok ? "✓" : "→"}</span> ${esc(line.text)}</div>`)
+    .map((line, i) => `<div class="term-line" style="--i:${i}"><span class="${line.ok ? "ok" : "arrow"}">${line.ok ? UI_ICONS.check : UI_ICONS.arrow}</span>${esc(line.text)}</div>`)
     .join("")
   const strip = t.devStrip
-    .map((label, i) => `<li><span class="strip-icon" aria-hidden="true">${STRIP_ICONS[i] ?? "•"}</span><span>${esc(label)}</span></li>`)
+    .map((label, i) => `<li><span class="strip-icon" aria-hidden="true">${STRIP_ICONS[i] ?? ""}</span><span>${esc(label)}</span></li>`)
     .join(`<li class="strip-arrow" aria-hidden="true">→</li>`)
 
   return `<div class="devkit" data-devkit>
