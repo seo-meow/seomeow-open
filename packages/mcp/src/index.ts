@@ -12,7 +12,13 @@ function findTemplateDir(): string {
   return candidates.find((dir) => existsSync(join(dir, "extension.yaml"))) ?? candidates[0]!
 }
 
-const server = createSeoMeowMcpServer({ templateDir: findTemplateDir() })
+/** Before @seomeow/sdk is on npm, scaffolded projects link the SDK of this repo, if we run from one. */
+function findLocalSdk(): string | undefined {
+  const sdk = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "sdk")
+  return existsSync(join(sdk, "dist", "index.js")) ? `file:${sdk}` : undefined
+}
+
+const server = createSeoMeowMcpServer({ templateDir: findTemplateDir(), sdkDependency: findLocalSdk() })
 await server.connect(new StdioServerTransport())
 // stdout belongs to the protocol; log to stderr only.
 console.error("seomeow-mcp: ready on stdio")

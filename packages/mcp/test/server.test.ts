@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -158,6 +158,28 @@ describe("MCP server", () => {
       repo: "https://github.com/your-org/post-digest",
     })
     expect(manifest).toContain("# SeoMeow extension manifest")
+    expect(result.text).toContain("- src/app.js")
+    expect(existsSync(join(dir, ".gitignore"))).toBe(true)
+    expect(existsSync(join(dir, "gitignore"))).toBe(false)
+    expect(JSON.parse(readFileSync(join(dir, "package.json"), "utf8"))).toMatchObject({ name: "post-digest" })
+  })
+
+  it("scaffold_extension can pin a local SDK and generate a widget manifest", async () => {
+    const server = createSeoMeowMcpServer({ templateDir: TEMPLATE_DIR, sdkDependency: "file:/opt/sdk" })
+    const [a, b] = InMemoryTransport.createLinkedPair()
+    const local = new Client({ name: "test", version: "0.0.0" })
+    await Promise.all([server.connect(b), local.connect(a)])
+    const dir = join(mkdtempSync(join(tmpdir(), "seomeow-scaffold-")), "feed-widget")
+    const result = await local.callTool({
+      name: "scaffold_extension",
+      arguments: { directory: dir, id: "feed-widget", name: "Feed widget", kind: "widget" },
+    })
+    expect(result.isError).not.toBe(true)
+    expect(JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).dependencies["@seomeow/sdk"]).toBe("file:/opt/sdk")
+    const manifest = validateManifestText(readFileSync(join(dir, "extension.yaml"), "utf8"))
+    expect(manifest.errors).toEqual([])
+    expect(manifest.manifest).toMatchObject({ kind: "widget", categories: ["embed"], scopes: ["posts:read", "channel:read"] })
+    expect(manifest.manifest?.events).toBeUndefined()
   })
 
   it("scaffold_extension refuses relative paths, bad ids and non-empty directories", async () => {

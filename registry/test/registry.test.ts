@@ -79,6 +79,13 @@ describe("schema and SDK types stay in sync", () => {
   })
 })
 
+describe("extension template", () => {
+  it("ships a manifest that passes the validator", () => {
+    const text = readFileSync(join(EXTENSIONS_DIR, "..", "..", "templates", "extension", "extension.yaml"), "utf8")
+    expect(validateManifestText(text)).toMatchObject({ valid: true, errors: [] })
+  })
+})
+
 describe("registry", () => {
   const { extensions, errors } = loadRegistry(EXTENSIONS_DIR)
 

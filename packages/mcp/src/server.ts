@@ -31,6 +31,8 @@ export interface SeoMeowMcpOptions {
   registry?: RegistryIndex
   /** Directory of templates/extension. */
   templateDir: string
+  /** @seomeow/sdk version spec for scaffolded projects (a `file:` path when run from the repo). */
+  sdkDependency?: string
 }
 
 const MAX_TEXT = 20_000
@@ -335,6 +337,7 @@ export function createSeoMeowMcpServer(options: SeoMeowMcpOptions): McpServer {
           authorUrl: args.author_url,
           kind: args.kind,
           templateDir: options.templateDir,
+          sdkDependency: options.sdkDependency,
         })
         const manifestStatus =
           result.manifestErrors.length === 0

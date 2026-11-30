@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs"
 import { isAbsolute, join, relative } from "node:path"
 import { validateManifestText } from "@seomeow/registry"
 import { parseDocument } from "yaml"
@@ -15,6 +15,8 @@ export interface ScaffoldOptions {
   kind?: "service" | "widget"
   /** Directory with the template (templates/extension). */
   templateDir: string
+  /** Version spec for @seomeow/sdk in the new package.json, e.g. `file:/abs/packages/sdk` before npm publish. */
+  sdkDependency?: string
 }
 
 export interface ScaffoldResult {
@@ -54,6 +56,9 @@ export function scaffoldExtension(options: ScaffoldOptions): ScaffoldResult {
     filter: (src) => !SKIP.has(src.split(/[\\/]/).pop() ?? ""),
   })
 
+  // npm drops .gitignore from published packages, so the template ships it as "gitignore".
+  if (existsSync(join(directory, "gitignore"))) renameSync(join(directory, "gitignore"), join(directory, ".gitignore"))
+
   const files = listFiles(directory).sort()
   for (const file of files) {
     const name = file.split(/[\\/]/).pop() ?? file
@@ -61,6 +66,13 @@ export function scaffoldExtension(options: ScaffoldOptions): ScaffoldResult {
     const path = join(directory, file)
     const text = readFileSync(path, "utf8")
     if (text.includes(TEMPLATE_ID)) writeFileSync(path, text.replaceAll(TEMPLATE_ID, id))
+  }
+
+  const packagePath = join(directory, "package.json")
+  if (existsSync(packagePath) && options.sdkDependency) {
+    const pkg = JSON.parse(readFileSync(packagePath, "utf8")) as { dependencies?: Record<string, string> }
+    pkg.dependencies = { ...pkg.dependencies, "@seomeow/sdk": options.sdkDependency }
+    writeFileSync(packagePath, `${JSON.stringify(pkg, null, 2)}\n`)
   }
 
   // Edit the manifest through the YAML document to keep its comments.
