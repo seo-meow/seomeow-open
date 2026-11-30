@@ -110,6 +110,10 @@ jobs:
       VERSION: ${{ needs.check.outputs.version }}
       # Public address of the marketplace: repository variable SITE_URL, else the default in site/src/config.ts.
       SITE_URL: ${{ vars.SITE_URL }}
+      # 1 once the repository is public: shows "Open on GitHub" links. Off by default (private repo = 404).
+      SITE_SHOW_GITHUB_LINKS: ${{ vars.SITE_SHOW_GITHUB_LINKS }}
+      # Backend base for the feedback form (POST <base>/api/v1/extensions/{id}/feedback); empty = form explains it opens after launch.
+      SITE_FEEDBACK_API_BASE: ${{ vars.SITE_FEEDBACK_API_BASE }}
     steps:
       # Full history: the "recently added" shelf reads when each manifest was added.
       - uses: actions/checkout@v4
@@ -179,6 +183,10 @@ jobs:
           check /embed/iframe.html text/html
           check /embed/seomeow-embed.js application/javascript
           check /llms.txt text/plain
+          check /docs/extension-guide.html text/html
+          check /docs/mcp.html text/html
+          check /docs/agents.html text/html
+          check /manifests/rss.yaml text/plain
           curl -fsS -D - -o /dev/null http://127.0.0.1:8080/embed/iframe.html | grep -i "frame-ancestors \*"
           docker rm -f site
 

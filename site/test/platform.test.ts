@@ -1,0 +1,408 @@
+// @vitest-environment happy-dom
+/**
+ * Extension page platform features (EXTENSIONS-PROGRAM P0.3-P0.6) and the docs built into the site:
+ *   - every internal link on every built page resolves to a built file or a known route;
+ *   - no link to github.com/.../blob/main/* while SITE_SHOW_GITHUB_LINKS is off;
+ *   - authors and contributors with GitHub avatars, forks, the feedback form, the AI-chat setup modal.
+ */
+import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { dirname, join, relative, resolve } from "node:path"
+import type { ExtensionManifest } from "@seomeow/sdk"
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
+import { INDEX_FILE } from "../../registry/scripts/paths.js"
+import { buildSite } from "../scripts/build.js"
+import { renderMarkdown, resolveLink, slugify } from "../scripts/docs.js"
+import { renderCard } from "../src/catalog.js"
+import { showGithubLinks } from "../src/config.js"
+import { AGENT_TOOLS, devPrompt, MAX_PROMPT_LINES, setupPrompt } from "../src/devprompt.js"
+import { DOCS } from "../src/docs.js"
+import { LANGS } from "../src/i18n.js"
+import {
+  authorsBlock,
+  avatarUrl,
+  DEFAULT_DEV_STATE,
+  EMPTY_FILTERS,
+  feedbackRequest,
+  forksOf,
+  type RegistryIndex,
+  renderBuild,
+  renderDetail,
+  renderDevModalBody,
+  renderHome,
+  renderSetupModalBody,
+  validateFeedback,
+} from "../src/render.js"
+
+const registry = JSON.parse(readFileSync(INDEX_FILE, "utf8")) as RegistryIndex
+const BLOB_MAIN = /https:\/\/github\.com\/seo-meow\/seomeow-open\/(?:blob|tree)\/main\//
+
+const fork: ExtensionManifest = {
+  id: "rss-digest",
+  name: "RSS-дайджест",
+  description: { ru: "Еженедельная подборка постов в RSS.", en: "A weekly digest of posts in RSS." },
+  author: { name: "Анна Иванова", github: "anna-dev" },
+  forked_from: "rss",
+  kind: "service",
+  categories: ["content"],
+  scopes: ["posts:read"],
+  endpoints: { webhook_url: "https://example.com/hook" },
+  repo: "https://github.com/anna-dev/rss-digest",
+  license: "MIT",
+  status: "beta",
+}
+const withFork: RegistryIndex = { ...registry, count: registry.count + 1, extensions: [...registry.extensions, fork] }
+
+function walk(dir: string): string[] {
+  return readdirSync(dir).flatMap((entry) => {
+    const path = join(dir, entry)
+    return statSync(path).isDirectory() ? walk(path) : [path]
+  })
+}
+
+function links(html: string): string[] {
+  return [...html.matchAll(/\s(?:href|src)="([^"]*)"/g)].map((m) => m[1]!.replaceAll("&amp;", "&"))
+}
+
+const ROUTE = /^#\/(?:$|\?cat=[a-z]+$|build$|ext\/([a-z0-9-]+)(?:\?open=(?:setup|customize))?$)/
+
+/** Problems with one link found in `file` (inside `dist`); [] when it resolves. */
+function checkLink(dist: string, file: string, href: string, ids: Set<string>): string[] {
+  if (/^(?:https?:|mailto:|tel:|data:)/i.test(href)) return []
+  if (href.startsWith("#")) {
+    // Hash routes of the catalog (index.html) or anchors on the same page.
+    if (file.endsWith(`${"/"}index.html`) && dirname(file) === dist) {
+      const m = href.match(ROUTE)
+      if (!m && readFileSync(file, "utf8").includes(`id="${href.slice(1)}"`)) return []
+      if (!m) return [`${relative(dist, file)}: unknown route ${href}`]
+      return m[1] && !ids.has(m[1]) ? [`${relative(dist, file)}: no extension ${m[1]}`] : []
+    }
+    const anchor = decodeURIComponent(href.slice(1))
+    const html = readFileSync(file, "utf8")
+    return html.includes(`id="${anchor}"`) ? [] : [`${relative(dist, file)}: no anchor ${href}`]
+  }
+  const [path = "", hash = ""] = href.split("#")
+  const target = resolve(dirname(file), path.split("?")[0]!)
+  if (!target.startsWith(dist)) return [`${relative(dist, file)}: ${href} leaves the site`]
+  const real = existsSync(target) && statSync(target).isDirectory() ? join(target, "index.html") : target
+  if (!existsSync(real)) return [`${relative(dist, file)}: ${href} → missing ${relative(dist, real)}`]
+  if (hash && real.endsWith(".html")) {
+    if (relative(dist, real) === "index.html") return ROUTE.test(`#${hash}`) ? [] : [`${relative(dist, file)}: unknown route #${hash}`]
+    if (!readFileSync(real, "utf8").includes(`id="${decodeURIComponent(hash)}"`)) return [`${relative(dist, file)}: ${href} → no anchor`]
+  }
+  return []
+}
+
+describe("built site: link checker", () => {
+  let dist = ""
+  beforeAll(async () => {
+    dist = mkdtempSync(join(tmpdir(), "seomeow-links-"))
+    await buildSite(dist, { quiet: true, showGithub: false })
+  }, 30_000)
+
+  it("builds every doc into dist/docs/<slug>.html, plus manifests and the schema", () => {
+    for (const doc of DOCS) expect(existsSync(join(dist, "docs", `${doc.slug}.html`)), doc.slug).toBe(true)
+    expect(existsSync(join(dist, "docs", "docs.js"))).toBe(true)
+    for (const ext of registry.extensions) expect(existsSync(join(dist, "manifests", `${ext.id}.yaml`)), ext.id).toBe(true)
+    expect(existsSync(join(dist, "schema", "extension.schema.json"))).toBe(true)
+  })
+
+  it("every internal link on every built HTML page resolves", () => {
+    const ids = new Set(registry.extensions.map((e) => e.id))
+    const problems: string[] = []
+    const pages = walk(dist).filter((f) => f.endsWith(".html"))
+    expect(pages.length).toBeGreaterThan(DOCS.length)
+    for (const file of pages) {
+      for (const href of links(readFileSync(file, "utf8"))) problems.push(...checkLink(dist, file, href, ids))
+    }
+    expect(problems).toEqual([])
+  })
+
+  it("every internal link the app renders (home, every extension, build, modals) resolves from dist/index.html", () => {
+    const ids = new Set(withFork.extensions.map((e) => e.id))
+    const index = join(dist, "index.html")
+    const problems: string[] = []
+    for (const lang of LANGS) {
+      const pages = [
+        renderHome(withFork, lang, EMPTY_FILTERS),
+        renderBuild(lang, withFork, { ...DEFAULT_DEV_STATE, extId: "rss" }),
+        renderDevModalBody(withFork, lang, { ...DEFAULT_DEV_STATE, mode: "customize", extId: "rss" }),
+        ...withFork.extensions.flatMap((e) => [renderDetail(withFork, e.id, lang), renderSetupModalBody(withFork, lang, { tool: "claude", extId: e.id, channel: "" })]),
+      ]
+      for (const html of pages) {
+        for (const href of links(html)) {
+          // Avatars, profiles and extension websites are external; manifests of the test fork are not built.
+          if (href.includes("manifests/rss-digest.yaml")) continue
+          problems.push(...checkLink(dist, index, href, ids))
+        }
+      }
+    }
+    expect([...new Set(problems)]).toEqual([])
+  })
+
+  it("no link points to github.com/.../blob/main/* while GitHub links are off", () => {
+    const offenders: string[] = []
+    for (const file of walk(dist).filter((f) => /\.(?:html|txt)$/.test(f))) {
+      const text = readFileSync(file, "utf8")
+      const found = file.endsWith(".txt") ? (text.match(/\((https:\/\/github\.com[^)]*)\)/g) ?? []) : links(text)
+      for (const href of found) if (BLOB_MAIN.test(href)) offenders.push(`${relative(dist, file)}: ${href}`)
+      if (file.endsWith(".html") && /href="https:\/\/github\.com\/seo-meow\/seomeow-open"/.test(text)) offenders.push(`${relative(dist, file)}: repository link`)
+    }
+    for (const lang of LANGS) {
+      for (const ext of withFork.extensions) {
+        for (const href of links(renderDetail(withFork, ext.id, lang))) if (BLOB_MAIN.test(href)) offenders.push(`${ext.id}: ${href}`)
+      }
+      for (const href of links(renderBuild(lang, registry))) if (BLOB_MAIN.test(href)) offenders.push(`build: ${href}`)
+      for (const ext of registry.extensions) {
+        for (const tool of AGENT_TOOLS) {
+          const prompts = [devPrompt(lang, tool, "customize", `my-${ext.id}`, ext), setupPrompt(lang, tool, ext)]
+          for (const p of prompts) if (BLOB_MAIN.test(p)) offenders.push(`prompt ${ext.id}: blob/main`)
+        }
+      }
+    }
+    expect(offenders).toEqual([])
+  })
+
+  it("the three links from the bug report open real pages: 15-minute guide, MCP docs, AGENTS.md", () => {
+    const build = renderBuild("ru", registry)
+    for (const [label, slug, heading] of [
+      ["Подробный гайд «Расширение за 15 минут»", "extension-guide", "Расширение SeoMeow за 15 минут"],
+      ["Документация MCP", "mcp", "MCP-сервер SeoMeow"],
+      ["AGENTS.md", "agents", "AGENTS.md: how an AI agent works in seomeow-open"],
+    ] as const) {
+      expect(build).toContain(`<a href="docs/${slug}.html">${label}</a>`)
+      const page = readFileSync(join(dist, "docs", `${slug}.html`), "utf8")
+      expect(page).toContain(heading)
+      expect(page).toContain('href="../styles.css?v=')
+      expect(page).not.toContain("Открыть на GitHub")
+    }
+  })
+
+  it("with SITE_SHOW_GITHUB_LINKS on, each doc gets one 'Open on GitHub' link to the main branch", async () => {
+    expect(showGithubLinks("1")).toBe(true)
+    expect(showGithubLinks("true")).toBe(true)
+    expect(showGithubLinks(undefined)).toBe(false)
+    expect(showGithubLinks("0")).toBe(false)
+    const out = mkdtempSync(join(tmpdir(), "seomeow-links-gh-"))
+    await buildSite(out, { quiet: true, showGithub: true })
+    const page = readFileSync(join(out, "docs", "mcp.html"), "utf8")
+    expect(page).toContain('href="https://github.com/seo-meow/seomeow-open/blob/main/docs/mcp.md"')
+    expect(page).toContain("Открыть на GitHub")
+    expect(readFileSync(join(out, "index.html"), "utf8")).toContain('href="https://github.com/seo-meow/seomeow-open"')
+  }, 30_000)
+})
+
+describe("docs rendering", () => {
+  it("adds heading anchors, copy buttons on code, escapes raw HTML, wraps tables", () => {
+    const md = "# Title\n\n## Шаг 1. Создать проект\n\n## Шаг 1. Создать проект\n\n```bash\nnpm test <x>\n```\n\n<script>alert(1)</script>\n\n| a | b |\n|---|---|\n| 1 | 2 |\n"
+    const { html, title, toc } = renderMarkdown(md, "docs/x.md", "ru", false)
+    expect(title).toBe("Title")
+    expect(toc.map((h) => h.id)).toEqual(["шаг-1-создать-проект", "шаг-1-создать-проект-1"])
+    expect(html).toContain('<a class="anchor" href="#шаг-1-создать-проект"')
+    expect(html).toContain('<button type="button" class="btn btn-sm copy" data-copy')
+    expect(html).toContain("npm test &lt;x&gt;")
+    expect(html).not.toContain("<script>")
+    expect(html).toContain('<div class="table-wrap" role="region" tabindex="0"')
+    expect(slugify("MCP-сервер SeoMeow: `@seomeow/mcp`")).toBe("mcp-сервер-seomeow-seomeowmcp")
+  })
+
+  it("rewrites links: docs to pages, site files to dist, other repository files to GitHub or plain text", () => {
+    expect(resolveLink("mcp.md#tools", "docs/README.md", false)).toBe("mcp.html#tools")
+    expect(resolveLink("../templates/extension/README.md", "docs/README.md", false)).toBe("extension-guide.html")
+    expect(resolveLink("AGENTS.md", "README.md", false)).toBe("agents.html")
+    expect(resolveLink("../site/tokens.css", "docs/design-system.md", false)).toBe("../tokens.css")
+    expect(resolveLink("../site/test/design.test.ts", "docs/design-system.md", false)).toBeNull()
+    expect(resolveLink("../site/test/design.test.ts", "docs/design-system.md", true)).toBe(
+      "https://github.com/seo-meow/seomeow-open/blob/main/site/test/design.test.ts",
+    )
+    expect(resolveLink("https://example.com", "README.md", false)).toBe("https://example.com")
+  })
+})
+
+describe("authors and contributors (P0.4)", () => {
+  it("builtins say 'SeoMeow team' and list contributors with lazy GitHub avatars over a monogram", () => {
+    const html = authorsBlock(registry.extensions.find((e) => e.id === "rss")!, "ru")
+    expect(html).toContain("Команда SeoMeow")
+    expect(html).toContain("Контрибьюторы")
+    for (const login of ["P40b0s", "alesharik", "AleksandrPalchikov", "AlexanderAbramovPav"]) {
+      expect(html).toContain(`href="https://github.com/${login}"`)
+      expect(html).toContain(`src="https://github.com/${login}.png?size=80"`)
+    }
+    expect(html).toMatch(/<img src="https:\/\/github\.com\/seo-meow\.png\?size=80" alt="" width="48" height="48" loading="lazy"/)
+    expect(html).toContain('<span class="avatar-mono" aria-hidden="true">')
+    expect(html).toContain("Стань автором")
+    expect(html).toContain('href="docs/publish-your-version.html"')
+  })
+
+  it("planned builtins without code invite the first contributor; community authors show their own name", () => {
+    expect(authorsBlock(registry.extensions.find((e) => e.id === "book")!, "ru")).toContain("Пока никого")
+    const html = authorsBlock(fork, "en")
+    expect(html).toContain("Анна Иванова")
+    expect(html).toContain("github.com/anna-dev")
+    expect(html).toContain("<span class=\"avatar-mono\" aria-hidden=\"true\">АИ</span>")
+    expect(avatarUrl("bad login")).toBeNull()
+    expect(avatarUrl("ok-login")).toBe("https://github.com/ok-login.png?size=80")
+  })
+
+  it("every extension page has the authors block, the AI-chat button, customize, forks and feedback", () => {
+    for (const lang of LANGS) {
+      for (const ext of registry.extensions) {
+        const html = renderDetail(registry, ext.id, lang)
+        expect(html, ext.id).toContain('aria-labelledby="authors-title"')
+        expect(html, ext.id).toContain(`data-setup-open data-setup-ext="${ext.id}"`)
+        expect(html, ext.id).toContain(`data-dev-open="customize" data-dev-ext="${ext.id}"`)
+        expect(html, ext.id).toContain('aria-labelledby="forks-title"')
+        expect(html, ext.id).toContain(`data-feedback-form data-ext="${ext.id}"`)
+      }
+    }
+  })
+})
+
+describe("forks (P0.6)", () => {
+  it("a fork shows 'fork of <name>' and the original lists it under community versions", () => {
+    expect(forksOf(withFork, "rss").map((e) => e.id)).toEqual(["rss-digest"])
+    const page = renderDetail(withFork, "rss-digest", "ru")
+    expect(page).toContain('форк от <a href="#/ext/rss">RSS</a>')
+    const original = renderDetail(withFork, "rss", "ru")
+    expect(original).toContain("Версии от сообщества")
+    expect(original).toContain('<a class="fork-item" href="#/ext/rss-digest">')
+    expect(original).toContain("Анна Иванова")
+    expect(renderDetail(registry, "rss", "ru")).toContain("Своих версий пока нет")
+    expect(renderCard(fork, "ru")).toContain('<span class="pill pill-fork" title="форк от rss">форк</span>')
+    // Community extensions are reviewed before they enter the catalog.
+    expect(renderCard(fork, "ru")).toContain("проверено командой SeoMeow")
+  })
+
+  it("the customize prompt starts from the catalog manifest with --from and links the release guide", () => {
+    const rss = registry.extensions.find((e) => e.id === "rss")!
+    const prompt = devPrompt("ru", "claude", "customize", "my-rss", rss)
+    expect(prompt).toContain('from_id "rss"')
+    expect(prompt).toContain("npx create-seomeow-extension my-rss --from rss")
+    expect(prompt).toContain("/docs/publish-your-version.html")
+    const modal = renderDevModalBody(registry, "ru", { ...DEFAULT_DEV_STATE, mode: "customize", extId: "rss" })
+    expect(modal).toContain("npx create-seomeow-extension my-rss --from rss")
+  })
+})
+
+describe("set up with your AI chat (P0.5)", () => {
+  it("the prompt stays at most 12 lines, names this extension and the read-only MCP tools", () => {
+    for (const lang of LANGS) {
+      for (const tool of AGENT_TOOLS) {
+        for (const ext of registry.extensions) {
+          for (const channel of ["", "Alexandr_Palchikov"]) {
+            const p = setupPrompt(lang, tool, ext, channel)
+            expect(p.split("\n").length, `${ext.id}/${tool}`).toBeLessThanOrEqual(MAX_PROMPT_LINES)
+            expect(p).toContain(`(${ext.id})`)
+            expect(p).toContain("get_extension_setup")
+            expect(p.includes("draft_extension_settings"), ext.id).toBe(Boolean(ext.settings))
+          }
+        }
+      }
+    }
+    const p = setupPrompt("ru", "claude", registry.extensions.find((e) => e.id === "translate")!, "Alexandr_Palchikov")
+    expect(p).toContain("https://alexandr-palchikov.seomeow.com/dashboard/extensions")
+    expect(p).toContain('channel "Alexandr_Palchikov"')
+  })
+
+  it("the modal shows what the chat will answer and the settings draft (or the steps)", () => {
+    const translate = renderSetupModalBody(registry, "ru", { tool: "claude", extId: "translate", channel: "" })
+    expect(translate).toContain("Настроить «Перевод блога на другие языки» через ИИ-чат")
+    expect(translate).toContain("draft_extension_settings: всё верно")
+    expect(translate).toContain("Черновик настроек")
+    const rss = renderSetupModalBody(registry, "en", { tool: "codex", extId: "rss", channel: "" })
+    expect(rss).toContain("codex mcp add seomeow")
+    expect(rss).toContain("Steps the chat explains")
+  })
+})
+
+describe("feedback form (P0.3)", () => {
+  it("validates like the backend and builds the request body", () => {
+    const base = { type: "idea" as const, text: "Очень нужна выгрузка в CSV", telegram: "alex_p1", contact_ok: true, page_url: "https://x/#/ext/rss", website: "" }
+    expect(validateFeedback(base)).toEqual({})
+    expect(validateFeedback({ ...base, text: "коротко" })).toEqual({ text: "feedbackTextShort" })
+    expect(validateFeedback({ ...base, text: "x".repeat(2001) })).toEqual({ text: "feedbackTextLong" })
+    expect(validateFeedback({ ...base, telegram: "@abc" })).toEqual({ telegram: "feedbackTelegramInvalid" })
+    expect(validateFeedback({ ...base, telegram: "@a-b-c-d-e" })).toEqual({ telegram: "feedbackTelegramInvalid" })
+    const req = feedbackRequest("https://api.example.com/", "rss", base)
+    expect(req.url).toBe("https://api.example.com/api/v1/extensions/rss/feedback")
+    expect(JSON.parse(req.body)).toEqual({ ...base, telegram: "@alex_p1" })
+  })
+
+  describe("in a DOM", () => {
+    beforeAll(() => {
+      ;(globalThis as { __SEOMEOW_SITE_TEST__?: boolean }).__SEOMEOW_SITE_TEST__ = true
+    })
+    afterEach(() => {
+      location.hash = ""
+    })
+
+    async function page(fetchImpl: typeof fetch | undefined, base: string | null) {
+      const { mount } = await import("../src/app.js")
+      document.body.innerHTML = `<main id="app"></main><dialog id="dev-modal"><div data-dev-modal-body></div></dialog>`
+      const root = document.getElementById("app")!
+      const app = mount(root, registry, "ru", {}, { feedbackBase: base, fetch: fetchImpl })
+      location.hash = "#/ext/rss"
+      app.render()
+      const form = root.querySelector<HTMLFormElement>("[data-feedback-form]")!
+      const fill = (text: string, telegram: string) => {
+        form.querySelector<HTMLTextAreaElement>("textarea[name=text]")!.value = text
+        form.querySelector<HTMLInputElement>("input[name=telegram]")!.value = telegram
+        form.dispatchEvent(new Event("submit", { cancelable: true }))
+      }
+      const status = () => form.querySelector("[data-fb-status]")!
+      return { app, root, form, fill, status }
+    }
+
+    it("shows field errors without sending, then success after a 202", async () => {
+      const fetchMock = vi.fn(async () => new Response('{"status":"accepted"}', { status: 202 }))
+      const { form, fill, status } = await page(fetchMock as unknown as typeof fetch, "https://api.example.com")
+      fill("коротко", "x")
+      expect(fetchMock).not.toHaveBeenCalled()
+      expect(form.querySelector('[data-fb-error="text"]')!.textContent).toContain("хотя бы 10")
+      expect(form.querySelector("textarea")!.getAttribute("aria-invalid")).toBe("true")
+      fill("Хочу экспорт RSS в Дзен, очень нужно", "@alex_p1")
+      await vi.waitFor(() => expect(status().textContent).toContain("Спасибо"))
+      const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+      expect(url).toBe("https://api.example.com/api/v1/extensions/rss/feedback")
+      expect(JSON.parse(String(init.body))).toMatchObject({ type: "idea", telegram: "@alex_p1", contact_ok: true, website: "" })
+      expect(init.credentials).toBe("omit")
+    })
+
+    it("explains rate limits and network errors, and keeps the text when sending is not configured", async () => {
+      const limited = await page((async () => new Response("{}", { status: 429 })) as unknown as typeof fetch, "https://api.example.com")
+      limited.fill("Хочу экспорт RSS в Дзен, очень нужно", "alex_p1")
+      await vi.waitFor(() => expect(limited.status().textContent).toContain("Слишком много"))
+      expect(limited.status().getAttribute("role")).toBe("alert")
+
+      const offline = await page((async () => Promise.reject(new Error("offline"))) as unknown as typeof fetch, "https://api.example.com")
+      offline.fill("Хочу экспорт RSS в Дзен, очень нужно", "alex_p1")
+      await vi.waitFor(() => expect(offline.status().textContent).toContain("Не получилось"))
+
+      const none = await page(undefined, null)
+      none.fill("Хочу экспорт RSS в Дзен, очень нужно", "alex_p1")
+      expect(none.status().textContent).toContain("откроется после запуска")
+      expect(none.form.querySelector("textarea")!.value).toContain("Дзен")
+    })
+
+    it("#/ext/<id>?open=setup opens the AI-chat modal; closing it drops ?open from the address", async () => {
+      const { app } = await page(undefined, null)
+      const dialog = document.getElementById("dev-modal") as HTMLDialogElement
+      location.hash = "#/ext/translate?open=setup"
+      app.render()
+      expect(dialog.hasAttribute("open")).toBe(true)
+      expect(dialog.querySelector("[data-dev-prompt]")!.textContent).toContain("(translate)")
+      ;(dialog.querySelector('[data-setup-tool="cursor"]') as HTMLButtonElement).click()
+      expect(dialog.querySelector("[data-dev-prompt]")!.textContent).toContain(".cursor/mcp.json")
+      const channel = dialog.querySelector<HTMLInputElement>("[data-setup-channel]")!
+      channel.value = "durov"
+      channel.dispatchEvent(new Event("input", { bubbles: true }))
+      expect(dialog.querySelector("[data-dev-prompt]")!.textContent).toContain("https://durov.seomeow.com/dashboard/extensions")
+      dialog.close()
+      expect(location.hash).toBe("#/ext/translate")
+
+      location.hash = "#/ext/rss?open=customize"
+      app.render()
+      expect(dialog.querySelector("[data-dev-prompt]")!.textContent).toContain("--from rss")
+    })
+  })
+})

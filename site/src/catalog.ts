@@ -252,6 +252,16 @@ export function actionHtml(ext: ExtensionManifest, lang: Lang): string {
   return `<a class="act act-go" href="${extHref(ext.id)}" tabindex="-1">${esc(label)}</a>`
 }
 
+/**
+ * Every catalog entry passed review (a PR to registry/): builtins say "by SeoMeow", community
+ * extensions say "reviewed by the SeoMeow team".
+ */
+export function verifiedBadge(ext: ExtensionManifest, lang: Lang): string {
+  const t = STRINGS[lang]
+  const label = ext.kind === "builtin" ? t.bySeoMeow : t.reviewedBySeoMeow
+  return `<span class="verified" title="${esc(label)}">${UI_ICONS.verified}<span class="visually-hidden">, ${esc(label)}</span></span>`
+}
+
 export function renderCard(ext: ExtensionManifest, lang: Lang): string {
   const t = STRINGS[lang]
   const name = displayName(ext, lang)
@@ -262,13 +272,14 @@ export function renderCard(ext: ExtensionManifest, lang: Lang): string {
   const by = builtin ? `SeoMeow · ${t.builtinLabel}` : esc(ext.author.name)
   const status = ext.status === "beta" ? `<span class="pill pill-beta">${esc(STATUS_NAMES[lang].beta)}</span>` : ""
   const price = ext.pricing === "paid" ? `<span class="pill pill-paid">${esc(t.paidLabel)}</span>` : ""
+  const fork = ext.forked_from ? `<span class="pill pill-fork" title="${esc(`${t.forkOf} ${ext.forked_from}`)}">${esc(t.forkPill)}</span>` : ""
   return `<li class="card" data-ext-id="${esc(ext.id)}">
   ${previewHtml(ext, lang)}
   <div class="card-body">
     <div class="card-head">${iconTile(ext, "sm")}
       <div class="card-titles">
-        <h3 class="card-title"><a class="card-link" href="${extHref(ext.id)}">${esc(name)}</a>${builtin ? `<span class="verified" title="${esc(t.bySeoMeow)}">${UI_ICONS.verified}<span class="visually-hidden">, ${esc(t.bySeoMeow)}</span></span>` : ""}</h3>
-        <p class="card-by">${builtin ? esc(by) : by}${status}${price}</p>
+        <h3 class="card-title"><a class="card-link" href="${extHref(ext.id)}">${esc(name)}</a>${verifiedBadge(ext, lang)}</h3>
+        <p class="card-by">${builtin ? esc(by) : by}${status}${price}${fork}</p>
       </div>
     </div>
     <p class="card-desc">${esc(ext.description[lang])}</p>

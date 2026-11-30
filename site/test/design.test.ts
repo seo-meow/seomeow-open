@@ -23,7 +23,10 @@ import {
   renderDevModalBody,
   renderHome,
   renderResults,
+  renderSetupModalBody,
 } from "../src/render.js"
+import { DOCS } from "../src/docs.js"
+import { docPage, renderMarkdown } from "../scripts/docs.js"
 
 const SITE = join(import.meta.dirname, "..")
 const TOKENS = readFileSync(join(SITE, "tokens.css"), "utf8")
@@ -295,7 +298,16 @@ describe("every interactive element has an accessible name", () => {
     pages.push([`modal new ${lang}`, renderDevModalBody(registry, lang, { ...DEFAULT_DEV_STATE, extId: registry.extensions[0]!.id })])
     pages.push([`modal customize ${lang}`, renderDevModalBody(registry, lang, { ...DEFAULT_DEV_STATE, mode: "customize", extId: "embed" })])
     pages.push([`not found ${lang}`, renderDetail(registry, "no-such-extension", lang)])
+    for (const id of ["rss", "translate", "insights"]) {
+      pages.push([`setup modal ${id} ${lang}`, renderSetupModalBody(registry, lang, { tool: "claude", extId: id, channel: "" })])
+    }
     for (const ext of registry.extensions) pages.push([`detail ${ext.id} ${lang}`, renderDetail(registry, ext.id, lang)])
+  }
+
+  for (const doc of DOCS) {
+    const md = readFileSync(join(SITE, "..", doc.source), "utf8")
+    const html = docPage(doc, renderMarkdown(md, doc.source, doc.lang, false), { showGithub: false, assetVersion: () => "" })
+    pages.push([`doc page ${doc.slug}`, html.replace(/[\s\S]*<body[^>]*>/, "").replace(/<\/body>[\s\S]*/, "")])
   }
 
   for (const [name, html] of pages) {

@@ -7,7 +7,8 @@
 # of the manifests, and .git is not part of the build context.
 #
 # Layout inside the image:
-#   /                     site/dist (index.html, app.js, tokens.css, styles.css, registry.json, meta.json, llms.txt, fonts/, assets/)
+#   /                     site/dist (index.html, app.js, tokens.css, styles.css, registry.json, meta.json, llms.txt, fonts/, assets/,
+#                         docs/<slug>.html + docs.js, manifests/<id>.yaml, schema/extension.schema.json)
 #   /registry/index.json  the catalog for tools and agents (CORS *)
 #   /registry/extension.schema.json
 #   /embed/iframe.html    iframe page of the embed widget, with /embed/seomeow-embed.js next to it

@@ -1,5 +1,6 @@
-import type { ExtensionManifest } from "@seomeow/sdk"
+import { channelBaseUrl, type ExtensionManifest } from "@seomeow/sdk"
 import { displayName } from "./guides.js"
+import { DASHBOARD_EXTENSIONS_PATH, PUBLIC_SITE_URL } from "./config.js"
 import { type Lang, REPO_URL } from "./i18n.js"
 
 /**
@@ -19,12 +20,16 @@ export const MCP_COMMANDS: Record<AgentTool, string> = {
   cursor: `~/.cursor/mcp.json → {"mcpServers":{"seomeow":{"command":"npx","args":["-y","@seomeow/mcp"]}}}`,
 }
 export const CREATE_COMMAND = (id: string) => `npx create-seomeow-extension ${id}`
+/** Your own version of a catalog extension: its manifest as the start, with forked_from. */
+export const FORK_COMMAND = (id: string, from: string) => `npx create-seomeow-extension ${id} --from ${from}`
+/** Pages of the docs built into the site, as absolute URLs for prompts. */
+export const SITE_DOC = (slug: string) => `${PUBLIC_SITE_URL}/docs/${slug}.html`
 const REPO = REPO_URL.replace(/^https:\/\//, "")
 
 export type PromptMode = "new" | "customize"
 export const MAX_PROMPT_LINES = 12
 
-/** id for "customize": the extension's own id when it has a public repo, else a new id next to it. */
+/** id for "customize": the extension's own id when it has a public repo, else a new id next to it (my-<id>). */
 export function customizeId(ext: ExtensionManifest): string {
   if (ext.repo) return ext.id
   return `my-${ext.id}`.slice(0, 50).replace(/-+$/, "")
@@ -51,8 +56,8 @@ export function devPrompt(lang: Lang, tool: AgentTool, mode: PromptMode, id: str
         ? `Склонируй ${target.repo} в ~/dev/${id} (нет прав — сделай форк).`
         : `Clone ${target.repo} into ~/dev/${id} (fork it if I have no write access).`
       : ru
-        ? `Код «${name}» закрыт, поэтому делаем своё расширение рядом. ${scaffold}`
-        : `The code of "${name}" is closed, so we build our own extension next to it. ${scaffold}`
+        ? `Создай ~/dev/${id} из манифеста «${name}»: scaffold_extension с from_id "${target.id}" (запасной путь: ${FORK_COMMAND(id, target.id)}). В extension.yaml будет forked_from: ${target.id}.`
+        : `Create ~/dev/${id} from the "${name}" manifest: scaffold_extension with from_id "${target.id}" (fallback: ${FORK_COMMAND(id, target.id)}). extension.yaml gets forked_from: ${target.id}.`
     start = [get, ru ? "Спроси меня, что изменить." : "Ask me what to change."]
   }
 
@@ -67,6 +72,54 @@ export function devPrompt(lang: Lang, tool: AgentTool, mode: PromptMode, id: str
       ? `Объясни, как открыть PR с registry/extensions/${id}/extension.yaml в ${REPO}.`
       : `Explain how to open a PR with registry/extensions/${id}/extension.yaml to ${REPO}.`,
   ]
-  const rules = ru ? `Правила репозитория: ${REPO}/blob/main/AGENTS.md` : `Repository rules: ${REPO}/blob/main/AGENTS.md`
+  const rules =
+    mode === "customize"
+      ? ru
+        ? `Правила: ${SITE_DOC("agents")}, выпуск своей версии: ${SITE_DOC("publish-your-version")}`
+        : `Rules: ${SITE_DOC("agents")}, releasing your version: ${SITE_DOC("publish-your-version")}`
+      : ru
+        ? `Правила репозитория: ${SITE_DOC("agents")}`
+        : `Repository rules: ${SITE_DOC("agents")}`
   return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), rules].join("\n")
+}
+
+/**
+ * "Set up with your AI chat": a prompt that connects the SeoMeow MCP and walks the channel owner
+ * through turning on and configuring one extension. MCP is read-only today, so the chat explains
+ * the dashboard steps and prepares a settings JSON checked by draft_extension_settings.
+ */
+export function setupPrompt(lang: Lang, tool: AgentTool, ext: ExtensionManifest, channel = ""): string {
+  const ru = lang === "ru"
+  const name = displayName(ext, lang)
+  const settings = Boolean(ext.settings && Object.keys(ext.settings.properties ?? {}).length > 0)
+  const ch = channel.trim()
+  let blog = `https://<${ru ? "канал" : "channel"}>.seomeow.com`
+  try {
+    if (ch) blog = channelBaseUrl(ch)
+  } catch {
+    // Not a channel name: keep the placeholder; the chat asks.
+  }
+  const dashboard = `${blog}${DASHBOARD_EXTENSIONS_PATH}`
+  const head = ru
+    ? `Помоги настроить расширение SeoMeow «${name}» (${ext.id}) для моего канала ${ch || "(спроси у меня)"}.`
+    : `Help me set up the SeoMeow extension "${name}" (${ext.id}) for my channel ${ch || "(ask me)"}.`
+  const args = ch ? `id "${ext.id}", channel "${ch}"` : `id "${ext.id}"`
+  const steps = [
+    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
+    ru ? `Вызови get_extension_setup (${args}) и перескажи шаги простыми словами.` : `Call get_extension_setup (${args}) and explain the steps in plain words.`,
+    ...(settings
+      ? [
+          ru ? "Спроси, чего я хочу добиться, и предложи значения настроек." : "Ask what I want to achieve and propose setting values.",
+          ru ? "Проверь их тулом draft_extension_settings и покажи готовый JSON." : "Check them with draft_extension_settings and show the final JSON.",
+        ]
+      : []),
+    ru
+      ? `Скажи, где в кабинете (${dashboard}) включить расширение${settings ? " и сохранить настройки" : ""}, и как проверить, что оно работает.`
+      : `Tell me where in the dashboard (${dashboard}) to turn it on${settings ? " and save the settings" : ""}, and how to check it works.`,
+    ru ? "Сам ничего не меняй: MCP пока только читает." : "Change nothing yourself: MCP is read-only for now.",
+  ]
+  const fallback = ru
+    ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/${ext.id}`
+    : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/${ext.id}`
+  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
 }

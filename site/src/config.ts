@@ -18,8 +18,66 @@ export const DEFAULT_SITE_URL = "https://extensions.seomeow.com"
  */
 export const MAX_BOT_URL: string | null = null
 
+declare const __SITE_URL__: string | undefined
+
+/** The marketplace address this build is for (SITE_URL at build time), used in prompts. */
+export const PUBLIC_SITE_URL: string = typeof __SITE_URL__ === "string" ? __SITE_URL__ : DEFAULT_SITE_URL
+
 export const REPO_URL = "https://github.com/seo-meow/seomeow-open"
 export const SEOMEOW_URL = "https://seomeow.com"
+
+/** Branch the "Open on GitHub" links point to. */
+export const GITHUB_BRANCH = "main"
+
+declare const __SITE_SHOW_GITHUB_LINKS__: boolean | undefined
+declare const __SITE_FEEDBACK_API_BASE__: string | null | undefined
+
+/**
+ * GitHub links (repository, "Open on GitHub" under each doc, manifest files) are hidden while the
+ * repository is private: visitors would get a 404. The build sets this from the environment
+ * variable SITE_SHOW_GITHUB_LINKS (1 or true); default false. Docs are built into the site
+ * itself (site/dist/docs/<slug>.html), so every in-site link works either way.
+ */
+export const SHOW_GITHUB_LINKS: boolean = typeof __SITE_SHOW_GITHUB_LINKS__ === "boolean" ? __SITE_SHOW_GITHUB_LINKS__ : false
+
+/** Reads the SITE_SHOW_GITHUB_LINKS environment value: "1" or "true" turns GitHub links on. */
+export function showGithubLinks(value: string | undefined): boolean {
+  return /^(?:1|true|yes)$/i.test((value ?? "").trim())
+}
+
+/** `https://github.com/seo-meow/seomeow-open/blob/main/<path>` for a file in this repository. */
+export function githubBlobUrl(path: string): string {
+  return `${REPO_URL}/blob/${GITHUB_BRANCH}/${path.replace(/^\/+/, "")}`
+}
+
+/**
+ * Base URL of the SeoMeow backend that receives the feedback form
+ * (POST <base>/api/v1/extensions/{id}/feedback, backend module extension-feedback, behind its flag).
+ * The build reads SITE_FEEDBACK_API_BASE. TODO(decision): the public backend address for the
+ * marketplace is not approved yet; while it is null the form explains that sending opens after
+ * launch and keeps the text so the visitor can copy it.
+ */
+export const DEFAULT_FEEDBACK_API_BASE: string | null = null
+export const FEEDBACK_API_BASE: string | null =
+  typeof __SITE_FEEDBACK_API_BASE__ === "undefined" ? DEFAULT_FEEDBACK_API_BASE : __SITE_FEEDBACK_API_BASE__
+
+/** The feedback API base from the environment, or the default; only http(s) is accepted. */
+export function feedbackApiBase(value: string | undefined): string | null {
+  const raw = (value ?? "").trim()
+  if (!raw) return DEFAULT_FEEDBACK_API_BASE
+  const url = new URL(raw)
+  if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error(`SITE_FEEDBACK_API_BASE must be http(s): ${raw}`)
+  return url.href.replace(/\/+$/, "")
+}
+
+/**
+ * The SeoMeow community group where authors share their versions. TODO(decision): the link is not
+ * known yet; while it is null the "Share in the community" button is shown disabled with "soon".
+ */
+export const COMMUNITY_URL: string | null = null
+
+/** The owner's extensions page in the SeoMeow dashboard, on the channel's blog. */
+export const DASHBOARD_EXTENSIONS_PATH = "/dashboard/extensions"
 
 /** The configured marketplace address without a trailing slash; throws on anything but http(s). */
 export function siteUrl(value: string | undefined = undefined): string {

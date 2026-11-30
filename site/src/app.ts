@@ -1,7 +1,10 @@
 import type { ExtensionStatus } from "@seomeow/sdk"
 import { type Installed, renderToolbar, type SiteMeta, type SortKey, TOPICS } from "./catalog.js"
 import { defineSeoMeowFeed } from "@seomeow/embed"
+import { copyText, currentTheme, setMobileNav, syncThemeToggle, toggleTheme } from "./chrome.js"
 import { AGENT_TOOLS, type AgentTool } from "./devprompt.js"
+import { FEEDBACK_API_BASE, SHOW_GITHUB_LINKS } from "./config.js"
+import { docHref, setDistBase } from "./docs.js"
 import { type Lang, LANGS, REPO_URL, STRINGS } from "./i18n.js"
 import {
   channelBase,
@@ -15,46 +18,22 @@ import {
   renderDevKit,
   renderDevModalBody,
   type DevModalState,
+  DEFAULT_SETUP_STATE,
+  feedbackRequest,
+  type FeedbackInput,
+  type FeedbackType,
   renderHome,
   renderResults,
+  renderSetupKit,
+  renderSetupModalBody,
   renderSnippet,
+  type SetupState,
+  validateFeedback,
 } from "./render.js"
 
 const LANG_KEY = "seomeow-site-lang"
-const THEME_KEY = "seomeow-site-theme"
 
-function currentTheme(): "light" | "dark" {
-  const set = document.documentElement.dataset.theme
-  if (set === "light" || set === "dark") return set
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light"
-}
-
-/** Flips light/dark and remembers it; without a saved choice the system theme applies. */
-export function toggleTheme(): void {
-  const next = currentTheme() === "dark" ? "light" : "dark"
-  document.documentElement.dataset.theme = next
-  try {
-    localStorage.setItem(THEME_KEY, next)
-  } catch {
-    // Not critical.
-  }
-  syncThemeToggle()
-}
-
-/** The theme button is a toggle: "Dark theme", pressed when the dark theme is on. */
-export function syncThemeToggle(): void {
-  document.querySelector("[data-theme-toggle]")?.setAttribute("aria-pressed", String(currentTheme() === "dark"))
-}
-
-/** Opens or closes the mobile menu (the burger is shown below 768px). */
-export function setMobileNav(open: boolean): void {
-  const toggle = document.querySelector<HTMLButtonElement>("[data-nav-toggle]")
-  const panel = document.getElementById("mobile-nav")
-  if (!toggle || !panel) return
-  toggle.setAttribute("aria-expanded", String(open))
-  panel.hidden = !open
-}
-
+export { setMobileNav, syncThemeToggle, toggleTheme } from "./chrome.js"
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'
 
 /** Keeps Tab and Shift+Tab inside an open modal dialog (the browser would let focus reach its own UI). */
@@ -74,13 +53,23 @@ export function trapFocus(dialog: HTMLElement, event: KeyboardEvent): void {
   }
 }
 
-export type Route = { page: "home"; category: string } | { page: "ext"; id: string } | { page: "build" }
+/** A modal opened by a link: #/ext/<id>?open=setup or ?open=customize. */
+export type ModalLink = "setup" | "customize"
+
+export type Route =
+  | { page: "home"; category: string }
+  | { page: "ext"; id: string; open?: ModalLink }
+  | { page: "build" }
 
 export function parseRoute(hash: string): Route {
   const raw = hash.replace(/^#/, "")
   const [path = "", query = ""] = raw.split("?")
   const ext = path.match(/^\/ext\/(.+)$/)
-  if (ext?.[1]) return { page: "ext", id: decodeURIComponent(ext[1]) }
+  if (ext?.[1]) {
+    const open = new URLSearchParams(query).get("open")
+    const id = decodeURIComponent(ext[1])
+    return open === "setup" || open === "customize" ? { page: "ext", id, open } : { page: "ext", id }
+  }
   if (path === "/build") return { page: "build" }
   const cat = new URLSearchParams(query).get("cat") ?? ""
   const category = TOPICS.some((t) => t.key === cat) ? cat : ""
@@ -105,25 +94,33 @@ function saveLang(lang: Lang): void {
   }
 }
 
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text)
-    return true
-  } catch {
-    return false
-  }
-}
-
 export interface App {
   render(): void
   setLang(lang: Lang): void
   openModal(mode: DevModalState["mode"], extId?: string): void
+  openSetup(extId: string): void
   readonly filters: Filters
 }
 
+/** Where the feedback form posts and how; injected in tests. */
+export interface MountOptions {
+  feedbackBase?: string | null
+  fetch?: typeof fetch
+}
+
 /** Mounts the marketplace into `root` (the <main> element) with already-loaded registry data. */
-export function mount(root: HTMLElement, registry: RegistryIndex, initialLang: Lang = readLang(), meta: SiteMeta = {}): App {
+export function mount(
+  root: HTMLElement,
+  registry: RegistryIndex,
+  initialLang: Lang = readLang(),
+  meta: SiteMeta = {},
+  options: MountOptions = {},
+): App {
   let lang = initialLang
+  const feedbackBase = options.feedbackBase === undefined ? FEEDBACK_API_BASE : options.feedbackBase
+  const doFetch = options.fetch ?? ((...args: Parameters<typeof fetch>) => fetch(...args))
+  let modalKind: "dev" | "setup" = "dev"
+  const setup: SetupState = { ...DEFAULT_SETUP_STATE, extId: registry.extensions[0]?.id ?? "" }
   const filters: Filters = { ...EMPTY_FILTERS }
   let lastPage = ""
   const modal: DevModalState = { ...DEFAULT_DEV_STATE, extId: registry.extensions[0]?.id ?? "" }
@@ -146,19 +143,57 @@ export function mount(root: HTMLElement, registry: RegistryIndex, initialLang: L
   }
 
   function renderModal(): void {
-    if (modalBody) modalBody.innerHTML = renderDevModalBody(registry, lang, modal)
+    if (!modalBody) return
+    modalBody.innerHTML = modalKind === "setup" ? renderSetupModalBody(registry, lang, setup) : renderDevModalBody(registry, lang, modal)
   }
 
-  function openModal(mode: DevModalState["mode"], extId?: string, from?: HTMLElement): void {
+  function refreshSetup(from?: HTMLElement | null, focusSelector?: string): void {
+    const caret = from instanceof HTMLInputElement ? from.selectionStart : null
+    document.querySelectorAll<HTMLElement>("[data-setupkit]").forEach((kit) => {
+      kit.outerHTML = renderSetupKit(registry, lang, setup)
+    })
+    if (focusSelector) {
+      const next = modalBody?.querySelector<HTMLElement>(focusSelector)
+      next?.focus()
+      if (next instanceof HTMLInputElement && caret !== null) next.setSelectionRange(caret, caret)
+    }
+  }
+
+  /** Keeps the address shareable: #/ext/<id>?open=setup while the modal is open, #/ext/<id> after. */
+  function syncModalHash(open: ModalLink | null, extId: string): void {
+    const route = parseRoute(location.hash)
+    if (route.page !== "ext" || route.id !== extId) return
+    const next = `#/ext/${encodeURIComponent(extId)}${open ? `?open=${open}` : ""}`
+    if (location.hash !== next) history.replaceState(null, "", next)
+  }
+
+  function showDialog(): void {
     if (!dialog) return
-    modal.mode = mode
-    if (extId) modal.extId = extId
-    opener = from ?? null
-    renderModal()
     if (typeof dialog.showModal === "function") {
       if (!dialog.open) dialog.showModal()
     } else dialog.setAttribute("open", "")
     modalBody?.querySelector<HTMLElement>("[data-copy-prompt]")?.focus()
+  }
+
+  function openSetup(extId: string, from?: HTMLElement): void {
+    if (!dialog) return
+    modalKind = "setup"
+    setup.extId = extId
+    opener = from ?? null
+    renderModal()
+    showDialog()
+    syncModalHash("setup", extId)
+  }
+
+  function openModal(mode: DevModalState["mode"], extId?: string, from?: HTMLElement): void {
+    if (!dialog) return
+    modalKind = "dev"
+    modal.mode = mode
+    if (extId) modal.extId = extId
+    opener = from ?? null
+    renderModal()
+    showDialog()
+    if (mode === "customize" && extId) syncModalHash("customize", extId)
   }
 
   function closeModal(): void {
@@ -167,7 +202,11 @@ export function mount(root: HTMLElement, registry: RegistryIndex, initialLang: L
     else dialog.removeAttribute("open")
   }
 
-  dialog?.addEventListener("close", () => opener?.focus())
+  dialog?.addEventListener("close", () => {
+    const route = parseRoute(location.hash)
+    if (route.page === "ext" && route.open) syncModalHash(null, route.id)
+    opener?.focus()
+  })
   dialog?.addEventListener("keydown", (event) => trapFocus(dialog, event))
   // A click on the backdrop closes the modal.
   dialog?.addEventListener("click", (event) => {
@@ -175,6 +214,11 @@ export function mount(root: HTMLElement, registry: RegistryIndex, initialLang: L
   })
   document.addEventListener("input", (event) => {
     const target = event.target as HTMLInputElement
+    if (target.matches?.("[data-setup-channel]")) {
+      setup.channel = target.value.trim()
+      refreshSetup(target, "[data-setup-channel]")
+      return
+    }
     if (target.matches?.("[data-dev-id]")) {
       modal.newId = target.value.trim()
       refreshKits(target, "[data-dev-id]")
@@ -188,6 +232,14 @@ export function mount(root: HTMLElement, registry: RegistryIndex, initialLang: L
     }
   })
   document.addEventListener("keydown", (event) => {
+    const setupTab = (event.target as HTMLElement).closest?.<HTMLElement>("[data-setup-tool]")
+    if (setupTab && (event.key === "ArrowRight" || event.key === "ArrowLeft")) {
+      const i = AGENT_TOOLS.indexOf(setup.tool)
+      const step = event.key === "ArrowRight" ? 1 : AGENT_TOOLS.length - 1
+      setup.tool = AGENT_TOOLS[(i + step) % AGENT_TOOLS.length] ?? "claude"
+      refreshSetup(setupTab, `[data-setup-tool="${setup.tool}"]`)
+      return
+    }
     const tab = (event.target as HTMLElement).closest?.<HTMLElement>("[data-dev-tool]")
     if (!tab || (event.key !== "ArrowRight" && event.key !== "ArrowLeft")) return
     const i = AGENT_TOOLS.indexOf(modal.tool)
@@ -208,6 +260,8 @@ export function mount(root: HTMLElement, registry: RegistryIndex, initialLang: L
     set("[data-i18n=nav-catalog]", t.navCatalog)
     set("[data-i18n=nav-build]", t.navBuild)
     set("[data-i18n=nav-github]", t.navGithub)
+    set("[data-i18n=nav-docs]", t.docsLink)
+    document.querySelectorAll<HTMLAnchorElement>("[data-docs]").forEach((a) => (a.href = docHref("index")))
     set("[data-i18n=footer]", t.footer)
     set("[data-i18n=nav-cta]", t.navCta)
     const theme = document.querySelector<HTMLButtonElement>("[data-theme-toggle]")
@@ -226,7 +280,11 @@ export function mount(root: HTMLElement, registry: RegistryIndex, initialLang: L
       toggle.setAttribute("aria-label", t.langSwitchLabel)
       toggle.title = t.langSwitch
     }
-    document.querySelectorAll<HTMLAnchorElement>("[data-repo]").forEach((a) => (a.href = REPO_URL))
+    document.querySelectorAll<HTMLAnchorElement>("[data-repo]").forEach((a) => {
+      a.href = REPO_URL
+      // The repository is private until release: a link there would be a 404 for visitors.
+      a.hidden = !SHOW_GITHUB_LINKS
+    })
   }
 
   /** Re-renders results; the toolbar too unless the change came from typing in search. */
@@ -252,8 +310,15 @@ export function mount(root: HTMLElement, registry: RegistryIndex, initialLang: L
       if (route.category) filters.category = route.category
       root.innerHTML = renderHome(registry, lang, filters, meta)
     } else if (route.page === "ext") {
-      root.innerHTML = renderDetail(registry, route.id, lang)
-      wireDetail()
+      if (pageKey !== lastPage || !root.querySelector("[data-detail-id]")) {
+        root.innerHTML = renderDetail(registry, route.id, lang)
+        wireDetail()
+      }
+      const known = registry.extensions.some((e) => e.id === route.id)
+      if (known && route.open && !dialog?.open) {
+        if (route.open === "setup") openSetup(route.id)
+        else openModal("customize", route.id)
+      }
     } else {
       root.innerHTML = renderBuild(lang, registry, modal)
     }
@@ -271,7 +336,91 @@ export function mount(root: HTMLElement, registry: RegistryIndex, initialLang: L
     }
   }
 
+  function wireFeedback(form: HTMLFormElement): void {
+    const t = () => STRINGS[lang]
+    const status = form.querySelector<HTMLElement>("[data-fb-status]")
+    const submit = form.querySelector<HTMLButtonElement>("[data-fb-submit]")
+    const text = form.querySelector<HTMLTextAreaElement>("textarea[name=text]")
+    const counter = form.querySelector<HTMLElement>("[data-fb-count]")
+    const setStatus = (message: string, kind: "ok" | "error" | "info") => {
+      if (!status) return
+      status.textContent = message
+      status.dataset.kind = kind
+      status.setAttribute("role", kind === "error" ? "alert" : "status")
+    }
+    const setError = (field: "text" | "telegram", message: string) => {
+      const el = form.querySelector<HTMLElement>(`[data-fb-error="${field}"]`)
+      if (el) el.textContent = message
+      const input = form.querySelector<HTMLElement>(`[name=${field}]`)
+      if (message) input?.setAttribute("aria-invalid", "true")
+      else input?.removeAttribute("aria-invalid")
+    }
+    text?.addEventListener("input", () => {
+      if (counter) counter.textContent = t().feedbackCounter(text.value.trim().length)
+    })
+    form.addEventListener("submit", (event) => {
+      event.preventDefault()
+      const data = new FormData(form)
+      const input: FeedbackInput = {
+        type: (String(data.get("type") ?? "idea") as FeedbackType) || "idea",
+        text: String(data.get("text") ?? ""),
+        telegram: String(data.get("telegram") ?? ""),
+        contact_ok: data.get("contact_ok") !== null,
+        page_url: location.href.slice(0, 500),
+        website: String(data.get("website") ?? ""),
+      }
+      const errors = validateFeedback(input)
+      setError("text", errors.text ? t()[errors.text] : "")
+      setError("telegram", errors.telegram ? t()[errors.telegram] : "")
+      if (errors.text || errors.telegram) {
+        form.querySelector<HTMLElement>(`[name=${errors.text ? "text" : "telegram"}]`)?.focus()
+        setStatus("", "info")
+        return
+      }
+      if (!feedbackBase) {
+        setStatus(t().feedbackNotConfigured, "info")
+        return
+      }
+      const request = feedbackRequest(feedbackBase, form.dataset.ext ?? "", input)
+      if (submit) {
+        submit.disabled = true
+        submit.textContent = t().feedbackSending
+      }
+      setStatus("", "info")
+      void doFetch(request.url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: request.body,
+        credentials: "omit",
+        mode: "cors",
+      })
+        .then(async (response) => {
+          if (response.ok) {
+            form.reset()
+            if (counter) counter.textContent = t().feedbackCounter(0)
+            setStatus(t().feedbackSuccess, "ok")
+            return
+          }
+          if (response.status === 429) return setStatus(t().feedbackRateLimited, "error")
+          if (response.status === 400) {
+            const body = (await response.json().catch(() => ({}))) as { field?: string }
+            if (body.field === "telegram") setError("telegram", t().feedbackTelegramInvalid)
+            else if (body.field === "text") setError("text", t().feedbackTextShort)
+          }
+          setStatus(t().feedbackError, "error")
+        })
+        .catch(() => setStatus(t().feedbackError, "error"))
+        .finally(() => {
+          if (submit) {
+            submit.disabled = false
+            submit.textContent = t().feedbackSubmit
+          }
+        })
+    })
+  }
+
   function wireDetail(): void {
+    root.querySelectorAll<HTMLFormElement>("[data-feedback-form]").forEach(wireFeedback)
     const embedForm = root.querySelector<HTMLFormElement>("[data-embed-form]")
     root.querySelector("[data-embed-preview] seomeow-feed")?.setAttribute("theme", currentTheme())
     if (embedForm) {
@@ -330,6 +479,17 @@ export function mount(root: HTMLElement, registry: RegistryIndex, initialLang: L
   })
   document.addEventListener("click", (event) => {
     const target = event.target as HTMLElement
+    const setupOpen = target.closest<HTMLElement>("[data-setup-open]")
+    if (setupOpen) {
+      openSetup(setupOpen.dataset.setupExt ?? setup.extId, setupOpen)
+      return
+    }
+    const setupTool = target.closest<HTMLElement>("[data-setup-tool]")
+    if (setupTool) {
+      setup.tool = (setupTool.dataset.setupTool as AgentTool) ?? "claude"
+      refreshSetup(setupTool, `[data-setup-tool="${setup.tool}"]`)
+      return
+    }
     const open = target.closest<HTMLElement>("[data-dev-open]")
     if (open) {
       openModal(open.dataset.devOpen === "customize" ? "customize" : "new", open.dataset.devExt, open)
@@ -386,7 +546,7 @@ export function mount(root: HTMLElement, registry: RegistryIndex, initialLang: L
     const copy = target.closest<HTMLButtonElement>("[data-copy], [data-copy-prompt]")
     if (copy) {
       const source = copy.hasAttribute("data-copy-prompt")
-        ? copy.closest("[data-devkit]")?.querySelector("[data-dev-prompt]")
+        ? copy.closest("[data-devkit], [data-setupkit]")?.querySelector("[data-dev-prompt]")
         : copy.parentElement?.querySelector("code")
       const code = source?.textContent ?? ""
       void copyText(code).then((ok) => {
@@ -417,6 +577,7 @@ export function mount(root: HTMLElement, registry: RegistryIndex, initialLang: L
       if (dialog?.open) renderModal()
     },
     openModal,
+    openSetup,
     get filters() {
       return filters
     },
@@ -453,6 +614,17 @@ async function start(): Promise<void> {
   } catch {
     // Optional: without it, "recently added" falls back to the catalog order.
   }
+  // Doc pages and manifest files sit in dist/ next to app.js.
+  if (script?.src) setDistBase(new URL(".", script.src).href)
+  // A GitHub avatar that fails to load (no such login, offline) gives way to the monogram under it.
+  document.addEventListener(
+    "error",
+    (event) => {
+      const img = event.target as HTMLElement
+      if (img instanceof HTMLImageElement && img.hasAttribute("data-avatar")) img.hidden = true
+    },
+    true,
+  )
   const app = mount(root, registry, lang, meta)
   document.querySelector("[data-nav-toggle]")?.addEventListener("click", (event) => {
     const button = event.currentTarget as HTMLElement

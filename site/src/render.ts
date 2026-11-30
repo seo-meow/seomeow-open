@@ -1,24 +1,27 @@
 import type { ExtensionManifest } from "@seomeow/sdk"
 import { channelBaseUrl } from "@seomeow/sdk"
-import { esc, iconTile, previewHtml, type RegistryIndex, renderCard, sortExtensions, TOPICS, UI_ICONS } from "./catalog.js"
+import { esc, extHref, iconTile, verifiedBadge, previewHtml, type RegistryIndex, renderCard, sortExtensions, TOPICS, UI_ICONS } from "./catalog.js"
 import { embedSnippet } from "../../packages/mcp/src/snippet.js"
+import { COMMUNITY_URL, FEEDBACK_API_BASE, githubBlobUrl, SHOW_GITHUB_LINKS } from "./config.js"
 import {
   AGENT_TOOLS,
   type AgentTool,
   CREATE_COMMAND,
   customizeId,
   devPrompt,
+  FORK_COMMAND,
   ID_PATTERN,
   MCP_COMMANDS,
   type PromptMode,
+  setupPrompt,
   TOOL_NAMES,
 } from "./devprompt.js"
+import { distHref, docHref } from "./docs.js"
 import { displayName, type Guide, guideFor } from "./guides.js"
 import {
   CATEGORY_NAMES,
   type Lang,
   PRICING_NAMES,
-  REPO_URL,
   SCOPE_NAMES,
   STATUS_NAMES,
   STRINGS,
@@ -49,15 +52,22 @@ function safeHref(url: string | undefined): string | null {
   return url && /^https?:\/\//i.test(url) ? url : null
 }
 
+/** The manifest file as served by the site (dist/manifests/<id>.yaml); GitHub only when GitHub links are on. */
 export function manifestUrl(id: string): string {
-  return `${REPO_URL}/blob/main/registry/extensions/${encodeURIComponent(id)}/extension.yaml`
+  const path = `registry/extensions/${encodeURIComponent(id)}/extension.yaml`
+  return SHOW_GITHUB_LINKS ? githubBlobUrl(path) : distHref(`manifests/${encodeURIComponent(id)}.yaml`)
 }
 
-function badges(ext: ExtensionManifest, lang: Lang): string {
+function badges(ext: ExtensionManifest, lang: Lang, registry?: RegistryIndex): string {
   const t = STRINGS[lang]
   const parts = [`<span class="pill status-${esc(ext.status)}">${esc(STATUS_NAMES[lang][ext.status])}</span>`]
   if (ext.pricing) parts.push(`<span class="pill pill-paid">${esc(PRICING_NAMES[lang][ext.pricing])}</span>`)
   parts.push(`<span class="by">${ext.kind === "builtin" ? `SeoMeow · ${esc(t.builtinLabel)}` : esc(ext.author.name)}</span>`)
+  if (ext.forked_from) {
+    const origin = registry?.extensions.find((e) => e.id === ext.forked_from)
+    const label = origin ? displayName(origin, lang) : ext.forked_from
+    parts.push(`<span class="fork-of">${esc(t.forkOf)} <a href="${extHref(ext.forked_from)}">${esc(label)}</a></span>`)
+  }
   return `<div class="badges">${parts.join("")}</div>`
 }
 
@@ -272,6 +282,10 @@ function devBlock(ext: ExtensionManifest, lang: Lang): string {
     const href = safeHref(url)
     return href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(href)}</a>` : `<span class="muted">${esc(t.devNone)}</span>`
   }
+  const manifest = manifestUrl(ext.id)
+  const manifestLink = /^https?:/.test(manifest)
+    ? link(manifest)
+    : `<a href="${esc(manifest)}" target="_blank" rel="noopener">registry/extensions/${esc(ext.id)}/extension.yaml</a>`
   const rows: [string, string][] = [
     ["id", `<code>${esc(ext.id)}</code>`],
     [t.devKind, `<code>${esc(ext.kind)}</code> <span class="muted">${esc(t.kindNames[ext.kind])}</span>`],
@@ -279,7 +293,7 @@ function devBlock(ext: ExtensionManifest, lang: Lang): string {
     [t.devEvents, list(ext.events)],
     [t.devSources, list(ext.sources)],
     [t.devLicense, ext.license ? `<code>${esc(ext.license)}</code>` : `<span class="muted">${esc(t.devNone)}</span>`],
-    [t.devManifest, link(manifestUrl(ext.id))],
+    [t.devManifest, manifestLink],
     [t.devRepo, link(ext.repo)],
     [t.devHomepage, link(ext.homepage)],
     ...notes.map((n): [string, string] => [n.label[lang], esc(n.text[lang])]),
@@ -317,10 +331,13 @@ export function renderDetail(registry: RegistryIndex, id: string, lang: Lang): s
   <header class="detail-head">
     ${iconTile(ext, "lg")}
     <div class="detail-titles">
-      <h1 tabindex="-1">${esc(name)}${ext.kind === "builtin" ? `<span class="verified" title="${esc(t.bySeoMeow)}">${UI_ICONS.verified}<span class="visually-hidden">, ${esc(t.bySeoMeow)}</span></span>` : ""}</h1>
-      ${badges(ext, lang)}
+      <h1 tabindex="-1">${esc(name)}${verifiedBadge(ext, lang)}</h1>
+      ${badges(ext, lang, registry)}
     </div>
-    <button type="button" class="btn detail-dev" data-dev-open="customize" data-dev-ext="${esc(ext.id)}">${UI_ICONS.wrench}${esc(t.devCustomize)}</button>
+    <div class="detail-actions">
+      <button type="button" class="btn btn-primary" data-setup-open data-setup-ext="${esc(ext.id)}">${UI_ICONS.sparkle}${esc(t.setupOpen)}</button>
+      <button type="button" class="btn" data-dev-open="customize" data-dev-ext="${esc(ext.id)}">${UI_ICONS.wrench}${esc(t.devCustomize)}</button>
+    </div>
   </header>
   <div class="detail-media">${previewHtml(ext, lang, true)}</div>
   <section class="panel">
@@ -337,8 +354,259 @@ export function renderDetail(registry: RegistryIndex, id: string, lang: Lang): s
     ${channelLinksBlock(guide, lang)}
   </section>
   ${widget}
+  ${authorsBlock(ext, lang)}
+  ${forksBlock(registry, ext, lang)}
+  ${renderFeedbackForm(ext, lang)}
   ${devBlock(ext, lang)}
 </article>`
+}
+
+// ---------- authors and contributors (P0.4) ----------
+
+export const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/
+
+/** https://github.com/<login>.png?size=80, or null for anything that is not a GitHub login. */
+export function avatarUrl(login: string | undefined): string | null {
+  return login && GITHUB_LOGIN.test(login) ? `https://github.com/${login}.png?size=80` : null
+}
+
+function initials(name: string): string {
+  const words = name.replace(/[^\p{L}\p{N}\s-]/gu, " ").split(/[\s-]+/).filter(Boolean)
+  const letters = words.length > 1 ? `${words[0]![0]}${words[1]![0]}` : (words[0] ?? "?").slice(0, 2)
+  return letters.toUpperCase()
+}
+
+/**
+ * Avatar from GitHub, lazy, over a monogram: if the image fails (no such login, offline), the app
+ * hides it and the monogram stays. Decorative (alt=""): the name is always printed next to it.
+ */
+export function avatarHtml(login: string | undefined, name: string, size: "sm" | "lg" = "sm"): string {
+  const url = avatarUrl(login)
+  const px = size === "lg" ? 48 : 32
+  const img = url ? `<img src="${esc(url)}" alt="" width="${px}" height="${px}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-avatar>` : ""
+  return `<span class="avatar avatar-${size}"><span class="avatar-mono" aria-hidden="true">${esc(initials(name))}</span>${img}</span>`
+}
+
+function profileUrl(login: string): string {
+  return `https://github.com/${login}`
+}
+
+export function authorsBlock(ext: ExtensionManifest, lang: Lang): string {
+  const t = STRINGS[lang]
+  const builtin = ext.kind === "builtin"
+  const name = builtin ? t.teamName : ext.author.name
+  const login = ext.author.github && GITHUB_LOGIN.test(ext.author.github) ? ext.author.github : undefined
+  const href = safeHref(ext.author.url) ?? (login ? profileUrl(login) : null)
+  const nameHtml = href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(name)}</a>` : esc(name)
+  const sub = login ? `<a class="muted" href="${esc(profileUrl(login))}" target="_blank" rel="noopener">github.com/${esc(login)}</a>` : ""
+  const people = (ext.contributors ?? []).filter((c) => GITHUB_LOGIN.test(c))
+  const row = people.length
+    ? `<ul class="people" role="list">${people
+        .map(
+          (c) =>
+            `<li><a class="person" href="${esc(profileUrl(c))}" target="_blank" rel="noopener" title="${esc(t.githubProfile(c))}">${avatarHtml(c, c)}<span>${esc(c)}</span></a></li>`,
+        )
+        .join("")}</ul>`
+    : `<p class="hint">${esc(t.contributorsNone)}</p>`
+  return `<section class="panel authors" aria-labelledby="authors-title">
+  <h2 id="authors-title">${esc(t.authorsTitle)}</h2>
+  <div class="author-main">${avatarHtml(login, name, "lg")}<div><p class="author-name">${nameHtml}</p>${sub ? `<p class="author-sub">${sub}</p>` : ""}</div></div>
+  <h3 class="people-title">${esc(t.contributorsLabel)}</h3>
+  ${row}
+  <div class="become">
+    <p>${esc(t.becomeAuthorText)}</p>
+    <a class="btn" href="${esc(docHref("publish-your-version"))}">${esc(t.becomeAuthor)}</a>
+  </div>
+</section>`
+}
+
+// ---------- forks: "your own version" (P0.6) ----------
+
+export function forksOf(registry: RegistryIndex, id: string): ExtensionManifest[] {
+  return registry.extensions.filter((e) => e.forked_from === id)
+}
+
+export function forksBlock(registry: RegistryIndex, ext: ExtensionManifest, lang: Lang): string {
+  const t = STRINGS[lang]
+  const forks = forksOf(registry, ext.id)
+  const list = forks.length
+    ? `<ul class="fork-list" role="list">${forks
+        .map(
+          (f) =>
+            `<li><a class="fork-item" href="${extHref(f.id)}">${avatarHtml(f.author.github, f.author.name)}<span><strong>${esc(displayName(f, lang))}</strong><span class="muted">${esc(f.author.name)}</span></span></a></li>`,
+        )
+        .join("")}</ul>`
+    : `<p class="hint">${esc(t.forksNone)}</p>`
+  const share = ext.forked_from || ext.kind !== "builtin"
+    ? COMMUNITY_URL
+      ? `<a class="btn" href="${esc(COMMUNITY_URL)}" target="_blank" rel="noopener">${esc(t.shareCommunity)}</a>`
+      : `<button type="button" class="btn" disabled>${esc(t.shareCommunity)} <span class="btn-soon">${esc(t.actionSoon)}</span></button>`
+    : ""
+  return `<section class="panel forks" aria-labelledby="forks-title">
+  <h2 id="forks-title">${esc(t.forksTitle)}</h2>
+  ${list}
+  <p class="fork-actions">
+    <button type="button" class="btn" data-dev-open="customize" data-dev-ext="${esc(ext.id)}">${UI_ICONS.wrench}${esc(t.forksCta)}</button>
+    <a class="btn" href="${esc(docHref("publish-your-version"))}">${esc(t.buildPublishLink)}</a>
+    ${share}
+  </p>
+</section>`
+}
+
+// ---------- feedback form (P0.3) ----------
+
+export const FEEDBACK_TYPES = ["idea", "bug", "join_oss"] as const
+export type FeedbackType = (typeof FEEDBACK_TYPES)[number]
+export const TELEGRAM_PATTERN = /^@?[A-Za-z0-9_]{5,32}$/
+
+export interface FeedbackInput {
+  type: FeedbackType
+  text: string
+  telegram: string
+  contact_ok: boolean
+  page_url: string
+  website: string
+}
+
+/** Client-side checks, the same limits as the backend. Returns field → message key. */
+export function validateFeedback(input: FeedbackInput): Partial<Record<"type" | "text" | "telegram", "feedbackTextShort" | "feedbackTextLong" | "feedbackTelegramInvalid">> {
+  const errors: ReturnType<typeof validateFeedback> = {}
+  const text = input.text.trim()
+  if (text.length < 10) errors.text = "feedbackTextShort"
+  else if (text.length > 2000) errors.text = "feedbackTextLong"
+  if (!TELEGRAM_PATTERN.test(input.telegram.trim())) errors.telegram = "feedbackTelegramInvalid"
+  return errors
+}
+
+/** POST <base>/api/v1/extensions/{id}/feedback; the body the backend expects. */
+export function feedbackRequest(base: string, id: string, input: FeedbackInput): { url: string; body: string } {
+  const telegram = input.telegram.trim()
+  return {
+    url: `${base.replace(/\/+$/, "")}/api/v1/extensions/${encodeURIComponent(id)}/feedback`,
+    body: JSON.stringify({
+      type: input.type,
+      text: input.text.trim(),
+      telegram: telegram.startsWith("@") ? telegram : `@${telegram}`,
+      contact_ok: input.contact_ok,
+      page_url: input.page_url,
+      website: input.website,
+    }),
+  }
+}
+
+/**
+ * "Feedback and ideas" on every extension page. Posts to backend module extension-feedback
+ * (FEEDBACK_API_BASE); `website` is a honeypot hidden off screen.
+ * TODO(dashboard): the blogs dashboard gets the same form on its extension cards (blogs, after backend#39).
+ */
+export function renderFeedbackForm(ext: ExtensionManifest, lang: Lang): string {
+  const t = STRINGS[lang]
+  const name = displayName(ext, lang)
+  const radios = FEEDBACK_TYPES.map(
+    (type, i) =>
+      `<label class="seg-radio"><input type="radio" name="type" value="${type}"${i === 0 ? " checked" : ""}><span>${esc(t.feedbackTypes[type])}</span></label>`,
+  ).join("")
+  return `<section class="panel feedback" aria-labelledby="feedback-title">
+  <h2 id="feedback-title">${esc(t.feedbackTitle)}</h2>
+  <p class="hint">${esc(t.feedbackLead(name))}</p>
+  <form class="feedback-form" data-feedback-form data-ext="${esc(ext.id)}" data-configured="${FEEDBACK_API_BASE ? "true" : "false"}" novalidate>
+    <fieldset class="seg-group">
+      <legend>${esc(t.feedbackType)}</legend>
+      <div class="seg-radios">${radios}</div>
+    </fieldset>
+    <label class="field" for="fb-text"><span>${esc(t.feedbackText)}</span>
+      <textarea id="fb-text" name="text" rows="5" maxlength="2000" required aria-describedby="fb-text-hint fb-text-error"></textarea>
+    </label>
+    <p class="hint field-hint" id="fb-text-hint"><span>${esc(t.feedbackTextHint)}</span><span class="counter" data-fb-count>${esc(t.feedbackCounter(0))}</span></p>
+    <p class="field-error" id="fb-text-error" data-fb-error="text"></p>
+    <label class="field" for="fb-telegram"><span>${esc(t.feedbackTelegram)}</span>
+      <input id="fb-telegram" name="telegram" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@username" aria-describedby="fb-telegram-hint fb-telegram-error">
+    </label>
+    <p class="hint" id="fb-telegram-hint">${esc(t.feedbackTelegramHint)}</p>
+    <p class="field-error" id="fb-telegram-error" data-fb-error="telegram"></p>
+    <label class="checkbox"><input type="checkbox" name="contact_ok" checked><span>${esc(t.feedbackContactOk)}</span></label>
+    <div class="hp"><label for="fb-website">${esc(t.feedbackHoneypot)}</label><input id="fb-website" name="website" tabindex="-1" autocomplete="off"></div>
+    <div class="form-actions"><button type="submit" class="btn btn-primary" data-fb-submit>${esc(t.feedbackSubmit)}</button></div>
+    <p class="form-status" data-fb-status role="status" aria-live="polite"></p>
+  </form>
+</section>`
+}
+
+// ---------- "set up with your AI chat" (P0.5) ----------
+
+export interface SetupState {
+  tool: AgentTool
+  extId: string
+  channel: string
+}
+
+export const DEFAULT_SETUP_STATE: SetupState = { tool: "claude", extId: "", channel: "" }
+
+/** Prompt, tool tabs, channel field, the 3-step strip, what the chat answers and the settings draft. */
+export function renderSetupKit(registry: RegistryIndex, lang: Lang, state: SetupState): string {
+  const t = STRINGS[lang]
+  const ext = registry.extensions.find((e) => e.id === state.extId) ?? registry.extensions[0]
+  if (!ext) return ""
+  const guide = guideFor(ext)
+  const props = ext.settings?.properties ?? {}
+  const hasSettings = Object.keys(props).length > 0
+  const prompt = setupPrompt(lang, state.tool, ext, state.channel)
+  const tabs = AGENT_TOOLS.map(
+    (tool) =>
+      `<button type="button" role="tab" class="tab" data-setup-tool="${tool}" aria-selected="${state.tool === tool}" tabindex="${state.tool === tool ? 0 : -1}">${esc(TOOL_NAMES[tool])}</button>`,
+  ).join("")
+  const terminal = t
+    .setupTerminal(guide.steps.length, hasSettings, guide.mode === "soon")
+    .map((line, i) => `<div class="term-line" style="--i:${i}"><span class="${line.ok ? "ok" : "arrow"}">${line.ok ? UI_ICONS.check : UI_ICONS.arrow}</span>${esc(line.text)}</div>`)
+    .join("")
+  const strip = t.setupStrip
+    .map((label, i) => `<li><span class="strip-icon" aria-hidden="true">${STRIP_ICONS[i] ?? ""}</span><span>${esc(label)}</span></li>`)
+    .join(`<li class="strip-arrow" aria-hidden="true">→</li>`)
+  const defaults: Record<string, unknown> = {}
+  for (const [key, raw] of Object.entries(props)) {
+    const node = raw as { default?: unknown; type?: string; items?: { enum?: unknown[]; oneOf?: { const?: unknown }[] } }
+    if (node.default !== undefined) defaults[key] = node.default
+    else if (node.type === "array") defaults[key] = (node.items?.enum ?? node.items?.oneOf?.map((o) => o.const) ?? []).slice(0, 2)
+  }
+  const show = hasSettings
+    ? `<figure class="card-preview setup-json"><figcaption class="hint">${esc(t.setupJsonCaption)}</figcaption>${copyBlock(JSON.stringify(defaults, null, 2), lang)}</figure>`
+    : `<figure class="card-preview setup-steps"><figcaption class="hint">${esc(t.setupStepsCaption)}</figcaption><ol class="steps steps-compact">${guide.steps.map((s) => `<li>${esc(s[lang])}</li>`).join("")}</ol></figure>`
+  return `<div class="devkit" data-setupkit>
+  <div class="devkit-controls">
+    <label class="field grow"><span>${esc(t.setupChannelLabel)}</span><input class="mini-input" data-setup-channel value="${esc(state.channel)}" placeholder="${esc(DEFAULT_CHANNEL)}" autocomplete="off" spellcheck="false"></label>
+  </div>
+  <div class="tabs" role="tablist" aria-label="AI">${tabs}</div>
+  <div class="prompt-box" role="tabpanel">
+    <pre class="prompt-text" tabindex="0" aria-label="${esc(t.promptLabel)}"><code data-dev-prompt>${esc(prompt)}</code></pre>
+    <button type="button" class="btn btn-primary btn-big copy-main" data-copy-prompt>${esc(t.copy)}</button>
+  </div>
+  <ol class="strip" role="list">${strip}</ol>
+  <div class="devkit-show">
+    <figure class="terminal" aria-label="${esc(t.setupTerminalLabel)}">
+      <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>${esc(TOOL_NAMES[state.tool])}</span></div>
+      ${terminal}
+    </figure>
+    ${show}
+  </div>
+  <details class="what-ai">
+    <summary>${esc(t.setupWhatAi)}</summary>
+    <ol>${t.setupWhatAiSteps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
+    <p class="hint">${esc(t.setupReadOnly)}</p>
+    <p class="hint muted">${esc(t.devNpmNote)}</p>
+  </details>
+</div>`
+}
+
+export function renderSetupModalBody(registry: RegistryIndex, lang: Lang, state: SetupState): string {
+  const t = STRINGS[lang]
+  const ext = registry.extensions.find((e) => e.id === state.extId) ?? registry.extensions[0]
+  const name = ext ? displayName(ext, lang) : ""
+  return `<div class="modal-head">
+  <h2 id="dev-modal-title">${esc(t.setupTitle(name))}</h2>
+  <button type="button" class="icon-btn" data-dev-close aria-label="${esc(t.devClose)}">${UI_ICONS.close}</button>
+</div>
+<p class="hint modal-lead">${esc(t.setupLead)}</p>
+${renderSetupKit(registry, lang, state)}`
 }
 
 // ---------- build-your-own page ----------
@@ -379,9 +647,11 @@ ${kit}
   <h3>extension.yaml</h3>
   ${copyBlock(manifest, lang)}
   <p class="links">
-    <a href="${REPO_URL}/blob/main/templates/extension/README.md" target="_blank" rel="noopener">${esc(t.buildGuideLink)}</a>
-    <a href="${REPO_URL}/blob/main/docs/mcp.md" target="_blank" rel="noopener">${esc(t.buildDocsLink)}</a>
-    <a href="${REPO_URL}/blob/main/AGENTS.md" target="_blank" rel="noopener">AGENTS.md</a>
+    <a href="${esc(docHref("extension-guide"))}">${esc(t.buildGuideLink)}</a>
+    <a href="${esc(docHref("mcp"))}">${esc(t.buildDocsLink)}</a>
+    <a href="${esc(docHref("agents"))}">AGENTS.md</a>
+    <a href="${esc(docHref("publish-your-version"))}">${esc(t.buildPublishLink)}</a>
+    <a href="${esc(docHref("index"))}">${esc(t.docsLink)}</a>
   </p>
 </details>`
 }
@@ -460,13 +730,14 @@ export function renderDevKit(registry: RegistryIndex, lang: Lang, state: DevModa
     </figure>
     <figure class="card-preview">
       <figcaption class="hint">${esc(t.devCardCaption)}</figcaption>
-      <ul class="grid single" role="list">${renderCard(preview, lang).replace(/href="[^"]*"/, 'href="#/build" tabindex="-1"')}</ul>
+      <ul class="grid single" role="list">${renderCard(preview, lang).replace(/href="#\/ext\/[^"]*"( tabindex="-1")?/g, 'href="#/build" tabindex="-1"')}</ul>
     </figure>
   </div>
   <details class="what-ai">
     <summary>${esc(t.devWhatAi)}</summary>
     <ol>${t.devWhatAiSteps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
-    <p class="hint">${esc(t.devNoAi)} <code>${esc(CREATE_COMMAND(id))}</code></p>
+    <p class="hint">${esc(t.devNoAi)} <code>${esc(customize && !ext.repo ? FORK_COMMAND(id, ext.id) : CREATE_COMMAND(id))}</code></p>
+    ${customize ? `<p class="hint"><a href="${esc(docHref("publish-your-version"))}">${esc(t.buildPublishLink)}</a></p>` : ""}
     <p class="hint muted">${esc(t.devNpmNote)}</p>
   </details>
 </div>`

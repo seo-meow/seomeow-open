@@ -1,6 +1,13 @@
 # Документация / Docs
 
-- [embed.md](embed.md): лента канала на вашем сайте (HTML, Tilda, WordPress, Next.js) / channel feed on your site
-- [mcp.md](mcp.md): MCP-сервер в Claude Code, Claude Desktop, Cursor / MCP server setup
-- [../templates/extension/README.md](../templates/extension/README.md): расширение за 15 минут / an extension in 15 minutes
-- [../CONTRIBUTING.md](../CONTRIBUTING.md): как добавить расширение в каталог / adding an extension to the catalog
+- [Расширение за 15 минут](../templates/extension/README.md): шаблон, подписанные вебхуки, манифест, PR / an extension in 15 minutes
+- [Как выпустить свою версию для других](publish-your-version.md): `--from`, PR в каталог, ревью, метка «Проверено» / release your version of an extension
+- [create-seomeow-extension](../packages/create-extension/README.md): проект одной командой / zero-config project generator
+- [MCP-сервер](mcp.md): Claude Code, Claude Desktop, Cursor, Codex / MCP server setup
+- [Канал на вашем сайте](embed.md): лента канала в HTML, Tilda, WordPress, Next.js / channel feed on your site
+- [AGENTS.md](../AGENTS.md): правила для ИИ-агентов в репозитории / rules for AI agents
+- [Участие в проекте](../CONTRIBUTING.md): как добавить расширение в каталог / adding an extension to the catalog
+- [Дизайн-система](design-system.md): токены и правила интерфейса витрины / design tokens and UI rules
+- [О проекте](../README.md) · [About](../README.en.md)
+- Пакеты / packages: [@seomeow/mcp](../packages/mcp/README.md), [@seomeow/embed](../packages/embed/README.md)
+- [Безопасность](../SECURITY.md) · [Кодекс поведения](../CODE_OF_CONDUCT.md)

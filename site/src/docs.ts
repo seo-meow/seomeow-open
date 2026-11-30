@@ -1,0 +1,75 @@
+/**
+ * Repository docs built into the site as pages (site/dist/docs/<slug>.html) by site/scripts/docs.ts.
+ * The site links to these pages, not to GitHub: the repository may be private, and a file may
+ * exist only on a branch. "Open on GitHub" under each page is optional (SHOW_GITHUB_LINKS).
+ */
+
+export interface DocEntry {
+  slug: string
+  /** Path in the repository. */
+  source: string
+  /** Short name for the docs index and the sidebar. */
+  title: { ru: string; en: string }
+  /** Language of the text. */
+  lang: "ru" | "en"
+}
+
+export const DOCS: readonly DocEntry[] = [
+  { slug: "index", source: "docs/README.md", title: { ru: "Документация", en: "Docs" }, lang: "ru" },
+  { slug: "extension-guide", source: "templates/extension/README.md", title: { ru: "Расширение за 15 минут", en: "Extension in 15 minutes" }, lang: "ru" },
+  { slug: "publish-your-version", source: "docs/publish-your-version.md", title: { ru: "Как выпустить свою версию для других", en: "Release your version for others" }, lang: "ru" },
+  { slug: "mcp", source: "docs/mcp.md", title: { ru: "MCP-сервер", en: "MCP server" }, lang: "ru" },
+  { slug: "embed", source: "docs/embed.md", title: { ru: "Канал на вашем сайте", en: "Channel on your site" }, lang: "ru" },
+  { slug: "create-extension", source: "packages/create-extension/README.md", title: { ru: "create-seomeow-extension", en: "create-seomeow-extension" }, lang: "ru" },
+  { slug: "agents", source: "AGENTS.md", title: { ru: "AGENTS.md", en: "AGENTS.md" }, lang: "en" },
+  { slug: "contributing", source: "CONTRIBUTING.md", title: { ru: "Участие в проекте", en: "Contributing" }, lang: "ru" },
+  { slug: "design-system", source: "docs/design-system.md", title: { ru: "Дизайн-система", en: "Design system" }, lang: "ru" },
+  { slug: "overview", source: "README.md", title: { ru: "О проекте", en: "About (Russian)" }, lang: "ru" },
+  { slug: "overview-en", source: "README.en.md", title: { ru: "О проекте (English)", en: "About" }, lang: "en" },
+  { slug: "mcp-package", source: "packages/mcp/README.md", title: { ru: "@seomeow/mcp", en: "@seomeow/mcp" }, lang: "en" },
+  { slug: "embed-package", source: "packages/embed/README.md", title: { ru: "@seomeow/embed", en: "@seomeow/embed" }, lang: "en" },
+  { slug: "security", source: "SECURITY.md", title: { ru: "Безопасность", en: "Security" }, lang: "ru" },
+  { slug: "code-of-conduct", source: "CODE_OF_CONDUCT.md", title: { ru: "Кодекс поведения", en: "Code of conduct" }, lang: "ru" },
+]
+
+export type DocSlug =
+  | "index"
+  | "extension-guide"
+  | "publish-your-version"
+  | "mcp"
+  | "embed"
+  | "create-extension"
+  | "agents"
+  | "contributing"
+  | "design-system"
+  | "overview"
+  | "overview-en"
+  | "mcp-package"
+  | "embed-package"
+  | "security"
+  | "code-of-conduct"
+
+let distBase = ""
+
+/**
+ * Where the built site (dist/) is, relative to the page or absolute. The app sets it from the URL
+ * of app.js, which sits in dist/, so links work from dist/index.html and from the dev entry
+ * (site/index.html loading dist/app.js) alike. Default "": the page itself is in dist/.
+ */
+export function setDistBase(base: string): void {
+  distBase = base === "" || base.endsWith("/") ? base : `${base}/`
+}
+
+/** A file of the built site, e.g. distHref("manifests/rss.yaml"). */
+export function distHref(path: string): string {
+  return `${distBase}${path}`
+}
+
+export function docHref(slug: DocSlug, anchor = ""): string {
+  return distHref(`docs/${slug}.html${anchor ? `#${anchor}` : ""}`)
+}
+
+/** The doc built from a repository path, if any (e.g. "docs/mcp.md"). */
+export function docForSource(source: string): DocEntry | undefined {
+  return DOCS.find((d) => d.source === source)
+}

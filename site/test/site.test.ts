@@ -186,7 +186,7 @@ describe("icons, previews, catalog shelves, developer prompt", () => {
       expect(form, ext.id).toContain("settings-form")
     }
     const siteSync = registry.extensions.find((e) => e.id === "site-sync")!
-    expect(renderSettingsPreview(siteSync, "ru")).toContain("Мой сайт главный")
+    expect(renderSettingsPreview(siteSync, "ru")).toContain("Сайт владельца основной")
     expect(renderSettingsPreview(siteSync, "ru")).toContain('placeholder="https://example.com/blog/{slug}"')
     const book = registry.extensions.find((e) => e.id === "book")!
     expect(renderSettingsPreview(book, "en")).toContain("Print-ready PDF")
@@ -288,7 +288,8 @@ describe("site build", () => {
     expect(html).toContain('<link rel="canonical" href="https://catalog.example.org/">')
     expect(html).toContain('<meta property="og:url" content="https://catalog.example.org/">')
     const llms = readFileSync(join(out, "llms.txt"), "utf8")
-    expect(llms).toContain("https://catalog.example.org/registry/index.json")
+    expect(llms).toContain("https://catalog.example.org/registry.json")
+    expect(llms).toContain("https://catalog.example.org/docs/agents.html")
     expect(llms).not.toContain(DEFAULT_SITE_URL)
   })
 })
