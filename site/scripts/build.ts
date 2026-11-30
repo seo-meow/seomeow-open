@@ -14,7 +14,7 @@ export const INDEX_FILE = join(REPO_DIR, "registry", "index.json")
  * Builds the marketplace into `outDir` (default `site/dist`):
  *   app.js         bundled site code (with the <seomeow-feed> element for the live preview)
  *   registry.json  copy of registry/index.json, read by app.js at runtime
- *   index.html, styles.css, llms.txt, fonts/, assets/  a self-contained copy for static hosting
+ *   index.html, tokens.css, styles.css, llms.txt, fonts/, assets/  a self-contained copy for static hosting
  * `site/index.html` itself loads `dist/app.js`, so the site also works served from the repo root.
  * `url` is the public address of the marketplace (env SITE_URL, else DEFAULT_SITE_URL from
  * src/config.ts): it becomes the canonical link in index.html and replaces the default in llms.txt.
@@ -41,13 +41,14 @@ export async function buildSite(
   })
   const index = JSON.parse(readFileSync(INDEX_FILE, "utf8")) as { count: number }
   copyFileSync(INDEX_FILE, join(outDir, "registry.json"))
-  copyFileSync(join(SITE_DIR, "styles.css"), join(outDir, "styles.css"))
+  for (const css of ["tokens.css", "styles.css"]) copyFileSync(join(SITE_DIR, css), join(outDir, css))
   writeFileSync(join(outDir, "llms.txt"), readFileSync(join(SITE_DIR, "llms.txt"), "utf8").replaceAll(DEFAULT_SITE_URL, base))
   for (const dir of ["fonts", "assets"]) cpSync(join(SITE_DIR, dir), join(outDir, dir), { recursive: true })
   writeFileSync(join(outDir, "meta.json"), `${JSON.stringify(siteMeta(), null, 2)}\n`)
   // Self-contained copy: static tags with content hashes instead of the dev cache-buster.
   const hash = (file: string) => createHash("sha1").update(readFileSync(join(outDir, file))).digest("hex").slice(0, 8)
   const html = readFileSync(join(SITE_DIR, "index.html"), "utf8")
+    .replace('href="tokens.css" data-bust', `href="tokens.css?v=${hash("tokens.css")}"`)
     .replace('href="styles.css" data-bust', `href="styles.css?v=${hash("styles.css")}"`)
     .replace(/<script data-app>[\s\S]*?<\/script>/, `<script src="app.js?v=${hash("app.js")}" defer></script>`)
     .replace("</head>", `<link rel="canonical" href="${base}/">\n<meta property="og:url" content="${base}/">\n</head>`)

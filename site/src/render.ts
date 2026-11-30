@@ -63,7 +63,7 @@ function badges(ext: ExtensionManifest, lang: Lang): string {
 
 function copyBlock(code: string, lang: Lang, id?: string): string {
   const t = STRINGS[lang]
-  return `<div class="code"><pre><code${id ? ` id="${esc(id)}"` : ""}>${esc(code)}</code></pre><button type="button" class="btn btn-sm copy" data-copy>${esc(t.copy)}</button></div>`
+  return `<div class="code"><pre tabindex="0" aria-label="${esc(t.codeLabel)}"><code${id ? ` id="${esc(id)}"` : ""}>${esc(code)}</code></pre><button type="button" class="btn btn-sm copy" data-copy>${esc(t.copy)}</button></div>`
 }
 
 // ---------- detail page ----------
@@ -257,7 +257,7 @@ export function renderSettingsPreview(ext: ExtensionManifest, lang: Lang): strin
   return `<section class="panel settings-preview" aria-labelledby="settings-title">
   <h2 id="settings-title">${esc(title)}${soonBadge}</h2>
   <p class="hint">${esc(note)}</p>
-  <form class="settings-form" aria-readonly="true">${fields}</form>
+  <form class="settings-form">${fields}</form>
 </section>`
 }
 
@@ -317,7 +317,7 @@ export function renderDetail(registry: RegistryIndex, id: string, lang: Lang): s
   <header class="detail-head">
     ${iconTile(ext, "lg")}
     <div class="detail-titles">
-      <h1 tabindex="-1">${esc(name)}${ext.kind === "builtin" ? `<span class="verified" title="${esc(t.bySeoMeow)}">${UI_ICONS.verified}</span>` : ""}</h1>
+      <h1 tabindex="-1">${esc(name)}${ext.kind === "builtin" ? `<span class="verified" title="${esc(t.bySeoMeow)}">${UI_ICONS.verified}<span class="visually-hidden">, ${esc(t.bySeoMeow)}</span></span>` : ""}</h1>
       ${badges(ext, lang)}
     </div>
     <button type="button" class="btn detail-dev" data-dev-open="customize" data-dev-ext="${esc(ext.id)}">${UI_ICONS.wrench}${esc(t.devCustomize)}</button>
@@ -364,7 +364,7 @@ scopes: [posts:read, channel:read]
 homepage: https://example.com
 license: MIT
 status: beta`
-  const kit = registry ? `<section class="panel">${renderDevKit(registry, lang, state)}</section>` : ""
+  const kit = registry ? `<section class="panel" aria-labelledby="kit-title"><h2 id="kit-title" class="visually-hidden">${esc(t.promptLabel)}</h2>${renderDevKit(registry, lang, state)}</section>` : ""
   return `<a class="back" href="#/">${esc(t.back)}</a>
 <section class="hero">
   <h1 tabindex="-1">${esc(t.devModalTitle)}</h1>
@@ -449,7 +449,7 @@ export function renderDevKit(registry: RegistryIndex, lang: Lang, state: DevModa
   </div>
   <div class="tabs" role="tablist" aria-label="AI">${tabs}</div>
   <div class="prompt-box" role="tabpanel">
-    <pre class="prompt-text"><code data-dev-prompt>${esc(prompt)}</code></pre>
+    <pre class="prompt-text" tabindex="0" aria-label="${esc(t.promptLabel)}"><code data-dev-prompt>${esc(prompt)}</code></pre>
     <button type="button" class="btn btn-primary btn-big copy-main" data-copy-prompt>${esc(t.copy)}</button>
   </div>
   <ol class="strip" role="list">${strip}</ol>

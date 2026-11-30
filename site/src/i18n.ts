@@ -14,8 +14,8 @@ const ru = {
   navBuild: "Сделать своё",
   navGithub: "GitHub",
   langSwitch: "English",
-  langSwitchLabel: "Switch to English",
-  heroTitle: "Расширения SeoMeow: подключайте к своему каналу то, что нужно",
+  langSwitchLabel: "EN: switch to English",
+  heroTitle: "Расширения SeoMeow: подключай к своему каналу то, что нужно",
   heroLead:
     "SeoMeow превращает Telegram-канал в блог, который находят поисковики и ИИ-ассистенты. Расширения добавляют к нему новые возможности: быструю индексацию, ленту канала на твоём сайте, перенос в MAX и другое.",
   heroStats: (total: number, live: number, beta: number, soon: number) =>
@@ -152,8 +152,12 @@ const ru = {
   installedLabel: "Подключение",
   installedOn: "Подключено",
   installedOff: "Не подключено",
-  themeToggle: "Сменить тему",
+  themeToggle: "Тёмная тема",
   navCta: "Подключить",
+  navLabel: "Основное меню",
+  menuLabel: "Меню",
+  codeLabel: "Код",
+  promptLabel: "Промпт для ИИ-агента",
   devYou: "ты",
 }
 
@@ -167,7 +171,7 @@ const en: Dict = {
   navBuild: "Build your own",
   navGithub: "GitHub",
   langSwitch: "Русский",
-  langSwitchLabel: "Переключить на русский",
+  langSwitchLabel: "RU: переключить на русский",
   heroTitle: "SeoMeow extensions: add what your channel needs",
   heroLead:
     "SeoMeow turns a Telegram channel into a blog that search engines and AI assistants can find. Extensions add more: faster indexing, a channel feed on your website, transfer to MAX and more.",
@@ -304,8 +308,12 @@ const en: Dict = {
   installedLabel: "Connection",
   installedOn: "Connected",
   installedOff: "Not connected",
-  themeToggle: "Switch theme",
+  themeToggle: "Dark theme",
   navCta: "Connect",
+  navLabel: "Main menu",
+  menuLabel: "Menu",
+  codeLabel: "Code",
+  promptLabel: "Prompt for your AI agent",
   devYou: "you",
 }
 

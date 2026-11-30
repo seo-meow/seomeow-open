@@ -1,0 +1,248 @@
+/* SeoMeow design tokens for the extensions marketplace (site/) and its docs.
+   Spec, rules and sources: docs/design-system.md. One place for values: styles.css uses only
+   these variables (site/test/design.test.ts fails on a raw hex colour in styles.css and checks
+   the contrast of every text/background pair listed in the spec).
+
+   Sources (L = seo-meow/landing, B = seo-meow/blogs):
+   L1  app/globals.css @plugin "daisyui/theme": rendered values read from the live seomeow.com CSS
+       (the daisyUI light theme wins the cascade, so the button is #422ad5, not the #0055FF in source)
+   L2  components/layout/FeatureCardBody.tsx: card = bg-white rounded-3xl border-gray-200 p-6 hover:shadow-lg duration-300
+   L3  components/layout/Header.tsx, Hero.tsx: Inter, h1 text-5xl font-extrabold tracking-tight, links hover:opacity-70 duration-200
+   L4  app/globals.css @theme: --font-sans Inter, --animate-opacity/popup 0.25s, reduced-motion block
+   L5  computed styles on seomeow.com (Chromium, 30.11.2026): body #18181b 16/24, h1 #020618 48/48 800 -1.2px,
+       lead 18/29.25, .btn 40px 14px/600 radius 8px, .btn-lg 48px, input 40px radius 8px,
+       transitions 200ms cubic-bezier(.4,0,.2,1), shadow-sm on 60 nodes
+   B1  css/tailwind.css: primary scale = Tailwind blue (primary-500 #3b82f6, primary-600 #2563eb),
+       focus ring 2px primary-500, radius 0.625rem, shadcn neutral :root/.dark, reduced-motion block
+   B2  components/ui/button.tsx: h-10 px-4 / sm h-9 / lg h-11, rounded-md, duration-200, disabled:opacity-50
+   B3  components/ui/input.tsx, dialog.tsx, badge.tsx, pill.tsx: input h-10 border-gray-300 duration-150;
+       dialog bg-black/60 (dark /80) shadow-xl; badge rounded-full text-xs font-semibold
+   TW  Tailwind CSS v4 default palette and scales (both repos use Tailwind 4.3: tailwindcss in package.json) */
+
+:root {
+  color-scheme: light;
+
+  /* ---------- colour: light ---------- */
+  --color-bg: #ffffff;              /* L1 base-100 */
+  --color-bg-subtle: #f8f8f8;       /* L1 base-200 (footer band, hero wash base, embed preview) */
+  --color-surface: #ffffff;         /* L2 bg-white */
+  --color-surface-2: #f5f5f5;       /* B1 --muted / --secondary oklch(0.97 0 0) */
+  --color-border: #e5e7eb;          /* L2 border-gray-200, B1 base border gray-200 */
+  --color-border-strong: #d1d5dc;   /* B3 input border-gray-300 (TW v4 gray-300) */
+  --color-heading: #020618;         /* L5 h1 = TW slate-950 */
+  --color-text: #18181b;            /* L1 base-content */
+  --color-text-secondary: #52525b;  /* TW zinc-600; L renders secondary copy as base-content/70 (about #5d5d5f) */
+  --color-text-muted: #71717a;      /* TW zinc-500; only on bg / surface / bg-subtle (4.55:1 minimum) */
+  --color-decor: #a1a1aa;           /* TW zinc-400; decorative only (dividers, icons next to a text label), never text */
+  --color-primary: #422ad5;         /* L1 --color-primary as rendered */
+  --color-primary-hover: #3a25bb;   /* L1 primary darkened 12% (daisyUI btn:hover mixes in black) */
+  --color-on-primary: #e0e7ff;      /* L1 --color-primary-content */
+  --color-primary-text: #422ad5;    /* primary used as text / selected state */
+  --color-link: #2563eb;            /* B1 primary-600, B2 link variant text-primary-600 */
+  --color-accent: #3b82f6;          /* B1 primary-500; L config.ts fallback primary; icon strokes */
+  --color-accent-soft: rgba(59, 130, 246, 0.1);  /* L bg-primary/10 icon tiles */
+  --color-inverse: #000000;         /* L "Пример блога" dark button */
+  --color-on-inverse: #ffffff;
+  --color-success: #166534;         /* TW green-800 (green-700 is 4.57:1 on green-100, too close) */
+  --color-success-soft: #dcfce7;    /* TW green-100 */
+  --color-warning: #854d0e;         /* TW yellow-800 (yellow-700 was 4.42:1 on amber-100: fails AA) */
+  --color-warning-soft: #fef3c7;    /* TW amber-100 */
+  --color-danger: #b91c1c;          /* TW red-700 text; B2 destructive hover bg-red-700 */
+  --color-danger-border: #dc2626;   /* B2 destructive bg-red-600, used for invalid-field borders */
+  --color-neutral-soft: #f5f5f5;    /* status "soon" pill background = surface-2 */
+  --color-focus: #422ad5;           /* L daisyUI focus outline = primary; 8.3:1 on white */
+  --color-overlay: rgba(0, 0, 0, 0.6);  /* B3 dialog overlay bg-black/60 */
+  --color-preview-bg: #f4f6fb;      /* L hero aurora tint over base-200, behind card previews */
+  --color-terminal-bg: #0b0b0d;     /* terminal preview stays dark in both themes */
+  --color-terminal-text: #e4e4e7;   /* TW zinc-200 */
+  --color-terminal-muted: #a1a1aa;  /* TW zinc-400, 7.7:1 on terminal-bg */
+  --color-terminal-border: #27272a; /* TW zinc-800 */
+  --color-terminal-ok: #4ade80;     /* TW green-400 */
+  --color-terminal-arrow: #93c5fd;  /* TW blue-300 */
+  --color-on-solid: #ffffff;        /* letters on a monogram tile (tile colours are AA with white) */
+  --color-aurora-1: rgba(147, 197, 253, 0.45); /* L HeroWithAurora palette: blue-300 */
+  --color-aurora-2: rgba(221, 214, 254, 0.55); /* violet-200 */
+  --color-aurora-3: rgba(165, 180, 252, 0.35); /* indigo-300 */
+  --aurora-opacity: 1;
+  --media-filter: none;             /* light mock-ups shown as they are */
+
+  /* ---------- typography (L3, L5, TW type scale) ---------- */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;  /* L4 */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; /* L5 --font-mono */
+  --text-xs: 0.75rem;    /* 12px: pills, counters, captions */
+  --text-sm: 0.875rem;   /* 14px: buttons, secondary copy, cards (L5 .btn) */
+  --text-base: 1rem;     /* 16px: body (L5 body) */
+  --text-lg: 1.125rem;   /* 18px: lead, card title on detail (L5 lead) */
+  --text-xl: 1.25rem;    /* 20px: panel titles */
+  --text-2xl: 1.5rem;    /* 24px: modal title */
+  --text-3xl: 1.875rem;  /* 30px: h1 on mobile */
+  --text-4xl: 2.25rem;   /* 36px: detail h1 */
+  --text-5xl: 3rem;      /* 48px: hero h1 (L3 text-5xl) */
+  --leading-none: 1;     /* L5 h1 48/48 */
+  --leading-tight: 1.15; /* headings that wrap */
+  --leading-snug: 1.375;
+  --leading-normal: 1.5; /* L5 body 16/24 */
+  --leading-relaxed: 1.625; /* L5 lead 18/29.25 */
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600; /* L5 .btn */
+  --weight-bold: 700;
+  --weight-extrabold: 800; /* L3 h1, brand */
+  --tracking-tight: -0.025em; /* L3 tracking-tight = -1.2px at 48px */
+  --tracking-wide: 0.08em;    /* uppercase shelf labels */
+
+  /* ---------- spacing: 4px grid (TW spacing scale; L uses 2, 3, 4, 6, 8, 12, 16, 24) ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;  /* L section py-24 */
+
+  /* ---------- layout ---------- */
+  --container: 1280px;   /* L max-w-7xl */
+  --gutter: 16px;        /* mobile side padding */
+  --gutter-md: 32px;     /* L px-8 from md (768px) */
+  --header-h: 64px;
+
+  /* ---------- radii (L .btn 8px, rounded-xl/2xl/3xl; B1 --radius 10px) ---------- */
+  --radius-sm: 6px;      /* TW rounded-md: small chips inside controls */
+  --radius-md: 8px;      /* L .btn / .input, B2 rounded-md: buttons, inputs, menu items */
+  --radius-lg: 12px;     /* TW rounded-xl: menus, code, notes, segmented control */
+  --radius-xl: 16px;     /* TW rounded-2xl: panels, previews */
+  --radius-2xl: 24px;    /* L2 rounded-3xl: extension cards, modal */
+  --radius-full: 9999px; /* pills, badges (B3 rounded-full) */
+
+  /* ---------- elevation (TW shadow scale as used by L and B) ---------- */
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);      /* L5 shadow-sm */
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1); /* L2 hover:shadow-lg */
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); /* B3 dialog shadow-xl */
+  --shadow-primary: 0 3px 2px -2px rgba(66, 42, 213, 0.3), 0 4px 3px -2px rgba(66, 42, 213, 0.3); /* L5 .btn-primary */
+
+  /* ---------- motion (L5 200ms, B3 150ms, L4 250ms; UI never longer than 250ms) ---------- */
+  --duration-fast: 150ms;   /* colour changes on inputs and small controls (B3) */
+  --duration-base: 200ms;   /* buttons, links, menus (L5, B2) */
+  --duration-slow: 250ms;   /* elevation, panels, dialogs (L4 animate-opacity / popup) */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);  /* TW default, L5 */
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);         /* daisyUI .btn, L5 */
+
+  /* ---------- controls and icons ---------- */
+  --control-h: 40px;     /* L5 .btn, B2 h-10, inputs */
+  --control-h-sm: 32px;  /* L5 .btn-sm */
+  --control-h-lg: 48px;  /* L5 .btn-lg */
+  --touch-target: 44px;  /* minimum hit area on touch screens */
+  --icon-sm: 16px;       /* chips, pills, inline */
+  --icon-md: 20px;       /* buttons, toolbar, tabs */
+  --icon-lg: 24px;       /* tiles, empty states; native size of every icon (24x24 viewBox) */
+  --icon-stroke: 1.75;   /* site/assets/icons/README.md */
+  --focus-width: 2px;    /* B1 outline 2px */
+  --focus-offset: 2px;   /* B2 ring-offset-2 */
+
+  /* ---------- breakpoints (TW defaults, both repos; media queries cannot read variables, kept for reference) ---------- */
+  --bp-sm: 640px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1280px;
+  --bp-2xl: 1536px;
+
+  --z-dropdown: 5;
+  --z-header: 10;
+  --z-skip: 20;
+}
+
+/* ---------- colour: dark. Two copies on purpose: the manual toggle (data-theme) and the system
+   setting; design.test.ts checks they stay identical. ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #000000;              /* L1 dark base-100 */
+  --color-bg-subtle: #0a0a0a;       /* B1 .dark --background oklch(0.145 0 0) */
+  --color-surface: #171717;         /* B1 .dark --card oklch(0.205 0 0) */
+  --color-surface-2: #262626;       /* B1 .dark --muted oklch(0.269 0 0) */
+  --color-border: rgba(255, 255, 255, 0.1);   /* B1 .dark --border */
+  --color-border-strong: rgba(255, 255, 255, 0.18); /* B1 .dark --input 15%, a step stronger for hover */
+  --color-heading: #fafafa;         /* B1 .dark --foreground */
+  --color-text: #e5e5e5;            /* TW neutral-200 */
+  --color-text-secondary: #d4d4d4;  /* TW neutral-300 */
+  --color-text-muted: #a1a1a1;      /* B1 .dark --muted-foreground oklch(0.708 0 0) */
+  --color-decor: #525252;           /* TW neutral-600, decorative only */
+  --color-primary: #605dff;         /* L1 daisyUI dark --color-primary */
+  --color-primary-hover: #5552e6;   /* primary darkened ~11%, as in light; a lighter hover (#7472ff) is 3.75:1 with white */
+  --color-on-primary: #ffffff;      /* 4.66:1 on #605dff */
+  --color-primary-text: #818cf8;    /* TW indigo-400: #605dff is only 3.85:1 on the dark surface */
+  --color-link: #93c5fd;            /* TW blue-300 */
+  --color-accent: #60a5fa;          /* TW blue-400 (B1 primary-400) */
+  --color-accent-soft: rgba(96, 165, 250, 0.12);
+  --color-inverse: #fafafa;
+  --color-on-inverse: #000000;
+  --color-success: #4ade80;         /* TW green-400 */
+  --color-success-soft: rgba(74, 222, 128, 0.12);
+  --color-warning: #fbbf24;         /* TW amber-400 */
+  --color-warning-soft: rgba(251, 191, 36, 0.12);
+  --color-danger: #f87171;          /* TW red-400, B1 .dark --destructive */
+  --color-danger-border: #f87171;
+  --color-neutral-soft: #262626;
+  --color-focus: #818cf8;           /* 6.0:1 on surface, 7.0:1 on bg */
+  --color-overlay: rgba(0, 0, 0, 0.8);  /* B3 dark:bg-black/80 */
+  --color-preview-bg: #121318;
+  --aurora-opacity: 0.3;
+  --media-filter: brightness(0.86); /* light mock-ups would glare on a black page */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 10px 30px -10px rgba(0, 0, 0, 0.8);
+  --shadow-xl: 0 25px 60px -12px rgba(0, 0, 0, 0.9);
+  --shadow-primary: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-bg: #000000;
+    --color-bg-subtle: #0a0a0a;
+    --color-surface: #171717;
+    --color-surface-2: #262626;
+    --color-border: rgba(255, 255, 255, 0.1);
+    --color-border-strong: rgba(255, 255, 255, 0.18);
+    --color-heading: #fafafa;
+    --color-text: #e5e5e5;
+    --color-text-secondary: #d4d4d4;
+    --color-text-muted: #a1a1a1;
+    --color-decor: #525252;
+    --color-primary: #605dff;
+    --color-primary-hover: #5552e6;
+    --color-on-primary: #ffffff;
+    --color-primary-text: #818cf8;
+    --color-link: #93c5fd;
+    --color-accent: #60a5fa;
+    --color-accent-soft: rgba(96, 165, 250, 0.12);
+    --color-inverse: #fafafa;
+    --color-on-inverse: #000000;
+    --color-success: #4ade80;
+    --color-success-soft: rgba(74, 222, 128, 0.12);
+    --color-warning: #fbbf24;
+    --color-warning-soft: rgba(251, 191, 36, 0.12);
+    --color-danger: #f87171;
+    --color-danger-border: #f87171;
+    --color-neutral-soft: #262626;
+    --color-focus: #818cf8;
+    --color-overlay: rgba(0, 0, 0, 0.8);
+    --color-preview-bg: #121318;
+    --aurora-opacity: 0.3;
+    --media-filter: brightness(0.86);
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.6);
+    --shadow-lg: 0 10px 30px -10px rgba(0, 0, 0, 0.8);
+    --shadow-xl: 0 25px 60px -12px rgba(0, 0, 0, 0.9);
+    --shadow-primary: none;
+  }
+}
+
+/* Touch screens and narrow viewports: every control gets a 44px hit area. */
+@media (pointer: coarse), (max-width: 767px) {
+  :root {
+    --control-h: 44px;
+    --control-h-sm: 44px;
+  }
+}

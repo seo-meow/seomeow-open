@@ -4,7 +4,7 @@ name: Перевод блога на другие языки
 icon: site/assets/icons/translate.svg
 media: [site/assets/media/translate.svg]
 description:
-  ru: Выберите языки и запустите перевод — у блога появятся версии на этих языках (например, <канал>.seomeow.com/en/…) со своими страницами, sitemap, llms.txt и ссылками hreflang. Канал находят поисковики и ИИ-ассистенты в других странах. Новые посты переводятся автоматически. Оплачивается отдельно; рассматривается включение в подписку Basic.
+  ru: Выбери языки и запусти перевод — у блога появятся версии на этих языках (например, <канал>.seomeow.com/en/…) со своими страницами, sitemap, llms.txt и ссылками hreflang. Канал находят поисковики и ИИ-ассистенты в других странах. Новые посты переводятся автоматически. Оплачивается отдельно; рассматривается включение в подписку Basic.
   en: Pick languages and start the translation, and the blog gets versions in those languages (for example <channel>.seomeow.com/en/…) with their own pages, sitemap, llms.txt and hreflang links. Search engines and AI assistants in other countries find the channel. New posts are translated automatically. Paid add-on; inclusion in the Basic plan is being considered.
 author:
   name: SeoMeow

@@ -4,7 +4,7 @@ name: "Цифровой аватар: поговорить с собой"
 icon: site/assets/icons/avatar.svg
 media: [site/assets/media/avatar.svg]
 description:
-  ru: "ИИ, собранный из всех ваших постов, говорит вашим голосом. Задавайте вопросы, проверяйте идеи и получайте разбор себя и контента — главные темы и как они менялись, тон и ценности, что заходит читателям, повторы, пробелы и идеи для новых постов. По умолчанию его видите только вы."
+  ru: "ИИ, собранный из всех твоих постов, говорит твоим голосом. Задавай вопросы, проверяй идеи и получай разбор себя и контента — главные темы и как они менялись, тон и ценности, что заходит читателям, повторы, пробелы и идеи для новых постов. По умолчанию его видишь только ты."
   en: "An AI built from all your posts that speaks in your voice. Ask questions, test ideas and get an analysis of yourself and your content, from main themes and how they changed to tone and values, what resonates with readers, repeated ideas, gaps and ideas for new posts. Private by default."
 author:
   name: SeoMeow
@@ -29,7 +29,7 @@ settings:
             title: Only me
         - const: public_on_blog
           title: Читатели блога
-          description: Кнопка «Спросите автора» на блоге — позже.
+          description: Кнопка «Спроси автора» на блоге — позже.
           x-en:
             title: Blog readers
             description: An “Ask the author” button on the blog, later.
@@ -88,7 +88,7 @@ settings:
       oneOf:
         - const: close_to_author
           title: Как я
-          description: Близко к вашему голосу и позициям.
+          description: Близко к твоему голосу и позициям.
           x-en:
             title: Like me
             description: Close to your voice and positions.

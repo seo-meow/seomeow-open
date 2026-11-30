@@ -44,6 +44,7 @@ npm test
 - Лента канала на сайте: [docs/embed.md](docs/embed.md)
 - MCP-сервер в Claude Code, Claude Desktop, Cursor: [docs/mcp.md](docs/mcp.md)
 - Своё расширение за 15 минут: [templates/extension/README.md](templates/extension/README.md) или одной командой `npx create-seomeow-extension <id>`
+- Дизайн-система витрины (токены, компоненты, правила доступности): [docs/design-system.md](docs/design-system.md)
 - Витрина маркетплейса: `npm run site:build`, затем `python3 -m http.server 8787` и http://127.0.0.1:8787/site/
 - Для ИИ-агентов: [AGENTS.md](AGENTS.md); для веб-чатов с ИИ: [site/llms.txt](site/llms.txt)
 

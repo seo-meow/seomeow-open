@@ -81,7 +81,7 @@ settings:
             description: Spam and ads are filtered out automatically.
         - const: manual
           title: Вручную
-          description: Комментарий появляется на сайте после вашего одобрения.
+          description: Комментарий появляется на сайте после твоего одобрения.
           x-en:
             title: Manual
             description: A comment appears on the blog after you approve it.

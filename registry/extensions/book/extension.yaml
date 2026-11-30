@@ -4,7 +4,7 @@ name: Книга из Telegram-канала
 icon: site/assets/icons/book.svg
 media: [site/assets/media/book.svg]
 description:
-  ru: "Выберите посты — за период, по тегам или все. ИИ разложит их по главам, бережно отредактирует (ваш голос сохранится), добавит название, оглавление, вступление и обложку. На выходе готовая книга — PDF для чтения, EPUB для читалок и PDF для типографии с вылетами под обрез."
+  ru: "Выбери посты — за период, по тегам или все. ИИ разложит их по главам, бережно отредактирует (твой голос сохранится), добавит название, оглавление, вступление и обложку. На выходе готовая книга — PDF для чтения, EPUB для читалок и PDF для типографии с вылетами под обрез."
   en: "Pick posts by period, by tags or all of them. AI groups them into chapters, edits them lightly (your voice stays), adds a title, contents, an introduction and a cover. You get a ready book: a PDF for reading, an EPUB for e-readers and a print-ready PDF with bleed for a print shop."
 author:
   name: SeoMeow

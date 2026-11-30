@@ -31,7 +31,7 @@
 | `packages/create-extension` | `npx create-seomeow-extension <id>` |
 | `templates/extension` | extension template: manifest + Node webhook service |
 | `site/` | marketplace showcase (plain TS + CSS, esbuild); icons in `site/assets/icons`, previews in `site/assets/media` |
-| `docs/` | embed and MCP docs |
+| `docs/` | embed and MCP docs; `docs/design-system.md` = design tokens and UI rules (values in `site/tokens.css`) |
 
 ## Adding an extension (the usual task)
 
@@ -48,6 +48,7 @@
 - Brand in this repo: SeoMeow only.
 - Every value from a manifest that reaches HTML is escaped (`esc()` in `site/src/catalog.ts`).
 - No trackers, no cookies, no external scripts in `site/` and `packages/embed`.
+- UI: colours, sizes and motion only from `site/tokens.css` (rules in `docs/design-system.md`); `site/test/design.test.ts` checks contrast, raw colours, reduced motion and accessible names. Russian UI copy says "ты".
 - Keep diffs small; new behaviour comes with a test.
 - Secrets never go into the repo; `.env` is ignored.
 - Releases: a tag `vX.Y.Z` on `main` publishes the npm packages and the showcase image (`RELEASE.md`). Never publish or push images by hand.

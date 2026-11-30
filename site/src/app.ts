@@ -38,6 +38,40 @@ export function toggleTheme(): void {
   } catch {
     // Not critical.
   }
+  syncThemeToggle()
+}
+
+/** The theme button is a toggle: "Dark theme", pressed when the dark theme is on. */
+export function syncThemeToggle(): void {
+  document.querySelector("[data-theme-toggle]")?.setAttribute("aria-pressed", String(currentTheme() === "dark"))
+}
+
+/** Opens or closes the mobile menu (the burger is shown below 768px). */
+export function setMobileNav(open: boolean): void {
+  const toggle = document.querySelector<HTMLButtonElement>("[data-nav-toggle]")
+  const panel = document.getElementById("mobile-nav")
+  if (!toggle || !panel) return
+  toggle.setAttribute("aria-expanded", String(open))
+  panel.hidden = !open
+}
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'
+
+/** Keeps Tab and Shift+Tab inside an open modal dialog (the browser would let focus reach its own UI). */
+export function trapFocus(dialog: HTMLElement, event: KeyboardEvent): void {
+  if (event.key !== "Tab") return
+  const items = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent !== null || el === document.activeElement)
+  const first = items[0]
+  const last = items[items.length - 1]
+  if (!first || !last) return
+  const active = document.activeElement
+  if (event.shiftKey && (active === first || !dialog.contains(active))) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && (active === last || !dialog.contains(active))) {
+    event.preventDefault()
+    first.focus()
+  }
 }
 
 export type Route = { page: "home"; category: string } | { page: "ext"; id: string } | { page: "build" }
@@ -134,6 +168,7 @@ export function mount(root: HTMLElement, registry: RegistryIndex, initialLang: L
   }
 
   dialog?.addEventListener("close", () => opener?.focus())
+  dialog?.addEventListener("keydown", (event) => trapFocus(dialog, event))
   // A click on the backdrop closes the modal.
   dialog?.addEventListener("click", (event) => {
     if (event.target === dialog) closeModal()
@@ -166,8 +201,7 @@ export function mount(root: HTMLElement, registry: RegistryIndex, initialLang: L
     document.documentElement.lang = lang
     document.title = t.siteTitle
     const set = (sel: string, text: string) => {
-      const node = document.querySelector(sel)
-      if (node) node.textContent = text
+      document.querySelectorAll(sel).forEach((node) => (node.textContent = text))
     }
     set("[data-i18n=skip]", t.skip)
     set("[data-i18n=brand]", t.brandSuffix)
@@ -176,15 +210,23 @@ export function mount(root: HTMLElement, registry: RegistryIndex, initialLang: L
     set("[data-i18n=nav-github]", t.navGithub)
     set("[data-i18n=footer]", t.footer)
     set("[data-i18n=nav-cta]", t.navCta)
-    document.querySelector("[data-theme-toggle]")?.setAttribute("aria-label", t.themeToggle)
+    const theme = document.querySelector<HTMLButtonElement>("[data-theme-toggle]")
+    if (theme) {
+      theme.setAttribute("aria-label", t.themeToggle)
+      theme.title = t.themeToggle
+    }
+    syncThemeToggle()
+    document.querySelector("[data-i18n-label=nav-label]")?.setAttribute("aria-label", t.navLabel)
+    document.querySelector("[data-nav-toggle]")?.setAttribute("aria-label", t.menuLabel)
     const toggle = document.querySelector<HTMLButtonElement>("[data-lang-toggle]")
     if (toggle) {
+      // The visible text ("EN") starts the accessible name, and the button speaks the language it offers.
       toggle.textContent = lang === "ru" ? "EN" : "RU"
+      toggle.lang = lang === "ru" ? "en" : "ru"
       toggle.setAttribute("aria-label", t.langSwitchLabel)
       toggle.title = t.langSwitch
     }
-    const github = document.querySelector<HTMLAnchorElement>("[data-i18n=nav-github]")
-    if (github) github.href = REPO_URL
+    document.querySelectorAll<HTMLAnchorElement>("[data-repo]").forEach((a) => (a.href = REPO_URL))
   }
 
   /** Re-renders results; the toolbar too unless the change came from typing in search. */
@@ -412,6 +454,27 @@ async function start(): Promise<void> {
     // Optional: without it, "recently added" falls back to the catalog order.
   }
   const app = mount(root, registry, lang, meta)
+  document.querySelector("[data-nav-toggle]")?.addEventListener("click", (event) => {
+    const button = event.currentTarget as HTMLElement
+    setMobileNav(button.getAttribute("aria-expanded") !== "true")
+  })
+  document.getElementById("mobile-nav")?.addEventListener("click", (event) => {
+    if ((event.target as HTMLElement).closest("a")) setMobileNav(false)
+  })
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return
+    const menu = document.querySelector<HTMLDetailsElement>("details.menu[open]")
+    if (menu) {
+      menu.open = false
+      menu.querySelector("summary")?.focus()
+      return
+    }
+    const toggle = document.querySelector<HTMLButtonElement>("[data-nav-toggle]")
+    if (toggle?.getAttribute("aria-expanded") === "true") {
+      setMobileNav(false)
+      toggle.focus()
+    }
+  })
   document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
     toggleTheme()
     root.querySelector("[data-embed-preview] seomeow-feed")?.setAttribute("theme", currentTheme())
@@ -419,7 +482,10 @@ async function start(): Promise<void> {
   document.querySelector("[data-lang-toggle]")?.addEventListener("click", () => {
     app.setLang(document.documentElement.lang === "ru" ? "en" : "ru")
   })
-  window.addEventListener("hashchange", () => app.render())
+  window.addEventListener("hashchange", () => {
+    setMobileNav(false)
+    app.render()
+  })
   app.render()
 }
 

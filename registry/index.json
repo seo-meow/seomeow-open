@@ -95,7 +95,7 @@
         "site/assets/media/avatar.svg"
       ],
       "description": {
-        "ru": "ИИ, собранный из всех ваших постов, говорит вашим голосом. Задавайте вопросы, проверяйте идеи и получайте разбор себя и контента — главные темы и как они менялись, тон и ценности, что заходит читателям, повторы, пробелы и идеи для новых постов. По умолчанию его видите только вы.",
+        "ru": "ИИ, собранный из всех твоих постов, говорит твоим голосом. Задавай вопросы, проверяй идеи и получай разбор себя и контента — главные темы и как они менялись, тон и ценности, что заходит читателям, повторы, пробелы и идеи для новых постов. По умолчанию его видишь только ты.",
         "en": "An AI built from all your posts that speaks in your voice. Ask questions, test ideas and get an analysis of yourself and your content, from main themes and how they changed to tone and values, what resonates with readers, repeated ideas, gaps and ideas for new posts. Private by default."
       },
       "author": {
@@ -136,7 +136,7 @@
               {
                 "const": "public_on_blog",
                 "title": "Читатели блога",
-                "description": "Кнопка «Спросите автора» на блоге — позже.",
+                "description": "Кнопка «Спроси автора» на блоге — позже.",
                 "x-en": {
                   "title": "Blog readers",
                   "description": "An “Ask the author” button on the blog, later."
@@ -230,7 +230,7 @@
               {
                 "const": "close_to_author",
                 "title": "Как я",
-                "description": "Близко к вашему голосу и позициям.",
+                "description": "Близко к твоему голосу и позициям.",
                 "x-en": {
                   "title": "Like me",
                   "description": "Close to your voice and positions."
@@ -260,7 +260,7 @@
         "site/assets/media/book.svg"
       ],
       "description": {
-        "ru": "Выберите посты — за период, по тегам или все. ИИ разложит их по главам, бережно отредактирует (ваш голос сохранится), добавит название, оглавление, вступление и обложку. На выходе готовая книга — PDF для чтения, EPUB для читалок и PDF для типографии с вылетами под обрез.",
+        "ru": "Выбери посты — за период, по тегам или все. ИИ разложит их по главам, бережно отредактирует (твой голос сохранится), добавит название, оглавление, вступление и обложку. На выходе готовая книга — PDF для чтения, EPUB для читалок и PDF для типографии с вылетами под обрез.",
         "en": "Pick posts by period, by tags or all of them. AI groups them into chapters, edits them lightly (your voice stays), adds a title, contents, an introduction and a cover. You get a ready book: a PDF for reading, an EPUB for e-readers and a print-ready PDF with bleed for a print shop."
       },
       "author": {
@@ -566,7 +566,7 @@
               {
                 "const": "manual",
                 "title": "Вручную",
-                "description": "Комментарий появляется на сайте после вашего одобрения.",
+                "description": "Комментарий появляется на сайте после твоего одобрения.",
                 "x-en": {
                   "title": "Manual",
                   "description": "A comment appears on the blog after you approve it."
@@ -888,7 +888,7 @@
         "site/assets/media/site-sync.svg"
       ],
       "description": {
-        "ru": "Каждый новый пост сам попадает на ваш сайт — отдельной страницей, а не виджетом. WordPress, Tilda, Next.js или любой сайт через вебхук или API. Вы решаете, остаётся ли страница на SeoMeow в поиске или единственным домом контента в поиске становится ваш сайт.",
+        "ru": "Каждый новый пост сам попадает на твой сайт — отдельной страницей, а не виджетом. WordPress, Tilda, Next.js или любой сайт через вебхук или API. Ты решаешь, остаётся ли страница на SeoMeow в поиске или единственным домом контента в поиске становится твой сайт.",
         "en": "Every new post goes to your website on its own, as a full page rather than a widget. WordPress, Tilda, Next.js or any site via a webhook or API. You decide whether the SeoMeow page stays in search or your site becomes the only indexed home of the content."
       },
       "author": {
@@ -952,7 +952,7 @@
               {
                 "const": "webhook",
                 "title": "Вебхук",
-                "description": "SeoMeow отправляет пост на ваш адрес при публикации.",
+                "description": "SeoMeow отправляет пост на твой адрес при публикации.",
                 "x-en": {
                   "title": "Webhook",
                   "description": "SeoMeow sends the post to your endpoint when it is published."
@@ -970,7 +970,7 @@
               {
                 "const": "api_pull",
                 "title": "Забирать по API",
-                "description": "Ваш сайт сам запрашивает новые посты.",
+                "description": "Твой сайт сам запрашивает новые посты.",
                 "x-en": {
                   "title": "Pull via API",
                   "description": "Your site requests new posts itself."
@@ -1005,7 +1005,7 @@
               {
                 "const": "draft",
                 "title": "Черновиком",
-                "description": "Вы проверите и опубликуете сами.",
+                "description": "Ты проверишь и опубликуешь сам.",
                 "x-en": {
                   "title": "As a draft",
                   "description": "You review and publish it yourself."
@@ -1033,7 +1033,7 @@
               {
                 "const": "canonical_to_site",
                 "title": "Мой сайт главный",
-                "description": "Страница на SeoMeow остаётся для читателей, но rel=canonical ведёт на ваш сайт; она уходит из sitemap, llms.txt и IndexNow SeoMeow.",
+                "description": "Страница на SeoMeow остаётся для читателей, но rel=canonical ведёт на твой сайт; она уходит из sitemap, llms.txt и IndexNow SeoMeow.",
                 "x-en": {
                   "title": "My site is the main one",
                   "description": "The SeoMeow page stays for readers, but rel=canonical points to your site; it leaves SeoMeow's sitemap, llms.txt and IndexNow."
@@ -1042,7 +1042,7 @@
               {
                 "const": "redirect_to_site",
                 "title": "Только мой сайт",
-                "description": "Адреса постов на SeoMeow отдают 301 на ваши страницы, на SeoMeow — noindex, IndexNow пингует ваш домен.",
+                "description": "Адреса постов на SeoMeow отдают 301 на твои страницы, на SeoMeow — noindex, IndexNow пингует твой домен.",
                 "x-en": {
                   "title": "Only my site",
                   "description": "SeoMeow post URLs return 301 to your pages, SeoMeow is noindex, IndexNow pings your domain."
@@ -1116,7 +1116,7 @@
         "site/assets/media/translate.svg"
       ],
       "description": {
-        "ru": "Выберите языки и запустите перевод — у блога появятся версии на этих языках (например, <канал>.seomeow.com/en/…) со своими страницами, sitemap, llms.txt и ссылками hreflang. Канал находят поисковики и ИИ-ассистенты в других странах. Новые посты переводятся автоматически. Оплачивается отдельно; рассматривается включение в подписку Basic.",
+        "ru": "Выбери языки и запусти перевод — у блога появятся версии на этих языках (например, <канал>.seomeow.com/en/…) со своими страницами, sitemap, llms.txt и ссылками hreflang. Канал находят поисковики и ИИ-ассистенты в других странах. Новые посты переводятся автоматически. Оплачивается отдельно; рассматривается включение в подписку Basic.",
         "en": "Pick languages and start the translation, and the blog gets versions in those languages (for example <channel>.seomeow.com/en/…) with their own pages, sitemap, llms.txt and hreflang links. Search engines and AI assistants in other countries find the channel. New posts are translated automatically. Paid add-on; inclusion in the Basic plan is being considered."
       },
       "author": {

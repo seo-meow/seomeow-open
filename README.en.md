@@ -41,6 +41,7 @@ npm test
 
 - Channel feed on your site: [docs/embed.md](docs/embed.md)
 - MCP server in Claude Code, Claude Desktop, Cursor: [docs/mcp.md](docs/mcp.md)
+- Showcase design system (tokens, components, accessibility rules, in Russian): [docs/design-system.md](docs/design-system.md)
 - Your own extension in 15 minutes: [templates/extension/README.md](templates/extension/README.md)
 
 ## Extension kinds

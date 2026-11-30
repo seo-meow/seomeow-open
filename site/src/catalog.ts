@@ -216,7 +216,8 @@ export function recentlyAdded(list: ExtensionManifest[], lang: Lang, meta: SiteM
 
 // ---------- cards ----------
 
-const MONO = ["#3b82f6", "#422ad5", "#0ea5e9", "#7c3aed", "#2563eb", "#4f46e5"]
+// Monogram tiles: white letters need 4.5:1, so only AA-safe fills (primary, blue-700, indigo-600, violet-600, violet-700, blue-600).
+export const MONO = ["#422ad5", "#1d4ed8", "#4f46e5", "#7c3aed", "#6d28d9", "#2563eb"]
 
 export function iconTile(ext: ExtensionManifest, size: "sm" | "md" | "lg" = "md"): string {
   const url = assetUrl(ext.icon)
@@ -232,7 +233,7 @@ export function iconTile(ext: ExtensionManifest, size: "sm" | "md" | "lg" = "md"
     .join("")
   let hash = 0
   for (const ch of ext.id) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0
-  return `<span class="ext-icon ext-icon-${size} monogram" style="--mono:${MONO[hash % MONO.length]}" aria-hidden="true">${esc(letters || "?")}</span>`
+  return `<span class="ext-icon ext-icon-${size} monogram" style="--tile-bg:${MONO[hash % MONO.length]}" aria-hidden="true">${esc(letters || "?")}</span>`
 }
 
 export function previewHtml(ext: ExtensionManifest, lang: Lang, eager = false): string {
@@ -266,7 +267,7 @@ export function renderCard(ext: ExtensionManifest, lang: Lang): string {
   <div class="card-body">
     <div class="card-head">${iconTile(ext, "sm")}
       <div class="card-titles">
-        <h3 class="card-title"><a class="card-link" href="${extHref(ext.id)}">${esc(name)}</a>${builtin ? `<span class="verified" title="${esc(t.bySeoMeow)}">${UI_ICONS.verified}</span>` : ""}</h3>
+        <h3 class="card-title"><a class="card-link" href="${extHref(ext.id)}">${esc(name)}</a>${builtin ? `<span class="verified" title="${esc(t.bySeoMeow)}">${UI_ICONS.verified}<span class="visually-hidden">, ${esc(t.bySeoMeow)}</span></span>` : ""}</h3>
         <p class="card-by">${builtin ? esc(by) : by}${status}${price}</p>
       </div>
     </div>
@@ -310,7 +311,7 @@ export function renderToolbar(registry: RegistryIndex, lang: Lang, filters: Filt
   const seg = (value: Installed, label: string) =>
     `<button type="button" class="seg-btn" data-installed="${value}" aria-pressed="${filters.installed === value}">${esc(label)}</button>`
   const menuItem = (attr: string, value: string, label: string, current: string) =>
-    `<button type="button" role="menuitemradio" class="menu-item" ${attr}="${esc(value)}" aria-checked="${current === value}">${esc(label)}${current === value ? UI_ICONS.check : ""}</button>`
+    `<button type="button" class="menu-item" ${attr}="${esc(value)}" aria-pressed="${current === value}">${esc(label)}${current === value ? UI_ICONS.check : ""}</button>`
   const statusMenu = [
     menuItem("data-status", "", t.all, filters.status),
     ...(["stable", "beta", "planned"] as const).map((s) => menuItem("data-status", s, STATUS_NAMES[lang][s], filters.status)),
@@ -339,11 +340,11 @@ export function renderToolbar(registry: RegistryIndex, lang: Lang, filters: Filt
   </label>
   <details class="menu"${filters.status ? ' data-active=""' : ""}>
     <summary class="icon-btn" aria-label="${esc(t.statusLabel)}" title="${esc(t.statusLabel)}">${UI_ICONS.filter}</summary>
-    <div class="menu-pop" role="menu">${statusMenu}</div>
+    <div class="menu-pop" role="group" aria-label="${esc(t.statusLabel)}">${statusMenu}</div>
   </details>
   <details class="menu"${filters.sort !== "featured" ? ' data-active=""' : ""}>
     <summary class="icon-btn" aria-label="${esc(t.sortLabel)}" title="${esc(t.sortLabel)}">${UI_ICONS.sort}</summary>
-    <div class="menu-pop" role="menu">${sortMenu}</div>
+    <div class="menu-pop" role="group" aria-label="${esc(t.sortLabel)}">${sortMenu}</div>
   </details>
 </div>
 <nav class="topics" aria-label="${esc(t.categoryLabel)}">

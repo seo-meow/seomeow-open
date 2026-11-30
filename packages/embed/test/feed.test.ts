@@ -82,7 +82,21 @@ describe("<seomeow-feed>", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 404 })))
     const feed = await mount({ channel: "no-such-channel", lang: "en" })
     const status = shadow(feed).querySelector('[role="status"]')
-    expect(status?.textContent).toBe("Could not load the channel's posts.")
+    expect(status?.querySelector("span")?.textContent).toBe("Could not load the channel's posts.")
+  })
+
+  it("offers Try again after a network error and reloads on click", async () => {
+    const fetchMock = vi.fn(async () => new Response("{}", { status: 503 }))
+    vi.stubGlobal("fetch", fetchMock)
+    const feed = await mount({ channel: "Demo_Channel", lang: "en" })
+    const retry = shadow(feed).querySelector<HTMLButtonElement>("button.retry")
+    expect(retry?.textContent).toBe("Try again")
+    const calls = fetchMock.mock.calls.length
+    const failed = new Promise((resolve) => feed.addEventListener("seomeow:error", resolve, { once: true }))
+    retry?.click()
+    expect(shadow(feed).querySelector('[role="status"]')?.getAttribute("aria-busy")).toBe("true")
+    await failed
+    expect(fetchMock.mock.calls.length).toBeGreaterThan(calls)
   })
 })
 

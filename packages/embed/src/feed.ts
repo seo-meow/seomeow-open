@@ -10,6 +10,7 @@ const TEXT = {
     all: "Все посты",
     loading: "Загружаем посты…",
     error: "Не удалось загрузить посты канала.",
+    retry: "Повторить",
     empty: "В канале пока нет постов.",
     posts: "Посты канала",
     subscribers: (n: number) => `${n.toLocaleString("ru-RU")} подписчиков`,
@@ -19,6 +20,7 @@ const TEXT = {
     all: "All posts",
     loading: "Loading posts…",
     error: "Could not load the channel's posts.",
+    retry: "Try again",
     empty: "No posts in this channel yet.",
     posts: "Channel posts",
     subscribers: (n: number) => `${n.toLocaleString("en-US")} subscribers`,
@@ -146,7 +148,7 @@ export class SeoMeowFeed extends HTMLElement {
       this.dispatchEvent(new CustomEvent("seomeow:load", { detail: { posts: page.posts.length } }))
     } catch (error) {
       if (request !== this.request) return
-      this.renderStatus(this.text.error, false)
+      this.renderStatus(this.text.error, false, true)
       this.dispatchEvent(new CustomEvent("seomeow:error", { detail: { error } }))
     }
   }
@@ -155,8 +157,21 @@ export class SeoMeowFeed extends HTMLElement {
     this.root.replaceChildren(el("style", {}, STYLES), ...children)
   }
 
-  private renderStatus(message: string, busy: boolean): void {
-    this.shell(el("div", { class: "status", role: "status", "aria-busy": String(busy) }, message))
+  /** Loading, empty and error states. A network error offers "Try again" (an invalid channel does not). */
+  private renderStatus(message: string, busy: boolean, retry = false): void {
+    const status = el("div", { class: "status", role: "status", "aria-busy": String(busy) }, el("span", {}, message))
+    if (retry) {
+      const button = el("button", { type: "button", class: "retry" }, this.text.retry)
+      button.addEventListener("click", () => {
+        this.renderStatus(this.text.loading, true)
+        // Keep focus inside the widget while it reloads.
+        this.root.querySelector<HTMLElement>(".status")?.setAttribute("tabindex", "-1")
+        this.root.querySelector<HTMLElement>(".status")?.focus()
+        void this.load()
+      })
+      status.append(button)
+    }
+    this.shell(status)
   }
 
   private render(base: string, info: ChannelInfo, posts: PostItem[]): void {

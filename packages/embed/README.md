@@ -1,6 +1,6 @@
 # @seomeow/embed
 
-Show a SeoMeow channel's latest posts on any website. Cards link to the post pages of the channel's SeoMeow blog. No cookies, lazy loading, Shadow DOM, about 3.5 KB gzip.
+Show a SeoMeow channel's latest posts on any website. Cards link to the post pages of the channel's SeoMeow blog. No cookies, lazy loading, Shadow DOM, about 4 KB gzip.
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@seomeow/embed@0.1.0/dist/seomeow-embed.js"
