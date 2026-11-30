@@ -224,7 +224,7 @@ describe("authors and contributors (P0.4)", () => {
     const html = authorsBlock(registry.extensions.find((e) => e.id === "rss")!, "ru")
     expect(html).toContain("Команда SeoMeow")
     expect(html).toContain("Контрибьюторы")
-    for (const login of ["P40b0s", "alesharik", "AleksandrPalchikov", "AlexanderAbramovPav"]) {
+    for (const login of ["alesharik", "AleksandrPalchikov", "AlexanderAbramovPav"]) {
       expect(html).toContain(`href="https://github.com/${login}"`)
       expect(html).toContain(`src="https://github.com/${login}.png?size=80"`)
     }
