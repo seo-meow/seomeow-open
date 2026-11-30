@@ -19,7 +19,8 @@
     "test": "vitest run",
     "test:live": "SEOMEOW_LIVE=1 vitest run",
     "registry:validate": "tsx --conditions=source registry/scripts/validate.ts",
-    "registry:build": "tsx --conditions=source registry/scripts/build.ts"
+    "registry:build": "tsx --conditions=source registry/scripts/build.ts",
+    "mcp:smoke": "node packages/mcp/scripts/live-smoke.mjs"
   },
   "devDependencies": {
     "@types/node": "^20.19.0",

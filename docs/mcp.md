@@ -1,0 +1,119 @@
+# MCP-сервер SeoMeow: `@seomeow/mcp`
+
+> **Что:** MCP-сервер, через который Claude, Cursor и другие агенты читают блог любого канала SeoMeow, смотрят каталог расширений, проверяют манифест, создают проект расширения и получают код виджета.
+> **Дата:** 2026-11-30, версия 0.1.0 (фаза 0: только чтение публичного API, ключ не нужен).
+> **Главное:** транспорт stdio, запуск `npx -y @seomeow/mcp` (после публикации в npm) или `node <путь>/packages/mcp/dist/index.js` из этого репозитория.
+
+## Тулы
+
+| Тул | Что делает |
+|---|---|
+| `get_channel` | название, описание, адрес блога, ссылка Telegram, подписчики, аватар |
+| `list_posts` | последние посты: заголовок, описание, URL страницы, картинка, теги; фильтр по тегу или «избранные» |
+| `get_post` | пост текстом + даты, время чтения, теги, alt картинок, расшифровки YouTube |
+| `search_posts` | полнотекстовый поиск по каналу с подсветкой совпадений |
+| `list_tags` | теги канала со ссылками на страницы тегов |
+| `list_extensions` | каталог расширений; фильтр по категории, статусу, типу, тексту |
+| `get_extension` | полный манифест расширения |
+| `validate_manifest` | проверка `extension.yaml` по схеме, ошибки с путями полей |
+| `scaffold_extension` | создаёт проект расширения из шаблона в пустой папке (пишет файлы на диск) |
+| `embed_snippet` | код виджета «канал на сайте»: script, web component, iframe, Next.js |
+
+Канал задаётся именем из Telegram (`Alexandr_Palchikov`), ссылкой `t.me/...` или адресом блога (`alexandr-palchikov.seomeow.com`).
+
+## Сборка из репозитория (до публикации в npm)
+
+```bash
+git clone <адрес репозитория> seomeow-open
+cd seomeow-open
+npm install
+npm run build
+# сервер: packages/mcp/dist/index.js
+```
+
+Ниже `/abs/path/seomeow-open` — абсолютный путь к вашей копии.
+
+## Claude Code
+
+После публикации в npm:
+
+```bash
+claude mcp add seomeow -- npx -y @seomeow/mcp
+```
+
+Из локальной сборки:
+
+```bash
+claude mcp add seomeow -- node /abs/path/seomeow-open/packages/mcp/dist/index.js
+```
+
+Проверка: `claude mcp list` → `seomeow: ... ✓ Connected`. Дальше в чате: «Покажи последние 3 поста канала Alexandr_Palchikov и найди посты про SeoMeow».
+
+## Claude Desktop
+
+Файл настроек: macOS `~/Library/Application Support/Claude/claude_desktop_config.json`, Windows `%APPDATA%\Claude\claude_desktop_config.json`.
+
+```json
+{
+  "mcpServers": {
+    "seomeow": {
+      "command": "npx",
+      "args": ["-y", "@seomeow/mcp"]
+    }
+  }
+}
+```
+
+Из локальной сборки:
+
+```json
+{
+  "mcpServers": {
+    "seomeow": {
+      "command": "node",
+      "args": ["/abs/path/seomeow-open/packages/mcp/dist/index.js"]
+    }
+  }
+}
+```
+
+Перезапустите Claude Desktop.
+
+## Cursor
+
+Файл `~/.cursor/mcp.json` (для всех проектов) или `.cursor/mcp.json` в проекте — тот же формат, что у Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "seomeow": {
+      "command": "npx",
+      "args": ["-y", "@seomeow/mcp"]
+    }
+  }
+}
+```
+
+Локальная сборка — `"command": "node"`, `"args": ["/abs/path/seomeow-open/packages/mcp/dist/index.js"]`. Статус: Settings → MCP.
+
+## Проверка без клиента
+
+Скрипт поднимает собранный сервер по stdio и вызывает все тулы на живом канале:
+
+```bash
+npm run build
+node packages/mcp/scripts/live-smoke.mjs Alexandr_Palchikov
+```
+
+## Примеры запросов агенту
+
+- «Какие расширения SeoMeow уже работают, а какие в планах?» → `list_extensions`
+- «Сделай расширение post-digest в ~/dev/post-digest» → `scaffold_extension`, затем `validate_manifest`
+- «Дай код, чтобы показать 3 последних поста канала Alexandr_Palchikov на сайте на Tilda» → `embed_snippet`
+- «О чём писал канал в последнем посте? Дай ссылку» → `list_posts` + `get_post`
+
+## Ограничения фазы 0
+
+- Только публичные данные блога: без ключа, без записи, без статистики. Тулы с ключом (`whoami`, установки, настройки, журнал вебхуков) появятся во второй волне вместе с HTTP-версией сервера.
+- `search_posts` работает из Node (поиск принимает GET с JSON-телом).
+- Ошибки возвращаются текстом, например: `Could not get the post: Post not found (HTTP 404). Check the channel username ... or the post slug ...`.

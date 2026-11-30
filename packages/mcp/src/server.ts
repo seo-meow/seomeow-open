@@ -1,0 +1,389 @@
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js"
+import { validateManifestText } from "@seomeow/registry"
+import registryIndex from "@seomeow/registry/index.json" with { type: "json" }
+import {
+  contentToText,
+  createClient,
+  EXTENSION_CATEGORIES,
+  EXTENSION_KINDS,
+  EXTENSION_STATUSES,
+  type ExtensionManifest,
+  type GetWithBody,
+  type PostItem,
+  type RegistryIndex,
+  resolveUrl,
+  SeoMeowError,
+} from "@seomeow/sdk"
+import { z } from "zod"
+import { ScaffoldError, scaffoldExtension } from "./scaffold.js"
+import { embedSnippet } from "./snippet.js"
+
+export const SERVER_NAME = "seomeow"
+export const SERVER_VERSION = "0.1.0"
+
+export interface SeoMeowMcpOptions {
+  /** Custom fetch (tests). */
+  fetch?: typeof fetch
+  /** Transport for search (tests). */
+  getWithBody?: GetWithBody
+  /** Extension catalog. Default: registry/index.json bundled at build time. */
+  registry?: RegistryIndex
+  /** Directory of templates/extension. */
+  templateDir: string
+}
+
+const MAX_TEXT = 20_000
+
+const text = (value: string): CallToolResult => ({ content: [{ type: "text", text: value }] })
+const json = (value: unknown): CallToolResult => text(JSON.stringify(value, null, 2))
+const fail = (message: string): CallToolResult => ({ content: [{ type: "text", text: message }], isError: true })
+
+function clip(value: string, max = MAX_TEXT): string {
+  return value.length > max ? `${value.slice(0, max)}\n…[truncated, ${value.length - max} more characters]` : value
+}
+
+/** Runs a tool body and turns failures into readable text instead of protocol errors. */
+async function safely(what: string, run: () => Promise<CallToolResult> | CallToolResult): Promise<CallToolResult> {
+  try {
+    return await run()
+  } catch (error) {
+    if (error instanceof SeoMeowError) {
+      const hint =
+        error.status === 404
+          ? " Check the channel username (as in t.me/<username>) or the post slug (from list_posts or search_posts)."
+          : ""
+      return fail(`Could not ${what}: ${error.message}.${hint}`)
+    }
+    if (error instanceof ScaffoldError) return fail(`Could not ${what}: ${error.message}`)
+    return fail(`Could not ${what}: ${error instanceof Error ? error.message : String(error)}`)
+  }
+}
+
+const channelArg = z
+  .string()
+  .min(1)
+  .describe(
+    "Telegram channel username (e.g. Alexandr_Palchikov), a t.me link, or the blog URL (e.g. alexandr-palchikov.seomeow.com)."
+  )
+
+function postSummary(base: string, post: PostItem) {
+  return {
+    slug: post.slug,
+    title: post.title ?? null,
+    description: post.description ?? null,
+    url: `${base}/post/${encodeURIComponent(post.slug)}`,
+    image: post.previewImage ? resolveUrl(base, post.previewImage) : null,
+    lastModifiedAt: post.lastModifiedAt,
+    tags: post.tags.map((t) => t.displayName),
+  }
+}
+
+function extensionCard(e: ExtensionManifest) {
+  return { id: e.id, name: e.name, kind: e.kind, status: e.status, categories: e.categories, description: e.description }
+}
+
+export function createSeoMeowMcpServer(options: SeoMeowMcpOptions): McpServer {
+  const registry = options.registry ?? (registryIndex as RegistryIndex)
+  const client = (channel: string) =>
+    createClient({ channel, fetch: options.fetch, getWithBody: options.getWithBody })
+
+  const server = new McpServer(
+    { name: SERVER_NAME, version: SERVER_VERSION },
+    {
+      instructions:
+        "SeoMeow turns Telegram channels into SEO-friendly blogs at https://<channel>.seomeow.com. " +
+        "Channel tools read a channel's public blog (no key needed). Catalog tools describe SeoMeow extensions; " +
+        "validate_manifest and scaffold_extension help build a new extension; embed_snippet returns code to show a channel feed on a website. " +
+        "Post pages live at <blog>/post/<slug>.",
+    }
+  )
+
+  const readOnly = { readOnlyHint: true, openWorldHint: true } as const
+
+  server.registerTool(
+    "get_channel",
+    {
+      title: "Get channel",
+      description:
+        "Get a SeoMeow channel's public info: name, description, blog URL, Telegram link, subscriber count, avatar URL.",
+      inputSchema: { channel: channelArg },
+      annotations: readOnly,
+    },
+    ({ channel }) =>
+      safely("get the channel", async () => {
+        const c = client(channel)
+        const info = await c.getChannel()
+        return json({ ...info, image: info.image ? resolveUrl(info.baseLink || c.baseUrl, info.image) : null })
+      })
+  )
+
+  server.registerTool(
+    "list_posts",
+    {
+      title: "List posts",
+      description:
+        "List a channel's latest posts, newest first, with title, description, canonical URL, image and tags. " +
+        "Optionally only posts with a tag (slug from list_tags) or only featured posts.",
+      inputSchema: {
+        channel: channelArg,
+        page: z.number().int().min(0).optional().describe("Zero-based page. Default 0."),
+        size: z.number().int().min(1).max(50).optional().describe("Posts per page, 1-50. Default 10."),
+        tag: z.string().min(1).optional().describe("Tag slug from list_tags, e.g. 'seo'."),
+        featured: z.boolean().optional().describe("Only featured posts (ignores page, size and tag)."),
+      },
+      annotations: readOnly,
+    },
+    ({ channel, page, size, tag, featured }) =>
+      safely("list posts", async () => {
+        const c = client(channel)
+        const pageOptions = { page: page ?? 0, size: size ?? 10 }
+        const result = featured
+          ? await c.listFeaturedPosts()
+          : tag
+            ? await c.listPostsByTag(tag, pageOptions)
+            : await c.listPosts(pageOptions)
+        return json({
+          blog: c.baseUrl,
+          totalPosts: result.totalPosts,
+          nextPage: result.nextPage ?? null,
+          posts: result.posts.map((p) => postSummary(c.baseUrl, p)),
+        })
+      })
+  )
+
+  server.registerTool(
+    "get_post",
+    {
+      title: "Get post",
+      description:
+        "Get one post as plain text with its canonical URL, dates, read time, tags, image alt texts and YouTube transcripts.",
+      inputSchema: {
+        channel: channelArg,
+        slug: z.string().min(1).describe("Post slug from list_posts or search_posts, e.g. '42-my-first-post'."),
+        include_resources: z
+          .boolean()
+          .optional()
+          .describe("Include image alt texts and YouTube transcripts. Default true."),
+      },
+      annotations: readOnly,
+    },
+    ({ channel, slug, include_resources }) =>
+      safely("get the post", async () => {
+        const c = client(channel)
+        const post = await c.getPost(slug)
+        const resources = include_resources === false ? null : (await c.getPostResources(slug)).resources
+        return json({
+          slug: post.slug,
+          url: c.postUrl(post.slug),
+          title: post.title ?? null,
+          description: post.description ?? null,
+          createdAt: post.createdAt,
+          lastModifiedAt: post.lastModifiedAt ?? null,
+          readTimeMinutes: post.readTime,
+          tags: post.tags.map((t) => t.displayName),
+          image: post.previewImage ? c.assetUrl(post.previewImage) : null,
+          isAdvertising: post.moderation.some((m) => m.type === "ADS" || m.type === "USER_ADS"),
+          text: clip(contentToText(post.content)),
+          resources: resources?.map((r) =>
+            r.type === "ImageResource"
+              ? { type: "image", alt: r.alt ?? null }
+              : { type: "youtube", id: r.id, transcript: r.transcript ? clip(r.transcript, 8_000) : null }
+          ),
+        })
+      })
+  )
+
+  server.registerTool(
+    "search_posts",
+    {
+      title: "Search posts",
+      description:
+        "Full-text search in a channel's posts. Returns matching posts with highlighted fragments (matches in <em>) and URLs.",
+      inputSchema: {
+        channel: channelArg,
+        query: z.string().min(1).describe("Search words, in the language of the channel."),
+        page: z.number().int().min(0).optional().describe("Zero-based page. Default 0."),
+        size: z.number().int().min(1).max(50).optional().describe("Results per page, 1-50. Default 10."),
+      },
+      annotations: readOnly,
+    },
+    ({ channel, query, page, size }) =>
+      safely("search posts", async () => {
+        const c = client(channel)
+        const result = await c.searchPosts({ query, page: page ?? 0, size: size ?? 10 })
+        return json({
+          blog: c.baseUrl,
+          nextPage: result.next ?? null,
+          results: result.page.map((r) => ({
+            slug: r.slug,
+            title: r.title ?? null,
+            url: c.postUrl(r.slug),
+            lastModifiedAt: r.lastModifiedAt,
+            highlights: r.highlights,
+          })),
+        })
+      })
+  )
+
+  server.registerTool(
+    "list_tags",
+    {
+      title: "List tags",
+      description: "List a channel's tags (hashtags, cashtags and manual tags) with slugs usable in list_posts.",
+      inputSchema: { channel: channelArg },
+      annotations: readOnly,
+    },
+    ({ channel }) =>
+      safely("list tags", async () => {
+        const c = client(channel)
+        const { tags } = await c.listTags()
+        return json({ blog: c.baseUrl, tags: tags.map((t) => ({ ...t, url: `${c.baseUrl}/tags/${t.slug}` })) })
+      })
+  )
+
+  server.registerTool(
+    "list_extensions",
+    {
+      title: "List extensions",
+      description:
+        "List extensions in the SeoMeow catalog (built-in modules and third-party ones) with status stable, beta or planned. Filter by category, status, kind or a text query.",
+      inputSchema: {
+        category: z.enum(EXTENSION_CATEGORIES).optional().describe("seo, geo, crossposting, analytics, content or embed."),
+        status: z.enum(EXTENSION_STATUSES).optional().describe("stable, beta or planned."),
+        kind: z.enum(EXTENSION_KINDS).optional().describe("builtin, service or widget."),
+        query: z.string().optional().describe("Text to look for in id, name or description."),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    ({ category, status, kind, query }) =>
+      safely("list extensions", () => {
+        const q = query?.trim().toLowerCase()
+        const found = registry.extensions.filter(
+          (e) =>
+            (!category || e.categories.includes(category)) &&
+            (!status || e.status === status) &&
+            (!kind || e.kind === kind) &&
+            (!q || [e.id, e.name, e.description.ru, e.description.en].some((s) => s.toLowerCase().includes(q)))
+        )
+        return json({ count: found.length, extensions: found.map(extensionCard) })
+      })
+  )
+
+  server.registerTool(
+    "get_extension",
+    {
+      title: "Get extension",
+      description: "Get the full manifest of one catalog extension by id (from list_extensions).",
+      inputSchema: { id: z.string().min(1).describe("Extension id, e.g. 'rss'.") },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    ({ id }) =>
+      safely("get the extension", () => {
+        const found = registry.extensions.find((e) => e.id === id)
+        if (!found) {
+          return fail(`No extension "${id}" in the catalog. Known ids: ${registry.extensions.map((e) => e.id).join(", ")}.`)
+        }
+        return json(found)
+      })
+  )
+
+  server.registerTool(
+    "validate_manifest",
+    {
+      title: "Validate manifest",
+      description:
+        "Check an extension manifest (extension.yaml as YAML or JSON text) against the SeoMeow schema. Returns 'valid' or a list of problems with field paths.",
+      inputSchema: { manifest: z.string().min(1).describe("Full text of extension.yaml (YAML or JSON).") },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    ({ manifest }) =>
+      safely("validate the manifest", () => {
+        const result = validateManifestText(manifest)
+        if (result.valid) return text(`Manifest is valid: ${result.manifest?.id} (${result.manifest?.kind}, ${result.manifest?.status}).`)
+        return fail(`Manifest has ${result.errors.length} problem(s):\n${result.errors.map((e) => `- ${e}`).join("\n")}`)
+      })
+  )
+
+  server.registerTool(
+    "scaffold_extension",
+    {
+      title: "Scaffold extension",
+      description:
+        "Create a new extension project from the SeoMeow template in an empty directory: manifest (extension.yaml), a minimal Node webhook service that verifies signatures, a test and a README. Writes files to disk.",
+      inputSchema: {
+        directory: z.string().min(1).describe("Absolute path of a new or empty directory."),
+        id: z.string().min(1).describe("Extension id: lowercase letters, digits, hyphens, e.g. 'post-digest'."),
+        name: z.string().min(1).max(60).describe("Display name, e.g. 'Post digest'."),
+        description_ru: z.string().min(10).max(500).optional().describe("What it does, in Russian."),
+        description_en: z.string().min(10).max(500).optional().describe("What it does, in English."),
+        author_name: z.string().min(1).optional().describe("Author or company name."),
+        author_url: z.string().url().optional().describe("Author website (https)."),
+        kind: z.enum(["service", "widget"]).optional().describe("service (default) or widget."),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    },
+    (args) =>
+      safely("scaffold the extension", () => {
+        const result = scaffoldExtension({
+          directory: args.directory,
+          id: args.id,
+          name: args.name,
+          descriptionRu: args.description_ru,
+          descriptionEn: args.description_en,
+          authorName: args.author_name,
+          authorUrl: args.author_url,
+          kind: args.kind,
+          templateDir: options.templateDir,
+        })
+        const manifestStatus =
+          result.manifestErrors.length === 0
+            ? "extension.yaml passes the validator."
+            : `extension.yaml needs fixes:\n${result.manifestErrors.map((e) => `- ${e}`).join("\n")}`
+        return text(
+          [
+            `Created ${result.directory}:`,
+            ...result.files.map((f) => `- ${f}`),
+            "",
+            manifestStatus,
+            "",
+            "Next: cd into the directory, npm install, npm test, npm start. Fill in extension.yaml, then open a PR to seo-meow/seomeow-open with registry/extensions/<id>/extension.yaml.",
+          ].join("\n")
+        )
+      })
+  )
+
+  server.registerTool(
+    "embed_snippet",
+    {
+      title: "Embed snippet",
+      description:
+        "Get copy-paste code that shows a channel's latest posts on a website: script tag (plain HTML, Tilda, WordPress), web component, iframe (site builders without scripts) or a Next.js component.",
+      inputSchema: {
+        channel: channelArg,
+        variant: z
+          .enum(["script", "component", "iframe", "nextjs"])
+          .optional()
+          .describe("script (default), component, iframe or nextjs."),
+        limit: z.number().int().min(1).max(20).optional().describe("Number of posts, 1-20. Default 5."),
+        theme: z.enum(["light", "dark", "auto"]).optional().describe("Default auto (follows the system theme)."),
+        lang: z.enum(["ru", "en"]).optional().describe("Widget language. Default ru."),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    ({ channel, variant, limit, theme, lang }) =>
+      safely("build the snippet", () => {
+        const v = variant ?? "script"
+        const code = embedSnippet({ channel, variant: v, limit, theme, lang })
+        const notes: Record<typeof v, string> = {
+          script: "Paste where the feed should appear. Tilda: block T123 (HTML code). WordPress: Custom HTML block.",
+          component: "Load the script once per page; put <seomeow-feed> anywhere.",
+          iframe: "Host iframe.html and seomeow-embed.js from @seomeow/embed/dist on your server and replace YOUR-HOST.",
+          nextjs: "Client component; the element registers in the browser only.",
+        }
+        return text(`${code}\n\n${notes[v]} The CDN URL works once @seomeow/embed is published to npm. Guide: docs/embed.md.`)
+      })
+  )
+
+  return server
+}

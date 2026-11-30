@@ -1,0 +1,23 @@
+# SeoMeow extension manifest. Schema: registry/schema/extension.schema.json in seo-meow/seomeow-open.
+# Check it with the MCP tool validate_manifest or `npm run registry:validate` in seomeow-open.
+id: my-extension
+name: My extension
+description:
+  ru: Что делает расширение для владельца канала — одним-двумя предложениями.
+  en: What the extension does for the channel owner, in one or two sentences.
+author:
+  name: Your Name
+  url: https://example.com
+kind: service
+categories: [content]
+sources: [telegram]
+# Ask only for what you need. posts:write and webhooks arrive with wave 2.
+scopes: [posts:read, webhooks]
+events: [post.changed]
+endpoints:
+  webhook_url: https://example.com/webhooks/seomeow
+homepage: https://example.com
+repo: https://github.com/your-org/my-extension
+license: Apache-2.0
+# planned until the service is live; then beta, then stable.
+status: planned
