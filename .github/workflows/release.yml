@@ -6,6 +6,10 @@ name: Release
 #   image  the marketplace showcase -> hb.alesharik.com/seomeow/seomeow-open:<version> and :latest
 # A pull request that touches the release path runs the same jobs as a dry run: nothing is
 # published or pushed. Checklist for the team: RELEASE.md.
+#
+# Supply chain: every action is pinned to a commit (the tag in the comment is what it was), the
+# npm token reaches only the publish step of a tag run, and no workflow expression is pasted into a shell
+# script. Who may push a v* tag is a repository setting: see "Защита релиза" in RELEASE.md.
 on:
   push:
     tags: ['v*']
@@ -35,10 +39,11 @@ jobs:
       prerelease: ${{ steps.version.outputs.prerelease }}
       tagged: ${{ steps.version.outputs.tagged }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        # Keeps the read-only checkout token: "Tag is on main" fetches main below. This job has no secrets.
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -84,8 +89,10 @@ jobs:
       contents: read
       id-token: write # npm provenance
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -93,12 +100,15 @@ jobs:
       - name: Install
         run: npm ci
       - name: Set the release version
-        run: node scripts/release/version.mjs set "${{ needs.check.outputs.version }}"
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: node scripts/release/version.mjs set "$VERSION"
       - name: Build
         run: npm run build
       - name: Publish
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # Only a tag run gets the token; a pull request dry run never sees it.
+          NODE_AUTH_TOKEN: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && secrets.NPM_TOKEN || '' }}
           RELEASE_DRY_RUN: ${{ needs.check.outputs.tagged != 'true' }}
           REPO_PRIVATE: ${{ github.event.repository.private }}
         run: node scripts/release/publish.mjs
@@ -108,6 +118,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.check.outputs.version }}
+      PRERELEASE: ${{ needs.check.outputs.prerelease }}
+      TAGGED: ${{ needs.check.outputs.tagged }}
       # Public address of the marketplace: repository variable SITE_URL, else the default in site/src/config.ts.
       SITE_URL: ${{ vars.SITE_URL }}
       # 1 once the repository is public: shows "Open on GitHub" links. Off by default (private repo = 404).
@@ -116,10 +128,11 @@ jobs:
       SITE_FEEDBACK_API_BASE: ${{ vars.SITE_FEEDBACK_API_BASE }}
     steps:
       # Full history: the "recently added" shelf reads when each manifest was added.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -137,16 +150,16 @@ jobs:
             echo "list<<EOF"
             echo "$IMAGE:$VERSION"
             # A pre-release (1.2.3-rc.1) never moves latest.
-            if [ "${{ needs.check.outputs.prerelease }}" != "true" ]; then echo "$IMAGE:latest"; fi
+            if [ "$PRERELEASE" != "true" ]; then echo "$IMAGE:latest"; fi
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
       - name: Set up Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
       - name: Login to Harbor
         if: needs.check.outputs.tagged == 'true'
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ${{ env.REGISTRY_HOST }}
           username: ${{ secrets.DOCKER_USERNAME }}
@@ -155,7 +168,7 @@ jobs:
       # Same as seo-meow/blogs: one build, both tags, registry cache (not type=gha: every tag is a new ref).
       # Pull requests build and load the image locally to smoke-test it, and push nothing.
       - name: Build and push docker image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: ./
           file: ./.github/dockerfiles/Dockerfile
@@ -191,14 +204,16 @@ jobs:
           docker rm -f site
 
       - name: Summary
+        env:
+          TAGS: ${{ steps.tags.outputs.list }}
         run: |
           {
-            if [ "${{ needs.check.outputs.tagged }}" = "true" ]; then
+            if [ "$TAGGED" = "true" ]; then
               echo "## Image pushed"
             else
               echo "## Image built and checked (dry run, not pushed)"
             fi
             echo '```'
-            echo "${{ steps.tags.outputs.list }}"
+            echo "$TAGS"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
