@@ -86,6 +86,14 @@ curl -fsSI https://cdn.jsdelivr.net/npm/@seomeow/embed@0.1.0/dist/seomeow-embed.
 npx -y create-seomeow-extension@0.1.0 --help
 ```
 
+Integrity виджета (SRI). Шаг «Embed integrity (SRI)» джоба `npm` печатает в summary значение `sha384-…` для опубликованного файла. Сверить с тем, что отдаёт CDN, и только потом вписать:
+
+```bash
+curl -fsS https://cdn.jsdelivr.net/npm/@seomeow/embed@0.1.0/dist/seomeow-embed.js | openssl dgst -sha384 -binary | base64   # = значение из summary без "sha384-"
+```
+
+Совпало — вписать в `EMBED_INTEGRITY` (`packages/mcp/src/snippet.ts`, ключ — версия) и в `EMBED_SCRIPT_INTEGRITY` в blogs (`lib/extensions/channel.ts`). Тогда код из витрины, MCP и кабинета идёт с `integrity` и `crossorigin="anonymous"`, а страница `/embed` блога грузит скрипт только с этим хешем. Новая версия виджета = новый хеш: старое значение к новой версии не подходит.
+
 Образ:
 
 ```bash

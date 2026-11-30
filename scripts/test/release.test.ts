@@ -86,3 +86,21 @@ describe("npm publish", () => {
     }
   })
 })
+
+describe("embed integrity (SRI)", async () => {
+  // @ts-expect-error plain ESM script without type declarations
+  const { cdnUrl, integrityOf, summary } = await import("../release/embed-integrity.mjs")
+
+  it("is the sha384 of the bytes in base64, as browsers check it", () => {
+    // Known vector: sha384("") in base64.
+    expect(integrityOf(Buffer.from(""))).toBe("sha384-OLBgp1GsljhM2TJ+sbHjaiH9txEUvgdDTAzHv2P24donTt6/529l+9Ua0vFImLlb")
+    expect(integrityOf(Buffer.from("a"))).not.toBe(integrityOf(Buffer.from("b")))
+  })
+
+  it("prints the pinned URL and a script tag with integrity and crossorigin", () => {
+    const text = summary("0.1.0", "sha384-abc")
+    expect(cdnUrl("0.1.0")).toBe("https://cdn.jsdelivr.net/npm/@seomeow/embed@0.1.0/dist/seomeow-embed.js")
+    expect(text).toContain('integrity="sha384-abc" crossorigin="anonymous"')
+    expect(text).toContain("@seomeow/embed@0.1.0/dist/seomeow-embed.js")
+  })
+})

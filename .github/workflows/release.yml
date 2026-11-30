@@ -105,6 +105,9 @@ jobs:
         run: node scripts/release/version.mjs set "$VERSION"
       - name: Build
         run: npm run build
+      # The hash of the file that is about to be published, for the pinned CDN snippet (integrity=).
+      - name: Embed integrity (SRI)
+        run: node scripts/release/embed-integrity.mjs | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Publish
         env:
           # Only a tag run gets the token; a pull request dry run never sees it.
