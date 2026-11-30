@@ -11,6 +11,9 @@
     "registry/scripts/**/*.ts",
     "registry/test/**/*.ts",
     "templates/extension/src/**/*.ts",
-    "vitest.config.ts"
+    "vitest.config.ts",
+    "site/src/**/*.ts",
+    "site/test/**/*.ts",
+    "site/scripts/**/*.ts"
   ]
 }

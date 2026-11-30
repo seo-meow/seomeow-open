@@ -49,6 +49,10 @@ export interface ExtensionManifest {
   $schema?: string
   id: string
   name: string
+  /** https URL or a repository path under `site/assets/icons/` (24px line icon). */
+  icon?: string
+  /** Preview images (16:9): https URLs or repository paths under `site/assets/media/`. */
+  media?: string[]
   description: LocalizedText
   author: ExtensionAuthor
   kind: ExtensionKind
@@ -71,6 +75,8 @@ export const MANIFEST_FIELDS = [
   "$schema",
   "id",
   "name",
+  "icon",
+  "media",
   "description",
   "author",
   "kind",

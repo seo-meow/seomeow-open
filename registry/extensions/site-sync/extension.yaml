@@ -1,0 +1,126 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: site-sync
+name: Контент на свой сайт
+icon: site/assets/icons/site-sync.svg
+media: [site/assets/media/site-sync.svg]
+description:
+  ru: "Каждый новый пост сам попадает на ваш сайт — отдельной страницей, а не виджетом. WordPress, Tilda, Next.js или любой сайт через вебхук или API. Вы решаете, остаётся ли страница на SeoMeow в поиске или единственным домом контента в поиске становится ваш сайт."
+  en: "Every new post goes to your website on its own, as a full page rather than a widget. WordPress, Tilda, Next.js or any site via a webhook or API. You decide whether the SeoMeow page stays in search or your site becomes the only indexed home of the content."
+author:
+  name: SeoMeow
+  url: https://seomeow.com
+kind: builtin
+categories: [seo, content]
+sources: [telegram]
+scopes: [posts:read, channel:read, webhooks]
+events: [post.changed]
+settings:
+  type: object
+  required: [site_url, delivery]
+  properties:
+    site_url:
+      type: string
+      format: uri
+      title: Адрес сайта
+      x-en:
+        title: Website address
+      examples: [https://example.com]
+    post_url_pattern:
+      type: string
+      title: Адрес страницы поста
+      description: "{slug} заменится на адрес поста."
+      x-en:
+        title: Post page address
+        description: "{slug} is replaced with the post's slug."
+      examples: ["https://example.com/blog/{slug}"]
+    delivery:
+      type: string
+      title: Как доставлять
+      x-en:
+        title: Delivery
+      default: webhook
+      oneOf:
+        - const: webhook
+          title: Вебхук
+          description: SeoMeow отправляет пост на ваш адрес при публикации.
+          x-en:
+            title: Webhook
+            description: SeoMeow sends the post to your endpoint when it is published.
+        - const: wordpress
+          title: WordPress
+          description: Через плагин или REST API WordPress.
+          x-en:
+            title: WordPress
+            description: Through a plugin or the WordPress REST API.
+        - const: api_pull
+          title: Забирать по API
+          description: Ваш сайт сам запрашивает новые посты.
+          x-en:
+            title: Pull via API
+            description: Your site requests new posts itself.
+        - const: rss_pull
+          title: Забирать из RSS
+          description: Для конструкторов, которые умеют импорт RSS.
+          x-en:
+            title: Pull from RSS
+            description: For site builders that can import RSS.
+    publish_mode:
+      type: string
+      title: Как публиковать
+      x-en:
+        title: Publishing
+      default: publish
+      oneOf:
+        - const: publish
+          title: Сразу публиковать
+          x-en:
+            title: Publish right away
+        - const: draft
+          title: Черновиком
+          description: Вы проверите и опубликуете сами.
+          x-en:
+            title: As a draft
+            description: You review and publish it yourself.
+    seomeow_indexing:
+      type: string
+      title: Где индексировать
+      x-en:
+        title: Where to index
+      default: canonical_to_site
+      oneOf:
+        - const: keep
+          title: И SeoMeow, и мой сайт
+          description: Обе страницы в поиске.
+          x-en:
+            title: Both SeoMeow and my site
+            description: Both pages stay in search.
+        - const: canonical_to_site
+          title: Мой сайт главный
+          description: Страница на SeoMeow остаётся для читателей, но rel=canonical ведёт на ваш сайт; она уходит из sitemap, llms.txt и IndexNow SeoMeow.
+          x-en:
+            title: My site is the main one
+            description: The SeoMeow page stays for readers, but rel=canonical points to your site; it leaves SeoMeow's sitemap, llms.txt and IndexNow.
+        - const: redirect_to_site
+          title: Только мой сайт
+          description: Адреса постов на SeoMeow отдают 301 на ваши страницы, на SeoMeow — noindex, IndexNow пингует ваш домен.
+          x-en:
+            title: Only my site
+            description: SeoMeow post URLs return 301 to your pages, SeoMeow is noindex, IndexNow pings your domain.
+    ownership_verification:
+      type: string
+      title: Подтверждение владения сайтом
+      description: Нужно до canonical или редиректа — чтобы никто не перенаправил чужой контент на свой сайт.
+      x-en:
+        title: Site ownership check
+        description: Required before canonical or redirect, so nobody can point someone else's content to their site.
+      oneOf:
+        - const: dns_txt
+          title: TXT-запись в DNS
+          x-en:
+            title: DNS TXT record
+        - const: meta_tag
+          title: Мета-тег на сайте
+          x-en:
+            title: Meta tag on the site
+homepage: https://seomeow.com
+status: planned

@@ -1,6 +1,8 @@
 # yaml-language-server: $schema=../../schema/extension.schema.json
 id: sitemap
 name: Sitemap
+icon: site/assets/icons/sitemap.svg
+media: [site/assets/media/sitemap.svg]
 description:
   ru: Автоматический sitemap.xml блога со всеми индексируемыми постами. Посты с ручным noindex в карту не попадают.
   en: Automatic sitemap.xml for the blog with every indexable post. Posts manually set to noindex are left out.

@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: translate
+name: Перевод блога на другие языки
+icon: site/assets/icons/translate.svg
+media: [site/assets/media/translate.svg]
+description:
+  ru: Выберите языки и запустите перевод — у блога появятся версии на этих языках (например, <канал>.seomeow.com/en/…) со своими страницами, sitemap, llms.txt и ссылками hreflang. Канал находят поисковики и ИИ-ассистенты в других странах. Новые посты переводятся автоматически. Оплачивается отдельно; рассматривается включение в подписку Basic.
+  en: Pick languages and start the translation, and the blog gets versions in those languages (for example <channel>.seomeow.com/en/…) with their own pages, sitemap, llms.txt and hreflang links. Search engines and AI assistants in other countries find the channel. New posts are translated automatically. Paid add-on; inclusion in the Basic plan is being considered.
+author:
+  name: SeoMeow
+  url: https://seomeow.com
+kind: builtin
+categories: [content, geo, seo]
+sources: [telegram]
+scopes: [posts:read, channel:read, webhooks]
+events: [post.changed]
+settings:
+  type: object
+  required: [languages]
+  properties:
+    languages:
+      type: array
+      title: Языки перевода
+      description: На какие языки переводить блог.
+      x-en:
+        title: Target languages
+        description: Languages to translate the blog into.
+      minItems: 1
+      uniqueItems: true
+      items:
+        type: string
+        enum: [en, de, es, fr, it, pt, tr, ar, zh, hi, kk, uz]
+    mode:
+      type: string
+      title: Как переводить
+      x-en:
+        title: Translation mode
+      default: adapt
+      oneOf:
+        - const: adapt
+          title: Адаптировать
+          description: С учётом культурных особенностей — идиомы, примеры, единицы измерения, обращения.
+          x-en:
+            title: Adapt
+            description: Takes cultural specifics into account, such as idioms, examples, units and forms of address.
+        - const: literal
+          title: Точный перевод
+          description: Близко к исходному тексту.
+          x-en:
+            title: Literal
+            description: Stays close to the original text.
+    glossary:
+      type: array
+      title: Не переводить
+      description: Термины, которые остаются как есть, — названия брендов, продуктов, имена.
+      x-en:
+        title: Do not translate
+        description: Terms kept as they are, such as brand and product names.
+      uniqueItems: true
+      items:
+        type: string
+        minLength: 1
+        maxLength: 100
+    auto_translate_new:
+      type: boolean
+      title: Переводить новые посты автоматически
+      x-en:
+        title: Translate new posts automatically
+      default: true
+    translate_history:
+      type: boolean
+      title: Перевести уже опубликованные посты
+      x-en:
+        title: Translate already published posts
+      default: true
+homepage: https://seomeow.com
+status: planned
+pricing: paid

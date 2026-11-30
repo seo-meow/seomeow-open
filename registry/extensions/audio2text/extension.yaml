@@ -1,6 +1,8 @@
 # yaml-language-server: $schema=../../schema/extension.schema.json
 id: audio2text
 name: Аудио и видео в текст
+icon: site/assets/icons/audio2text.svg
+media: [site/assets/media/audio2text.svg]
 description:
   ru: Расшифровка аудио и видео из постов канала в текст, чтобы их содержание было доступно поиску и ИИ-ассистентам.
   en: Transcribes audio and video from channel posts into text, making their content available to search and AI assistants.

@@ -14,6 +14,23 @@
       "description": "Unique id: lowercase letters, digits and hyphens, 1-50 chars. Must equal the folder name."
     },
     "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "icon": {
+      "type": "string",
+      "maxLength": 300,
+      "pattern": "^(?:https://\\S+|site/assets/icons/[a-z0-9][a-z0-9-]*\\.(?:svg|png))$",
+      "description": "Icon: an https URL, or a path in this repository under site/assets/icons/ (24px line icon, see site/assets/icons/README.md)."
+    },
+    "media": {
+      "type": "array",
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 300,
+        "pattern": "^(?:https://\\S+|site/assets/media/[a-z0-9][a-z0-9-]*\\.(?:svg|png|jpg|webp))$"
+      },
+      "description": "Preview images (16:9) shown on the catalog card and the extension page: https URLs or paths under site/assets/media/."
+    },
     "description": {
       "type": "object",
       "additionalProperties": false,

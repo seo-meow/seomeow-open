@@ -1,0 +1,127 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: book
+name: Книга из Telegram-канала
+icon: site/assets/icons/book.svg
+media: [site/assets/media/book.svg]
+description:
+  ru: "Выберите посты — за период, по тегам или все. ИИ разложит их по главам, бережно отредактирует (ваш голос сохранится), добавит название, оглавление, вступление и обложку. На выходе готовая книга — PDF для чтения, EPUB для читалок и PDF для типографии с вылетами под обрез."
+  en: "Pick posts by period, by tags or all of them. AI groups them into chapters, edits them lightly (your voice stays), adds a title, contents, an introduction and a cover. You get a ready book: a PDF for reading, an EPUB for e-readers and a print-ready PDF with bleed for a print shop."
+author:
+  name: SeoMeow
+  url: https://seomeow.com
+kind: builtin
+categories: [content]
+sources: [telegram]
+scopes: [posts:read, channel:read]
+settings:
+  type: object
+  properties:
+    scope:
+      type: object
+      title: Какие посты
+      x-en:
+        title: Which posts
+      properties:
+        from:
+          type: string
+          format: date
+          title: С даты
+          x-en:
+            title: From
+        to:
+          type: string
+          format: date
+          title: По дату
+          x-en:
+            title: To
+        tags:
+          type: array
+          title: Теги
+          x-en:
+            title: Tags
+          items:
+            type: string
+    structure:
+      type: string
+      title: Как собрать главы
+      x-en:
+        title: Chapters
+      default: thematic
+      oneOf:
+        - const: thematic
+          title: По темам
+          x-en:
+            title: By topic
+        - const: chronological
+          title: По времени
+          x-en:
+            title: Chronologically
+    editing:
+      type: string
+      title: Редактура
+      x-en:
+        title: Editing
+      default: light
+      oneOf:
+        - const: as_is
+          title: Как есть
+          x-en:
+            title: As is
+        - const: light
+          title: Бережно
+          description: Опечатки, повторы, связки между постами.
+          x-en:
+            title: Light
+            description: Typos, repetition, transitions between posts.
+        - const: deep
+          title: Глубоко
+          description: Плотнее текст и структура, голос автора сохраняется.
+          x-en:
+            title: Deep
+            description: Tighter text and structure; the author's voice stays.
+    formats:
+      type: array
+      title: Форматы
+      x-en:
+        title: Formats
+      uniqueItems: true
+      items:
+        type: string
+        oneOf:
+          - const: pdf
+            title: PDF для чтения
+            x-en:
+              title: PDF for reading
+          - const: epub
+            title: EPUB для читалок
+            x-en:
+              title: EPUB for e-readers
+          - const: print_pdf
+            title: PDF для типографии
+            x-en:
+              title: Print-ready PDF
+    cover:
+      type: string
+      title: Обложка
+      x-en:
+        title: Cover
+      default: auto
+      oneOf:
+        - const: auto
+          title: Сгенерировать
+          x-en:
+            title: Generate
+        - const: upload
+          title: Загрузить свою
+          x-en:
+            title: Upload my own
+    language:
+      type: string
+      title: Язык книги
+      description: Язык канала или один из языков перевода блога.
+      x-en:
+        title: Book language
+        description: The channel's language or one of the blog's translation languages.
+      default: source
+homepage: https://seomeow.com
+status: planned

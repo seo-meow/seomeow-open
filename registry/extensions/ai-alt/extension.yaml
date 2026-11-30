@@ -1,6 +1,8 @@
 # yaml-language-server: $schema=../../schema/extension.schema.json
 id: ai-alt
 name: AI-alt для картинок
+icon: site/assets/icons/ai-alt.svg
+media: [site/assets/media/ai-alt.svg]
 description:
   ru: ИИ пишет alt-описания картинок в постах. Картинки становятся понятны поисковикам, ИИ-ассистентам и экранным чтецам.
   en: AI writes alt text for images in posts, making them understandable to search engines, AI assistants and screen readers.

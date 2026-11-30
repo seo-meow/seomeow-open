@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расширения SeoMeow</title>
+<meta name="description" content="Каталог расширений SeoMeow для Telegram-каналов: индексация, лента канала на сайте, перенос в MAX, перевод блога, комментарии и другое.">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="assets/seomeow-logo.png">
+<link rel="preload" href="fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css" data-bust>
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<script>
+  // Theme before first paint: ?theme=light|dark, then a saved choice, else the system theme.
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script data-app>
+  // Dev entry (served from the repo root): bust caches so a rebuild always shows up.
+  // dist/index.html gets static tags with a content hash instead (site/scripts/build.ts).
+  (function () {
+    var v = Date.now()
+    var css = document.querySelector("link[data-bust]")
+    if (css) css.href = "styles.css?v=" + v
+    var s = document.createElement("script")
+    s.src = "dist/app.js?v=" + v
+    s.defer = true
+    document.head.appendChild(s)
+  })()
+</script>
+</head>
+<body>
+<a class="skip" href="#app" data-i18n="skip">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Main">
+    <a class="brand" href="#/" title="SeoMeow">
+      <img class="brand-mark" src="assets/seomeow-logo.png" alt="" width="28" height="28">
+      <span>SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="#/" data-nav="catalog" data-i18n="nav-catalog">Каталог</a>
+      <a href="#/build" data-nav="build" data-i18n="nav-build">Сделать своё</a>
+      <a href="https://github.com/seo-meow/seomeow-open" class="nav-github" data-i18n="nav-github" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <div class="nav-right">
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Сменить тему" title="Сменить тему">
+        <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+      <button type="button" class="icon-btn lang" data-lang-toggle aria-label="Switch to English">EN</button>
+      <a class="btn btn-primary nav-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><img src="assets/seomeow-logo-white.webp" alt="" width="20" height="20"><span data-i18n="nav-cta">Подключить</span></a>
+    </div>
+  </nav>
+</header>
+<main id="app" class="wrap" tabindex="-1">
+  <p class="loading">Загружаем каталог…</p>
+  <noscript><p>Для каталога нужен JavaScript. Список расширений есть в репозитории: <a href="https://github.com/seo-meow/seomeow-open/tree/main/registry/extensions">registry/extensions</a>.</p></noscript>
+</main>
+<dialog id="dev-modal" class="modal" aria-labelledby="dev-modal-title">
+  <div class="modal-body" data-dev-modal-body></div>
+</dialog>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span data-i18n="footer">SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="llms.txt" data-llms>llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

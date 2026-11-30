@@ -1,0 +1,56 @@
+# AGENTS.md: how an AI agent works in seomeow-open
+
+> **What:** rules and commands for Claude Code, Codex, Cursor and other AI agents working in this repository.
+> **Main points:**
+> - This is the open part of SeoMeow: extension catalog, SDK, MCP server, embed widget, extension template, marketplace site. The SeoMeow core is private and is not here.
+> - Extensions run on the developer's side and use the public API. Never add code that expects to run inside SeoMeow.
+> - Before you say "done": `npm run typecheck && npm run registry:validate && npm test` must pass, and `registry/index.json` must be rebuilt if a manifest changed.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm install` | install all workspaces (Node 20.19+) |
+| `npm run build` | build sdk, embed, mcp, create-extension |
+| `npm run typecheck` | TypeScript, no emit |
+| `npm test` | vitest for all packages, registry, site; then the template's own node tests |
+| `npm run registry:validate` | check every `registry/extensions/*/extension.yaml` against the schema |
+| `npm run registry:build` | regenerate `registry/index.json` (commit it; CI fails on a stale index) |
+| `npm run site:build` | rebuild the index and the marketplace into `site/dist` |
+| `python3 -m http.server 8787` | serve the repo root; the marketplace is at http://127.0.0.1:8787/site/ |
+
+## Structure
+
+| Path | What |
+|---|---|
+| `registry/schema/extension.schema.json` | manifest schema (source of truth; `packages/sdk/src/manifest.ts` mirrors it, a test keeps them in sync) |
+| `registry/extensions/<id>/extension.yaml` | one manifest per extension; folder name = `id` |
+| `packages/sdk` | typed public API client, manifest types, webhook signature check |
+| `packages/mcp` | MCP server (stdio): read channels, browse the catalog, validate manifests, scaffold extensions |
+| `packages/embed` | `<seomeow-feed>` widget (keep it under 15 KB gzip) |
+| `packages/create-extension` | `npx create-seomeow-extension <id>` |
+| `templates/extension` | extension template: manifest + Node webhook service |
+| `site/` | marketplace showcase (plain TS + CSS, esbuild); icons in `site/assets/icons`, previews in `site/assets/media` |
+| `docs/` | embed and MCP docs |
+
+## Adding an extension (the usual task)
+
+1. `npx create-seomeow-extension <id>` (or the MCP tool `scaffold_extension`) creates the project outside this repo.
+2. In this repo, add `registry/extensions/<id>/extension.yaml`. Optional: a 24px line icon at `site/assets/icons/<id>.svg` (rules in `site/assets/icons/README.md`) and a 16:9 preview at `site/assets/media/<id>.svg`, referenced by `icon:` and `media:`.
+3. `npm run registry:validate && npm run registry:build`, then `npm test`.
+4. Open the site and check the card and the extension page.
+5. Commit with `git commit -s` (DCO; CI rejects commits without `Signed-off-by`).
+
+## Rules
+
+- Honest status: `planned` until it works, `beta` while known limits exist. Do not invent install counts, prices or dates.
+- Ask only for the scopes you need. `events` require the `webhooks` scope.
+- Brand in this repo: SeoMeow only.
+- Every value from a manifest that reaches HTML is escaped (`esc()` in `site/src/catalog.ts`).
+- No trackers, no cookies, no external scripts in `site/` and `packages/embed`.
+- Keep diffs small; new behaviour comes with a test.
+- Secrets never go into the repo; `.env` is ignored.
+
+## Public API in one line
+
+`GET https://<channel>.seomeow.com/api/v1/{channel,posts,posts/{slug},tags,search}`: no key, CORS `*`. Subdomain = Telegram username in lowercase, `_` → `-`.

@@ -1,6 +1,8 @@
 # yaml-language-server: $schema=../../schema/extension.schema.json
 id: rss
 name: RSS
+icon: site/assets/icons/rss.svg
+media: [site/assets/media/rss.svg]
 description:
   ru: RSS, Atom и JSON Feed блога канала, чтобы посты попадали в RSS-ридеры и агрегаторы. Сервис готов, маршрут /rss на адресе блога включается после деплоя.
   en: RSS, Atom and JSON Feed for the channel's blog, so posts reach feed readers and aggregators. The service is built; the /rss route on the blog goes live after deployment.

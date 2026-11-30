@@ -1,6 +1,8 @@
 # yaml-language-server: $schema=../../schema/extension.schema.json
 id: llms-txt
 name: llms.txt
+icon: site/assets/icons/llms-txt.svg
+media: [site/assets/media/llms-txt.svg]
 description:
   ru: Файл /llms.txt на адресе блога — описание канала и навигация по постам в формате, удобном для ИИ-ассистентов и ИИ-поиска.
   en: An /llms.txt file on the blog that describes the channel and lists its posts in a format convenient for AI assistants and AI search.

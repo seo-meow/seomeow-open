@@ -1,6 +1,8 @@
 # yaml-language-server: $schema=../../schema/extension.schema.json
 id: indexnow
 name: IndexNow
+icon: site/assets/icons/indexnow.svg
+media: [site/assets/media/indexnow.svg]
 description:
   ru: Сообщает поисковикам о новых и изменённых постах по протоколу IndexNow (Яндекс, Bing и другие участники протокола), чтобы страницы индексировались быстрее. Включено для всех блогов.
   en: Notifies search engines about new and updated posts via the IndexNow protocol (Yandex, Bing and other participating engines), so pages get indexed faster. Enabled for every blog.

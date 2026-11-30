@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+# Replaces the earlier komment-bot idea: comments come natively from the channel's discussion group.
+id: comments
+name: Комментарии на сайте
+icon: site/assets/icons/comments.svg
+media: [site/assets/media/comments.svg]
+description:
+  ru: Под каждым постом в блоге — обсуждение из Telegram (комментарии из группы обсуждений канала). Комментарии видны прямо в коде страницы, поэтому поисковики и ИИ-ассистенты индексируют их как ветки обсуждений. Читателям полезнее, а кнопка «Обсудить в Telegram» превращает читателей в подписчиков канала.
+  en: The Telegram discussion (comments from the channel's linked discussion group) under every post on the blog. Comments are part of the page's HTML, so search engines and AI assistants index them like discussion threads. Readers get more value, and an “Discuss on Telegram” button turns readers into channel subscribers.
+author:
+  name: SeoMeow
+  url: https://seomeow.com
+kind: builtin
+categories: [content, seo, geo]
+sources: [telegram]
+scopes: [posts:read, channel:read]
+settings:
+  type: object
+  properties:
+    enabled:
+      type: boolean
+      title: Показывать комментарии на сайте
+      x-en:
+        title: Show comments on the blog
+      default: false
+    show_names:
+      type: string
+      title: Имена комментаторов
+      x-en:
+        title: Commenter names
+      default: first_name
+      oneOf:
+        - const: full
+          title: Полное имя
+          description: Имя и фамилия, как в Telegram.
+          x-en:
+            title: Full name
+            description: First and last name, as in Telegram.
+        - const: first_name
+          title: Только имя
+          description: Без фамилии.
+          x-en:
+            title: First name only
+            description: Without the last name.
+        - const: anonymous
+          title: Анонимно
+          description: «Читатель» вместо имени.
+          x-en:
+            title: Anonymous
+            description: “Reader” instead of a name.
+    min_length:
+      type: integer
+      title: Минимальная длина комментария
+      description: Короткие реплики вроде «+» и «👍» не показываются.
+      x-en:
+        title: Minimum comment length
+        description: Short replies such as “+” or “👍” are hidden.
+      minimum: 0
+      maximum: 500
+      default: 10
+    hide_links:
+      type: boolean
+      title: Скрывать ссылки в комментариях
+      description: Если выключить, ссылки останутся с пометкой rel="ugc nofollow".
+      x-en:
+        title: Hide links in comments
+        description: When off, links stay with rel="ugc nofollow".
+      default: true
+    moderation:
+      type: string
+      title: Модерация
+      x-en:
+        title: Moderation
+      default: auto_spam_filter
+      oneOf:
+        - const: auto_spam_filter
+          title: Автоматический спам-фильтр
+          description: Спам и реклама отсеиваются сами.
+          x-en:
+            title: Automatic spam filter
+            description: Spam and ads are filtered out automatically.
+        - const: manual
+          title: Вручную
+          description: Комментарий появляется на сайте после вашего одобрения.
+          x-en:
+            title: Manual
+            description: A comment appears on the blog after you approve it.
+    max_per_post:
+      type: integer
+      title: Комментариев под постом, не больше
+      x-en:
+        title: Maximum comments per post
+      minimum: 1
+      maximum: 500
+      default: 50
+homepage: https://seomeow.com
+status: planned

@@ -1,6 +1,8 @@
 # yaml-language-server: $schema=../../schema/extension.schema.json
 id: max-export
 name: Экспорт в MAX
+icon: site/assets/icons/max-export.svg
+media: [site/assets/media/max-export.svg]
 description:
   ru: Разовый перенос истории Telegram-канала в канал MAX с медиа (фото, видео, документы), группами медиа и закреплёнными сообщениями. Постоянный кросспостинг — отдельное расширение в планах.
   en: One-time transfer of a Telegram channel's history to a MAX channel, with media (photos, videos, documents), media groups and pinned messages. Continuous cross-posting is planned as a separate extension.

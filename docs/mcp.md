@@ -96,6 +96,18 @@ claude mcp add seomeow -- node /abs/path/seomeow-open/packages/mcp/dist/index.js
 
 Локальная сборка — `"command": "node"`, `"args": ["/abs/path/seomeow-open/packages/mcp/dist/index.js"]`. Статус: Settings → MCP.
 
+## Codex
+
+```bash
+codex mcp add seomeow -- npx -y @seomeow/mcp
+```
+
+Из локальной сборки: `codex mcp add seomeow -- node /abs/path/seomeow-open/packages/mcp/dist/index.js`.
+
+## Без MCP
+
+`npx create-seomeow-extension <id>` создаёт тот же проект из шаблона: проверенный манифест, `.env` со случайным секретом, зависимости и тесты. См. [packages/create-extension](../packages/create-extension/README.md).
+
 ## Проверка без клиента
 
 Скрипт поднимает собранный сервер по stdio и вызывает все тулы на живом канале:

@@ -1,0 +1,136 @@
+import { spawnSync } from "node:child_process"
+import { randomBytes } from "node:crypto"
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs"
+import { join, resolve } from "node:path"
+import { parseArgs } from "node:util"
+import { scaffoldExtension } from "../../mcp/src/scaffold.js"
+
+export const USAGE = `Usage: npx create-seomeow-extension <id> [directory] [options]
+
+  <id>             extension id: lowercase letters, digits and hyphens (e.g. post-digest)
+  [directory]      where to create it (default: ./<id>)
+
+Options:
+  --name <text>        display name (default: the id)
+  --kind <kind>        service (default) or widget
+  --author <name>      author or company
+  --author-url <url>   author website (https)
+  --no-install         skip npm install and npm test
+  -h, --help           show this help
+`
+
+export interface CliIo {
+  cwd: string
+  log: (line: string) => void
+  error: (line: string) => void
+  /** Runs a command in a directory; returns the exit code. Injected so tests never run npm. */
+  run: (command: string, args: string[], cwd: string) => number
+  templateDir: string
+  sdkDependency?: string
+}
+
+export const defaultRun: CliIo["run"] = (command, args, cwd) =>
+  spawnSync(command, args, { cwd, stdio: "inherit", shell: process.platform === "win32" }).status ?? 1
+
+/** Zero-config: scaffold, validate the manifest, create .env with a random secret, install, test. */
+export function main(argv: string[], io: CliIo): number {
+  let parsed
+  try {
+    parsed = parseArgs({
+      args: argv,
+      allowPositionals: true,
+      options: {
+        name: { type: "string" },
+        kind: { type: "string" },
+        author: { type: "string" },
+        "author-url": { type: "string" },
+        install: { type: "boolean", default: true },
+        "no-install": { type: "boolean", default: false },
+        help: { type: "boolean", short: "h", default: false },
+      },
+    })
+  } catch (error) {
+    io.error(String((error as Error).message))
+    io.error(USAGE)
+    return 2
+  }
+  const { values, positionals } = parsed
+  if (values.help) {
+    io.log(USAGE)
+    return 0
+  }
+  const id = positionals[0]
+  if (!id) {
+    io.error("Missing extension id.\n")
+    io.error(USAGE)
+    return 2
+  }
+  const kind = values.kind ?? "service"
+  if (kind !== "service" && kind !== "widget") {
+    io.error(`--kind must be service or widget, got "${kind}"`)
+    return 2
+  }
+  const directory = resolve(io.cwd, positionals[1] ?? id)
+  let result
+  try {
+    result = scaffoldExtension({
+      directory,
+      id,
+      name: values.name ?? id,
+      kind,
+      authorName: values.author,
+      authorUrl: values["author-url"],
+      templateDir: io.templateDir,
+      sdkDependency: io.sdkDependency,
+    })
+  } catch (error) {
+    io.error(`Could not create the extension: ${(error as Error).message}`)
+    return 1
+  }
+
+  // Ready to run: a local .env with a random webhook secret.
+  const example = join(directory, ".env.example")
+  const env = join(directory, ".env")
+  if (existsSync(example) && !existsSync(env)) {
+    copyFileSync(example, env)
+    const secret = randomBytes(24).toString("hex")
+    writeFileSync(env, readFileSync(env, "utf8").replace(/^SEOMEOW_WEBHOOK_SECRET=.*$/m, `SEOMEOW_WEBHOOK_SECRET=${secret}`))
+  }
+
+  io.log(`Created ${directory} (${result.files.length} files).`)
+  if (result.manifestErrors.length === 0) io.log("✓ extension.yaml passes the validator")
+  else {
+    io.log("extension.yaml needs fixes:")
+    for (const e of result.manifestErrors) io.log(`  - ${e}`)
+  }
+
+  const install = values.install && !values["no-install"]
+  if (install) {
+    if (io.run("npm", ["install", "--no-audit", "--no-fund"], directory) !== 0) {
+      io.error("npm install failed. Fix the error above, then run npm install && npm test in the project.")
+      return 1
+    }
+    if (io.run("npm", ["test"], directory) !== 0) {
+      io.error("Tests failed. See the output above.")
+      return 1
+    }
+    io.log("✓ npm install, npm test")
+  }
+
+  const rel = positionals[1] ?? id
+  io.log(
+    [
+      "",
+      "Next:",
+      `  cd ${rel}`,
+      ...(install ? [] : ["  npm install && npm test"]),
+      "  npm start                                  # dev server on http://localhost:3000",
+      "  npm run send-test-event -- 42-test         # in a second terminal, expect 200",
+      "",
+      "Logic goes into onEvent in src/server.js.",
+      `To list it in the catalog: open a PR with registry/extensions/${id}/extension.yaml`,
+      "to https://github.com/seo-meow/seomeow-open (commits with git commit -s).",
+    ].join("\n"),
+  )
+  return 0
+}

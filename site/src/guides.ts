@@ -1,0 +1,349 @@
+import type { ExtensionManifest } from "@seomeow/sdk"
+import type { Lang } from "./i18n.js"
+
+/**
+ * Human copy the manifest does not carry: an English display name and the
+ * "how to connect" flow in plain words. Keyed by extension id. Extensions without an entry
+ * (third-party ones) get a generic flow built from the manifest, so a new registry entry
+ * shows up on the site without touching this file.
+ */
+
+type Text = Record<Lang, string>
+
+export type ConnectMode =
+  /** Works for every connected channel, nothing to do. */
+  | "auto"
+  /** Owner turns it on in the SeoMeow dashboard. */
+  | "dashboard"
+  /** Owner follows steps elsewhere (a bot, a code snippet, a URL). */
+  | "manual"
+  /** Not available yet. */
+  | "soon"
+
+export interface ChannelLink {
+  label: Text
+  /** Path on the channel's blog, e.g. "/sitemap.xml". */
+  path: string
+}
+
+export interface Guide {
+  nameEn?: string
+  mode: ConnectMode
+  /** Short label for the connect block; defaults to the mode's label. */
+  modeLabel?: Text
+  steps: Text[]
+  /** Optional note under the steps (limits, what is not ready yet). */
+  note?: Text
+  /** "Check it on your channel" links built from a channel name. */
+  channelLinks?: ChannelLink[]
+  /** Interactive block on the page. */
+  widget?: "embed" | "settings-preview"
+  /** External call to action. */
+  action?: { label: Text; href: string }
+  /** Extra facts for the developer block (data source, privacy). */
+  devNotes?: { label: Text; text: Text }[]
+}
+
+export const MAX_BOT_URL = "https://max.seomeow.com"
+
+const CONNECT_CHANNEL: Text = {
+  ru: "Подключи Telegram-канал к SeoMeow: у канала появится блог на адресе <канал>.seomeow.com.",
+  en: "Connect your Telegram channel to SeoMeow: the channel gets a blog at <channel>.seomeow.com.",
+}
+const NOTHING_TO_DO: Text = {
+  ru: "Больше ничего делать не нужно — расширение работает само для каждого поста.",
+  en: "Nothing else to do: the extension works on its own for every post.",
+}
+const SOON_STEP: Text = {
+  ru: "Расширение в разработке. Когда оно заработает, здесь появится инструкция, а статус сменится на «Работает».",
+  en: "The extension is in development. When it goes live, the instructions appear here and the status changes to “Live”.",
+}
+
+export const GUIDES: Record<string, Guide> = {
+  indexnow: {
+    mode: "auto",
+    steps: [
+      CONNECT_CHANNEL,
+      {
+        ru: "Каждый новый или изменённый пост SeoMeow сам отправляет поисковикам по протоколу IndexNow.",
+        en: "SeoMeow sends every new or updated post to search engines via IndexNow on its own.",
+      },
+      NOTHING_TO_DO,
+    ],
+  },
+  sitemap: {
+    mode: "auto",
+    steps: [CONNECT_CHANNEL, NOTHING_TO_DO],
+    channelLinks: [{ label: { ru: "Карта сайта", en: "Sitemap" }, path: "/sitemap.xml" }],
+  },
+  "llms-txt": {
+    mode: "auto",
+    steps: [CONNECT_CHANNEL, NOTHING_TO_DO],
+    channelLinks: [{ label: { ru: "Файл llms.txt", en: "llms.txt file" }, path: "/llms.txt" }],
+  },
+  "ads-erid": {
+    nameEn: "Ad labelling",
+    mode: "auto",
+    steps: [
+      CONNECT_CHANNEL,
+      {
+        ru: "Публикуй рекламные посты с маркировкой (erid) как обычно — SeoMeow найдёт её и пометит пост как рекламный.",
+        en: "Publish ad posts with their erid label as usual: SeoMeow finds it and flags the post as advertising.",
+      },
+    ],
+  },
+  "youtube-transcript": {
+    nameEn: "YouTube transcripts",
+    mode: "auto",
+    steps: [
+      CONNECT_CHANNEL,
+      {
+        ru: "Публикуй посты со ссылкой на видео YouTube — расшифровка добавится на страницу поста текстом.",
+        en: "Post links to YouTube videos: the transcript is added to the post's page as text.",
+      },
+    ],
+  },
+  "ai-alt": {
+    nameEn: "AI alt text for images",
+    mode: "auto",
+    steps: [
+      CONNECT_CHANNEL,
+      {
+        ru: "Публикуй посты с картинками — ИИ сам напишет к ним описания.",
+        en: "Post images: AI writes their descriptions on its own.",
+      },
+    ],
+  },
+  rss: {
+    mode: "manual",
+    modeLabel: { ru: "Включится само после запуска", en: "Turns on by itself after launch" },
+    steps: [
+      CONNECT_CHANNEL,
+      {
+        ru: "Дай читателям ссылку на фид блога — её можно добавить в любой RSS-ридер или агрегатор.",
+        en: "Give readers the blog's feed link: it works in any feed reader or aggregator.",
+      },
+    ],
+    note: {
+      ru: "Бета: сервис готов, адреса /rss, /atom и /json на блоге заработают после запуска.",
+      en: "Beta: the service is built; /rss, /atom and /json on the blog go live after launch.",
+    },
+    channelLinks: [
+      { label: { ru: "RSS", en: "RSS" }, path: "/rss" },
+      { label: { ru: "Atom", en: "Atom" }, path: "/atom" },
+      { label: { ru: "JSON Feed", en: "JSON Feed" }, path: "/json" },
+    ],
+  },
+  "max-export": {
+    nameEn: "Export to MAX",
+    mode: "manual",
+    modeLabel: { ru: "Через бота SeoMeow в MAX", en: "Through the SeoMeow bot in MAX" },
+    steps: [
+      { ru: "Открой бота SeoMeow в MAX.", en: "Open the SeoMeow bot in MAX." },
+      {
+        ru: "Добавь бота администратором в свой канал в MAX.",
+        en: "Add the bot as an administrator to your MAX channel.",
+      },
+      { ru: "Отправь боту ссылку на свой Telegram-канал.", en: "Send the bot a link to your Telegram channel." },
+      {
+        ru: "Выбери канал MAX из списка. Бот перенесёт историю с фото, видео и документами и покажет прогресс.",
+        en: "Pick the MAX channel from the list. The bot transfers the history with photos, videos and documents and shows progress.",
+      },
+      { ru: "Дождись сообщения «Экспорт завершён».", en: "Wait for the “Export finished” message." },
+    ],
+    note: {
+      ru: "Это разовый перенос. Постоянный кросспостинг новых постов — отдельное расширение в планах.",
+      en: "This is a one-time transfer. Continuous cross-posting of new posts is a separate planned extension.",
+    },
+    action: { label: { ru: "Открыть бота в MAX", en: "Open the bot in MAX" }, href: MAX_BOT_URL },
+  },
+  embed: {
+    nameEn: "Your channel on your website",
+    mode: "manual",
+    modeLabel: { ru: "Код на твой сайт", en: "A code snippet for your site" },
+    steps: [
+      {
+        ru: "Впиши имя своего канала ниже — появится живой предпросмотр ленты.",
+        en: "Enter your channel name below to see a live preview of the feed.",
+      },
+      { ru: "Выбери число постов и тему.", en: "Choose the number of posts and the theme." },
+      {
+        ru: "Скопируй код и вставь его в HTML-блок своего сайта. Карточки ведут на страницы твоего блога.",
+        en: "Copy the code and paste it into an HTML block on your site. Cards link to your blog's pages.",
+      },
+    ],
+    widget: "embed",
+  },
+  "is-ai-ready": {
+    mode: "soon",
+    modeLabel: { ru: "Скоро в личном кабинете", en: "Coming to your dashboard" },
+    steps: [
+      {
+        ru: "Сейчас аудит запускается отдельно от блога.",
+        en: "Right now the audit runs separately from the blog.",
+      },
+      {
+        ru: "Проверка по адресу твоего блога в один клик — в работе. Когда она будет готова, результат появится в личном кабинете.",
+        en: "A one-click check of your blog's address is in progress. When it is ready, the result appears in your dashboard.",
+      },
+    ],
+  },
+  "custom-domain": {
+    nameEn: "Custom domain",
+    mode: "soon",
+    steps: [SOON_STEP],
+  },
+  comments: {
+    nameEn: "Comments on the blog",
+    mode: "soon",
+    steps: [
+      {
+        ru: "Привяжи к каналу группу обсуждений в Telegram, если её ещё нет.",
+        en: "Link a discussion group to your channel in Telegram, if it has none yet.",
+      },
+      {
+        ru: "Включи комментарии на сайте и выбери, как показывать имена и модерировать.",
+        en: "Turn on comments on the blog and choose how names are shown and comments are moderated.",
+      },
+      {
+        ru: "Обсуждение каждого поста появится под ним на странице блога, а кнопка «Обсудить в Telegram» приведёт читателей в канал.",
+        en: "Each post's discussion appears under it on the blog page, and the “Discuss on Telegram” button brings readers to the channel.",
+      },
+    ],
+    widget: "settings-preview",
+    devNotes: [
+      {
+        label: { ru: "Источник данных", en: "Data source" },
+        text: {
+          ru: "Ответы на пост в привязанной группе обсуждений; их читает краулер SeoMeow. Комментарии рендерятся на сервере с разметкой schema.org DiscussionForumPosting / Comment.",
+          en: "Replies to the post in the linked discussion group, read by the SeoMeow crawler. Comments are rendered server-side with schema.org DiscussionForumPosting / Comment markup.",
+        },
+      },
+      {
+        label: { ru: "Приватность", en: "Privacy" },
+        text: {
+          ru: "Только по включению владельцем канала. Публикуются лишь отображаемые имена комментаторов. Комментарий, удалённый в Telegram, исчезает и с сайта.",
+          en: "Only when the channel owner turns it on. Only commenters' display names are published. A comment deleted in Telegram disappears from the blog too.",
+        },
+      },
+    ],
+  },
+  audio2text: { nameEn: "Audio and video to text", mode: "soon", steps: [SOON_STEP] },
+  "site-sync": {
+    nameEn: "Content to your own website",
+    mode: "soon",
+    steps: [
+      { ru: "Укажи адрес сайта и выбери, как доставлять посты: вебхук, WordPress, API или RSS.", en: "Enter your website and choose delivery: webhook, WordPress, API or RSS." },
+      { ru: "Подтверди, что сайт твой: TXT-запись в DNS или мета-тег.", en: "Confirm the site is yours with a DNS TXT record or a meta tag." },
+      { ru: "Выбери, где индексировать. Новые посты сами появятся на твоём сайте отдельными страницами.", en: "Choose where to index. New posts appear on your site as full pages on their own." },
+    ],
+    widget: "settings-preview",
+    devNotes: [
+      {
+        label: { ru: "События", en: "Events" },
+        text: {
+          ru: "post.changed → вебхук с полным постом: заголовок, HTML и Markdown, ссылки на медиа, теги, slug, канонический URL. Первые цели для сообщества — плагин WordPress и пример на Next.js.",
+          en: "post.changed → a webhook with the full post: title, HTML and Markdown, media URLs, tags, slug, canonical URL. First community targets: a WordPress plugin and a Next.js example.",
+        },
+      },
+      {
+        label: { ru: "Чем отличается", en: "How it differs" },
+        text: {
+          ru: "embed — витрина-анонс на вашем сайте со ссылками на блог; custom-domain — весь блог на вашем домене; site-sync — каждый пост целиком становится страницей вашего сайта.",
+          en: "embed is a teaser widget linking to the blog; custom-domain moves the whole blog to your domain; site-sync makes each post a full page of your own site.",
+        },
+      },
+    ],
+  },
+  book: {
+    nameEn: "Book from your Telegram channel",
+    mode: "soon",
+    steps: [
+      { ru: "Выбери посты: за период, по тегам или все.", en: "Pick posts: by period, by tags or all." },
+      { ru: "Выбери структуру, редактуру и форматы.", en: "Choose the structure, editing and formats." },
+      { ru: "Получи книгу: PDF для чтения, EPUB и PDF для типографии.", en: "Get the book: a reading PDF, an EPUB and a print-ready PDF." },
+    ],
+    widget: "settings-preview",
+  },
+  avatar: {
+    nameEn: "Digital avatar",
+    mode: "soon",
+    steps: [
+      { ru: "Аватар учится на твоих постах — и, если хочешь, на комментариях.", en: "The avatar learns from your posts and, if you want, the comments." },
+      { ru: "Спроси его о чём угодно: «как изменились мои темы за год?», «что заходит читателям?».", en: "Ask it anything: “how did my topics change this year?”, “what resonates with readers?”." },
+      { ru: "Получай отчёты: темы, тон, что заходит, повторы и идеи постов.", en: "Get reports: themes, tone, what resonates, repetitions and post ideas." },
+    ],
+    widget: "settings-preview",
+    devNotes: [
+      {
+        label: { ru: "Как устроено", en: "How it works" },
+        text: {
+          ru: "RAG по постам канала через публичное API (posts:read); stats:read — для отчёта «что заходит».",
+          en: "RAG over the channel's posts through the public API (posts:read); stats:read for the “what resonates” report.",
+        },
+      },
+      {
+        label: { ru: "Приватность", en: "Privacy" },
+        text: {
+          ru: "Только данные владельца канала. На них не обучаются сторонние модели. По умолчанию аватар видит только владелец.",
+          en: "Only the channel owner's data. No third-party models are trained on it. By default only the owner sees the avatar.",
+        },
+      },
+    ],
+  },
+  translate: {
+    nameEn: "Blog translation",
+    mode: "soon",
+    steps: [
+      {
+        ru: "Выбери языки, на которые переводить блог.",
+        en: "Choose the languages to translate the blog into.",
+      },
+      {
+        ru: "Запусти перевод: опубликованные посты переведутся, новые — будут переводиться сами.",
+        en: "Start the translation: published posts get translated, and new ones are translated automatically.",
+      },
+      {
+        ru: "Блог получает версии на этих языках, например <канал>.seomeow.com/en/…, со своими страницами, sitemap, llms.txt и ссылками hreflang.",
+        en: "The blog gets versions in those languages, for example <channel>.seomeow.com/en/…, with their own pages, sitemap, llms.txt and hreflang links.",
+      },
+    ],
+    widget: "settings-preview",
+  },
+}
+
+/** Guide for an extension; third-party extensions get a flow built from their manifest. */
+export function guideFor(ext: ExtensionManifest): Guide {
+  const known = GUIDES[ext.id]
+  if (known) return known
+  if (ext.status === "planned") return { mode: "soon", steps: [SOON_STEP], widget: ext.settings ? "settings-preview" : undefined }
+  const setup = ext.endpoints?.setup_url
+  const steps: Text[] = [CONNECT_CHANNEL]
+  if (ext.kind === "widget") {
+    steps.push({
+      ru: "Открой сайт расширения и возьми код виджета для своего сайта.",
+      en: "Open the extension's website and get the widget code for your site.",
+    })
+  } else {
+    steps.push({
+      ru: "Открой страницу настройки расширения и укажи свой канал.",
+      en: "Open the extension's setup page and enter your channel.",
+    })
+  }
+  steps.push({
+    ru: "Расширение работает с публичными данными канала: посты и описание. Доступ к закрытым данным SeoMeow не даёт.",
+    en: "The extension works with the channel's public data: posts and description. SeoMeow gives it no access to private data.",
+  })
+  const href = setup ?? ext.homepage ?? ext.repo
+  return {
+    mode: "manual",
+    modeLabel: { ru: "На сайте расширения", en: "On the extension's website" },
+    steps,
+    widget: ext.settings ? "settings-preview" : undefined,
+    action: href ? { label: { ru: "Открыть расширение", en: "Open the extension" }, href } : undefined,
+  }
+}
+
+export function displayName(ext: ExtensionManifest, lang: Lang): string {
+  return lang === "en" ? (GUIDES[ext.id]?.nameEn ?? ext.name) : ext.name
+}

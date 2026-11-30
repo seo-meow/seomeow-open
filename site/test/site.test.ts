@@ -1,0 +1,274 @@
+// @vitest-environment happy-dom
+import { existsSync, mkdtempSync, readFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import type { ExtensionManifest } from "@seomeow/sdk"
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
+import { buildIndex, loadRegistry } from "../../registry/src/index.js"
+import { EXTENSIONS_DIR, INDEX_FILE } from "../../registry/scripts/paths.js"
+import { buildSite } from "../scripts/build.js"
+import { featured, isInstalled, recentlyAdded } from "../src/catalog.js"
+import { AGENT_TOOLS, customizeId, devPrompt, MAX_PROMPT_LINES, MCP_COMMANDS } from "../src/devprompt.js"
+import { guideFor } from "../src/guides.js"
+import { LANGS } from "../src/i18n.js"
+import {
+  EMPTY_FILTERS,
+  esc,
+  filterExtensions,
+  type RegistryIndex,
+  renderBuild,
+  renderCard,
+  renderChannelLinks,
+  renderDetail,
+  renderHome,
+  renderSettingsPreview,
+} from "../src/render.js"
+
+const registry = JSON.parse(readFileSync(INDEX_FILE, "utf8")) as RegistryIndex
+const SITE = join(import.meta.dirname, "..")
+
+const community: ExtensionManifest = {
+  id: "post-digest",
+  name: "Дайджест постов",
+  description: { ru: "Еженедельная подборка постов на почту.", en: "A weekly email digest of posts." },
+  author: { name: "Dev", url: "https://example.com" },
+  kind: "service",
+  categories: ["analytics"],
+  scopes: ["posts:read"],
+  endpoints: { setup_url: "https://example.com/setup" },
+  license: "MIT",
+  status: "beta",
+  pricing: "free",
+}
+
+/** Distinct extensions shown (featured and recent shelves repeat cards from the full list). */
+function cardCount(html: string): number {
+  return new Set([...html.matchAll(/data-ext-id="([^"]+)"/g)].map((m) => m[1])).size
+}
+
+describe("registry → site", () => {
+  it("index.json matches the YAML manifests (run npm run registry:build after editing a manifest)", () => {
+    const { extensions, errors } = loadRegistry(EXTENSIONS_DIR)
+    expect(errors).toEqual([])
+    expect(buildIndex(extensions)).toEqual(registry)
+  })
+
+  for (const lang of LANGS) {
+    it(`renders a card and a detail page for every extension (${lang})`, () => {
+      const home = renderHome(registry, lang)
+      expect(cardCount(home)).toBe(registry.count)
+      for (const ext of registry.extensions) {
+        const card = renderCard(ext, lang)
+        expect(card).toContain(`href="#/ext/${ext.id}"`)
+        expect(card).toContain(esc(ext.description[lang].slice(0, 20)))
+        const detail = renderDetail(registry, ext.id, lang)
+        expect(detail).toContain(`data-detail-id="${ext.id}"`)
+        expect(detail).toContain(`registry/extensions/${ext.id}/extension.yaml`)
+        expect(guideFor(ext).steps.length).toBeGreaterThan(0)
+      }
+    })
+  }
+
+  it("picks up a new registry entry with no site changes (community badge, generic steps)", () => {
+    const next: RegistryIndex = { ...registry, count: registry.count + 1, extensions: [...registry.extensions, community] }
+    const home = renderHome(next, "ru")
+    expect(cardCount(home)).toBe(registry.count + 1)
+    expect(home).toContain(">Посмотреть<")
+    expect(home).toContain('class="ext-icon ext-icon-sm monogram"')
+    expect(home).toContain("preview-empty")
+    expect(home).toContain('data-category="analytics"')
+    const detail = renderDetail(next, "post-digest", "ru")
+    expect(detail).toContain("https://example.com/setup")
+    expect(detail).toContain("Бесплатно")
+  })
+
+  it("filters by text, category and status", () => {
+    const all = registry.extensions
+    expect(filterExtensions(all, EMPTY_FILTERS)).toHaveLength(all.length)
+    expect(filterExtensions(all, { ...EMPTY_FILTERS, query: "max" }).map((e) => e.id)).toContain("max-export")
+    expect(filterExtensions(all, { ...EMPTY_FILTERS, query: "перевод" }).map((e) => e.id)).toContain("translate")
+    expect(filterExtensions(all, { ...EMPTY_FILTERS, category: "crossposting" }).every((e) => e.categories.includes("crossposting"))).toBe(true)
+    expect(filterExtensions(all, { ...EMPTY_FILTERS, status: "planned" }).every((e) => e.status === "planned")).toBe(true)
+    expect(filterExtensions(all, { ...EMPTY_FILTERS, query: "zzzz-nothing" })).toHaveLength(0)
+    expect(renderHome(registry, "ru", { ...EMPTY_FILTERS, query: "zzzz-nothing" })).toContain("data-reset")
+  })
+
+  it("escapes manifest text", () => {
+    const evil = { ...community, id: "evil", name: '<img src=x onerror="alert(1)">' }
+    const html = renderCard(evil, "ru") + renderDetail({ ...registry, extensions: [evil] }, "evil", "ru")
+    expect(html).not.toContain("<img src=x")
+    expect(html).toContain("&lt;img")
+  })
+
+  it("shows embed preview + snippet, MAX bot link, feed URLs and the translate settings form", () => {
+    const embed = renderDetail(registry, "embed", "ru")
+    expect(embed).toContain("<seomeow-feed")
+    expect(embed).toContain("data-channel=&quot;Alexandr_Palchikov&quot;")
+    expect(renderDetail(registry, "max-export", "ru")).toContain('href="https://max.seomeow.com"')
+    expect(renderDetail(registry, "rss", "ru")).toContain("https://alexandr-palchikov.seomeow.com/rss")
+    expect(renderChannelLinks("t.me/Some_Channel", ["/sitemap.xml"], ["Sitemap"])).toContain("https://some-channel.seomeow.com/sitemap.xml")
+    expect(renderChannelLinks("", ["/rss"], ["RSS"])).toBe("")
+
+    const translate = registry.extensions.find((e) => e.id === "translate")
+    expect(translate).toBeDefined()
+    const form = renderSettingsPreview(translate!, "ru")
+    for (const code of ["en", "de", "es", "fr", "it", "pt", "tr", "ar", "zh", "hi", "kk", "uz"]) expect(form).toContain(`title="${code}"`)
+    expect(form).toContain("Адаптировать")
+    expect(form).toContain("Точный перевод")
+    expect(form).toContain("Не переводить")
+    expect(form).toMatch(/name="setting-mode" disabled checked/)
+    expect(renderSettingsPreview(translate!, "en")).toContain("Translation mode")
+    const page = renderDetail(registry, "translate", "ru")
+    expect(page).toContain("Выберите языки")
+    expect(page).toContain("status-planned")
+  })
+
+  it("renders the build-your-own page with the MCP command", () => {
+    expect(renderBuild("ru")).toContain("claude mcp add seomeow -- npx -y @seomeow/mcp")
+    expect(renderBuild("en")).toContain("Open a pull request")
+  })
+})
+
+describe("icons, previews, catalog shelves, developer prompt", () => {
+  it("every builtin has an icon and a preview in the shared system, and the files exist", () => {
+    for (const ext of registry.extensions.filter((e) => e.kind === "builtin")) {
+      expect(ext.icon, ext.id).toBe(`site/assets/icons/${ext.id}.svg`)
+      expect(ext.media?.[0], ext.id).toBe(`site/assets/media/${ext.id}.svg`)
+      const svg = readFileSync(join(SITE, ext.icon!.slice(5)), "utf8")
+      expect(svg).toContain('viewBox="0 0 24 24"')
+      expect(svg).toContain('stroke-width="1.75"')
+      expect(svg).toContain('stroke="currentColor"')
+      expect(existsSync(join(SITE, ext.media![0]!.slice(5)))).toBe(true)
+      expect(renderCard(ext, "ru")).toContain("ext-glyph")
+    }
+  })
+
+  it("featured has one per topic with no repeats; recently added follows meta dates; installed filter", () => {
+    const fav = featured(registry.extensions, "ru")
+    expect(new Set(fav.map((e) => e.id)).size).toBe(fav.length)
+    expect(fav.every((e) => e.status !== "planned")).toBe(true)
+    const meta = { added: Object.fromEntries(registry.extensions.map((e) => [e.id, e.id === "book" ? "2027-01-01" : "2026-11-30"])) }
+    expect(recentlyAdded(registry.extensions, "ru", meta)[0]!.id).toBe("book")
+    const on = filterExtensions(registry.extensions, { installed: "on" })
+    expect(on.length).toBeGreaterThan(0)
+    expect(on.every(isInstalled)).toBe(true)
+    expect(filterExtensions(registry.extensions, { installed: "off" }).length).toBe(registry.count - on.length)
+    expect(filterExtensions(registry.extensions, { category: "embed" }).map((e) => e.id)).toEqual(expect.arrayContaining(["embed", "site-sync"]))
+    expect(filterExtensions(registry.extensions, { category: "translate" }).map((e) => e.id)).toEqual(["translate"])
+  })
+
+  it("the developer prompt stays at most 12 lines for every agent, mode and extension", () => {
+    for (const lang of LANGS)
+      for (const tool of AGENT_TOOLS) {
+        const fresh = devPrompt(lang, tool, "new", "my-ext")
+        expect(fresh.split("\n").length).toBeLessThanOrEqual(MAX_PROMPT_LINES)
+        expect(fresh).toContain(MCP_COMMANDS[tool])
+        for (const ext of registry.extensions) {
+          const p = devPrompt(lang, tool, "customize", customizeId(ext), ext)
+          expect(p.split("\n").length, `${ext.id}/${tool}`).toBeLessThanOrEqual(MAX_PROMPT_LINES)
+          expect(p).toContain(`registry/extensions/${customizeId(ext)}/extension.yaml`)
+        }
+      }
+  })
+
+  it("renders settings previews for every manifest with settings", () => {
+    for (const ext of registry.extensions.filter((e) => e.settings)) {
+      const form = renderSettingsPreview(ext, "ru")
+      expect(form, ext.id).toContain("settings-form")
+    }
+    const siteSync = registry.extensions.find((e) => e.id === "site-sync")!
+    expect(renderSettingsPreview(siteSync, "ru")).toContain("Мой сайт главный")
+    expect(renderSettingsPreview(siteSync, "ru")).toContain('placeholder="https://example.com/blog/{slug}"')
+    const book = registry.extensions.find((e) => e.id === "book")!
+    expect(renderSettingsPreview(book, "en")).toContain("Print-ready PDF")
+    expect(renderSettingsPreview(book, "ru")).toContain("settings-nested")
+  })
+})
+
+describe("app in a DOM", () => {
+  beforeAll(() => {
+    ;(globalThis as { __SEOMEOW_SITE_TEST__?: boolean }).__SEOMEOW_SITE_TEST__ = true
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    location.hash = ""
+  })
+
+  it("routes home → every detail page → build, filters and switches language without throwing", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("offline in tests"))))
+    const { mount } = await import("../src/app.js")
+    document.body.innerHTML = `<button data-lang-toggle></button><main id="app"></main>`
+    const root = document.getElementById("app")!
+    const app = mount(root, registry, "ru")
+
+    location.hash = "#/"
+    app.render()
+    const ids = () => new Set([...root.querySelectorAll("[data-ext-id]")].map((n) => n.getAttribute("data-ext-id")))
+    expect(ids().size).toBe(registry.count)
+
+    const search = root.querySelector<HTMLInputElement>("#q")!
+    search.value = "MAX"
+    search.dispatchEvent(new Event("input", { bubbles: true }))
+    expect([...ids()]).toContain("max-export")
+    expect(ids().size).toBeLessThan(registry.count)
+
+    root.querySelector<HTMLButtonElement>('[data-category="seo"]')!.click()
+    expect(app.filters.category).toBe("seo")
+
+    for (const ext of registry.extensions) {
+      location.hash = `#/ext/${ext.id}`
+      app.render()
+      expect(root.querySelector(`[data-detail-id="${ext.id}"]`)).not.toBeNull()
+    }
+
+    location.hash = "#/ext/embed"
+    app.render()
+    const form = root.querySelector<HTMLFormElement>("[data-embed-form]")!
+    form.querySelector<HTMLInputElement>("input[name=channel]")!.value = "durov"
+    form.dispatchEvent(new Event("submit", { cancelable: true }))
+    expect(root.querySelector("#embed-snippet")!.textContent).toContain('data-channel="durov"')
+    expect(root.querySelector("seomeow-feed")!.getAttribute("channel")).toBe("durov")
+
+    location.hash = "#/ext/translate"
+    app.render()
+    const dialog = document.createElement("dialog")
+    dialog.id = "dev-modal"
+    dialog.innerHTML = '<div data-dev-modal-body></div>'
+    document.body.append(dialog)
+    const app2 = mount(document.createElement("main"), registry, "ru")
+    app2.openModal("customize", "translate")
+    expect(dialog.querySelector("[data-dev-prompt]")!.textContent).toContain("my-translate")
+    ;(dialog.querySelector('[data-dev-tool="codex"]') as HTMLButtonElement).click()
+    expect(dialog.querySelector("[data-dev-prompt]")!.textContent).toContain("codex mcp add seomeow")
+
+    location.hash = "#/build"
+    app.render()
+    expect(root.textContent).toContain("Своё расширение за 5 минут")
+    expect(root.querySelector("[data-dev-prompt]")!.textContent).toContain("scaffold_extension")
+
+    app.setLang("en")
+    expect(document.documentElement.lang).toBe("en")
+    expect(root.textContent).toContain("Your own extension in 5 minutes")
+
+    location.hash = "#/ext/does-not-exist"
+    app.render()
+    expect(root.textContent).toContain("No such extension")
+  })
+})
+
+describe("site build", () => {
+  it("copies the current registry/index.json next to app.js", async () => {
+    const out = mkdtempSync(join(tmpdir(), "seomeow-site-"))
+    await buildSite(out, { quiet: true })
+    expect(JSON.parse(readFileSync(join(out, "registry.json"), "utf8"))).toEqual(registry)
+    expect(existsSync(join(out, "app.js"))).toBe(true)
+    const html = readFileSync(join(out, "index.html"), "utf8")
+    expect(html).toMatch(/src="app\.js\?v=[0-9a-f]{8}"/)
+    expect(html).not.toContain("data-bust")
+    const meta = JSON.parse(readFileSync(join(out, "meta.json"), "utf8")) as { added: Record<string, string> }
+    expect(Object.keys(meta.added).sort()).toEqual(registry.extensions.map((e) => e.id).sort())
+    for (const ext of registry.extensions) {
+      if (ext.icon?.startsWith("site/")) expect(existsSync(join(out, ext.icon.slice(5)))).toBe(true)
+    }
+  })
+})

@@ -1,6 +1,8 @@
 # yaml-language-server: $schema=../../schema/extension.schema.json
 id: is-ai-ready
 name: Is AI Ready
+icon: site/assets/icons/is-ai-ready.svg
+media: [site/assets/media/is-ai-ready.svg]
 description:
   ru: Аудит сайта на готовность к ИИ-поиску — что видят ИИ-ассистенты на страницах и что поправить. Сейчас запускается отдельно, проверка по домену канала — в работе.
   en: Audits a website for AI-search readiness, showing what AI assistants see on its pages and what to fix. Runs standalone today; checking by the channel's domain is in progress.

@@ -1,6 +1,8 @@
 # yaml-language-server: $schema=../../schema/extension.schema.json
 id: youtube-transcript
 name: Расшифровка YouTube
+icon: site/assets/icons/youtube-transcript.svg
+media: [site/assets/media/youtube-transcript.svg]
 description:
   ru: Если в посте есть видео YouTube, его расшифровка добавляется к посту текстом — содержание видео находят поисковики и ИИ-ассистенты.
   en: When a post contains a YouTube video, its transcript is added to the post as text, so search engines and AI assistants can find what the video says.

@@ -1,0 +1,23 @@
+# SeoMeow Extensions
+
+> SeoMeow turns a Telegram channel into a blog that search engines and AI assistants can find. This is the open part: the extension marketplace, SDK, MCP server, embed widget and extension template (Apache-2.0). Extensions run on the developer's side and use the public API; SeoMeow never runs third-party code. Adding an extension to the catalog = a pull request with registry/extensions/<id>/extension.yaml.
+
+Fastest start for an AI coding agent: connect the MCP server (`claude mcp add seomeow -- npx -y @seomeow/mcp`, or `codex mcp add seomeow -- npx -y @seomeow/mcp`), call `scaffold_extension`, then `npm install && npm test && npm start` and `npm run send-test-event -- 42-test` (expects 200). Without MCP: `npx create-seomeow-extension <id>`.
+
+## Docs
+
+- [AGENTS.md](https://github.com/seo-meow/seomeow-open/blob/main/AGENTS.md): how an AI agent works in the repository: commands, structure, rules, adding an extension
+- [README](https://github.com/seo-meow/seomeow-open/blob/main/README.en.md): what is inside, public API basics
+- [Extension in 15 minutes](https://github.com/seo-meow/seomeow-open/blob/main/templates/extension/README.md): template, signed webhooks, manifest, PR
+- [MCP server](https://github.com/seo-meow/seomeow-open/blob/main/docs/mcp.md): tools and setup for Claude Code, Claude Desktop, Cursor, Codex
+- [Embed widget](https://github.com/seo-meow/seomeow-open/blob/main/docs/embed.md): a channel's feed on any website
+- [create-seomeow-extension](https://github.com/seo-meow/seomeow-open/blob/main/packages/create-extension/README.md): zero-config project generator
+
+## Catalog
+
+- [registry/index.json](https://github.com/seo-meow/seomeow-open/blob/main/registry/index.json): every extension manifest in one JSON file (also served next to this file as dist/registry.json)
+- [Manifest JSON Schema](https://github.com/seo-meow/seomeow-open/blob/main/registry/schema/extension.schema.json): fields, enums, rules
+
+## Public API
+
+- `GET https://<channel>.seomeow.com/api/v1/channel`, `/api/v1/posts?page=0&size=5`, `/api/v1/posts/{slug}`, `/api/v1/tags`: no key, CORS `*`. Subdomain = Telegram username in lowercase with `_` replaced by `-`.

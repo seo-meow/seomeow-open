@@ -1,6 +1,8 @@
 # yaml-language-server: $schema=../../schema/extension.schema.json
 id: custom-domain
 name: Свой домен
+icon: site/assets/icons/custom-domain.svg
+media: [site/assets/media/custom-domain.svg]
 description:
   ru: Блог канала на своём домене вместо поддомена seomeow.com, с TLS-сертификатом и проверкой CNAME.
   en: The channel's blog on your own domain instead of a seomeow.com subdomain, with a TLS certificate and CNAME verification.

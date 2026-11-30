@@ -1,6 +1,8 @@
 # yaml-language-server: $schema=../../schema/extension.schema.json
 id: ads-erid
 name: Маркировка рекламы
+icon: site/assets/icons/ads-erid.svg
+media: [site/assets/media/ads-erid.svg]
 description:
   ru: Находит в постах рекламную маркировку (токен erid в тексте или ссылках, ИНН рекламодателя) и помечает такие посты как рекламные.
   en: Detects ad labelling in posts (an erid token in the text or links, the advertiser's tax id) and flags those posts as advertising.

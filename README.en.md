@@ -57,3 +57,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions are accepted under the DCO
 ## License
 
 [Apache-2.0](LICENSE).
+
+## Marketplace site and AI agents
+
+- Marketplace showcase: `npm run site:build`, then `python3 -m http.server 8787` and open http://127.0.0.1:8787/site/
+- New extension in one command: `npx create-seomeow-extension <id>`
+- For AI coding agents: [AGENTS.md](AGENTS.md); for web AI chats: [site/llms.txt](site/llms.txt)

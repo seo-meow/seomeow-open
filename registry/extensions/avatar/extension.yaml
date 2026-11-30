@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: avatar
+name: "Цифровой аватар: поговорить с собой"
+icon: site/assets/icons/avatar.svg
+media: [site/assets/media/avatar.svg]
+description:
+  ru: "ИИ, собранный из всех ваших постов, говорит вашим голосом. Задавайте вопросы, проверяйте идеи и получайте разбор себя и контента — главные темы и как они менялись, тон и ценности, что заходит читателям, повторы, пробелы и идеи для новых постов. По умолчанию его видите только вы."
+  en: "An AI built from all your posts that speaks in your voice. Ask questions, test ideas and get an analysis of yourself and your content, from main themes and how they changed to tone and values, what resonates with readers, repeated ideas, gaps and ideas for new posts. Private by default."
+author:
+  name: SeoMeow
+  url: https://seomeow.com
+kind: builtin
+categories: [analytics, content]
+sources: [telegram]
+scopes: [posts:read, channel:read, stats:read]
+settings:
+  type: object
+  properties:
+    visibility:
+      type: string
+      title: Кто видит аватар
+      x-en:
+        title: Who sees the avatar
+      default: private
+      oneOf:
+        - const: private
+          title: Только я
+          x-en:
+            title: Only me
+        - const: public_on_blog
+          title: Читатели блога
+          description: Кнопка «Спросите автора» на блоге — позже.
+          x-en:
+            title: Blog readers
+            description: An “Ask the author” button on the blog, later.
+    sources:
+      type: array
+      title: Из чего учиться
+      x-en:
+        title: Learn from
+      uniqueItems: true
+      items:
+        type: string
+        oneOf:
+          - const: posts
+            title: Посты
+            x-en:
+              title: Posts
+          - const: comments
+            title: Комментарии
+            x-en:
+              title: Comments
+    analysis_reports:
+      type: array
+      title: Отчёты
+      x-en:
+        title: Reports
+      uniqueItems: true
+      items:
+        type: string
+        oneOf:
+          - const: themes
+            title: Темы
+            x-en:
+              title: Themes
+          - const: tone
+            title: Тон и ценности
+            x-en:
+              title: Tone and values
+          - const: evolution
+            title: Как менялся
+            x-en:
+              title: How it changed
+          - const: resonance
+            title: Что заходит
+            x-en:
+              title: What resonates
+          - const: ideas
+            title: Идеи постов
+            x-en:
+              title: Post ideas
+    persona_strictness:
+      type: string
+      title: Как отвечать
+      x-en:
+        title: How it answers
+      default: close_to_author
+      oneOf:
+        - const: close_to_author
+          title: Как я
+          description: Близко к вашему голосу и позициям.
+          x-en:
+            title: Like me
+            description: Close to your voice and positions.
+        - const: assistant
+          title: Как ассистент
+          description: Опирается на посты, но говорит от третьего лица.
+          x-en:
+            title: As an assistant
+            description: Relies on the posts but speaks in the third person.
+homepage: https://seomeow.com
+status: planned
