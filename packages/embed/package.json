@@ -1,15 +1,28 @@
 {
   "name": "@seomeow/embed",
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "Show a SeoMeow channel's latest posts on any website: <seomeow-feed> web component, script tag or iframe.",
+  "keywords": ["seomeow", "telegram", "embed", "widget", "web-component"],
   "license": "Apache-2.0",
   "type": "module",
   "engines": { "node": ">=20" },
   "exports": {
     ".": {
       "source": "./src/index.ts",
-      "types": "./dist/index.d.ts",
+      "types": "./dist/types/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./seomeow-embed.js": "./dist/seomeow-embed.js",
+    "./iframe.html": "./dist/iframe.html"
   },
-  "files": ["dist"]
+  "jsdelivr": "dist/seomeow-embed.js",
+  "unpkg": "dist/seomeow-embed.js",
+  "files": ["dist", "README.md"],
+  "sideEffects": true,
+  "scripts": {
+    "build": "rm -rf dist && node build.mjs && tsc -p tsconfig.build.json"
+  },
+  "devDependencies": {
+    "@seomeow/sdk": "*"
+  }
 }

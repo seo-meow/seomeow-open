@@ -24,6 +24,7 @@
   "devDependencies": {
     "@types/node": "^20.19.0",
     "esbuild": "0.28.2",
+    "happy-dom": "^21.0.4",
     "tsx": "^4.20.0",
     "typescript": "5.9.3",
     "vitest": "4.1.12"

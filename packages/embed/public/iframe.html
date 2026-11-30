@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>SeoMeow feed</title>
+<style>html,body{margin:0;padding:0;background:transparent}body{padding:1px}</style>
+</head>
+<body>
+<!--
+  Iframe page for site builders (Tilda, WordPress, Webflow):
+  <iframe src="https://<host>/iframe.html?channel=USERNAME&limit=5&theme=auto&lang=ru" ...>
+  Reports its height to the parent page: postMessage({ type: "seomeow:resize", height }).
+-->
+<script src="./seomeow-embed.js"></script>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var feed = document.createElement("seomeow-feed");
+  ["channel", "limit", "theme", "lang"].forEach(function (name) {
+    var value = params.get(name);
+    if (value) feed.setAttribute(name, value);
+  });
+  if (params.get("lang")) document.documentElement.lang = params.get("lang");
+  document.body.appendChild(feed);
+  var last = 0;
+  function report() {
+    var height = Math.ceil(document.documentElement.scrollHeight);
+    if (height !== last && window.parent !== window) {
+      last = height;
+      window.parent.postMessage({ type: "seomeow:resize", height: height, channel: params.get("channel") }, "*");
+    }
+  }
+  if (typeof ResizeObserver === "function") new ResizeObserver(report).observe(document.body);
+  window.addEventListener("load", report);
+})();
+</script>
+</body>
+</html>
