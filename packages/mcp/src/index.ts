@@ -3,6 +3,7 @@ import { existsSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
+import { parseAllowedHosts } from "./guard.js"
 import { createSeoMeowMcpServer } from "./server.js"
 
 /** dist/template in the published package; templates/extension when run from the repo. */
@@ -18,7 +19,11 @@ function findLocalSdk(): string | undefined {
   return existsSync(join(sdk, "dist", "index.js")) ? `file:${sdk}` : undefined
 }
 
-const server = createSeoMeowMcpServer({ templateDir: findTemplateDir(), sdkDependency: findLocalSdk() })
+const server = createSeoMeowMcpServer({
+  templateDir: findTemplateDir(),
+  sdkDependency: findLocalSdk(),
+  allowedHosts: parseAllowedHosts(process.env.SEOMEOW_MCP_ALLOWED_HOSTS),
+})
 await server.connect(new StdioServerTransport())
 // stdout belongs to the protocol; log to stderr only.
 console.error("seomeow-mcp: ready on stdio")

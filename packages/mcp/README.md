@@ -10,4 +10,6 @@ Tools: `get_channel`, `list_posts`, `get_post`, `search_posts`, `list_tags`, `li
 
 Setup for Claude Code, Claude Desktop and Cursor: [docs/mcp.md](https://github.com/seo-meow/seomeow-open/blob/main/docs/mcp.md).
 
+Security: channel tools only request `https://<channel>.seomeow.com` (redirects included); a blog on its own domain needs its host in `SEOMEOW_MCP_ALLOWED_HOSTS` (comma-separated, exact match). `scaffold_extension` refuses hidden directories and `node_modules`.
+
 License: Apache-2.0.

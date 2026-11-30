@@ -15,6 +15,7 @@ import {
   resolveUrl,
   SeoMeowError,
 } from "@seomeow/sdk"
+import { type ChannelPolicy, guardedFetch, safeChannel, unsafeScaffoldDirectory } from "./guard.js"
 import { z } from "zod"
 import { ScaffoldError, scaffoldExtension } from "./scaffold.js"
 import { extensionSetup, settingsDefaults } from "./setup.js"
@@ -34,6 +35,11 @@ export interface SeoMeowMcpOptions {
   templateDir: string
   /** @seomeow/sdk version spec for scaffolded projects (a `file:` path when run from the repo). */
   sdkDependency?: string
+  /**
+   * Extra blog hosts the channel tools may read besides *.seomeow.com (custom domains), lowercase,
+   * exact match. The stdio entry reads them from SEOMEOW_MCP_ALLOWED_HOSTS. See guard.ts.
+   */
+  allowedHosts?: readonly string[]
 }
 
 const MAX_TEXT = 20_000
@@ -88,8 +94,12 @@ function extensionCard(e: ExtensionManifest) {
 
 export function createSeoMeowMcpServer(options: SeoMeowMcpOptions): McpServer {
   const registry = options.registry ?? (registryIndex as RegistryIndex)
+  // The channel argument comes from the model, and a post can carry a prompt injection: the tools
+  // only ever talk to SeoMeow blogs over https, redirects included (guard.ts).
+  const policy: ChannelPolicy = { allowedHosts: options.allowedHosts ?? [] }
+  const fetchImpl = guardedFetch(options.fetch ?? ((...args: Parameters<typeof fetch>) => fetch(...args)), policy)
   const client = (channel: string) =>
-    createClient({ channel, fetch: options.fetch, getWithBody: options.getWithBody })
+    createClient({ channel: safeChannel(channel, policy), fetch: fetchImpl, getWithBody: options.getWithBody })
 
   const server = new McpServer(
     { name: SERVER_NAME, version: SERVER_VERSION },
@@ -344,6 +354,8 @@ export function createSeoMeowMcpServer(options: SeoMeowMcpOptions): McpServer {
         if (args.from_id !== undefined && !from) {
           return fail(`No extension "${args.from_id}" in the catalog. Known ids: ${registry.extensions.map((e) => e.id).join(", ")}.`)
         }
+        const unsafe = unsafeScaffoldDirectory(args.directory)
+        if (unsafe) return fail(`Could not scaffold the extension: ${unsafe}`)
         const result = scaffoldExtension({
           directory: args.directory,
           id: args.id,
