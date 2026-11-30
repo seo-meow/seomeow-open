@@ -1,9 +1,12 @@
 {
   "name": "@seomeow/sdk",
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "Typed client for the public SeoMeow API, extension manifest types and webhook signature verification.",
+  "keywords": ["seomeow", "telegram", "blog", "sdk", "api"],
   "license": "Apache-2.0",
   "type": "module",
   "engines": { "node": ">=20" },
+  "sideEffects": false,
   "exports": {
     ".": {
       "source": "./src/index.ts",
@@ -11,5 +14,8 @@
       "default": "./dist/index.js"
     }
   },
-  "files": ["dist"]
+  "files": ["dist", "README.md"],
+  "scripts": {
+    "build": "rm -rf dist && node build.mjs && tsc -p tsconfig.build.json"
+  }
 }

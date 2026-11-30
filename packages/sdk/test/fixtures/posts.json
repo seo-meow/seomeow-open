@@ -1,0 +1,31 @@
+{
+  "posts": [
+    {
+      "id": "8a1f0f1e-1c1d-4d0e-9a51-0f0c1e2d3a01",
+      "slug": "42-kak-my-zapustili-blog",
+      "title": "Как мы запустили блог из Telegram-канала",
+      "description": "Канал стал сайтом за вечер: страницы постов, теги и поиск.",
+      "summary": "Как мы запустили блог из Telegram-канала.\n\nКанал стал сайтом за вечер.",
+      "previewImage": "/cdn/m/42/p.jpg",
+      "lastModifiedAt": "2026-11-20T10:15:00Z",
+      "action": null,
+      "tags": [{ "type": "HASHTAG", "slug": "zapusk", "displayName": "#запуск" }],
+      "indexOverride": null
+    },
+    {
+      "id": "8a1f0f1e-1c1d-4d0e-9a51-0f0c1e2d3a02",
+      "slug": "41-tri-oshibki-v-seo",
+      "title": "Три ошибки в SEO <для> новичков & профи",
+      "description": "Короткий разбор: заголовки, alt и внутренние ссылки.",
+      "summary": "Три ошибки в SEO.",
+      "previewImage": null,
+      "lastModifiedAt": "2026-11-12T08:00:00Z",
+      "action": null,
+      "tags": [],
+      "indexOverride": null
+    }
+  ],
+  "nextPage": 1,
+  "prevPage": null,
+  "totalPosts": 42
+}
