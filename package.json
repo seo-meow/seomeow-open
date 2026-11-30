@@ -1,0 +1,31 @@
+{
+  "name": "seomeow-open",
+  "private": true,
+  "description": "Open part of SeoMeow: extension registry, SDK, MCP server, embed widget and extension template.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "packages/sdk",
+    "registry",
+    "packages/embed",
+    "packages/mcp"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:live": "SEOMEOW_LIVE=1 vitest run",
+    "registry:validate": "tsx registry/scripts/validate.ts",
+    "registry:build": "tsx registry/scripts/build.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "esbuild": "0.28.2",
+    "tsx": "^4.20.0",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}
