@@ -12,6 +12,8 @@ const TEXT = {
     error: "Не удалось загрузить посты канала.",
     retry: "Повторить",
     empty: "В канале пока нет постов.",
+    off: "Лента отключена автором.",
+    openBlog: "Открыть блог",
     posts: "Посты канала",
     subscribers: (n: number) => `${n.toLocaleString("ru-RU")} подписчиков`,
   },
@@ -22,6 +24,8 @@ const TEXT = {
     error: "Could not load the channel's posts.",
     retry: "Try again",
     empty: "No posts in this channel yet.",
+    off: "The author has turned this feed off.",
+    openBlog: "Open the blog",
     posts: "Channel posts",
     subscribers: (n: number) => `${n.toLocaleString("en-US")} subscribers`,
   },
@@ -39,6 +43,19 @@ function el<K extends keyof HTMLElementTagNameMap>(
   for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value)
   for (const child of children) if (child !== null) node.append(child)
   return node
+}
+
+/**
+ * Whether the channel has the embed extension on, from the blog's public `GET /api/v1/extensions`
+ * (`{ "<id>": { "enabled": true, "public": {…} } }`, enabled extensions only). Only a well-formed
+ * answer without `embed` turns the feed off. A 404 (extensions are not running on that server), an
+ * error or a malformed body keeps the feed on: the posts are public anyway, and a widget that worked
+ * before the extensions existed keeps working.
+ */
+export function embedEnabled(body: unknown): boolean {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return true
+  const embed = (body as Record<string, unknown>).embed
+  return Boolean(embed && typeof embed === "object" && (embed as Record<string, unknown>).enabled === true)
 }
 
 function safeHttpUrl(value: string | null | undefined): string | null {
@@ -138,11 +155,18 @@ export class SeoMeowFeed extends HTMLElement {
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       return (await response.json()) as T
     }
+    // All three in parallel; the extensions answer decides what to show.
+    const enabled = get<unknown>("/extensions").then(embedEnabled, () => true)
+    const data = Promise.all([get<ChannelInfo>("/channel"), get<PostPage>(`/posts?page=0&size=${this.limit}`)])
     try {
-      const [info, page] = await Promise.all([
-        get<ChannelInfo>("/channel"),
-        get<PostPage>(`/posts?page=0&size=${this.limit}`),
-      ])
+      if (!(await enabled)) {
+        const info = await data.then(([channelInfo]) => channelInfo, () => null)
+        if (request !== this.request) return
+        this.renderOff(base, info)
+        this.dispatchEvent(new CustomEvent("seomeow:disabled"))
+        return
+      }
+      const [info, page] = await data
       if (request !== this.request) return
       this.render(base, info, page.posts.slice(0, this.limit))
       this.dispatchEvent(new CustomEvent("seomeow:load", { detail: { posts: page.posts.length } }))
@@ -172,6 +196,20 @@ export class SeoMeowFeed extends HTMLElement {
       status.append(button)
     }
     this.shell(status)
+  }
+
+  /**
+   * The author turned the embed extension off: a quiet line and a link to the blog, no posts, no
+   * error. Sites that still carry the code keep a working link instead of a broken block.
+   */
+  private renderOff(base: string, info: ChannelInfo | null): void {
+    const t = this.text
+    const blogUrl = safeHttpUrl(info?.baseLink) ?? base
+    const name = info?.name ? (this.language === "en" ? ` “${info.name}”` : ` «${info.name}»`) : ""
+    const label = `${t.openBlog}${name} →`
+    this.shell(
+      el("div", { class: "status off", role: "status" }, el("span", {}, t.off), externalLink(blogUrl, { class: "all" }, label))
+    )
   }
 
   private render(base: string, info: ChannelInfo, posts: PostItem[]): void {

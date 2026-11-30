@@ -42,7 +42,9 @@ describe("<seomeow-feed> with a hostile API", () => {
     const posts = { posts: [{ slug: `../../${evil}`, title: evil, summary: evil, description: evil, lastModifiedAt: evil, previewImage: evil, tags: [] }] }
     vi.stubGlobal(
       "fetch",
-      vi.fn(async (input: string) => Response.json(String(input).endsWith("/channel") ? channel : posts)),
+      vi.fn(async (input: string) =>
+        Response.json(String(input).endsWith("/channel") ? channel : String(input).endsWith("/extensions") ? { embed: { enabled: true } } : posts),
+      ),
     )
     document.body.innerHTML = ""
     const feed = document.createElement("seomeow-feed") as SeoMeowFeed
