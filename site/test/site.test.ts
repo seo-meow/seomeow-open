@@ -101,6 +101,34 @@ describe("registry → site", () => {
     expect(html).toContain("&lt;img")
   })
 
+  it("embed page: plain steps, honest developer block, team authors, feedback with a Telegram nickname", () => {
+    const ru = renderDetail(registry, "embed", "ru")
+    // How to connect: the dashboard switch, the settings, Tilda T123, WordPress Custom HTML, any builder.
+    expect(ru).toContain("раздел «Расширения», и включи «Канал на вашем сайте»")
+    expect(ru).toContain("Tilda: добавь блок T123 «HTML-код»")
+    expect(ru).toContain("WordPress: блок «Произвольный HTML»")
+    expect(ru).toContain("Другой конструктор: блок «HTML», «Код» или «Embed»")
+    expect(ru).toContain("«Лента отключена автором»")
+    expect(ru).not.toMatch(/\b(endpoint|DOM|API-ключ|шорткод)\b/i)
+    // Snippet with the noscript fallback.
+    expect(ru).toContain("&lt;noscript&gt;")
+    // Developer block: public read scopes only, no events, data source spelled out.
+    const dev = ru.slice(ru.indexOf('<details class="panel dev">'))
+    expect(dev).toContain("<code>posts:read</code>")
+    expect(dev).toContain("<code>channel:read</code>")
+    expect(dev).not.toContain("<code>webhooks</code>")
+    expect(dev).toMatch(/<dt>События<\/dt><dd><span class="muted">нет<\/span><\/dd>/)
+    expect(dev).toContain("/api/v1/extensions")
+    // Authors: SeoMeow, contributor AleksandrPalchikov.
+    expect(ru).toContain("github.com/AleksandrPalchikov")
+    // Feedback form for this extension with a required Telegram nickname.
+    expect(ru).toMatch(/data-feedback-form data-ext="embed"/)
+    expect(ru).toMatch(/<input id="fb-telegram" name="telegram" required/)
+    const en = renderDetail(registry, "embed", "en")
+    expect(en).toContain("Tilda: add block T123")
+    expect(en).toContain("Custom HTML")
+  })
+
   it("shows embed preview + snippet, MAX bot link, feed URLs and the translate settings form", () => {
     const embed = renderDetail(registry, "embed", "ru")
     expect(embed).toContain("<seomeow-feed")

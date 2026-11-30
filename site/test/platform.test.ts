@@ -304,6 +304,24 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(p).toContain('channel "Alexandr_Palchikov"')
   })
 
+  it("embed: the prompt sets the number of posts and the theme and walks through the site builder", () => {
+    const embed = registry.extensions.find((e) => e.id === "embed")!
+    const ru = setupPrompt("ru", "claude", embed, "alpha.seomeow.com")
+    expect(ru).toContain("сколько постов показывать (1-20), какую тему")
+    expect(ru).toContain('embed_snippet (channel "alpha.seomeow.com", limit, theme)')
+    expect(ru).toContain("https://alpha.seomeow.com/dashboard/extensions")
+    expect(ru).toContain("Tilda - блок T123 «HTML-код»")
+    expect(ru).toContain("WordPress - блок «Произвольный HTML»")
+    expect(ru).not.toMatch(/[—–]/)
+    const en = setupPrompt("en", "cursor", embed)
+    expect(en).toContain("embed_snippet (channel, limit, theme)")
+    expect(en).toContain("Custom HTML")
+    const modal = renderSetupModalBody(registry, "ru", { tool: "claude", extId: "embed", channel: "" })
+    expect(modal).toContain("Черновик настроек")
+    expect(modal).toContain("&quot;limit&quot;: 5")
+    expect(modal).toContain("&quot;theme&quot;: &quot;auto&quot;")
+  })
+
   it("the modal shows what the chat will answer and the settings draft (or the steps)", () => {
     const translate = renderSetupModalBody(registry, "ru", { tool: "claude", extId: "translate", channel: "" })
     expect(translate).toContain("Настроить «Перевод блога на другие языки» через ИИ-чат")

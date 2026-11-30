@@ -160,20 +160,55 @@ export const GUIDES: Record<string, Guide> = {
   },
   embed: {
     nameEn: "Your channel on your website",
-    mode: "manual",
-    modeLabel: { ru: "Код на твой сайт", en: "A code snippet for your site" },
+    mode: "dashboard",
+    modeLabel: { ru: "Включается в кабинете, код вставляется на твой сайт", en: "Turn it on in the dashboard, paste the code on your site" },
     steps: [
       {
-        ru: "Впиши имя своего канала ниже — появится живой предпросмотр ленты.",
-        en: "Enter your channel name below to see a live preview of the feed.",
+        ru: "Открой кабинет своего блога, раздел «Расширения», и включи «Канал на вашем сайте».",
+        en: "Open your blog's dashboard, the “Extensions” section, and turn on “Your channel on your website”.",
       },
-      { ru: "Выбери число постов и тему.", en: "Choose the number of posts and the theme." },
       {
-        ru: "Скопируй код и вставь его в HTML-блок своего сайта. Карточки ведут на страницы твоего блога.",
-        en: "Copy the code and paste it into an HTML block on your site. Cards link to your blog's pages.",
+        ru: "В «Настройках» той же карточки выбери, сколько постов показывать и тему, и нажми «Сохранить». Код под ними обновится сам.",
+        en: "In the card's “Settings”, choose how many posts to show and the theme, then press “Save”. The code below updates by itself.",
+      },
+      { ru: "Нажми «Скопировать код».", en: "Press “Copy code”." },
+      {
+        ru: "Вставь код на свой сайт. Tilda: добавь блок T123 «HTML-код» (раздел «Другое»). WordPress: блок «Произвольный HTML». Другой конструктор: блок «HTML», «Код» или «Embed».",
+        en: "Paste the code on your site. Tilda: add block T123 “HTML code” (section “Other”). WordPress: the “Custom HTML” block. Any other builder: its “HTML”, “Code” or “Embed” block.",
+      },
+      {
+        ru: "Опубликуй страницу. Лента появится на месте блока и будет сама показывать новые посты канала.",
+        en: "Publish the page. The feed appears where the block is and shows new posts of the channel by itself.",
       },
     ],
+    note: {
+      ru: "Выключишь расширение в кабинете — на сайтах с этим кодом останется строка «Лента отключена автором» и ссылка на блог, без ошибок. Включишь снова — лента вернётся с теми же настройками. Ниже можно посмотреть, как лента будет выглядеть.",
+      en: "Turn the extension off in the dashboard and sites with this code show “The author has turned this feed off” and a link to the blog, with no errors. Turn it on again and the feed comes back with the same settings. Below you can see how the feed looks.",
+    },
     widget: "embed",
+    devNotes: [
+      {
+        label: { ru: "Данные", en: "Data" },
+        text: {
+          ru: "Только публичный API блога: /api/v1/channel, /api/v1/posts и /api/v1/extensions (включено ли расширение у канала). Без ключей и cookies, событий нет.",
+          en: "The blog's public API only: /api/v1/channel, /api/v1/posts and /api/v1/extensions (whether the channel has the extension on). No keys, no cookies, no events.",
+        },
+      },
+      {
+        label: { ru: "Если выключено", en: "When it is off" },
+        text: {
+          ru: "Виджет показывает «Лента отключена автором» и ссылку на блог; страница /embed блога отвечает 404.",
+          en: "The widget shows “The author has turned this feed off” and a link to the blog; the blog's /embed page answers 404.",
+        },
+      },
+      {
+        label: { ru: "Ссылки", en: "Links" },
+        text: {
+          ru: "Обычные <a href> на канонические страницы постов (без nofollow). В коде из кабинета есть блок <noscript> со ссылками для поисковиков без JavaScript.",
+          en: "Plain <a href> links to the canonical post pages (no nofollow). The dashboard code carries a <noscript> block with links for crawlers that do not run JavaScript.",
+        },
+      },
+    ],
   },
   "is-ai-ready": {
     mode: "soon",

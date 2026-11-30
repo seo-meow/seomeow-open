@@ -15,7 +15,54 @@ contributors: [AleksandrPalchikov]
 kind: builtin
 categories: [embed, seo]
 sources: [telegram]
+# Public read API of the blog only (/api/v1/channel, /api/v1/posts, /api/v1/extensions): no key, no cookies, no events.
 scopes: [posts:read, channel:read]
+# The dashboard keeps these per channel and puts them into the code; turning the extension off and on again keeps them.
+settings:
+  type: object
+  properties:
+    limit:
+      type: integer
+      title: Сколько постов показывать
+      x-en:
+        title: Number of posts
+      minimum: 1
+      maximum: 20
+      default: 5
+    theme:
+      type: string
+      title: Тема
+      x-en:
+        title: Theme
+      default: auto
+      oneOf:
+        - const: auto
+          title: Как на устройстве читателя
+          x-en:
+            title: Follows the reader's device
+        - const: light
+          title: Светлая
+          x-en:
+            title: Light
+        - const: dark
+          title: Тёмная
+          x-en:
+            title: Dark
+    lang:
+      type: string
+      title: Язык подписей
+      x-en:
+        title: Language of the labels
+      default: ru
+      oneOf:
+        - const: ru
+          title: Русский
+          x-en:
+            title: Russian
+        - const: en
+          title: Английский
+          x-en:
+            title: English
 homepage: https://seomeow.com
 license: Apache-2.0
 status: beta

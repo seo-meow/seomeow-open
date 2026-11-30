@@ -104,6 +104,7 @@ export function setupPrompt(lang: Lang, tool: AgentTool, ext: ExtensionManifest,
     ? `Помоги настроить расширение SeoMeow «${name}» (${ext.id}) для моего канала ${ch || "(спроси у меня)"}.`
     : `Help me set up the SeoMeow extension "${name}" (${ext.id}) for my channel ${ch || "(ask me)"}.`
   const args = ch ? `id "${ext.id}", channel "${ch}"` : `id "${ext.id}"`
+  if (ext.id === "embed") return embedSetupPrompt(ru, tool, args, ch, dashboard, name)
   const steps = [
     ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
     ru ? `Вызови get_extension_setup (${args}) и перескажи шаги простыми словами.` : `Call get_extension_setup (${args}) and explain the steps in plain words.`,
@@ -121,5 +122,37 @@ export function setupPrompt(lang: Lang, tool: AgentTool, ext: ExtensionManifest,
   const fallback = ru
     ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/${ext.id}`
     : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/${ext.id}`
+  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
+}
+
+/**
+ * "Set up with your AI chat" for embed: the chat agrees on the number of posts and the theme, has
+ * the owner turn the extension on with those settings, gives the code (embed_snippet) and walks the
+ * owner through pasting it into their site builder.
+ */
+function embedSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel: string, dashboard: string, name: string): string {
+  const head = ru
+    ? `Помоги поставить ленту моего канала на мой сайт: расширение SeoMeow «${name}» (embed), канал ${channel || "(спроси у меня)"}.`
+    : `Help me put my channel's feed on my website: the SeoMeow extension "${name}" (embed), channel ${channel || "(ask me)"}.`
+  const snippetArgs = channel ? `channel "${channel}", limit, theme` : "channel, limit, theme"
+  const steps = [
+    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
+    ru ? `Вызови get_extension_setup (${args}) и перескажи шаги простыми словами.` : `Call get_extension_setup (${args}) and explain the steps in plain words.`,
+    ru
+      ? "Спроси, сколько постов показывать (1-20), какую тему (как на устройстве, светлая, тёмная) и на чём сделан мой сайт (Tilda, WordPress, другое)."
+      : "Ask how many posts to show (1-20), which theme (follows the device, light, dark) and what my site is built with (Tilda, WordPress, other).",
+    ru ? "Проверь limit и theme тулом draft_extension_settings." : "Check limit and theme with draft_extension_settings.",
+    ru
+      ? `Скажи, где в кабинете (${dashboard}) включить расширение и сохранить эти настройки.`
+      : `Tell me where in the dashboard (${dashboard}) to turn the extension on and save these settings.`,
+    ru ? `Дай код тулом embed_snippet (${snippetArgs}).` : `Give me the code with embed_snippet (${snippetArgs}).`,
+    ru
+      ? "По шагам объясни, куда вставить код в моём конструкторе: Tilda - блок T123 «HTML-код», WordPress - блок «Произвольный HTML», другой - блок «HTML» или «Код». Потом опубликовать страницу."
+      : "Walk me through pasting the code into my builder: Tilda - block T123 “HTML code”, WordPress - the “Custom HTML” block, others - an “HTML” or “Code” block. Then publish the page.",
+    ru ? "Сам ничего не меняй: MCP пока только читает." : "Change nothing yourself: MCP is read-only for now.",
+  ]
+  const fallback = ru
+    ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/embed`
+    : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/embed`
   return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
 }

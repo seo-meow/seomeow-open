@@ -214,6 +214,15 @@ describe("MCP server", () => {
     expect((await call("embed_snippet", { channel: '"><script>' })).isError).toBe(true)
   })
 
+  it("embed_snippet carries a <noscript> link to the blog for crawlers without JavaScript", async () => {
+    const script = (await call("embed_snippet", { channel: "Demo_Channel" })).text
+    expect(script).toContain('<noscript>\n  <a href="https://demo-channel.seomeow.com">Все посты канала</a>\n</noscript>')
+    expect(script).not.toMatch(/nofollow/)
+    expect(script).not.toContain("integrity=")
+    const en = (await call("embed_snippet", { channel: "Demo_Channel", variant: "component", lang: "en" })).text
+    expect(en).toContain(">All channel posts</a>")
+  })
+
   it("get_extension_setup returns steps, the dashboard link, the settings schema and defaults", async () => {
     const insights = await callJson("get_extension_setup", { id: "insights", channel: "Demo_Channel" })
     expect(insights).toMatchObject({

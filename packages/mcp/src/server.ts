@@ -477,7 +477,8 @@ export function createSeoMeowMcpServer(options: SeoMeowMcpOptions): McpServer {
         const v = variant ?? "script"
         const code = embedSnippet({ channel, variant: v, limit, theme, lang })
         const notes: Record<typeof v, string> = {
-          script: "Paste where the feed should appear. Tilda: block T123 (HTML code). WordPress: Custom HTML block.",
+          script:
+            "Paste where the feed should appear. Tilda: block T123 (HTML code). WordPress: Custom HTML block. The feed shows only while the channel has the embed extension on in the SeoMeow dashboard; off, it shows a link to the blog.",
           component: "Load the script once per page; put <seomeow-feed> anywhere.",
           iframe: "Host iframe.html and seomeow-embed.js from @seomeow/embed/dist on your server and replace YOUR-HOST.",
           nextjs: "Client component; the element registers in the browser only.",
