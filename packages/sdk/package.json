@@ -4,6 +4,8 @@
   "description": "Typed client for the public SeoMeow API, extension manifest types and webhook signature verification.",
   "keywords": ["seomeow", "telegram", "blog", "sdk", "api"],
   "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "git+https://github.com/seo-meow/seomeow-open.git", "directory": "packages/sdk" },
+  "homepage": "https://github.com/seo-meow/seomeow-open/tree/main/packages/sdk#readme",
   "type": "module",
   "engines": { "node": ">=20" },
   "sideEffects": false,

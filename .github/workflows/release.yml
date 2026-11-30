@@ -1,0 +1,196 @@
+name: Release
+
+# A tag v<major>.<minor>.<patch> releases everything from the tagged commit (it must be on main):
+#   npm    @seomeow/sdk, @seomeow/embed, @seomeow/mcp, create-seomeow-extension at the tag version,
+#          with provenance; versions already on npm are skipped; no NPM_TOKEN = dry run with a warning
+#   image  the marketplace showcase -> hb.alesharik.com/seomeow/seomeow-open:<version> and :latest
+# A pull request that touches the release path runs the same jobs as a dry run: nothing is
+# published or pushed. Checklist for the team: RELEASE.md.
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - .github/dockerfiles/**
+      - .dockerignore
+      - scripts/release/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  REGISTRY_HOST: hb.alesharik.com
+  IMAGE: hb.alesharik.com/seomeow/seomeow-open
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+      tagged: ${{ steps.version.outputs.tagged }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install
+        run: npm ci
+
+      # v1.2.3 -> 1.2.3; a pull request uses the committed version. A tag that is not v<semver> fails here.
+      - name: Version from the tag
+        id: version
+        run: |
+          set -o pipefail
+          node scripts/release/version.mjs from-ref "$GITHUB_REF" | tee -a "$GITHUB_OUTPUT"
+
+      # Released code is reviewed code: the tag must point at a commit on main.
+      - name: Tag is on main
+        if: steps.version.outputs.tagged == 'true'
+        run: |
+          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::Tag $GITHUB_REF_NAME points at $(git rev-parse HEAD), which is not on main. Delete the tag and tag a commit on main."
+            exit 1
+          fi
+
+      - name: Typecheck
+        run: npm run typecheck
+      - name: No emoji
+        run: npm run check:emoji
+      - name: Validate registry
+        run: npm run registry:validate
+      - name: Registry index is up to date
+        run: |
+          npm run registry:build
+          git diff --exit-code -- registry/index.json || (echo "::error::registry/index.json is stale: run npm run registry:build and commit it" && exit 1)
+      - name: Build
+        run: npm run build
+      - name: Test
+        run: npm test
+
+  npm:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm provenance
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - name: Install
+        run: npm ci
+      - name: Set the release version
+        run: node scripts/release/version.mjs set "${{ needs.check.outputs.version }}"
+      - name: Build
+        run: npm run build
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          RELEASE_DRY_RUN: ${{ needs.check.outputs.tagged != 'true' }}
+          REPO_PRIVATE: ${{ github.event.repository.private }}
+        run: node scripts/release/publish.mjs
+
+  image:
+    needs: check
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      # Public address of the marketplace: repository variable SITE_URL, else the default in site/src/config.ts.
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      # Full history: the "recently added" shelf reads when each manifest was added.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Build the site and the embed iframe page
+        run: |
+          npm run site:build
+          npm run build -w @seomeow/embed
+
+      - name: Image tags
+        id: tags
+        run: |
+          {
+            echo "list<<EOF"
+            echo "$IMAGE:$VERSION"
+            # A pre-release (1.2.3-rc.1) never moves latest.
+            if [ "${{ needs.check.outputs.prerelease }}" != "true" ]; then echo "$IMAGE:latest"; fi
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Harbor
+        if: needs.check.outputs.tagged == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY_HOST }}
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      # Same as seo-meow/blogs: one build, both tags, registry cache (not type=gha: every tag is a new ref).
+      # Pull requests build and load the image locally to smoke-test it, and push nothing.
+      - name: Build and push docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./
+          file: ./.github/dockerfiles/Dockerfile
+          push: ${{ needs.check.outputs.tagged == 'true' }}
+          load: ${{ needs.check.outputs.tagged != 'true' }}
+          tags: ${{ steps.tags.outputs.list }}
+          build-args: |
+            RELEASE=${{ env.VERSION }}
+          cache-from: ${{ needs.check.outputs.tagged == 'true' && format('type=registry,ref={0}:buildcache', env.IMAGE) || '' }}
+          cache-to: ${{ needs.check.outputs.tagged == 'true' && format('type=registry,ref={0}:buildcache,mode=max,image-manifest=true,oci-mediatypes=true,ignore-error=true', env.IMAGE) || '' }}
+          provenance: false
+
+      - name: Smoke test the image (pull request)
+        if: needs.check.outputs.tagged != 'true'
+        run: |
+          docker run -d --name site -p 8080:8080 "$IMAGE:$VERSION"
+          for _ in $(seq 1 20); do curl -fsS http://127.0.0.1:8080/healthz && break; sleep 1; done
+          check() { # path, expected content type prefix
+            ct=$(curl -fsS -o /dev/null -w '%{content_type}' "http://127.0.0.1:8080$1")
+            case "$ct" in "$2"*) echo "$1: $ct" ;; *) echo "::error::$1 is '$ct', expected $2"; exit 1 ;; esac
+          }
+          check / text/html
+          check /registry/index.json application/json
+          check /registry.json application/json
+          check /embed/iframe.html text/html
+          check /embed/seomeow-embed.js application/javascript
+          check /llms.txt text/plain
+          curl -fsS -D - -o /dev/null http://127.0.0.1:8080/embed/iframe.html | grep -i "frame-ancestors \*"
+          docker rm -f site
+
+      - name: Summary
+        run: |
+          {
+            if [ "${{ needs.check.outputs.tagged }}" = "true" ]; then
+              echo "## Image pushed"
+            else
+              echo "## Image built and checked (dry run, not pushed)"
+            fi
+            echo '```'
+            echo "${{ steps.tags.outputs.list }}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

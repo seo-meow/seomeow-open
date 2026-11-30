@@ -4,6 +4,8 @@
   "description": "Create a SeoMeow extension in one command: npx create-seomeow-extension my-ext",
   "keywords": ["seomeow", "telegram", "extension", "create", "scaffold"],
   "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "git+https://github.com/seo-meow/seomeow-open.git", "directory": "packages/create-extension" },
+  "homepage": "https://github.com/seo-meow/seomeow-open/tree/main/packages/create-extension#readme",
   "type": "module",
   "engines": { "node": ">=20.19" },
   "bin": { "create-seomeow-extension": "dist/index.js" },

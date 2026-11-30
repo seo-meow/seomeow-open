@@ -25,6 +25,10 @@ export const ROOTS = [
   "AGENTS.md",
   "CLAUDE.md",
   "CONTRIBUTING.md",
+  "RELEASE.md",
+  ".github",
+  ".dockerignore",
+  "scripts/release",
 ]
 
 const SKIP_DIRS = new Set(["node_modules", "dist", ".git", "coverage"])

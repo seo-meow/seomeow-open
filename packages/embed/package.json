@@ -4,6 +4,8 @@
   "description": "Show a SeoMeow channel's latest posts on any website: <seomeow-feed> web component, script tag or iframe.",
   "keywords": ["seomeow", "telegram", "embed", "widget", "web-component"],
   "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "git+https://github.com/seo-meow/seomeow-open.git", "directory": "packages/embed" },
+  "homepage": "https://github.com/seo-meow/seomeow-open/tree/main/packages/embed#readme",
   "type": "module",
   "engines": { "node": ">=20" },
   "exports": {
