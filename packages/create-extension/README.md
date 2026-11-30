@@ -17,8 +17,18 @@ npm run send-test-event -- 42-test   # во втором терминале, о�
 | `[directory]` | куда создать (по умолчанию `./<id>`) |
 | `--name <text>` | название в каталоге |
 | `--kind service\|widget` | тип расширения (по умолчанию `service`) |
+| `--from <id>` | начать с расширения из каталога: копия его манифеста, `forked_from: <id>`, id по умолчанию `my-<id>`, автор из `git config user.name` |
 | `--author`, `--author-url` | автор |
+| `--github <login>` | логин GitHub: аватар и ссылка в каталоге |
 | `--no-install` | не запускать `npm install` и `npm test` |
+
+Своя версия готового расширения:
+
+```bash
+npx create-seomeow-extension --from rss --github ваш-логин   # папка my-rss, в манифесте forked_from: rss
+```
+
+Как выпустить её для других: [docs/publish-your-version.md](../../docs/publish-your-version.md).
 
 Дальше: логика — функция `onEvent` в `src/server.js`; в каталог — PR с `registry/extensions/<id>/extension.yaml` в [seo-meow/seomeow-open](https://github.com/seo-meow/seomeow-open). Подробно: [templates/extension/README.md](../../templates/extension/README.md).
 

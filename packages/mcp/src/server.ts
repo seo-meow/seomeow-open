@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js"
-import { validateManifestText } from "@seomeow/registry"
+import { validateManifestText, validateSettings } from "@seomeow/registry"
 import registryIndex from "@seomeow/registry/index.json" with { type: "json" }
 import {
   contentToText,
@@ -17,6 +17,7 @@ import {
 } from "@seomeow/sdk"
 import { z } from "zod"
 import { ScaffoldError, scaffoldExtension } from "./scaffold.js"
+import { extensionSetup, settingsDefaults } from "./setup.js"
 import { embedSnippet } from "./snippet.js"
 
 export const SERVER_NAME = "seomeow"
@@ -96,7 +97,9 @@ export function createSeoMeowMcpServer(options: SeoMeowMcpOptions): McpServer {
       instructions:
         "SeoMeow turns Telegram channels into SEO-friendly blogs at https://<channel>.seomeow.com. " +
         "Channel tools read a channel's public blog (no key needed). Catalog tools describe SeoMeow extensions; " +
-        "validate_manifest and scaffold_extension help build a new extension; embed_snippet returns code to show a channel feed on a website. " +
+        "get_extension_setup explains how to turn an extension on for a channel and returns its settings schema; " +
+        "draft_extension_settings checks a settings object before the owner applies it in the dashboard (MCP cannot change a channel today). " +
+        "validate_manifest and scaffold_extension help build a new extension (from_id starts from a catalog extension); embed_snippet returns code to show a channel feed on a website. " +
         "Post pages live at <blog>/post/<slug>.",
     }
   )
@@ -321,12 +324,26 @@ export function createSeoMeowMcpServer(options: SeoMeowMcpOptions): McpServer {
         description_en: z.string().min(10).max(500).optional().describe("What it does, in English."),
         author_name: z.string().min(1).optional().describe("Author or company name."),
         author_url: z.string().url().optional().describe("Author website (https)."),
+        author_github: z
+          .string()
+          .regex(/^@?[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/)
+          .optional()
+          .describe("Author's GitHub login; the catalog shows its avatar."),
         kind: z.enum(["service", "widget"]).optional().describe("service (default) or widget."),
+        from_id: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("Start from this catalog extension (e.g. 'rss'): copies its manifest and sets forked_from. id must differ."),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
     (args) =>
       safely("scaffold the extension", () => {
+        const from = args.from_id === undefined ? undefined : registry.extensions.find((e) => e.id === args.from_id)
+        if (args.from_id !== undefined && !from) {
+          return fail(`No extension "${args.from_id}" in the catalog. Known ids: ${registry.extensions.map((e) => e.id).join(", ")}.`)
+        }
         const result = scaffoldExtension({
           directory: args.directory,
           id: args.id,
@@ -335,7 +352,9 @@ export function createSeoMeowMcpServer(options: SeoMeowMcpOptions): McpServer {
           descriptionEn: args.description_en,
           authorName: args.author_name,
           authorUrl: args.author_url,
+          authorGithub: args.author_github,
           kind: args.kind,
+          from,
           templateDir: options.templateDir,
           sdkDependency: options.sdkDependency,
         })
@@ -353,6 +372,73 @@ export function createSeoMeowMcpServer(options: SeoMeowMcpOptions): McpServer {
             "Next: cd into the directory, npm install, npm test, npm start. Fill in extension.yaml, then open a PR to seo-meow/seomeow-open with registry/extensions/<id>/extension.yaml.",
           ].join("\n")
         )
+      })
+  )
+
+  server.registerTool(
+    "get_extension_setup",
+    {
+      title: "Get extension setup",
+      description:
+        "How a channel owner turns on and configures one catalog extension: plain-language steps, where to click in the SeoMeow dashboard, " +
+        "the settings JSON Schema and its defaults. Read-only: MCP cannot change a channel yet, so walk the owner through the dashboard.",
+      inputSchema: {
+        id: z.string().min(1).describe("Extension id from list_extensions, e.g. 'rss'."),
+        channel: channelArg.optional().describe("The owner's channel, to give exact links (dashboard, blog). Optional."),
+        lang: z.enum(["ru", "en"]).optional().describe("Language of the steps. Default ru."),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    ({ id, channel, lang }) =>
+      safely("get the extension setup", () => {
+        const found = registry.extensions.find((e) => e.id === id)
+        if (!found) {
+          return fail(`No extension "${id}" in the catalog. Known ids: ${registry.extensions.map((e) => e.id).join(", ")}.`)
+        }
+        return json(extensionSetup(found, { channel, lang: lang ?? "ru" }))
+      })
+  )
+
+  server.registerTool(
+    "draft_extension_settings",
+    {
+      title: "Draft extension settings",
+      description:
+        "Check a settings object for one extension against the settings schema in its manifest. Returns the settings with defaults filled in, " +
+        "ready to apply in the SeoMeow dashboard, or a list of problems with field paths. Changes nothing on the channel.",
+      inputSchema: {
+        id: z.string().min(1).describe("Extension id, e.g. 'translate'."),
+        settings: z
+          .record(z.string(), z.unknown())
+          .describe("Settings object, e.g. {\"languages\": [\"en\", \"de\"]}. Field names come from get_extension_setup."),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    ({ id, settings }) =>
+      safely("check the settings", () => {
+        const found = registry.extensions.find((e) => e.id === id)
+        if (!found) {
+          return fail(`No extension "${id}" in the catalog. Known ids: ${registry.extensions.map((e) => e.id).join(", ")}.`)
+        }
+        if (!found.settings) {
+          return text(`"${found.name}" (${id}) has no settings: turning it on is all it needs. See get_extension_setup for the steps.`)
+        }
+        const result = validateSettings(found.settings, settings)
+        if (!result.valid) {
+          const fields = Object.keys(settingsDefaults(found.settings, true)).join(", ")
+          return fail(
+            `Settings for ${id} have ${result.errors.length} problem(s):\n${result.errors.map((e) => `- ${e}`).join("\n")}\nKnown fields: ${fields}.`
+          )
+        }
+        return json({
+          id,
+          valid: true,
+          settings: result.settings,
+          apply:
+            found.status === "planned"
+              ? "The extension is not live yet: keep these settings, they apply as soon as it launches."
+              : "Open the SeoMeow dashboard, Extensions, this extension, and set these values (or paste the JSON where the form offers it).",
+        })
       })
   )
 

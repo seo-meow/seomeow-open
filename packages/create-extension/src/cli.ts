@@ -3,17 +3,23 @@ import { randomBytes } from "node:crypto"
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { parseArgs } from "node:util"
-import { scaffoldExtension } from "../../mcp/src/scaffold.js"
+import registryIndex from "@seomeow/registry/index.json" with { type: "json" }
+import type { ExtensionManifest, RegistryIndex } from "@seomeow/sdk"
+import { forkDefaults, scaffoldExtension } from "../../mcp/src/scaffold.js"
 
 export const USAGE = `Usage: npx create-seomeow-extension <id> [directory] [options]
+       npx create-seomeow-extension [id] --from <catalog-id> [options]
 
   <id>             extension id: lowercase letters, digits and hyphens (e.g. post-digest)
   [directory]      where to create it (default: ./<id>)
 
 Options:
+  --from <id>          start from a catalog extension (e.g. rss): copies its manifest,
+                       sets forked_from, default id my-<id>
   --name <text>        display name (default: the id)
   --kind <kind>        service (default) or widget
-  --author <name>      author or company
+  --author <name>      author or company (default with --from: git config user.name)
+  --github <login>     your GitHub login, shown as the author avatar in the catalog
   --author-url <url>   author website (https)
   --no-install         skip npm install and npm test
   -h, --help           show this help
@@ -27,6 +33,16 @@ export interface CliIo {
   run: (command: string, args: string[], cwd: string) => number
   templateDir: string
   sdkDependency?: string
+  /** Catalog for --from. Default: registry/index.json bundled at build time. */
+  registry?: RegistryIndex
+  /** Reads a git config value (user.name); injected so tests never read the real config. */
+  gitConfig?: (key: string) => string | undefined
+}
+
+export const defaultGitConfig: NonNullable<CliIo["gitConfig"]> = (key) => {
+  const result = spawnSync("git", ["config", "--get", key], { encoding: "utf8" })
+  const value = result.status === 0 ? result.stdout.trim() : ""
+  return value || undefined
 }
 
 export const defaultRun: CliIo["run"] = (command, args, cwd) =>
@@ -43,6 +59,8 @@ export function main(argv: string[], io: CliIo): number {
         name: { type: "string" },
         kind: { type: "string" },
         author: { type: "string" },
+        github: { type: "string" },
+        from: { type: "string" },
         "author-url": { type: "string" },
         install: { type: "boolean", default: true },
         "no-install": { type: "boolean", default: false },
@@ -59,10 +77,23 @@ export function main(argv: string[], io: CliIo): number {
     io.log(USAGE)
     return 0
   }
-  const id = positionals[0]
+  let from: ExtensionManifest | undefined
+  if (values.from !== undefined) {
+    const catalog = io.registry ?? (registryIndex as RegistryIndex)
+    from = catalog.extensions.find((e) => e.id === values.from)
+    if (!from) {
+      io.error(`No extension "${values.from}" in the catalog. Known ids: ${catalog.extensions.map((e) => e.id).join(", ")}`)
+      return 2
+    }
+  }
+  const id = positionals[0] ?? (from ? forkDefaults(from).id : undefined)
   if (!id) {
     io.error("Missing extension id.\n")
     io.error(USAGE)
+    return 2
+  }
+  if (values.github !== undefined && !/^@?[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/.test(values.github)) {
+    io.error(`--github must be a GitHub login, got "${values.github}"`)
     return 2
   }
   const kind = values.kind ?? "service"
@@ -76,10 +107,12 @@ export function main(argv: string[], io: CliIo): number {
     result = scaffoldExtension({
       directory,
       id,
-      name: values.name ?? id,
-      kind,
-      authorName: values.author,
+      name: values.name ?? (from ? forkDefaults(from).name : id),
+      kind: values.kind === undefined && from ? undefined : kind,
+      authorName: values.author ?? (from ? (io.gitConfig ?? defaultGitConfig)("user.name") : undefined),
       authorUrl: values["author-url"],
+      authorGithub: values.github,
+      from,
       templateDir: io.templateDir,
       sdkDependency: io.sdkDependency,
     })
@@ -98,6 +131,7 @@ export function main(argv: string[], io: CliIo): number {
   }
 
   io.log(`Created ${directory} (${result.files.length} files).`)
+  if (from) io.log(`[ok] started from "${from.name}" (${from.id}): extension.yaml has forked_from: ${from.id}`)
   if (result.manifestErrors.length === 0) io.log("[ok] extension.yaml passes the validator")
   else {
     io.log("extension.yaml needs fixes:")
@@ -118,6 +152,13 @@ export function main(argv: string[], io: CliIo): number {
   }
 
   const rel = positionals[1] ?? id
+  const share = from
+    ? [
+        "",
+        `This is your version of "${from.name}". To release it for others: deploy it, set status: beta,`,
+        "open the PR above, and after review it gets the verified badge. Guide: docs/publish-your-version.md.",
+      ]
+    : []
   io.log(
     [
       "",
@@ -130,6 +171,7 @@ export function main(argv: string[], io: CliIo): number {
       "Logic goes into onEvent in src/server.js.",
       `To list it in the catalog: open a PR with registry/extensions/${id}/extension.yaml`,
       "to https://github.com/seo-meow/seomeow-open (commits with git commit -s).",
+      ...share,
     ].join("\n"),
   )
   return 0

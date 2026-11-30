@@ -15,8 +15,10 @@
 | `list_tags` | теги канала со ссылками на страницы тегов |
 | `list_extensions` | каталог расширений; фильтр по категории, статусу, типу, тексту |
 | `get_extension` | полный манифест расширения |
+| `get_extension_setup` | как включить и настроить расширение для канала: шаги простыми словами, ссылка на кабинет, схема настроек и значения по умолчанию |
+| `draft_extension_settings` | проверяет объект настроек по схеме из манифеста, подставляет значения по умолчанию; на канале ничего не меняет |
 | `validate_manifest` | проверка `extension.yaml` по схеме, ошибки с путями полей |
-| `scaffold_extension` | создаёт проект расширения из шаблона в пустой папке (пишет файлы на диск) |
+| `scaffold_extension` | создаёт проект расширения из шаблона в пустой папке (пишет файлы на диск); `from_id` начинает с расширения из каталога и ставит `forked_from` |
 | `embed_snippet` | код виджета «канал на сайте»: script, web component, iframe, Next.js |
 
 Канал задаётся именем из Telegram (`Alexandr_Palchikov`), ссылкой `t.me/...` или адресом блога (`alexandr-palchikov.seomeow.com`).
@@ -121,6 +123,8 @@ node packages/mcp/scripts/live-smoke.mjs Alexandr_Palchikov
 
 - «Какие расширения SeoMeow уже работают, а какие в планах?» → `list_extensions`
 - «Сделай расширение post-digest в ~/dev/post-digest» → `scaffold_extension`, затем `validate_manifest`
+- «Помоги включить перевод блога на английский и немецкий» → `get_extension_setup`, затем `draft_extension_settings`; настройки владелец сохраняет в кабинете, MCP пока только читает
+- «Хочу свою версию RSS» → `scaffold_extension` с `from_id: rss`, дальше по гайду [Как выпустить свою версию](publish-your-version.md)
 - «Дай код, чтобы показать 3 последних поста канала Alexandr_Palchikov на сайте на Tilda» → `embed_snippet`
 - «О чём писал канал в последнем посте? Дай ссылку» → `list_posts` + `get_post`
 

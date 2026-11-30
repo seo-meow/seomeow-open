@@ -27,16 +27,21 @@ async function call(name: string, args: Record<string, unknown> = {}) {
   const content = result.content as { type: string; text: string }[]
   return { text: content[0]?.text ?? "", isError: result.isError === true }
 }
+const registryIds = (JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "registry", "index.json"), "utf8")) as {
+  extensions: { id: string }[]
+}).extensions.map((e) => e.id)
 const callJson = async (name: string, args: Record<string, unknown>) => JSON.parse((await call(name, args)).text)
 
 describe("MCP server", () => {
-  it("lists the ten phase-0 tools with descriptions and input schemas", async () => {
+  it("lists the twelve tools with descriptions and input schemas", async () => {
     const { tools } = await client.listTools()
     expect(tools.map((t) => t.name).sort()).toEqual(
       [
+        "draft_extension_settings",
         "embed_snippet",
         "get_channel",
         "get_extension",
+        "get_extension_setup",
         "get_post",
         "list_extensions",
         "list_posts",
@@ -207,6 +212,74 @@ describe("MCP server", () => {
     )
     expect((await call("embed_snippet", { channel: "Demo_Channel", variant: "nextjs" })).text).toContain('import("@seomeow/embed")')
     expect((await call("embed_snippet", { channel: '"><script>' })).isError).toBe(true)
+  })
+
+  it("get_extension_setup returns steps, the dashboard link, the settings schema and defaults", async () => {
+    const insights = await callJson("get_extension_setup", { id: "insights", channel: "Demo_Channel" })
+    expect(insights).toMatchObject({
+      id: "insights",
+      status: "planned",
+      how: "soon",
+      can_change_via_mcp: false,
+      default_settings: { digest_frequency: "every_2_months", dashboard_hints: true, recommendations: true },
+    })
+    expect(insights.settings_schema.properties.digest_frequency.oneOf).toHaveLength(3)
+    expect(insights.next_steps.join(" ")).toContain("draft_extension_settings")
+
+    const rss = await callJson("get_extension_setup", { id: "rss", channel: "Demo_Channel", lang: "en" })
+    expect(rss.name).toBe("RSS")
+    expect(rss.dashboard_url).toBe("https://demo-channel.seomeow.com/dashboard/extensions")
+    expect(rss.channel_links[0]).toEqual({ label: "RSS", url: "https://demo-channel.seomeow.com/rss" })
+    expect(rss.settings_schema).toBeNull()
+    expect(rss.steps[0]).toMatch(/^Connect your Telegram channel/)
+
+    const sitemap = await callJson("get_extension_setup", { id: "sitemap" })
+    expect(sitemap).toMatchObject({ how: "auto", dashboard_url: null, channel_links: [] })
+    expect(sitemap.steps[0]).toMatch(/^Подключи Telegram-канал/)
+
+    for (const ext of registryIds) {
+      const result = await call("get_extension_setup", { id: ext })
+      expect(result.isError, ext).toBe(false)
+      expect(JSON.parse(result.text).steps.length, ext).toBeGreaterThan(0)
+    }
+    const missing = await call("get_extension_setup", { id: "nope" })
+    expect(missing.isError).toBe(true)
+    expect(missing.text).toContain("Known ids")
+  })
+
+  it("draft_extension_settings fills defaults, lists problems readably, and explains extensions without settings", async () => {
+    const ok = await callJson("draft_extension_settings", { id: "insights", settings: { digest_frequency: "monthly" } })
+    expect(ok).toMatchObject({
+      valid: true,
+      settings: { digest_frequency: "monthly", dashboard_hints: true, recommendations: true },
+    })
+    expect(ok.apply).toContain("not live yet")
+
+    const bad = await call("draft_extension_settings", { id: "insights", settings: { digest_frequency: "weekly", colour: "red" } })
+    expect(bad.isError).toBe(true)
+    expect(bad.text).toContain("/digest_frequency: must be one of every_2_months, monthly, off")
+    expect(bad.text).toContain("/colour: unknown field")
+    expect(bad.text).toContain("Known fields: digest_frequency, dashboard_hints, recommendations")
+    expect(bad.text).not.toMatch(/must be "monthly"/)
+
+    const translate = await call("draft_extension_settings", { id: "translate", settings: {} })
+    expect(translate.isError).toBe(true)
+    expect(translate.text).toContain("/languages: required field is missing")
+
+    const none = await call("draft_extension_settings", { id: "rss", settings: { a: 1 } })
+    expect(none).toMatchObject({ isError: false })
+    expect(none.text).toContain("has no settings")
+  })
+
+  it("scaffold_extension from_id starts from a catalog extension", async () => {
+    const dir = join(mkdtempSync(join(tmpdir(), "seomeow-scaffold-")), "my-rss")
+    const result = await call("scaffold_extension", { directory: dir, id: "my-rss", name: "My RSS", from_id: "rss", author_github: "@dev-one" })
+    expect(result.isError).toBe(false)
+    const manifest = readFileSync(join(dir, "extension.yaml"), "utf8")
+    expect(validateManifestText(manifest).manifest).toMatchObject({ forked_from: "rss", author: { github: "dev-one" }, kind: "service" })
+    expect((await call("scaffold_extension", { directory: dir + "-2", id: "x-y", name: "X", from_id: "nope" })).text).toContain(
+      'No extension "nope"'
+    )
   })
 
   it("rejects bad arguments through the input schema", async () => {

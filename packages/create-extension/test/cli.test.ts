@@ -21,6 +21,7 @@ function io(cwd: string) {
       return 0
     },
     templateDir: TEMPLATE,
+    gitConfig: (key) => (key === "user.name" ? "Ivan Petrov" : undefined),
   }
   return { value, out, err, runs }
 }
@@ -49,6 +50,58 @@ describe("create-seomeow-extension", () => {
     expect(validateManifestText(manifest).errors).toEqual([])
     expect(parseDocument(manifest).get("kind")).toBe("widget")
     expect(t.runs).toEqual([])
+  })
+
+  it("--from copies a catalog extension's manifest with forked_from, a new id and the user as author", () => {
+    const cwd = mkdtempSync(join(tmpdir(), "seomeow-create-"))
+    const t = io(cwd)
+    expect(main(["--from", "insights", "--github", "ivan-p", "--no-install"], t.value)).toBe(0)
+    const dir = join(cwd, "my-insights")
+    const text = readFileSync(join(dir, "extension.yaml"), "utf8")
+    expect(validateManifestText(text).errors).toEqual([])
+    const manifest = parseDocument(text).toJSON()
+    expect(manifest).toMatchObject({
+      id: "my-insights",
+      name: "Аналитика, подсказки и следующие шаги (моя версия)",
+      forked_from: "insights",
+      kind: "service",
+      author: { name: "Ivan Petrov", github: "ivan-p" },
+      categories: ["analytics", "content"],
+      icon: "site/assets/icons/insights.svg",
+    })
+    expect(manifest.scopes).toEqual(["posts:read", "channel:read", "stats:read", "webhooks"])
+    expect(Object.keys(manifest.settings.properties)).toEqual(["digest_frequency", "dashboard_hints", "recommendations"])
+    expect(manifest.description.ru).toContain("Короткий понятный отчёт")
+    // forked_from sits right after author, so the PR diff reads naturally.
+    const keys = Object.keys(manifest)
+    expect(keys.indexOf("forked_from")).toBe(keys.indexOf("author") + 1)
+    expect(t.out.join("\n")).toContain("forked_from: insights")
+    expect(t.out.join("\n")).toContain("publish-your-version")
+  })
+
+  it("--from takes an explicit id, --author wins over git config, and every builtin forks into a valid manifest", () => {
+    const cwd = mkdtempSync(join(tmpdir(), "seomeow-create-"))
+    const t = io(cwd)
+    expect(main(["rss-plus", "--from", "rss", "--author", "Anna", "--no-install"], t.value)).toBe(0)
+    const rss = parseDocument(readFileSync(join(cwd, "rss-plus", "extension.yaml"), "utf8")).toJSON()
+    expect(rss).toMatchObject({ id: "rss-plus", forked_from: "rss", author: { name: "Anna" } })
+    expect(rss.author.github).toBeUndefined()
+    for (const from of ["embed", "translate", "comments", "max-export", "sitemap"]) {
+      expect(main([`f-${from}`, `out-${from}`, "--from", from, "--no-install"], t.value), from).toBe(0)
+      const text = readFileSync(join(cwd, `out-${from}`, "extension.yaml"), "utf8")
+      expect(validateManifestText(text).errors, from).toEqual([])
+    }
+  })
+
+  it("--from rejects an unknown id, the same id and a bad GitHub login", () => {
+    const cwd = mkdtempSync(join(tmpdir(), "seomeow-create-"))
+    const t = io(cwd)
+    expect(main(["--from", "nope", "--no-install"], t.value)).toBe(2)
+    expect(t.err.join("\n")).toContain('No extension "nope" in the catalog')
+    expect(main(["rss", "--from", "rss", "--no-install"], t.value)).toBe(1)
+    expect(t.err.join("\n")).toContain("must differ")
+    expect(existsSync(join(cwd, "rss"))).toBe(false)
+    expect(main(["x-y", "--from", "rss", "--github", "bad login", "--no-install"], t.value)).toBe(2)
   })
 
   it("explains bad input instead of throwing", () => {
