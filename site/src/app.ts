@@ -67,7 +67,12 @@ export function parseRoute(hash: string): Route {
   const ext = path.match(/^\/ext\/(.+)$/)
   if (ext?.[1]) {
     const open = new URLSearchParams(query).get("open")
-    const id = decodeURIComponent(ext[1])
+    let id = ext[1]
+    try {
+      id = decodeURIComponent(ext[1])
+    } catch {
+      // A broken escape (#/ext/%) is an unknown extension, not a blank page.
+    }
     return open === "setup" || open === "customize" ? { page: "ext", id, open } : { page: "ext", id }
   }
   if (path === "/build") return { page: "build" }

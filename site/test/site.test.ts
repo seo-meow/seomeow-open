@@ -310,3 +310,12 @@ describe("public address config", () => {
     }
   })
 })
+
+describe("route parsing never throws", () => {
+  it("treats a broken escape as an unknown extension", async () => {
+    const { parseRoute } = await import("../src/app.js")
+    expect(parseRoute("#/ext/%")).toEqual({ page: "ext", id: "%" })
+    expect(parseRoute("#/ext/%E0%A4%A?open=setup")).toEqual({ page: "ext", id: "%E0%A4%A", open: "setup" })
+    expect(parseRoute("#/ext/rss")).toEqual({ page: "ext", id: "rss" })
+  })
+})

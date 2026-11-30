@@ -201,6 +201,8 @@ jobs:
           check /docs/agents.html text/html
           check /manifests/rss.yaml text/plain
           curl -fsS -D - -o /dev/null http://127.0.0.1:8080/embed/iframe.html | grep -i "frame-ancestors \*"
+          curl -fsS -D - -o /dev/null http://127.0.0.1:8080/ | grep -i "frame-ancestors 'self'"
+          curl -fsS -D - -o /dev/null http://127.0.0.1:8080/assets/seomeow-logo.png | grep -i "content-security-policy: default-src 'none'"
           docker rm -f site
 
       - name: Summary

@@ -18,9 +18,26 @@
 (function () {
   var params = new URLSearchParams(location.search);
   var feed = document.createElement("seomeow-feed");
+  // This page is served from a SeoMeow address, so it shows SeoMeow blogs only: a link with
+  // ?channel=<someone's host> must not put that host's text and links under our name.
+  // Hosting the page yourself for a blog on its own domain: add the host to ALLOWED_HOSTS.
+  var ALLOWED_HOSTS = [];
+  function allowedChannel(value) {
+    var input = value.trim();
+    if (/^(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me)\//i.test(input) || input.charAt(0) === "@") return true;
+    var isUrl = /^https?:\/\//i.test(input);
+    if (!isUrl && input.indexOf(".") < 0) return true; // a channel username
+    try {
+      var url = new URL(isUrl ? input : "https://" + input);
+      var host = url.hostname.toLowerCase();
+      return url.protocol === "https:" && (/\.seomeow\.com$/.test(host) || ALLOWED_HOSTS.indexOf(host) >= 0);
+    } catch (e) {
+      return false;
+    }
+  }
   ["channel", "limit", "theme", "lang"].forEach(function (name) {
     var value = params.get(name);
-    if (value) feed.setAttribute(name, value);
+    if (value && (name !== "channel" || allowedChannel(value))) feed.setAttribute(name, value);
   });
   if (params.get("lang")) document.documentElement.lang = params.get("lang");
   document.body.appendChild(feed);
