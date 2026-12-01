@@ -399,15 +399,17 @@
         "site/assets/media/book.svg"
       ],
       "description": {
-        "ru": "Книга из постов канала за период, по тегам или из всех: ИИ раскладывает посты по главам, бережно редактирует (голос автора сохраняется), добавляет название, оглавление, вступление и обложку. Форматы: PDF для чтения, EPUB для читалок и PDF для типографии с вылетами под обрез. Рекламные посты в книгу не попадают. В разработке: кода пока нет, открыт план сборки. Сегодня книгу собрать нельзя. Цена не решена.",
-        "en": "A book from the channel's posts for a period, by tags or from all of them: AI groups the posts into chapters, edits them lightly (the author's voice stays), adds a title, contents, an introduction and a cover. Formats: a PDF for reading, an EPUB for e-readers and a print-ready PDF with bleed. Ad posts never go into the book. In development: no code yet, the build plan is open. Today no book can be built. Pricing is not decided."
+        "ru": "Книга из постов канала за период или по тегам: главы по темам или по месяцам, редактура моделью по желанию (голос автора сохраняется), обложка из названия и аватара канала. EPUB для читалок, PDF A5 и PDF для типографии с вылетами 3 мм. Реклама в книгу не попадает. Бета: открытый сервис собирает книгу через публичный API; модель - по ключу, без ключа демо без редактуры. Кнопки в кабинете SeoMeow пока нет. Цена не решена.",
+        "en": "A book from the channel's posts for a period or by tags: chapters by topic or by month, optional AI editing (the author's voice stays), a cover from the channel's title and avatar. An EPUB for e-readers, an A5 PDF and a print PDF with 3 mm bleed. Ads never go in. Beta: an open service builds the book through the public API; the model needs a key, a demo without editing otherwise. No button in the SeoMeow dashboard yet. Pricing not decided."
       },
       "author": {
         "name": "SeoMeow",
         "github": "seo-meow",
         "url": "https://seomeow.com"
       },
-      "contributors": [],
+      "contributors": [
+        "AleksandrPalchikov"
+      ],
       "kind": "builtin",
       "categories": [
         "content"
@@ -425,35 +427,39 @@
           "scope": {
             "type": "object",
             "title": "Какие посты",
-            "description": "Пусто: все посты канала. Посты, которые SeoMeow отметил как рекламу, в книгу не попадают. Пересланные из других каналов исключаются, когда у поста есть признак пересылки; у старых постов он может не определиться.",
+            "description": "Пусто: все посты канала. Посты, которые SeoMeow отметил как рекламу, в книгу не попадают. Пересланные из других каналов исключаются, когда у поста есть признак пересылки; у старых постов он может не определиться, а в открытом API его пока нет, поэтому пересланные посты стоит проверить вручную.",
             "x-en": {
               "title": "Which posts",
-              "description": "Empty: all of the channel's posts. Posts SeoMeow marked as ads never go into the book. Posts forwarded from other channels are left out when the post carries a forward mark; older posts may have none."
+              "description": "Empty: all of the channel's posts. Posts SeoMeow marked as ads never go into the book. Posts forwarded from other channels are left out when the post carries a forward mark; older posts may have none, and the open API has no such mark yet, so forwarded posts are worth checking by hand."
             },
             "properties": {
               "from": {
                 "type": "string",
                 "format": "date",
                 "title": "С даты",
+                "description": "Дата создания поста, включительно (UTC).",
                 "x-en": {
-                  "title": "From"
+                  "title": "From",
+                  "description": "The post's creation date, inclusive (UTC)."
                 }
               },
               "to": {
                 "type": "string",
                 "format": "date",
                 "title": "По дату",
+                "description": "Включительно (UTC).",
                 "x-en": {
-                  "title": "To"
+                  "title": "To",
+                  "description": "Inclusive (UTC)."
                 }
               },
               "tags": {
                 "type": "array",
                 "title": "Теги",
-                "description": "Пост попадает в книгу, если у него есть хотя бы один из этих тегов.",
+                "description": "Пост попадает в книгу, если у него есть хотя бы один из этих тегов (slug тега, как в адресе /tags/<slug>).",
                 "x-en": {
                   "title": "Tags",
-                  "description": "A post goes into the book if it has at least one of these tags."
+                  "description": "A post goes into the book if it has at least one of these tags (the tag slug, as in the /tags/<slug> address)."
                 },
                 "items": {
                   "type": "string"
@@ -472,15 +478,19 @@
               {
                 "const": "thematic",
                 "title": "По темам",
+                "description": "С моделью - план глав по заголовкам и тегам; без модели - по тегам.",
                 "x-en": {
-                  "title": "By topic"
+                  "title": "By topic",
+                  "description": "With a model, a chapter plan from titles and tags; without one, by tags."
                 }
               },
               {
                 "const": "chronological",
                 "title": "По времени",
+                "description": "По месяцам, по годам, если постов больше 200.",
                 "x-en": {
-                  "title": "Chronologically"
+                  "title": "Chronologically",
+                  "description": "By month; by year when there are more than 200 posts."
                 }
               }
             ]
@@ -503,10 +513,10 @@
               {
                 "const": "light",
                 "title": "Бережно",
-                "description": "Опечатки, повторы, связки между постами.",
+                "description": "Опечатки, повторы, пунктуация. Нужен ключ модели; без ключа убираются только лишние пробелы.",
                 "x-en": {
                   "title": "Light",
-                  "description": "Typos, repetition, transitions between posts."
+                  "description": "Typos, repetition, punctuation. Needs a model key; without one only extra spaces are removed."
                 }
               },
               {
@@ -577,10 +587,10 @@
               {
                 "const": "upload",
                 "title": "Своя обложка",
-                "description": "Файл обложки загружается в кабинете.",
+                "description": "Свой файл JPEG или PNG до 10 МБ: в открытом сервисе - флаг --cover-file, в кабинете - после шага команды.",
                 "x-en": {
                   "title": "Custom cover",
-                  "description": "The cover file is uploaded in the dashboard."
+                  "description": "A JPEG or PNG file up to 10 MB: --cover-file in the open service, in the dashboard after the team's step."
                 }
               }
             ]
@@ -599,7 +609,7 @@
         }
       },
       "homepage": "https://seomeow.com",
-      "status": "planned"
+      "status": "beta"
     },
     {
       "id": "comments",

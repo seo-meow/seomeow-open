@@ -1,0 +1,19 @@
+{
+  "name": "@seomeow/ext-book",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The book extension as a separate service: selects a SeoMeow channel's posts by period or tags through the public API, leaves out ads and posts hidden by moderation, orders them into chapters (by month, by tags or with a model), optionally edits them through a pluggable model provider (mock without a key), and writes a valid EPUB 3, print-ready HTML and, with a headless Chromium, A5 and bleed PDFs, with a cover from the channel's title and avatar.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "cli": "tsx --conditions=source src/cli.ts",
+    "status": "tsx --conditions=source src/cli.ts status",
+    "enable": "tsx --conditions=source src/cli.ts enable",
+    "disable": "tsx --conditions=source src/cli.ts disable",
+    "estimate": "tsx --conditions=source src/cli.ts estimate",
+    "build": "tsx --conditions=source src/cli.ts build",
+    "demo": "tsx --conditions=source src/cli.ts demo",
+    "test": "cd ../.. && vitest run extensions/book"
+  }
+}

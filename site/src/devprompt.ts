@@ -351,6 +351,8 @@ function setupBranch(ctx: SetupContext, core: boolean, planned: boolean): SetupB
       return customDomainSetupPrompt(ctx)
     case "translate":
       return translateSetupPrompt(ctx)
+    case "book":
+      return bookSetupPrompt(ctx)
   }
   return {
     goal: [descriptionGoal(ctx.ext, "ru"), descriptionGoal(ctx.ext, "en")],
@@ -368,7 +370,7 @@ function setupBranch(ctx: SetupContext, core: boolean, planned: boolean): SetupB
 
 /**
  * Planned: it cannot be turned on yet, so the chat says so plainly and helps prepare: settings as a
- * draft for launch day, plus what each extension needs before launch (the archive for book, captions for audio2text, a first analysis for avatar).
+ * draft for launch day, plus what each extension needs before launch (captions for audio2text, a first analysis for avatar).
  */
 function plannedSetupPrompt(ctx: SetupContext): SetupBranch {
   const { ext, dashboard, blog } = ctx
@@ -379,22 +381,6 @@ function plannedSetupPrompt(ctx: SetupContext): SetupBranch {
     ],
   ]
   let mcp: Pair | undefined
-  if (ext.id === "book") {
-    talk.push(
-      [
-        "Спроси, сколько постов в архиве и какие у канала темы и теги, и предложи период или теги для первой книги. Объясни, что сегодня собрать книгу нельзя; рекламные посты в неё не попадут, а пересланные исключаются, когда у поста есть признак пересылки (у старых постов он может не определиться).",
-        "Ask how many posts the archive has and which themes and tags the channel has, and suggest a period or tags for the first book. Explain that no book can be built today; ad posts will not go into it, and forwarded posts are left out when the post carries a forward mark (older posts may have none).",
-      ],
-      [
-        "Спроси, для чего книга: подарок читателям, лид-магнит или тираж в типографии; от этого зависят форматы и обложка. Посоветуй редактуру «Бережно»: голос автора сохраняется.",
-        "Ask what the book is for: a gift for readers, a lead magnet or a print run; the formats and the cover depend on it. Suggest the «Бережно» (light) editing: the author's voice stays.",
-      ],
-    )
-    mcp = [
-      "С MCP посчитай сам: list_posts и list_tags для канала (totalPosts и теги), число постов по 2-3 тегам через list_posts с tag.",
-      "With MCP, count it yourself: list_posts and list_tags for the channel (totalPosts and tags), the post count for 2-3 tags through list_posts with tag.",
-    ]
-  }
   if (ext.id === "audio2text") {
     talk.push(
       [
@@ -709,6 +695,40 @@ function translateSetupPrompt(ctx: SetupContext): SetupBranch {
     finale: [
       "В конце скажи мне одним сообщением: какие языки и что не переводить, сколько знаков покажет estimate и что делать с ключом модели.",
       "At the end, tell me in one message: which languages and what stays untranslated, how many characters estimate shows and what to do about the model key.",
+    ],
+  }
+}
+
+/** book (beta): which posts and what for, the open service builds the EPUB and PDFs (no model without a key), the dashboard after the team. */
+function bookSetupPrompt(ctx: SetupContext): SetupBranch {
+  const { blog } = ctx
+  return {
+    goal: ["собрать книгу из постов канала: EPUB для читалок и PDF для чтения или печати", "build a book from my channel's posts: an EPUB for e-readers and PDFs for reading or print"],
+    talk: [
+      [
+        "Спроси, для чего книга (подарок читателям, лид-магнит или тираж) и из каких постов: период, теги или все; предложи период или 1-2 тега для первой книги. Значения проверь через draft_extension_settings.",
+        "Ask what the book is for (a gift for readers, a lead magnet or a print run) and which posts go in: a period, tags or all; suggest a period or 1-2 tags for the first book. Check the values with draft_extension_settings.",
+      ],
+      [
+        withBlog(`Проведи по сервису из открытого репозитория extensions/book: npm run enable, npm run cli -- set scope.from ... (или set scope.tags ...), npm run estimate -- --blog <канал>.seomeow.com (посты, знаки, страницы; модель не вызывается), npm run build -- --blog <канал>.seomeow.com. Команды и устройство: ${SITE_DOC("extension-book")}.`, blog),
+        withBlog(`Walk me through the service from the open repository extensions/book: npm run enable, npm run cli -- set scope.from ... (or set scope.tags ...), npm run estimate -- --blog <channel>.seomeow.com (posts, characters, pages; no model call), npm run build -- --blog <channel>.seomeow.com. Commands and design: ${SITE_DOC("extension-book")}.`, blog),
+      ],
+      [
+        "Скажи прямо: это бета. Рекламные посты в книгу не попадут, а пересланные сервис пока не отличает (у поста нет признака пересылки) - их надо проверить самому. Без ключа модели редактуры нет (только лишние пробелы); с OPENAI_API_KEY, совместимым адресом в OPENAI_BASE_URL или ANTHROPIC_API_KEY она запускается только с --confirm, и тексты постов уходят этому провайдеру. В кабинете SeoMeow кнопки сборки пока нет: файлы остаются у меня.",
+        "Say plainly: it is beta. Ad posts never go into the book, but the service cannot tell forwarded posts yet (a post has no forward mark) - I have to check those myself. Without a model key there is no editing (only extra spaces); with OPENAI_API_KEY, a compatible address in OPENAI_BASE_URL or ANTHROPIC_API_KEY it runs only with --confirm, and the posts' text goes to that provider. The SeoMeow dashboard has no build button yet: the files stay with me.",
+      ],
+    ],
+    mcp: [
+      "С MCP посчитай сам: list_posts и list_tags для канала (totalPosts и теги), число постов по 2-3 тегам через list_posts с tag.",
+      "With MCP, count it yourself: list_posts and list_tags for the channel (totalPosts and tags), the post count for 2-3 tags through list_posts with tag.",
+    ],
+    honesty: [
+      "Ты ничего не меняешь на канале сам, не запускаешь редактуру моделью без моего «да» и никому не пишешь.",
+      "You change nothing on the channel yourself, do not start AI editing without my yes and message no one.",
+    ],
+    finale: [
+      "В конце скажи мне одним сообщением: какие посты в книге, сколько постов и страниц покажет estimate и где лежат готовые файлы.",
+      "At the end, tell me in one message: which posts go in, how many posts and pages estimate shows and where the finished files are.",
     ],
   }
 }

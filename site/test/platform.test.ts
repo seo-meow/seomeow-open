@@ -274,7 +274,7 @@ describe("authors and contributors (P0.4)", () => {
   })
 
   it("planned builtins without code invite the first contributor; community authors show their own name", () => {
-    expect(authorsBlock(registry.extensions.find((e) => e.id === "book")!, "ru")).toContain("Пока никого")
+    expect(authorsBlock(registry.extensions.find((e) => e.id === "avatar")!, "ru")).toContain("Пока никого")
     const html = authorsBlock(fork, "en")
     expect(html).toContain("Анна Иванова")
     expect(html).toContain("github.com/anna-dev")
@@ -529,27 +529,27 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
     expect(text).not.toMatch(/[\u2014\u2013]/)
   })
 
-  it("book doc: planned with no code, what exists today, ads and forwards left out, EPUB rules quoted, no trace when off", () => {
+  it("book doc: what runs today with commands, the live run, ads left out, forwards named, EPUB rules quoted, no trace when off", () => {
     const text = readFileSync(join(docsDir, "book.md"), "utf8")
-    expect(text).toContain("Статус: planned")
-    expect(text).toContain("Кода расширения нет ни в одном репозитории")
-    for (const part of ["## Что попадает в книгу", "## Главы и редактура", "## Обложка и форматы", "## Модель данных", "## API и события", "## Объём и цена", "## Состояния интерфейса", "## Приёмочные тесты", "## Безопасность", "## Риски и открытые вопросы", "### Декомпозиция для команды", "## Задачи для контрибьюторов"]) {
+    expect(text).toContain("Статус: beta")
+    for (const part of ["## Что работает сегодня", "## Что попадает в книгу", "## Главы и редактура", "## Обложка и форматы", "### Модель данных и API для встроенного", "## Приёмочные тесты", "## Безопасность", "## Риски и открытые вопросы", "### Декомпозиция для команды", "## Задачи для контрибьюторов"]) {
       expect(text, part).toContain(part)
     }
+    // Commands a person can run today, and the live run with its numbers.
+    for (const cmd of ["cd extensions/book", "npm run demo", "npm run enable", "npm run estimate -- --blog", "npm run build -- --blog", "--confirm", "SEOMEOW_BOOK_EPUBCHECK"]) expect(text).toContain(cmd)
+    expect(text).toContain("122 поста, 9 глав, 38 картинок")
+    expect(text).toContain("No errors or warnings detected")
+    expect(text).toContain("Gemma 3 12B")
     // What exists today, named by the real code.
-    for (const today of ["searchPosts", "/api/v1/posts/search", "PostModerationType", "USER_ADS", "forward_origin", "TgMessageImportService", "PostDescriptionService", "alesharik-file-storage", "lib/extensions/render/book.ts", "simpleSettingsFields"]) expect(text).toContain(today)
+    for (const today of ["extensions/book/src/select.ts", "/posts/search", "USER_ADS", "TERMS_VIOLATION", "forward_origin", "TgMessageImportService", "PostDescriptionService", "alesharik-file-storage", "lib/extensions/render/book.ts"]) expect(text).toContain(today)
     // EPUB 3.3 quoted; the print engine never touches the network.
     expect(text).toContain("EPUB creators MUST NOT compress or encrypt the mimetype file")
     expect(text).toContain("the de facto EPUB conformance checker used by the publishing industry")
     expect(text).toContain("Вёрстка без сети")
-    // The measured volume and its arithmetic.
-    expect(text).toContain("122 x 1568 = 191 тысяча")
-    // The summary counts the team tasks of the decomposition table (B1-B7).
-    expect(text).toContain("Сборка встроенного - 7 задач команды")
     expect(text).toContain("| B7 |")
-    expect(text).not.toContain("| B8 |")
-    expect(text).toContain("До B1 отбор пересланные не исключает")
+    expect(text).toContain("До B1 не исключаются")
     expect(text).toContain("Следа при выключении нет")
+    expect(text).toContain("С ключом OpenAI и Anthropic вживую не запускали")
     expect(text).toContain("mermaid")
     expect(text).not.toMatch(/[\u2014\u2013]/)
   })
@@ -714,7 +714,7 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(ru).not.toContain("включить его пока нельзя")
   })
 
-  it("book: the prompt sizes the archive by tags, asks what the book is for, and says no book can be built today", () => {
+  it("book: the prompt walks through the open service, sizes the archive by tags and says what is not there yet", () => {
     const book = registry.extensions.find((e) => e.id === "book")!
     for (const lang of LANGS) {
       const p = setupPrompt(lang, "claude", book, "Alexandr_Palchikov")
@@ -722,44 +722,44 @@ describe("set up with your AI chat (P0.5)", () => {
       expect(p).toContain("list_posts")
       expect(p).toContain("list_tags")
       expect(p).toContain("draft_extension_settings")
+      expect(p).toContain("extensions/book")
+      expect(p).toContain("npm run build -- --blog alexandr-palchikov.seomeow.com")
       expect(p).toContain("/docs/extension-book.html")
       expect(p).not.toMatch(/[\u2014\u2013]/)
     }
     const ru = setupPrompt("ru", "claude", book, "Alexandr_Palchikov")
-    expect(ru).toContain("включить его пока нельзя")
-    expect(ru).toContain("сегодня собрать книгу нельзя")
+    expect(ru).toContain("Скажи прямо: это бета")
     expect(ru).toContain("для чего книга")
-    expect(ru).toContain("пересланные исключаются, когда у поста есть признак пересылки (у старых постов он может не определиться)")
-    expect(ru).not.toContain("рекламные и пересланные посты в неё не попадут")
+    expect(ru).toContain("пересланные сервис пока не отличает")
+    expect(ru).toContain("--confirm")
+    expect(ru).not.toContain("включить его пока нельзя")
+    expect(ru).not.toContain("сегодня собрать книгу нельзя")
   })
 
-  it("book page: «Скоро» with no code, honest steps and status; manifest says ads and forwards stay out, formats never empty", () => {
+  it("book page: beta with honest steps to run the service, status with the live run; manifest says ads stay out and forwards are not marked yet", () => {
     const html = renderDetail(registry, "book", "ru")
-    expect(html).toContain("Скоро: в разработке, кода пока нет")
-    expect(html).toContain("Пока расширение не вышло, включить его нельзя и книгу собрать нельзя")
-    expect(html).toContain("planned: кода расширения нет ни в одном репозитории")
+    expect(html).toContain("Бета: открытый сервис собирает книгу")
+    expect(html).toContain("cd extensions/book, npm run enable")
+    expect(html).toContain("book.epub (проходит EPUBCheck)")
+    expect(html).toContain("Чего пока нет")
+    expect(html).toContain("122 поста, 9 глав, 38 картинок")
+    expect(html).not.toContain("станут доступны")
+    expect(html).not.toContain("включить его нельзя и книгу собрать нельзя")
     expect(html).not.toContain("вашем")
-    expect(html).not.toContain("Получи книгу")
     const manifest = registry.extensions.find((e) => e.id === "book")!
-    expect(manifest.status).toBe("planned")
-    expect(manifest.description.ru).toContain("В разработке: кода пока нет")
-    expect(manifest.description.ru).toContain("Сегодня книгу собрать нельзя")
-    expect(manifest.description.ru).not.toContain("На выходе готовая книга")
-    expect(manifest.contributors).toEqual([])
+    expect(manifest.status).toBe("beta")
+    expect(manifest.description.ru).toContain("Бета: открытый сервис собирает книгу через публичный API")
+    expect(manifest.description.ru).not.toContain("кода пока нет")
+    expect(manifest.contributors).toEqual(["AleksandrPalchikov"])
     expect(manifest.scopes).toEqual(["posts:read", "channel:read"])
     expect(manifest.events ?? []).toEqual([])
     const props = (manifest.settings?.properties ?? {}) as Record<string, { default?: unknown; pattern?: string; minItems?: number; description?: string }>
     expect(props.formats?.default).toEqual(["pdf", "epub"])
     expect(props.formats?.minItems).toBe(1)
     expect(props.language?.pattern).toBe("^(source|[a-z]{2})$")
-    // Forwards are left out only when the post carries a forward mark; older posts may have none (doc, risk 5).
     expect(props.scope?.description).toContain("Пересланные из других каналов исключаются, когда у поста есть признак пересылки")
-    expect(props.scope?.description).toContain("у старых постов он может не определиться")
-    expect(props.scope?.description).not.toContain("и пересланные из других каналов в книгу не попадают")
-    expect(html).toContain("пересланное из других каналов - когда у поста есть признак пересылки")
-    expect(html).not.toContain("рекламу и пересланное из других каналов расширение уберёт само")
-    // EPUB «как есть» is contributor tasks 1-4, as in the doc.
-    expect(html).toContain("это задачи 1-4 для контрибьюторов")
+    expect(props.scope?.description).toContain("в открытом API его пока нет")
+    expect(html).toContain("Пересланные из других каналов сервис пока не отличает")
     expect(JSON.stringify(manifest)).not.toMatch(/[\u2014\u2013]/)
   })
 

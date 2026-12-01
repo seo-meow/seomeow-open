@@ -869,23 +869,28 @@ export const GUIDES: Record<string, Guide> = {
   },
   book: {
     nameEn: "Book from your Telegram channel",
-    mode: "soon",
+    mode: "manual",
     modeLabel: {
-      ru: "Скоро: в разработке, кода пока нет. План сборки открыт для контрибьюторов",
-      en: "Coming soon: in development, no code yet. The build plan is open to contributors",
+      ru: "Бета: открытый сервис собирает книгу из постов канала (EPUB, PDF); в кабинете SeoMeow - после шага команды",
+      en: "Beta: an open service builds a book from the channel's posts (EPUB, PDF); in the SeoMeow dashboard - after the team's step",
     },
     steps: [
+      CONNECT_CHANNEL,
       {
-        ru: "Пока расширение не вышло, включить его нельзя и книгу собрать нельзя: в кабинете оно в разделе «Скоро».",
-        en: "Until the extension launches it cannot be turned on and no book can be built: the dashboard lists it under «Скоро» (coming soon).",
+        ru: "Реши, для чего книга (подарок читателям, лид-магнит, тираж в типографии) и из каких постов: за период, по тегам или все. Посты, которые SeoMeow отметил как рекламу, в книгу не попадут. Пересланные из других каналов сервис пока не отличает (в открытом API нет признака пересылки), такие посты проверь сам.",
+        en: "Decide what the book is for (a gift for readers, a lead magnet, a print run) and which posts go in: a period, tags or all. Posts SeoMeow marked as ads never go in. The service cannot tell forwarded posts yet (the open API has no forward mark), so check those yourself.",
       },
       {
-        ru: "Чтобы подготовиться, реши, для чего книга (подарок читателям, лид-магнит, тираж в типографии) и из каких постов: за период, по тегам или все. Отметь посты, которые точно не нужны: рекламу расширение уберёт само, пересланное из других каналов - когда у поста есть признак пересылки; у старых постов он может не определиться, такие посты проверь сам.",
-        en: "To get ready, decide what the book is for (a gift for readers, a lead magnet, a print run) and which posts go in: a period, tags or all. Note the posts you surely do not want: the extension leaves out ads itself, and posts forwarded from other channels when the post carries a forward mark; older posts may have none, so check those yourself.",
+        ru: "Запусти сервис из открытого репозитория (для пробы ключ не нужен): cd extensions/book, npm run enable, npm run cli -- set scope.from 2026-01-01 (или set scope.tags <тег>), npm run estimate -- --blog <канал>.seomeow.com - сколько постов, знаков и страниц, затем npm run build -- --blog <канал>.seomeow.com. Получишь book.epub (проходит EPUBCheck), book.html для печати, а если на компьютере есть Chrome или Chromium - book.pdf (A5) и book-print.pdf (с вылетами 3 мм).",
+        en: "Run the service from the open repository (no key needed to try it): cd extensions/book, npm run enable, npm run cli -- set scope.from 2026-01-01 (or set scope.tags <tag>), npm run estimate -- --blog <channel>.seomeow.com - posts, characters and pages, then npm run build -- --blog <channel>.seomeow.com. You get book.epub (passes EPUBCheck), book.html for printing and, with Chrome or Chromium on the computer, book.pdf (A5) and book-print.pdf (3 mm bleed).",
       },
       {
-        ru: "Когда расширение выйдет: выбираешь посты, порядок глав (по темам или по времени), редактуру и форматы, смотришь план глав и правишь его, потом получаешь файлы: PDF для чтения, EPUB для читалок и PDF для типографии. Ничего не публикуется само: файлы видишь только ты.",
-        en: "Once it launches: pick the posts, the chapter order (by topic or by time), the editing and the formats, review and edit the chapter plan, then get the files: a reading PDF, an EPUB for e-readers and a print-ready PDF. Nothing is published on its own: only you see the files.",
+        ru: "Редактура моделью - по желанию: ключ OPENAI_API_KEY (или любой совместимый адрес в OPENAI_BASE_URL, в том числе локальная модель на своём компьютере) либо ANTHROPIC_API_KEY. Без ключа это демо: убираются только лишние пробелы, главы - по тегам. С ключом сборка сначала скажет, сколько знаков уйдёт модели, и запустится только с --confirm. Правки перечитай: проверки ловят изменённые числа и новые ссылки, но не голос автора.",
+        en: "AI editing is optional: an OPENAI_API_KEY (or any compatible address in OPENAI_BASE_URL, including a local model on your own computer) or an ANTHROPIC_API_KEY. Without a key it is a demo: only extra spaces are removed, chapters follow the tags. With a key the build first says how many characters go to the model and runs only with --confirm. Reread the edits: the checks catch changed numbers and new links, not the author's voice.",
+      },
+      {
+        ru: "Чего пока нет: кнопки «Собрать книгу» и хранения файлов в кабинете SeoMeow (следующий шаг команды), меток обреза в PDF для типографии, отбора пересланных постов. Файлы книги остаются у тебя: ничего не публикуется само.",
+        en: "Not there yet: a «Собрать книгу» (build the book) button and file storage in the SeoMeow dashboard (the team's next step), crop marks in the print PDF, leaving out forwarded posts. The book files stay with you: nothing is published on its own.",
       },
     ],
     widget: "settings-preview",
@@ -893,36 +898,36 @@ export const GUIDES: Record<string, Guide> = {
       {
         label: { ru: "Статус", en: "Status" },
         text: {
-          ru: "planned: кода расширения нет ни в одном репозитории. Книгу никто не собирает, PDF и EPUB не создаются, файлы хранить негде (библиотеки file-storage объявлены в backend, но ни один модуль их не использует), рендерер блога пустой. План сборки с моделью данных, API, событиями, состояниями и приёмочными тестами - в docs/extensions/book.md.",
-          en: "planned: no extension code in any repository. Nobody builds a book, no PDF or EPUB is produced, there is nowhere to keep files (the backend declares the file-storage libraries but no module uses them), and the blog renderer is empty. The build plan with the data model, API, events, states and acceptance tests is in docs/extensions/book.md.",
+          ru: "beta. Работает: сервис extensions/book в открытом репозитории - отбор постов через публичный API (период через поиск по createdAt, теги - «хотя бы один» объединением списков), без рекламы (ADS, USER_ADS) и скрытых модерацией, главы по месяцам, по тегам или планом модели, EPUB 3 со своей обложкой, оглавлением и картинками внутри, HTML для печати и PDF через headless Chromium. Проверено 01.12.2026 на живом блоге: 122 поста, 9 глав, 38 картинок, EPUBCheck 5.4.0 без ошибок и предупреждений, PDF A5 на 213 страниц; редактура - локальной моделью Gemma 3 12B на 11 постах. Не сделано: кнопки и хранения в кабинете SeoMeow нет (закрытые репозитории), пересланные не отличаются (B1), с ключом OpenAI и Anthropic вживую не запускали. Команды и устройство - docs/extensions/book.md.",
+          en: "beta. Works: the extensions/book service in the open repository - posts selected through the public API (a period through the createdAt search, tags as \"at least one\" by merging lists), without ads (ADS, USER_ADS) and posts hidden by moderation, chapters by month, by tags or by a model plan, EPUB 3 with its own cover, contents and images inside, print HTML and PDFs through headless Chromium. Run on 01.12.2026 on a live blog: 122 posts, 9 chapters, 38 images, EPUBCheck 5.4.0 with no errors or warnings, a 213-page A5 PDF; editing with a local Gemma 3 12B on 11 posts. Not done: no button or storage in the SeoMeow dashboard (private repositories), forwarded posts are not told apart (B1), not run live with an OpenAI or Anthropic key. Commands and design: docs/extensions/book.md.",
         },
       },
       {
-        label: { ru: "Что уже готово", en: "What is ready" },
+        label: { ru: "Модель", en: "Model" },
         text: {
-          ru: "Открытый API уже отдаёт всё, из чего собирается книга: поиск постов по дате и тегам (фильтр createdAt Between и tags Has у /api/v1/posts/search, searchPosts в SDK), пост целиком деревом узлов с датой (getPost), картинки по /cdn/m/<id>. В backend есть очередь задач ИИ (так пишутся описания постов) и пометка рекламы у поста (moderation ADS, USER_ADS).",
-          en: "The open API already returns everything a book is built from: post search by date and tags (the createdAt Between and tags Has filter of /api/v1/posts/search, searchPosts in the SDK), the whole post as a node tree with its date (getPost), images at /cdn/m/<id>. The backend has an AI job queue (that is how post descriptions are written) and the ad mark on a post (moderation ADS, USER_ADS).",
+          ru: "Провайдер подключается окружением: без ключа - mock (демо: только лишние пробелы, главы по тегам), OPENAI_API_KEY или OPENAI_BASE_URL - любой OpenAI-совместимый адрес (OpenAI, OpenRouter, шлюз к YandexGPT или GigaChat, локальные LM Studio, Ollama, vLLM), ANTHROPIC_API_KEY - Claude через официальный SDK. Для редактуры модели уходят только тексты узлов Text массивом JSON, принимается массив той же длины; проверки: те же числа, нет новых адресов, длина в пределах режима, иначе остаётся оригинал. Для плана глав - только заголовки, теги и даты, каждый пост ровно в одной главе.",
+          en: "The provider comes from the environment: no key - mock (a demo: only extra spaces, chapters by tags), OPENAI_API_KEY or OPENAI_BASE_URL - any OpenAI-compatible address (OpenAI, OpenRouter, a gateway to YandexGPT or GigaChat, a local LM Studio, Ollama, vLLM), ANTHROPIC_API_KEY - Claude through the official SDK. For editing only the text of Text nodes goes to the model as a JSON array, and only an array of the same length is accepted; checks: the same numbers, no new addresses, a length within the mode, otherwise the original stays. For the chapter plan only titles, tags and dates, every post in exactly one chapter.",
         },
       },
       {
         label: { ru: "Форматы", en: "Formats" },
         text: {
-          ru: "План: EPUB 3 (проверка EPUBCheck, картинки внутри файла), PDF для чтения A5 и PDF для типографии с вылетами 3 мм и метками обреза из одного HTML через движок печати на сервере. Книга - файл автора: ссылки на неё в блоге нет, пока автор сам не отметит «Показать в блоге».",
-          en: "Plan: EPUB 3 (checked with EPUBCheck, images inside the file), an A5 reading PDF and a print PDF with 3 mm bleed and crop marks from one HTML through a print engine on the server. The book is the author's file: the blog does not link it until the author ticks «Показать в блоге» (show on the blog).",
+          ru: "EPUB 3: mimetype первым и без сжатия, nav, обложка как cover-image (PNG, если есть браузер, иначе SVG), картинки только с CDN блога и внутри файла, без скриптов; встроенная проверка структуры после каждой сборки и EPUBCheck, если задан SEOMEOW_BOOK_EPUBCHECK. PDF A5 с номерами страниц и PDF 154 x 216 мм (A5 с вылетами 3 мм) из одного HTML; меток обреза Chromium не рисует - это следующий шаг (WeasyPrint или Paged.js). Обложка: название и аватар канала, или свой JPEG или PNG (--cover-file).",
+          en: "EPUB 3: mimetype first and uncompressed, nav, the cover as cover-image (PNG with a browser, otherwise SVG), images only from the blog's CDN and inside the file, no scripts; a built-in structure check after every build and EPUBCheck when SEOMEOW_BOOK_EPUBCHECK is set. An A5 PDF with page numbers and a 154 x 216 mm PDF (A5 with 3 mm bleed) from one HTML; Chromium draws no crop marks - the next step (WeasyPrint or Paged.js). Cover: the channel's title and avatar, or your own JPEG or PNG (--cover-file).",
         },
       },
       {
         label: { ru: "Объём", en: "Volume" },
         text: {
-          ru: "Оценка по замеру 01.12.2026 одного живого блога (122 поста, среднее 1568 знаков у 30 последних): 122 x 1568 = 191 тысяча знаков, около 4,8 авторского листа, примерно 95 страниц A5. Цена редактуры моделью зависит от модели и не посчитана.",
-          en: "Estimate from the 01.12.2026 measurement of one live blog (122 posts, a mean of 1568 characters over the latest 30): 122 x 1568 = 191 thousand characters, about 95 A5 pages. The cost of AI editing depends on the model and is not computed.",
+          ru: "Замер 01.12.2026 на одном живом блоге: весь архив - 122 поста, 193 тысячи знаков, около 97 страниц A5 по 2000 знаков (в PDF с картинками и заголовками вышло 213 страниц). Сборка без модели - меньше минуты. Защита от трат: estimate без модели, редактура с ключом только после --confirm, лимит знаков на запуск (SEOMEOW_BOOK_MAX_CHARS, по умолчанию 60 000), не больше 400 постов в книге. Цена расширения не решена.",
+          en: "Measured on 01.12.2026 on one live blog: the whole archive is 122 posts, 193 thousand characters, about 97 A5 pages at 2000 characters (the PDF with images and headings came to 213 pages). A build without a model takes under a minute. Spending guards: estimate calls no model, editing with a key only after --confirm, a per-run character limit (SEOMEOW_BOOK_MAX_CHARS, 60,000 by default), at most 400 posts per book. The extension's price is not decided.",
         },
       },
       {
         label: { ru: "Чем отличается", en: "How it differs" },
         text: {
-          ru: "Своя версия (внешний сервис через открытый API) уже сегодня может собрать EPUB из постов как есть, без редактуры: это задачи 1-4 для контрибьюторов (задача 4 - сам пример сборки). Встроенное добавит главы по темам, редактуру голосом автора, обложку, PDF и хранение файлов в кабинете.",
-          en: "Your own version (an outside service on the open API) can already build an as-is EPUB from the posts, without editing: those are contributor tasks 1-4 (task 4 is the build example itself). The built-in adds topic chapters, editing in the author's voice, a cover, PDFs and file storage in the dashboard.",
+          ru: "Сегодня книгу собирает внешний сервис через открытый API, файлы остаются у автора. Встроенное добавит кнопку в кабинете, хранение файлов, уведомление «Книга готова» в боте и отбор пересланных - задачи команды B1-B6 в документе. Доработки для всех (вёрстка, шаблон обложки, правила отбора) - PR в extensions/book.",
+          en: "Today an outside service builds the book through the open API, and the files stay with the author. The built-in adds a dashboard button, file storage, a «Книга готова» (book ready) bot message and leaving out forwarded posts - team tasks B1-B6 in the doc. Improvements for everyone (layout, cover template, selection rules) go as PRs to extensions/book.",
         },
       },
     ],
