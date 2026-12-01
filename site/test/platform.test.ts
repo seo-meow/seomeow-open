@@ -310,7 +310,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   const files = readdirSync(docsDir).filter((f) => f.endsWith(".md"))
 
   it("every extension doc is built into the site and belongs to a catalog extension", () => {
-    expect(files.sort()).toEqual(expect.arrayContaining(["embed.md", "rss.md"]))
+    expect(files.sort()).toEqual(expect.arrayContaining(["embed.md", "indexnow.md", "rss.md"]))
     for (const file of files) {
       const id = file.replace(/\.md$/, "")
       expect(registry.extensions.some((e) => e.id === id), id).toBe(true)
@@ -328,7 +328,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   })
 
   it("the extension page links its doc (developer block and next to 'Customize'); others do not", () => {
-    for (const id of ["embed", "rss"]) {
+    for (const id of ["embed", "rss", "indexnow"]) {
       for (const lang of LANGS) {
         const html = renderDetail(registry, id, lang)
         expect(html).toContain(`<a class="btn" href="docs/extension-${id}.html" data-ext-doc>`)
@@ -395,6 +395,22 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(modal).toContain("Черновик настроек")
     expect(modal).toContain("&quot;limit&quot;: 20")
     expect(modal).toContain("&quot;full_content&quot;: true")
+  })
+
+  it("indexnow: the prompt says it is on by default, where to turn it off and what that means", () => {
+    const indexnow = registry.extensions.find((e) => e.id === "indexnow")!
+    const ru = setupPrompt("ru", "claude", indexnow, "alpha.seomeow.com")
+    expect(ru.split("\n").length).toBeLessThanOrEqual(12)
+    expect(ru).toContain('get_extension_setup (id "indexnow", channel "alpha.seomeow.com")')
+    expect(ru).toContain("включено по умолчанию и настроек у него нет")
+    expect(ru).toContain("https://alpha.seomeow.com/dashboard/extensions")
+    expect(ru).toContain("задним числом ничего не отправляется")
+    expect(ru).toContain("https://alpha.seomeow.com/sitemap.xml")
+    expect(ru).not.toContain("draft_extension_settings")
+    expect(ru).not.toMatch(/[—–]/)
+    const en = setupPrompt("en", "cursor", indexnow)
+    expect(en).toContain("https://<channel>.seomeow.com/sitemap.xml")
+    expect(en).toContain("#/ext/indexnow")
   })
 
   it("the modal shows what the chat will answer and the settings draft (or the steps)", () => {

@@ -5,7 +5,7 @@
 - [create-seomeow-extension](../packages/create-extension/README.md): проект одной командой / zero-config project generator
 - [MCP-сервер](mcp.md): Claude Code, Claude Desktop, Cursor, Codex / MCP server setup
 - [Канал на вашем сайте](embed.md): лента канала в HTML, Tilda, WordPress, Next.js / channel feed on your site
-- Расширения изнутри / extensions inside: [embed](extensions/embed.md), [rss](extensions/rss.md): как устроены, где код, как доработать и проверить, задачи для контрибьюторов / architecture, code, customizing, testing, good first tasks
+- Расширения изнутри / extensions inside: [embed](extensions/embed.md), [rss](extensions/rss.md), [indexnow](extensions/indexnow.md): как устроены, где код, как доработать и проверить, задачи для контрибьюторов / architecture, code, customizing, testing, good first tasks
 - [AGENTS.md](../AGENTS.md): правила для ИИ-агентов в репозитории / rules for AI agents
 - [Участие в проекте](../CONTRIBUTING.md): как добавить расширение в каталог / adding an extension to the catalog
 - [Дизайн-система](design-system.md): токены и правила интерфейса витрины / design tokens and UI rules

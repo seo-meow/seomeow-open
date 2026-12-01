@@ -4,17 +4,22 @@ name: IndexNow
 icon: site/assets/icons/indexnow.svg
 media: [site/assets/media/indexnow.svg]
 description:
-  ru: Сообщает поисковикам о новых и изменённых постах по протоколу IndexNow (Яндекс, Bing и другие участники протокола), чтобы страницы индексировались быстрее. Включено для всех блогов.
-  en: Notifies search engines about new and updated posts via the IndexNow protocol (Yandex, Bing and other participating engines), so pages get indexed faster. Enabled for every blog.
+  ru: Сообщает поисковикам о новых и изменённых постах по протоколу IndexNow (Яндекс, Bing и другие участники протокола), а Google получает обновлённую карту сайта, чтобы страницы индексировались быстрее. Включено для каждого блога по умолчанию, выключается в кабинете.
+  en: Notifies search engines about new and updated posts via the IndexNow protocol (Yandex, Bing and other participating engines) and sends Google the updated sitemap, so pages get indexed faster. On for every blog by default, can be turned off in the dashboard.
 author:
   name: SeoMeow
   github: seo-meow
   url: https://seomeow.com
-# Contributors: GitHub logins by number of commits to seo-meow/indexnow, as of 2026-11-30.
-contributors: [alesharik, AlexanderAbramovPav, ArmoredGull]
+# Contributors: SeoMeow team logins by number of commits to seo-meow/indexnow, including PR #22
+# (per-channel switch), as of 2026-11-30. Only team members are listed.
+contributors: [alesharik, AlexanderAbramovPav, AleksandrPalchikov]
 kind: builtin
 categories: [seo]
 sources: [telegram]
+# Builtin: the indexnow service gets new and changed posts from the core's internal queue (Pulsar
+# topic post-changed), not as a webhook, so no `events` here (they mean webhooks), and it reads
+# which channels turned it off from the backend's internal API. A third-party version would need
+# posts:read, webhooks and events: [post.changed] (wave 2).
 scopes: [posts:read]
 homepage: https://seomeow.com
 status: stable

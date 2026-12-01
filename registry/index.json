@@ -748,8 +748,8 @@
         "site/assets/media/indexnow.svg"
       ],
       "description": {
-        "ru": "Сообщает поисковикам о новых и изменённых постах по протоколу IndexNow (Яндекс, Bing и другие участники протокола), чтобы страницы индексировались быстрее. Включено для всех блогов.",
-        "en": "Notifies search engines about new and updated posts via the IndexNow protocol (Yandex, Bing and other participating engines), so pages get indexed faster. Enabled for every blog."
+        "ru": "Сообщает поисковикам о новых и изменённых постах по протоколу IndexNow (Яндекс, Bing и другие участники протокола), а Google получает обновлённую карту сайта, чтобы страницы индексировались быстрее. Включено для каждого блога по умолчанию, выключается в кабинете.",
+        "en": "Notifies search engines about new and updated posts via the IndexNow protocol (Yandex, Bing and other participating engines) and sends Google the updated sitemap, so pages get indexed faster. On for every blog by default, can be turned off in the dashboard."
       },
       "author": {
         "name": "SeoMeow",
@@ -759,7 +759,7 @@
       "contributors": [
         "alesharik",
         "AlexanderAbramovPav",
-        "ArmoredGull"
+        "AleksandrPalchikov"
       ],
       "kind": "builtin",
       "categories": [

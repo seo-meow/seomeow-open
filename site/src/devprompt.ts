@@ -109,6 +109,7 @@ export function setupPrompt(lang: Lang, tool: AgentTool, ext: ExtensionManifest,
   const args = ch ? `id "${ext.id}", channel "${ch}"` : `id "${ext.id}"`
   if (ext.id === "embed") return embedSetupPrompt(ru, tool, args, ch, dashboard, name)
   if (ext.id === "rss") return rssSetupPrompt(ru, tool, args, ch, blog, dashboard, name)
+  if (ext.id === "indexnow") return indexnowSetupPrompt(ru, tool, args, ch, blog, dashboard, name)
   const steps = [
     ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
     ru ? `Вызови get_extension_setup (${args}) и перескажи шаги простыми словами.` : `Call get_extension_setup (${args}) and explain the steps in plain words.`,
@@ -189,5 +190,35 @@ function rssSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel: str
   const fallback = ru
     ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/rss`
     : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/rss`
+  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
+}
+
+/**
+ * "Set up with your AI chat" for indexnow: on by default, so the chat explains what it does,
+ * whether to keep it, where to turn it off and back on, what off means for search, and how to
+ * check the blog's sitemap.
+ */
+function indexnowSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel: string, blog: string, dashboard: string, name: string): string {
+  const head = ru
+    ? `Помоги разобраться с быстрой индексацией моего блога: расширение SeoMeow «${name}» (indexnow), канал ${channel || "(спроси у меня)"}.`
+    : `Help me understand my blog's fast indexing: the SeoMeow extension "${name}" (indexnow), channel ${channel || "(ask me)"}.`
+  const steps = [
+    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
+    ru ? `Вызови get_extension_setup (${args}) и перескажи простыми словами, что делает расширение.` : `Call get_extension_setup (${args}) and explain in plain words what the extension does.`,
+    ru
+      ? "Скажи, что оно включено по умолчанию и настроек у него нет. Спроси, нужно ли моему блогу быть в поиске; выключать стоит, только если блог тестовый или закрытый."
+      : "Say it is on by default and has no settings. Ask whether my blog should be in search; turning it off makes sense only for a test or private blog.",
+    ru
+      ? `Скажи, где в кабинете (${dashboard}) выключить «IndexNow» и как включить обратно.`
+      : `Tell me where in the dashboard (${dashboard}) to turn "IndexNow" off and how to turn it back on.`,
+    ru
+      ? "Объясни, что значит выключение: карта сайта работает, новые посты найдутся позже, задним числом ничего не отправляется, уже отправленное остаётся у поисковиков."
+      : "Explain what off means: the sitemap keeps working, new posts are found later, nothing is sent afterwards, what was sent stays with the engines.",
+    ru ? `Покажи, как проверить, что посты есть в карте сайта: ${blog}/sitemap.xml.` : `Show how to check the posts are in the sitemap: ${blog}/sitemap.xml.`,
+    ru ? "Сам ничего не меняй: MCP пока только читает." : "Change nothing yourself: MCP is read-only for now.",
+  ]
+  const fallback = ru
+    ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/indexnow`
+    : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/indexnow`
   return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
 }

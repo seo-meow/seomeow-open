@@ -63,13 +63,45 @@ const SOON_STEP: Text = {
 export const GUIDES: Record<string, Guide> = {
   indexnow: {
     mode: "auto",
+    modeLabel: { ru: "Работает само для каждого блога, выключается в кабинете", en: "Works on its own for every blog, can be turned off in the dashboard" },
     steps: [
       CONNECT_CHANNEL,
       {
-        ru: "Каждый новый или изменённый пост SeoMeow сам отправляет поисковикам по протоколу IndexNow.",
-        en: "SeoMeow sends every new or updated post to search engines via IndexNow on its own.",
+        ru: "Каждый новый или изменённый пост SeoMeow сам отправляет в Яндекс, Bing и другие поисковики по протоколу IndexNow, а Google получает обновлённую карту сайта. Делать ничего не нужно.",
+        en: "SeoMeow sends every new or updated post to Yandex, Bing and other engines via IndexNow on its own, and Google gets the updated sitemap. Nothing to do.",
       },
-      NOTHING_TO_DO,
+      {
+        ru: "Не хочешь, чтобы посты сами уходили в поисковики (например, блог тестовый)? Открой кабинет блога, раздел «Расширения», и выключи «IndexNow». Включить обратно можно там же.",
+        en: "Don't want posts to go to search engines on their own (say, a test blog)? Open your blog's dashboard, the “Extensions” section, and turn “IndexNow” off. Turn it back on in the same place.",
+      },
+    ],
+    note: {
+      ru: "Выключение не убирает блог из поиска: карта сайта работает, поисковики найдут новые посты при обходе, только позже. Посты, опубликованные пока IndexNow выключен, задним числом не отправляются, а уже отправленные остаются у поисковиков.",
+      en: "Turning it off does not remove the blog from search: the sitemap keeps working and engines find new posts when they crawl, only later. Posts published while IndexNow is off are not sent afterwards, and what was sent stays with the engines.",
+    },
+    channelLinks: [{ label: { ru: "Карта сайта", en: "Sitemap" }, path: "/sitemap.xml" }],
+    devNotes: [
+      {
+        label: { ru: "Данные", en: "Data" },
+        text: {
+          ru: "Публичный API не используется. Сервис indexnow получает событие post.changed из внутренней очереди SeoMeow и отправляет адрес поста; ключ IndexNow лежит в блоге по адресу /indexnow-<ключ>.txt.",
+          en: "No public API calls. The indexnow service gets post.changed from SeoMeow's internal queue and submits the post's address; the IndexNow key file is served by the blog at /indexnow-<key>.txt.",
+        },
+      },
+      {
+        label: { ru: "Если выключено", en: "When it is off" },
+        text: {
+          ru: "Сервис раз в минуту читает у backend список каналов, где расширение выключено, и пропускает их посты без запроса к поисковикам. По умолчанию расширение включено: канал, который ничего не сохранял, индексируется.",
+          en: "Once a minute the service reads from the backend the channels that turned the extension off and skips their posts without a request to any engine. On by default: a channel that never saved it is indexed.",
+        },
+      },
+      {
+        label: { ru: "Поисковики", en: "Engines" },
+        text: {
+          ru: "Участники IndexNow по списку indexnow.org (Яндекс, Bing, Naver, Seznam, Yep, Amazon и другие) и Google через карту сайта. Сколько и когда проиндексировать, решает поисковик.",
+          en: "IndexNow participants from indexnow.org's list (Yandex, Bing, Naver, Seznam, Yep, Amazon and others) and Google through the sitemap. What and when to index is up to each engine.",
+        },
+      },
     ],
   },
   sitemap: {
