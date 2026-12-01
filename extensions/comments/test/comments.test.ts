@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { main } from "../src/cli.js"
 import { buildView, displayName } from "../src/moderate.js"
 import { htmlToText, parseDiscussionHtml } from "../src/parse.js"
-import { buildBlogPostingJsonLd, jsonLdScript, renderCommentsHtml, renderForSettings, renderTelegramWidget } from "../src/render.js"
+import { buildBlogPostingJsonLd, groupThreads, jsonLdScript, renderCommentsHtml, renderForSettings, renderTelegramWidget } from "../src/render.js"
 import { CommentsService, handle, telegramPostId } from "../src/service.js"
 import { DEFAULT_SETTINGS, resolveSettings } from "../src/settings.js"
 import { cachedSource, discussionEmbedUrl, fixtureBlogFetch, fixtureSource, mtprotoSource, sourceFromEnv, telegramEmbedSource, type CommentsSource } from "../src/sources.js"
@@ -178,6 +178,43 @@ describe("render", () => {
     expect(html).toContain('href="https://t.me/demo_channel/10"')
     expect(html).toContain('<span class="smc-badge">Автор</span>')
     for (const leak of ["ivan_demo_user", "telesco.pe", "userpic"]) expect(html).not.toContain(leak)
+  })
+
+  it("threads with the author's answer go first, marked; every comment links to itself in Telegram for a reply", () => {
+    const view = buildView(demoThread(), { ...DEFAULT_SETTINGS, show_names: "full" })
+    const threads = groupThreads(view.comments)
+    // Every shown comment is in exactly one thread, and a reply never opens a thread.
+    expect(threads.flatMap((th) => th.comments.map((c) => c.id)).sort()).toEqual(view.comments.map((c) => c.id).sort())
+    for (const th of threads) expect(th.comments[0]?.parentId).toBeNull()
+    const pinnedFirst = threads.findIndex((th) => !th.pinned)
+    expect(threads.slice(0, pinnedFirst === -1 ? threads.length : pinnedFirst).every((th) => th.pinned)).toBe(true)
+    expect(threads.slice(pinnedFirst === -1 ? threads.length : pinnedFirst).some((th) => th.pinned)).toBe(false)
+    expect(threads[0]?.pinned).toBe(true)
+    expect(threads[0]?.comments.slice(1).some((c) => c.isAuthor)).toBe(true)
+    const html = renderCommentsHtml(view)
+    expect(html).toContain('<li class="smc-thread smc-pinned"><p class="smc-pin">Ответ автора</p>')
+    expect(html.indexOf("smc-pinned")).toBeLessThan(html.indexOf('<li class="smc-thread">'))
+    for (const c of view.comments) {
+      expect(html).toContain(`<a class="smc-reply-link" href="https://t.me/demo_channel/10?comment=${c.id}"`)
+    }
+    expect(html).toMatch(/<span class="smc-count">\d+ комментари(й|я|ев)<\/span>/)
+  })
+
+  it("styles: dark only by the page's switch (.dark or data-theme), never by the system setting", async () => {
+    const { COMMENTS_CSS } = await import("../src/render.js")
+    expect(COMMENTS_CSS).not.toContain("prefers-color-scheme")
+    expect(COMMENTS_CSS).toContain(".dark .smc-discussion")
+    expect(COMMENTS_CSS).toContain('.smc-discussion[data-theme="dark"]')
+  })
+
+  it("groupThreads keeps deep replies in their thread and an author's top-level comment unpinned", () => {
+    const c = (id: number, parentId: number | null, isAuthor = false) => ({ id, parentId, name: `n${id}`, isAuthor, text: "t", links: [], date: "2026-12-01T00:00:00Z", edited: false, url: `u${id}` })
+    const threads = groupThreads([c(1, null, true), c(2, null), c(3, 2), c(4, 3, true), c(5, null)])
+    expect(threads.map((th) => [th.pinned, th.comments.map((x) => x.id)])).toEqual([
+      [true, [2, 3, 4]],
+      [false, [1]],
+      [false, [5]],
+    ])
   })
 
   it("official widget snippet, and nothing but the CTA without a discussion group", () => {

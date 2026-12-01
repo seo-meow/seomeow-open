@@ -160,7 +160,6 @@ export function demoPage(channel: ChannelInfo, posts: (PostComments | { slug: st
 <title>Комментарии: ${escapeHtml(channel.name)}</title>
 <style>
 body{max-width:46rem;margin:0 auto;padding:1.5rem 1rem;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111;background:#fff}
-@media (prefers-color-scheme:dark){body{color:#eee;background:#111}}
 .post{margin:0 0 2.5rem;padding-bottom:1rem;border-bottom:2px solid rgba(127,127,127,.3)}
 .status{font-size:.85rem;opacity:.7}.err{color:#b91c1c}
 header p{opacity:.75}
