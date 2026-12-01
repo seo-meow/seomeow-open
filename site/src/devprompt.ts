@@ -108,6 +108,7 @@ export function setupPrompt(lang: Lang, tool: AgentTool, ext: ExtensionManifest,
     : `Help me set up the SeoMeow extension "${name}" (${ext.id}) for my channel ${ch || "(ask me)"}.`
   const args = ch ? `id "${ext.id}", channel "${ch}"` : `id "${ext.id}"`
   if (isCoreExtension(ext.id)) return coreSetupPrompt(ru, tool, args, ext.id, ch, blog, dashboard, name)
+  if (ext.status === "planned") return plannedSetupPrompt(ru, tool, args, ext, ch, dashboard, settings, name)
   if (ext.id === "embed") return embedSetupPrompt(ru, tool, args, ch, dashboard, name)
   if (ext.id === "rss") return rssSetupPrompt(ru, tool, args, ch, blog, dashboard, name)
   if (ext.id === "indexnow") return indexnowSetupPrompt(ru, tool, args, ch, blog, dashboard, name)
@@ -134,6 +135,47 @@ export function setupPrompt(lang: Lang, tool: AgentTool, ext: ExtensionManifest,
     ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/${ext.id}`
     : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/${ext.id}`
   return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
+}
+
+/**
+ * "Set up with your AI chat" for a planned extension: it cannot be turned on yet, so the chat says
+ * so plainly, prepares the settings as a draft for launch day and points to the build plan when the
+ * extension has one. For comments it also checks the discussion group the comments will come from.
+ */
+function plannedSetupPrompt(ru: boolean, tool: AgentTool, args: string, ext: ExtensionManifest, channel: string, dashboard: string, settings: boolean, name: string): string {
+  const head = ru
+    ? `Помоги подготовиться к расширению SeoMeow «${name}» (${ext.id}) для моего канала ${channel || "(спроси у меня)"}.`
+    : `Help me get ready for the SeoMeow extension "${name}" (${ext.id}) for my channel ${channel || "(ask me)"}.`
+  const doc = extensionDoc(ext.id)
+  const steps = [
+    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
+    ru ? `Вызови get_extension_setup (${args}) и перескажи простыми словами, что расширение будет делать.` : `Call get_extension_setup (${args}) and explain in plain words what the extension will do.`,
+    ru
+      ? `Скажи прямо: расширение ещё в разработке, в кабинете (${dashboard}) оно в разделе «Скоро» без переключателя, включить его пока нельзя и проверить на блоге нечего.`
+      : `Say plainly: the extension is still in development, the dashboard (${dashboard}) lists it under “Скоро” (coming soon) with no switch, it cannot be turned on yet and there is nothing to check on the blog.`,
+    ...(ext.id === "comments"
+      ? [
+          ru
+            ? "Спроси, привязана ли к каналу группа обсуждений, и если нет, объясни, как привязать: Telegram, настройки канала, «Обсуждение». Добавь, что кнопка «Обсудить в Telegram» под постами уже есть в блоге."
+            : "Ask whether a discussion group is linked to the channel, and if not, explain how: Telegram, channel settings, “Discussion”. Add that the “Обсудить в Telegram” button under posts is already on the blog.",
+        ]
+      : []),
+    ...(settings
+      ? [
+          ru ? "Спроси, чего я хочу добиться, и предложи значения настроек на день запуска." : "Ask what I want to achieve and propose setting values for launch day.",
+          ru ? "Проверь их тулом draft_extension_settings и покажи JSON: сохраню его, пока расширение не вышло." : "Check them with draft_extension_settings and show the JSON: I will keep it until the extension launches.",
+        ]
+      : []),
+    ru ? "Сам ничего не меняй: MCP пока только читает." : "Change nothing yourself: MCP is read-only for now.",
+  ]
+  const more = doc
+    ? ru
+      ? `План сборки и задачи для контрибьюторов: ${SITE_DOC(doc.slug)}`
+      : `Build plan and contributor tasks: ${SITE_DOC(doc.slug)}`
+    : ru
+      ? `Если MCP недоступен, описание есть на странице: ${PUBLIC_SITE_URL}/#/ext/${ext.id}`
+      : `If MCP is unavailable, the description is on the page: ${PUBLIC_SITE_URL}/#/ext/${ext.id}`
+  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), more].join("\n")
 }
 
 /**

@@ -31,6 +31,7 @@ export const DOCS: readonly DocEntry[] = [
   { slug: "extension-sitemap", source: "docs/extensions/sitemap.md", title: { ru: "Расширение sitemap", en: "Extension: sitemap" }, lang: "ru" },
   { slug: "extension-llms-txt", source: "docs/extensions/llms-txt.md", title: { ru: "Расширение llms-txt", en: "Extension: llms-txt" }, lang: "ru" },
   { slug: "extension-ads-erid", source: "docs/extensions/ads-erid.md", title: { ru: "Расширение ads-erid", en: "Extension: ads-erid" }, lang: "ru" },
+  { slug: "extension-comments", source: "docs/extensions/comments.md", title: { ru: "Расширение comments (план)", en: "Extension: comments (plan)" }, lang: "ru" },
   { slug: "create-extension", source: "packages/create-extension/README.md", title: { ru: "create-seomeow-extension", en: "create-seomeow-extension" }, lang: "ru" },
   { slug: "agents", source: "AGENTS.md", title: { ru: "AGENTS.md", en: "AGENTS.md" }, lang: "en" },
   { slug: "contributing", source: "CONTRIBUTING.md", title: { ru: "Участие в проекте", en: "Contributing" }, lang: "ru" },
@@ -60,6 +61,7 @@ export type DocSlug =
   | "extension-sitemap"
   | "extension-llms-txt"
   | "extension-ads-erid"
+  | "extension-comments"
   | "create-extension"
   | "agents"
   | "contributing"

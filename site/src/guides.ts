@@ -623,34 +623,45 @@ export const GUIDES: Record<string, Guide> = {
   comments: {
     nameEn: "Comments on the blog",
     mode: "soon",
+    modeLabel: {
+      ru: "Скоро: в разработке, кода пока нет. План сборки открыт для контрибьюторов",
+      en: "Coming soon: in development, no code yet. The build plan is open to contributors",
+    },
     steps: [
       {
-        ru: "Привяжи к каналу группу обсуждений в Telegram, если её ещё нет.",
-        en: "Link a discussion group to your channel in Telegram, if it has none yet.",
+        ru: "Пока расширение не вышло, включить его нельзя. Кнопка «Обсудить в Telegram» под каждым постом уже есть в любом блоге SeoMeow: она ведёт читателя к посту в канале.",
+        en: "Until the extension launches it cannot be turned on. The “Обсудить в Telegram” (discuss on Telegram) button under every post already exists on every SeoMeow blog: it takes the reader to the post in the channel.",
       },
       {
-        ru: "Включи комментарии на сайте и выбери, как показывать имена и модерировать.",
-        en: "Turn on comments on the blog and choose how names are shown and comments are moderated.",
+        ru: "Чтобы подготовиться, привяжи к каналу группу обсуждений: Telegram, настройки канала, «Обсуждение». Комментарии будут браться оттуда.",
+        en: "To get ready, link a discussion group to your channel: Telegram, channel settings, “Discussion”. Comments will come from there.",
       },
       {
-        ru: "Обсуждение каждого поста появится под ним на странице блога, а кнопка «Обсудить в Telegram» приведёт читателей в канал.",
-        en: "Each post's discussion appears under it on the blog page, and the “Discuss on Telegram” button brings readers to the channel.",
+        ru: "Когда расширение выйдет: включаешь его в кабинете, выбираешь, как показывать имена и модерировать, и обсуждение каждого поста появляется под ним на странице блога.",
+        en: "Once it launches: turn it on in the dashboard, choose how names are shown and comments are moderated, and each post's discussion appears under it on the blog page.",
       },
     ],
     widget: "settings-preview",
     devNotes: [
       {
+        label: { ru: "Статус", en: "Status" },
+        text: {
+          ru: "planned: кода нет ни в одном репозитории. Краулер SeoMeow пока не читает ответы в группах обсуждений, backend их не хранит, блог не показывает. План сборки с моделью данных, API, состояниями и приёмочными тестами - в docs/extensions/comments.md.",
+          en: "planned: no code in any repository. The SeoMeow crawler does not read discussion-group replies yet, the backend does not store them and the blog does not show them. The build plan with the data model, API, states and acceptance tests is in docs/extensions/comments.md.",
+        },
+      },
+      {
         label: { ru: "Источник данных", en: "Data source" },
         text: {
-          ru: "Ответы на пост в привязанной группе обсуждений; их читает краулер SeoMeow. Комментарии рендерятся на сервере с разметкой schema.org DiscussionForumPosting / Comment.",
-          en: "Replies to the post in the linked discussion group, read by the SeoMeow crawler. Comments are rendered server-side with schema.org DiscussionForumPosting / Comment markup.",
+          ru: "План: ответы на пост в привязанной группе обсуждений (MTProto messages.getReplies в crawl-bot), хранение в backend, серверный рендер в блоге. Разметка - Comment внутри BlogPosting поста; DiscussionForumPosting не подходит: Google прямо не допускает его для блогов с комментариями.",
+          en: "Plan: replies to the post in the linked discussion group (MTProto messages.getReplies in crawl-bot), stored in the backend, rendered on the server by the blog. Markup: Comment inside the post's BlogPosting; DiscussionForumPosting does not fit, Google explicitly excludes blogs with comments from it.",
         },
       },
       {
         label: { ru: "Приватность", en: "Privacy" },
         text: {
-          ru: "Только по включению владельцем канала. Публикуются лишь отображаемые имена комментаторов. Комментарий, удалённый в Telegram, исчезает и с сайта.",
-          en: "Only when the channel owner turns it on. Only commenters' display names are published. A comment deleted in Telegram disappears from the blog too.",
+          ru: "План: только по включению владельцем канала; публикуется отображаемое имя в выбранном виде (полное, только имя, «Читатель»), без аватаров, username и id Telegram; комментарий, удалённый в Telegram, пропадает с сайта при следующей сверке; выключение убирает всё с блога сразу. Публикация имён комментаторов на сайте требует решения команды по персональным данным до запуска.",
+          en: "Plan: only when the channel owner turns it on; the display name is published in the chosen form (full, first name only, “Reader”), with no avatars, usernames or Telegram ids; a comment deleted in Telegram disappears from the blog at the next sync; turning the extension off removes everything from the blog at once. Publishing commenters' names needs a team decision on personal data before launch.",
         },
       },
     ],

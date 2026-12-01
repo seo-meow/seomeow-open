@@ -5,27 +5,26 @@ name: Комментарии на сайте
 icon: site/assets/icons/comments.svg
 media: [site/assets/media/comments.svg]
 description:
-  ru: Под каждым постом в блоге — обсуждение из Telegram (комментарии из группы обсуждений канала). Комментарии видны прямо в коде страницы, поэтому поисковики и ИИ-ассистенты индексируют их как ветки обсуждений. Читателям полезнее, а кнопка «Обсудить в Telegram» превращает читателей в подписчиков канала.
-  en: The Telegram discussion (comments from the channel's linked discussion group) under every post on the blog. Comments are part of the page's HTML, so search engines and AI assistants index them like discussion threads. Readers get more value, and an “Discuss on Telegram” button turns readers into channel subscribers.
+  ru: "Обсуждение поста из Telegram (ответы в группе обсуждений канала) под этим постом в блоге: в HTML страницы, с разметкой schema.org Comment внутри BlogPosting, чтобы его видели читатели без Telegram, поисковики и ИИ-ассистенты. В разработке: кода пока нет, открыт план сборки. Кнопка «Обсудить в Telegram» под каждым постом уже есть у всех блогов и от расширения не зависит."
+  en: "The post's Telegram discussion (replies in the channel's linked discussion group) under that post on the blog: in the page HTML, with schema.org Comment markup inside BlogPosting, so readers without Telegram, search engines and AI assistants can see it. In development: no code yet, the build plan is open. The \"Обсудить в Telegram\" (discuss on Telegram) button under every post already exists on every blog and does not depend on the extension."
 author:
   name: SeoMeow
   github: seo-meow
   url: https://seomeow.com
-# Contributors: no code yet. Add your GitHub login here with your first PR to this extension.
+# Contributors: no code yet (planned, build plan in docs/extensions/comments.md). Add your GitHub
+# login here with your first PR to this extension.
 contributors: []
 kind: builtin
 categories: [content, seo, geo]
 sources: [telegram]
 scopes: [posts:read, channel:read]
+# planned: nothing reads these settings yet. The switch is the installation's own `enabled`
+# (backend extension_installation), so there is no `enabled` setting here. Names are cut on the
+# backend before the public API answers: a hidden last name never reaches the blog.
+# Build plan: docs/extensions/comments.md.
 settings:
   type: object
   properties:
-    enabled:
-      type: boolean
-      title: Показывать комментарии на сайте
-      x-en:
-        title: Show comments on the blog
-      default: false
     show_names:
       type: string
       title: Имена комментаторов
@@ -78,10 +77,10 @@ settings:
       oneOf:
         - const: auto_spam_filter
           title: Автоматический спам-фильтр
-          description: Спам и реклама отсеиваются сами.
+          description: Комментарий виден сразу; правила скрывают очевидный спам (ссылки-приглашения, повторы одного текста, слишком короткие реплики), владелец может скрыть любой.
           x-en:
             title: Automatic spam filter
-            description: Spam and ads are filtered out automatically.
+            description: A comment shows at once; rules hide obvious spam (invite links, the same text repeated, replies that are too short), and the owner can hide any comment.
         - const: manual
           title: Вручную
           description: Комментарий появляется на сайте после одобрения владельцем канала.
@@ -97,4 +96,5 @@ settings:
       maximum: 500
       default: 50
 homepage: https://seomeow.com
+# planned: no code in any repository yet; the doc above is the build spec.
 status: planned
