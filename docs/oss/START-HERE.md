@@ -2,9 +2,24 @@
 
 > **Что:** путь для внешнего разработчика, который работает с Claude Code, Cursor или Codex: склонировать репозиторий, подключить MCP-сервер, создать своё расширение или свою версию готового, найти документ нужного расширения, пройти правила и ревью, получить метку «Проверено» и рассказать о работе в сообществе.
 > **Дата:** 2026-12-01.
+> **Быстрее всего:** [свой блок на настоящем блоге SeoMeow за минуту](#за-60-секунд-свой-блок-на-настоящем-блоге) - в браузере, без установки.
 > **Главное:** код расширения живёт у автора и работает через публичный API, ядро SeoMeow закрыто и чужой код не исполняет. В этот репозиторий попадают манифест, витрина, SDK, MCP, виджет, шаблон и документы. Перед PR должны пройти `npm run typecheck && npm run registry:validate && npm test && npm run check:emoji`, каждый коммит подписан `git commit -s`. Список всех 18 расширений со статусом и документами: [Расширения: статус и документы](../extensions/README.md).
 
-English summary: clone, `npm install && npm run build`, connect the local MCP server to your agent, start with `create-seomeow-extension` (or `--from <id>` for your own version of a catalog extension), read the extension's doc, follow the rules in [AGENTS.md](../../AGENTS.md), open a signed-off PR. After review your extension is in the catalog with the verified badge.
+English summary: the fastest path is the block starter: open it in StackBlitz (nothing to install) and see your block on a real public SeoMeow blog within a minute, then deploy it to Cloudflare Workers or Vercel. The full path: clone, `npm install && npm run build`, connect the local MCP server to your agent, start with `create-seomeow-extension` (or `--from <id>` for your own version of a catalog extension), read the extension's doc, follow the rules in [AGENTS.md](../../AGENTS.md), open a signed-off PR. After review your extension is in the catalog with the verified badge.
+
+## За 60 секунд: свой блок на настоящем блоге
+
+Ничего не ставить и не клонировать. Время на шагах - цель, а не замер.
+
+| Секунды | Что нажать | Что увидишь |
+|---|---|---|
+| 0-10 | [Открыть стартовый проект в StackBlitz](https://stackblitz.com/github/seo-meow/seomeow-open/tree/feat/phase-0/templates/block-starter?file=src%2Fblocks%2Fsubscribe.js) | редактор и превью: настоящий пост публичного блога SeoMeow с полосой «Песочница разработчика» |
+| 10-25 | ничего | в слотах уже стоят «Подписаться на канал» с живым числом подписчиков, «Похожие посты» и форма заявки |
+| 25-45 | поменяй текст в `src/blocks/subscribe.js` и сохрани | блок перезагрузится сам |
+| 45-55 | впиши свой канал в полосе сверху | твой блог с твоим блоком |
+| 55-60 | [Cloudflare Workers](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fseo-meow%2Fseomeow-open%2Ftree%2Ffeat%2Fphase-0%2Ftemplates%2Fblock-starter) или [Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fseo-meow%2Fseomeow-open%2Ftree%2Ffeat%2Fphase-0%2Ftemplates%2Fblock-starter&project-name=seomeow-blocks&env=SEOMEOW_CHANNEL&envDescription=Telegram%20username%20of%20your%20channel) | свой сервис блоков одной кнопкой |
+
+Тот же путь локально, без зависимостей: `cd templates/block-starter && npm run dev` (живой блог на `http://localhost:4300`), `npm run dev:offline` без сети. Блок всегда в изолированном iframe с другого домена: он не видит ни кабинет, ни читателей, ни другие каналы. На блоге канала блоки появятся, когда команда SeoMeow включит слоты ([RFC 0002](../rfc/0002-developer-mode-and-runtime.md)). Всё о стартовом проекте: [Блок на блоге за минуту](../../templates/block-starter/README.md).
 
 ## Что сегодня есть и чего ещё нет
 
@@ -15,6 +30,7 @@ English summary: clone, `npm install && npm run build`, connect the local MCP se
 | Репозиторий `seo-meow/seomeow-open` | публичный: клонировать, открывать issue и PR может любой. Ядро SeoMeow приватное, здесь его нет |
 | Пакеты npm (`create-seomeow-extension`, `@seomeow/mcp`, `@seomeow/sdk`, `@seomeow/embed`) | не опубликованы: `npx create-seomeow-extension` и `npx -y @seomeow/mcp` пока отвечают 404. Используйте сборку из репозитория (команды ниже) |
 | Витрина расширений | собирается и открывается локально; публичный адрес не запущен |
+| Стартовый проект блоков `templates/block-starter` | превью живого блога, три блока, горячая перезагрузка, офлайн-режим и сборка Worker проверены локально; блоки на настоящем блоге канала ждут слотов в ядре (RFC 0002) |
 | Встроенные расширения | 5 работают в продакшене (sitemap, llms-txt, ads-erid, indexnow, youtube-transcript), 11 в beta с кодом на ревью и за флагами, 2 запланированы без кода. Статусы в каталоге: stable 5, beta 11, planned 2. Подробно: [Расширения: статус и документы](../extensions/README.md) |
 | Группа сообщества | ссылки пока нет, кнопка «Рассказать в сообществе» на витрине показывает «скоро» |
 | Форма «Обратная связь и идеи» на странице расширения | свёрстана и проверена тестами; отправка заработает, когда команда выкатит приёмник в backend |

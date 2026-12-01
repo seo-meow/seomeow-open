@@ -20,6 +20,7 @@ import {
   TOOL_NAMES,
 } from "./devprompt.js"
 import { distHref, docHref, extensionDocHref } from "./docs.js"
+import { renderQuickstart } from "./quickstart.js"
 import { displayName, type Guide, guideFor, isCoreExtension } from "./guides.js"
 import {
   CATEGORY_NAMES,
@@ -893,6 +894,7 @@ export function renderDevKit(registry: RegistryIndex, lang: Lang, state: DevModa
     .join(`<li class="strip-arrow" aria-hidden="true">→</li>`)
 
   return `<div class="devkit" data-devkit>
+  ${renderQuickstart(lang, docHref("rfc-0002"))}
   <div class="devkit-controls">
     <div class="toggle" role="group" aria-label="${esc(t.devModalTitle)}">${toggle("new", t.devTabNew)}${toggle("customize", t.devTabCustomize)}</div>
     ${control}

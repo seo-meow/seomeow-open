@@ -18,6 +18,7 @@ export const DOCS: readonly DocEntry[] = [
   { slug: "index", source: "docs/README.md", title: { ru: "Документация", en: "Docs" }, lang: "ru" },
   { slug: "start-here", source: "docs/oss/START-HERE.md", title: { ru: "С чего начать контрибьютору", en: "Start here (contributors)" }, lang: "ru" },
   { slug: "extensions", source: "docs/extensions/README.md", title: { ru: "Расширения: статус и документы", en: "Extensions: status and docs" }, lang: "ru" },
+  { slug: "block-starter", source: "templates/block-starter/README.md", title: { ru: "Блок на блоге за минуту", en: "Blog block in a minute" }, lang: "ru" },
   { slug: "extension-guide", source: "templates/extension/README.md", title: { ru: "Расширение за 15 минут", en: "Extension in 15 minutes" }, lang: "ru" },
   { slug: "publish-your-version", source: "docs/publish-your-version.md", title: { ru: "Как выпустить свою версию для других", en: "Release your version for others" }, lang: "ru" },
   { slug: "mcp", source: "docs/mcp.md", title: { ru: "MCP-сервер", en: "MCP server" }, lang: "ru" },
@@ -58,6 +59,7 @@ export type DocSlug =
   | "index"
   | "start-here"
   | "extensions"
+  | "block-starter"
   | "extension-guide"
   | "publish-your-version"
   | "mcp"

@@ -705,7 +705,11 @@ export function mount(
       const code = source?.textContent ?? ""
       void copyText(code).then((ok) => {
         const t = STRINGS[lang]
-        copy.textContent = ok ? t.copied : t.copyFailed
+        // A button with its own label (the quickstart card) changes only that label.
+        const label = copy.querySelector<HTMLElement>("[data-copy-label]")
+        const original = label?.textContent ?? ""
+        if (label) label.textContent = ok ? t.copied : t.copyFailed
+        else copy.textContent = ok ? t.copied : t.copyFailed
         if (!ok) {
           const range = document.createRange()
           const node = source
@@ -716,7 +720,10 @@ export function mount(
             selection?.addRange(range)
           }
         }
-        setTimeout(() => (copy.textContent = t.copy), 2000)
+        setTimeout(() => {
+          if (label) label.textContent = original
+          else copy.textContent = t.copy
+        }, 2000)
       })
     }
   })
