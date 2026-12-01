@@ -628,6 +628,7 @@
           "by": [
             "AleksandrPalchikov"
           ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/4",
           "changes": {
             "ru": [
               "Список в стиле блога SeoMeow: карточки, монограммы, метка «Автор», светлая и тёмная тема по переключателю блога",
