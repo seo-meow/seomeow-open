@@ -41,6 +41,8 @@ export const DOCS: readonly DocEntry[] = [
   { slug: "extension-avatar", source: "docs/extensions/avatar.md", title: { ru: "Расширение avatar (план)", en: "Extension: avatar (plan)" }, lang: "ru" },
   { slug: "extension-audio2text", source: "docs/extensions/audio2text.md", title: { ru: "Расширение audio2text (план)", en: "Extension: audio2text (plan)" }, lang: "ru" },
   { slug: "create-extension", source: "packages/create-extension/README.md", title: { ru: "create-seomeow-extension", en: "create-seomeow-extension" }, lang: "ru" },
+  { slug: "rfc-0001", source: "docs/rfc/0001-extensions-repos-and-isolation.md", title: { ru: "RFC 0001: репозитории расширений и изоляция ядра", en: "RFC 0001: extension repos and core isolation" }, lang: "ru" },
+  { slug: "rfc-0002", source: "docs/rfc/0002-developer-mode-and-runtime.md", title: { ru: "RFC 0002: режим разработчика и блоки на блоге", en: "RFC 0002: developer mode and blog blocks" }, lang: "ru" },
   { slug: "agents", source: "AGENTS.md", title: { ru: "AGENTS.md", en: "AGENTS.md" }, lang: "en" },
   { slug: "contributing", source: "CONTRIBUTING.md", title: { ru: "Участие в проекте", en: "Contributing" }, lang: "ru" },
   { slug: "design-system", source: "docs/design-system.md", title: { ru: "Дизайн-система", en: "Design system" }, lang: "ru" },
@@ -79,6 +81,8 @@ export type DocSlug =
   | "extension-avatar"
   | "extension-audio2text"
   | "create-extension"
+  | "rfc-0001"
+  | "rfc-0002"
   | "agents"
   | "contributing"
   | "design-system"
