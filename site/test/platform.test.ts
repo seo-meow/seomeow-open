@@ -423,15 +423,19 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
     expect(text).toContain("наружу не уходит ни один запрос")
   })
 
-  it("site-sync doc: planned with no code, what works today, keep by default, ownership before canonical, no trace when off", () => {
+  it("site-sync doc: beta with what runs today, how to run it, the product spec, keep by default, ownership before canonical, no trace when off", () => {
     const text = readFileSync(join(docsDir, "site-sync.md"), "utf8")
-    expect(text).toContain("Статус: planned")
-    expect(text).toContain("Кода расширения нет ни в одном репозитории")
-    for (const part of ["## Модель данных", "## API и события", "## Правила индексации", "## Подтверждение домена", "## Состояния интерфейса", "## Приёмочные тесты", "## Риски и открытые вопросы", "### Декомпозиция для команды"]) {
+    expect(text).toContain("Статус: beta")
+    expect(text).toContain("## Что работает сегодня")
+    for (const cmd of ["npm run enable", "npm run demo", "npm run sync", "npm run watch", "npm run disable", "--source fixture", "npm run test:wordpress", "verify check", "npm run cli -- plan"]) expect(text, cmd).toContain(cmd)
+    expect(text).toContain("Ни в одном блоге SeoMeow не включено")
+    for (const part of ["## Архитектура рабочего минимума", "## Статус по частям", "## Модель данных", "## API и события", "## Правила индексации", "## Подтверждение домена", "## Состояния интерфейса", "## Приёмочные тесты", "## Риски и открытые вопросы", "### Декомпозиция для команды", "## Задачи для контрибьюторов"]) {
       expect(text, part).toContain(part)
     }
-    // What works today is named with the real endpoints and SDK calls.
-    for (const today of ["/api/v1/posts/{slug}", "listPosts", "getPost", "verifyWebhookSignature"]) expect(text).toContain(today)
+    // What works today is named with the real endpoints and SDK calls; the WordPress check is said plainly.
+    for (const today of ["/api/v1/posts/{slug}", "listPosts", "getPost", "verifyWebhookSignature", "Idempotency-Key"]) expect(text).toContain(today)
+    expect(text).toContain("настоящий WordPress 6 на PHP 8.3 и MariaDB 11 в Docker")
+    expect(text).toContain("блог не ставит canonical и 301 на сайт владельца")
     // keep is the default; canonical and redirect only after the domain check and a 200 from the post page.
     expect(text).toContain("По умолчанию режим `keep`")
     expect(text).toContain("_seomeow-verify.")
@@ -442,6 +446,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
     // SSRF rules for the URLs the owner types in.
     for (const net of ["169.254.169.254", "fc00::/7", "DNS rebinding"]) expect(text).toContain(net)
     expect(text).toContain("Следа на блоге при выключении нет")
+    expect(text).not.toContain("Кода расширения нет ни в одном репозитории")
   })
 
   it("custom-domain doc: planned with no code, dns archived, CNAME to the channel subdomain, certificates only for checked domains, no trace when off", () => {
@@ -638,7 +643,7 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(setupPrompt("ru", "claude", fork)).toContain("/#/ext/community-audio2text")
   })
 
-  it("site-sync: the prompt shows the open API works today, asks for the page address and the domain check, starts with keep", () => {
+  it("site-sync: the prompt gives the receiver and the open delivery service, asks for the page address and the domain check, starts with keep", () => {
     const siteSync = registry.extensions.find((e) => e.id === "site-sync")!
     for (const lang of LANGS) {
       const p = setupPrompt(lang, "claude", siteSync, "Alexandr_Palchikov")
@@ -651,6 +656,8 @@ describe("set up with your AI chat (P0.5)", () => {
       expect(p).not.toMatch(/[—–]/)
     }
     expect(setupPrompt("ru", "claude", siteSync, "Alexandr_Palchikov")).toContain("TXT-запись в DNS или мета-тег")
+    expect(setupPrompt("ru", "claude", siteSync, "Alexandr_Palchikov")).toContain("extensions/site-sync/receivers")
+    expect(setupPrompt("ru", "claude", siteSync, "Alexandr_Palchikov")).not.toContain("включить его пока нельзя")
   })
 
   it("custom-domain: the prompt names today's subdomain, asks for the domain and DNS access, nothing to add to DNS yet", () => {
@@ -891,24 +898,29 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(renderDetail(registry, "custom-domain", "en")).toContain("Coming soon: in development, no code yet")
   })
 
-  it("site-sync page: «Скоро» with no code, what works today, keep by default, no Tilda and no IndexNow on the owner's domain", () => {
+  it("site-sync page: beta, real steps (receiver, delivery service, domain check, the team's switch), honest status, keep by default", () => {
     const html = renderDetail(registry, "site-sync", "ru")
-    expect(html).toContain("Скоро: в разработке, кода пока нет")
-    expect(html).toContain("Пока расширение не вышло, включить его нельзя")
-    expect(html).toContain("planned: кода расширения нет ни в одном репозитории")
-    expect(html).toContain("Что работает сегодня")
+    expect(html).toContain("Бета: сервис доставки и приёмники для сайта работают")
+    for (const step of ["extensions/site-sync/receivers", "/wp-json/seomeow/v1/webhook", "npm run cli -- secret --show", "npm run watch", "verify token", "переключателя пока нет"]) expect(html, step).toContain(step)
+    expect(html).toContain("проверен на настоящем WordPress 6 в Docker")
+    expect(html).toContain("блог не ставит canonical и 301 на сайт владельца")
+    // Nothing that is not there: no "coming soon" for what works, no "no code".
+    expect(html).not.toContain("Скоро: в разработке, кода пока нет")
+    expect(html).not.toContain("кода расширения нет")
     expect(html).not.toContain("вашем сайте")
     const manifest = registry.extensions.find((e) => e.id === "site-sync")!
-    expect(manifest.status).toBe("planned")
-    expect(manifest.description.ru).toContain("В разработке: кода пока нет")
+    expect(manifest.status).toBe("beta")
+    expect(manifest.contributors).toEqual(["AleksandrPalchikov"])
+    expect(manifest.description.ru).toContain("блог их пока не применяет")
     expect(manifest.description.ru).not.toContain("Tilda")
+    expect(manifest.description.ru).not.toMatch(/\b(ты|вы|твой|ваш|твоём|вашем)\b/i)
     const props = (manifest.settings?.properties ?? {}) as Record<string, { default?: unknown; description?: string; oneOf?: { const: string; description?: string }[] }>
     expect(props.seomeow_indexing?.default).toBe("keep")
     expect(props.webhook_url).toBeDefined()
     const redirect = props.seomeow_indexing?.oneOf?.find((o) => o.const === "redirect_to_site")
     expect(redirect?.description).not.toContain("IndexNow пингует домен владельца")
     expect(JSON.stringify(manifest)).not.toMatch(/[—–]/)
-    expect(renderDetail(registry, "site-sync", "en")).toContain("Coming soon: in development, no code yet")
+    expect(renderDetail(registry, "site-sync", "en")).toContain("Beta: the delivery service and the site receivers work")
   })
 
   it("comments page: beta, real steps (group, widget code, open service, the blog after the team), status and privacy in the developer block", () => {

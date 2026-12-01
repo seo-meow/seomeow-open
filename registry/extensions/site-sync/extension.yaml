@@ -4,14 +4,14 @@ name: Контент на свой сайт
 icon: site/assets/icons/site-sync.svg
 media: [site/assets/media/site-sync.svg]
 description:
-  ru: "Каждый новый пост целиком попадает на сайт владельца канала отдельной страницей: вебхуком с полным постом (WordPress через плагин, Next.js, любой сайт со своим сервером). Страница SeoMeow остаётся в поиске или главной становится страница сайта: canonical и редирект - только после подтверждения владения доменом. В разработке: кода пока нет, открыт план сборки. Уже сейчас сервер сайта может сам забирать посты целиком через открытый API SeoMeow."
-  en: "Every new post goes to the channel owner's website in full, as a page of its own: a webhook with the whole post (WordPress through a plugin, Next.js, any site with a server). The SeoMeow page stays in search or the site's page becomes the main one: canonical and redirect only after the domain ownership check. In development: no code yet, the build plan is open. Already today a site's server can pull whole posts itself through the open SeoMeow API."
+  ru: "Каждый новый или изменённый пост целиком попадает на сайт владельца канала отдельной страницей: подписанным вебхуком с полным постом. Готовые приёмники: WordPress (плагин), Next.js, Express и любой сервер на Node. Бета: доставка работает как отдельный открытый сервис по публичному API блога; в кабинете SeoMeow переключателя пока нет. Страница SeoMeow остаётся в поиске; canonical и редирект на сайт - только после подтверждения владения доменом, блог их пока не применяет."
+  en: "Every new or edited post goes to the channel owner's website in full, as a page of its own: a signed webhook with the whole post. Ready receivers: WordPress (a plugin), Next.js, Express and any Node server. Beta: delivery works as a separate open service over the blog's public API; the SeoMeow dashboard has no switch for it yet. The SeoMeow page stays in search; canonical and redirect to the site only after the domain ownership check, and the blog does not apply them yet."
 author:
   name: SeoMeow
   github: seo-meow
   url: https://seomeow.com
-# Contributors: no code yet. Add your GitHub login here with your first PR to this extension.
-contributors: []
+# Contributors: add your GitHub login here with your first PR to this extension.
+contributors: [AleksandrPalchikov]
 kind: builtin
 categories: [seo, content]
 sources: [telegram]
@@ -32,7 +32,7 @@ settings:
       type: string
       format: uri
       title: Адрес вебхука
-      description: "Куда SeoMeow отправит пост при доставке «Вебхук» или «WordPress». Только https."
+      description: "Куда отправляется пост при доставке «Вебхук» или «WordPress». Только https."
       x-en:
         title: Webhook address
         description: "Where SeoMeow sends the post for the Webhook or WordPress delivery. https only."
@@ -66,10 +66,10 @@ settings:
             description: A WordPress plugin receives the same webhook and creates the post. SeoMeow stores no site passwords.
         - const: api_pull
           title: Забирать по API
-          description: Сервер сайта сам запрашивает посты через открытый API. Работает уже сейчас, без расширения.
+          description: Сервер сайта сам запрашивает посты через открытый API, без вебхуков.
           x-en:
             title: Pull via API
-            description: The site's server requests posts itself through the open API. Works today, without the extension.
+            description: The site's server requests posts itself through the open API, without webhooks.
         - const: rss_pull
           title: Забирать из RSS
           description: Для сайтов, которые умеют импорт RSS. Нужно включённое расширение rss.
@@ -137,4 +137,4 @@ settings:
           x-en:
             title: Meta tag on the site
 homepage: https://seomeow.com
-status: planned
+status: beta

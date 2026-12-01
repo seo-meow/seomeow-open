@@ -1,0 +1,42 @@
+{
+  "id": "p13",
+  "channelId": "00000000-0000-0000-0000-0000000000aa",
+  "slug": "13-fourth-post",
+  "createdAt": "2026-12-01T07:00:00Z",
+  "lastModifiedAt": "2026-12-01T07:00:00Z",
+  "previewImage": "/cdn/m/13/p.jpg",
+  "title": "Fourth post",
+  "description": "Fourth post - short description.",
+  "content": {
+    "type": "Root",
+    "content": [
+      {
+        "type": "Image",
+        "id": "13",
+        "url": "/cdn/m/13/p.jpg"
+      },
+      {
+        "type": "Paragraph",
+        "content": [
+          {
+            "type": "Text",
+            "text": "A new post after the first sync."
+          }
+        ]
+      }
+    ]
+  },
+  "isShort": false,
+  "isFeatured": false,
+  "readTime": 1,
+  "moderation": [],
+  "action": null,
+  "tags": [
+    {
+      "type": "HASHTAG",
+      "slug": "news",
+      "displayName": "news"
+    }
+  ],
+  "indexOverride": null
+}

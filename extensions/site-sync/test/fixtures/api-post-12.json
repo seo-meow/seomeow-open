@@ -1,0 +1,60 @@
+{
+  "id": "p12",
+  "channelId": "00000000-0000-0000-0000-0000000000aa",
+  "slug": "12-third-post",
+  "createdAt": "2026-11-30T09:00:00Z",
+  "lastModifiedAt": "2026-11-30T09:00:00Z",
+  "previewImage": "/cdn/m/12/p.jpg",
+  "title": "Third post",
+  "description": "Third post - short description.",
+  "content": {
+    "type": "Root",
+    "content": [
+      {
+        "type": "Image",
+        "id": "12",
+        "url": "/cdn/m/12/p.jpg"
+      },
+      {
+        "type": "Paragraph",
+        "content": [
+          {
+            "type": "Italic",
+            "content": [
+              {
+                "type": "Text",
+                "text": "Third."
+              }
+            ]
+          },
+          {
+            "type": "Text",
+            "text": " "
+          },
+          {
+            "type": "Mention",
+            "text": "@demo_channel"
+          }
+        ]
+      }
+    ]
+  },
+  "isShort": false,
+  "isFeatured": false,
+  "readTime": 1,
+  "moderation": [],
+  "action": null,
+  "tags": [
+    {
+      "type": "HASHTAG",
+      "slug": "news",
+      "displayName": "news"
+    },
+    {
+      "type": "HASHTAG",
+      "slug": "ai",
+      "displayName": "ai"
+    }
+  ],
+  "indexOverride": null
+}

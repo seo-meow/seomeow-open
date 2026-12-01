@@ -1,0 +1,31 @@
+{
+  "id": "p11",
+  "channelId": "00000000-0000-0000-0000-0000000000aa",
+  "slug": "11-second-post",
+  "createdAt": "2026-11-29T09:00:00Z",
+  "lastModifiedAt": "2026-12-01T08:00:00Z",
+  "previewImage": null,
+  "title": "Second post (edited)",
+  "description": "Second post (edited) - short description.",
+  "content": {
+    "type": "Root",
+    "content": [
+      {
+        "type": "Paragraph",
+        "content": [
+          {
+            "type": "Text",
+            "text": "Version two of the second post."
+          }
+        ]
+      }
+    ]
+  },
+  "isShort": false,
+  "isFeatured": false,
+  "readTime": 1,
+  "moderation": [],
+  "action": null,
+  "tags": [],
+  "indexOverride": null
+}

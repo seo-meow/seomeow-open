@@ -345,6 +345,8 @@ function setupBranch(ctx: SetupContext, core: boolean, planned: boolean): SetupB
       return isAiReadySetupPrompt(ctx)
     case "comments":
       return commentsSetupPrompt(ctx)
+    case "site-sync":
+      return siteSyncSetupPrompt(ctx)
   }
   return {
     goal: [descriptionGoal(ctx.ext, "ru"), descriptionGoal(ctx.ext, "en")],
@@ -362,7 +364,7 @@ function setupBranch(ctx: SetupContext, core: boolean, planned: boolean): SetupB
 
 /**
  * Planned: it cannot be turned on yet, so the chat says so plainly and helps prepare: settings as a
- * draft for launch day, plus what each extension needs before launch (the open API and the domain check for site-sync, DNS for custom-domain, languages for
+ * draft for launch day, plus what each extension needs before launch (DNS for custom-domain, languages for
  * translate, the archive for book, captions for audio2text, a first analysis for avatar).
  */
 function plannedSetupPrompt(ctx: SetupContext): SetupBranch {
@@ -374,19 +376,6 @@ function plannedSetupPrompt(ctx: SetupContext): SetupBranch {
     ],
   ]
   let mcp: Pair | undefined
-  if (ext.id === "site-sync") {
-    talk.push(
-      [
-        `Объясни, что мой сайт может забирать посты уже сейчас, без расширения: его сервер берёт их через открытый API (${blog}/api/v1/posts и /api/v1/posts/{slug}), ключ не нужен.`,
-        `Explain that my site can pull posts already, without the extension: its server gets them through the open API (${blog}/api/v1/posts and /api/v1/posts/{slug}), no key needed.`,
-      ],
-      [
-        "Спроси, какой адрес будет у страницы поста на моём сайте, и могу ли я добавить TXT-запись в DNS или мета-тег на главную. Объясни, что canonical и редирект включатся только после подтверждения домена, и посоветуй начать с keep.",
-        "Ask what address a post page will have on my site and whether I can add a DNS TXT record or a meta tag to the home page. Explain that canonical and redirect turn on only after the domain check, and suggest starting with keep.",
-      ],
-    )
-    mcp = ["С MCP покажи пару постов через list_posts и get_post: так же их заберёт сервер сайта.", "With MCP, show a couple of posts with list_posts and get_post: the site's server pulls them the same way."]
-  }
   if (ext.id === "custom-domain") {
     talk.push(
       [
@@ -685,6 +674,34 @@ function maxExportSetupPrompt(ctx: SetupContext): SetupBranch {
       "Ты ничего не меняешь на канале сам и никому не пишешь: включаю расширение и запускаю перенос я.",
       "You change nothing on the channel yourself and message no one: I turn the extension on and start the transfer.",
     ],
+  }
+}
+
+/** site-sync (beta): a receiver on the site, the open delivery service with the same secret, the domain check, keep until the blog applies canonical. */
+function siteSyncSetupPrompt(ctx: SetupContext): SetupBranch {
+  const { blog, dashboard } = ctx
+  return {
+    goal: ["получать каждый новый и изменённый пост целиком на свой сайт", "get every new and edited post in full on my own site"],
+    talk: [
+      [
+        `Спроси, на чём мой сайт (WordPress, Next.js, свой сервер), и дай приёмник из открытого репозитория extensions/site-sync/receivers: плагин WordPress, маршрут Next.js или receiver.mjs. Спроси, какой адрес будет у страницы поста.`,
+        `Ask what my site runs on (WordPress, Next.js, my own server) and give me the receiver from the open repository extensions/site-sync/receivers: the WordPress plugin, the Next.js route or receiver.mjs. Ask what address a post page will have.`,
+      ],
+      [
+        `Проведи по запуску сервиса доставки (ключ не нужен): npm run enable, webhook_url, тот же секрет в приёмнике (npm run cli -- secret --show), затем npm run sync. Он читает открытый API блога (${blog}/api/v1/posts и /api/v1/posts/{slug}); команды и устройство: ${SITE_DOC("extension-site-sync")}.`,
+        `Walk me through running the delivery service (no key needed): npm run enable, webhook_url, the same secret in the receiver (npm run cli -- secret --show), then npm run sync. It reads the blog's open API (${blog}/api/v1/posts and /api/v1/posts/{slug}); commands and design: ${SITE_DOC("extension-site-sync")}.`,
+      ],
+      [
+        `Объясни подтверждение домена: TXT-запись в DNS или мета-тег на главной (npm run cli -- verify token, потом verify check). Посоветуй keep: canonical и редирект блог пока не применяет, а в кабинете (${dashboard}) переключателя нет до включения командой.`,
+        `Explain the domain check: a DNS TXT record or a meta tag on the home page (npm run cli -- verify token, then verify check). Suggest keep: the blog does not apply canonical and redirect yet, and the dashboard (${dashboard}) has no switch until the team turns it on.`,
+      ],
+    ],
+    mcp: ["С MCP покажи пару постов через list_posts и get_post: так же их получит сайт.", "With MCP, show a couple of posts with list_posts and get_post: the site gets them the same way."],
+    honesty: [
+      "Ты ничего не меняешь на канале сам, не правишь сайт и DNS и никому не пишешь: приёмник ставлю и сервис запускаю я.",
+      "You change nothing on the channel yourself, edit no site or DNS and message no one: I install the receiver and run the service.",
+    ],
+    finale: ["В конце скажи мне одним сообщением: какой приёмник поставить, какие команды запустить и как проверить, что пост пришёл на сайт (npm run cli -- deliveries).", "At the end, tell me in one message: which receiver to install, which commands to run and how to check the post reached the site (npm run cli -- deliveries)."],
   }
 }
 

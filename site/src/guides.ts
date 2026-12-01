@@ -806,23 +806,28 @@ export const GUIDES: Record<string, Guide> = {
   },
   "site-sync": {
     nameEn: "Content to your own website",
-    mode: "soon",
+    mode: "manual",
     modeLabel: {
-      ru: "Скоро: в разработке, кода пока нет. План сборки открыт для контрибьюторов",
-      en: "Coming soon: in development, no code yet. The build plan is open to contributors",
+      ru: "Бета: сервис доставки и приёмники для сайта работают; в кабинете SeoMeow - после включения командой",
+      en: "Beta: the delivery service and the site receivers work; in the SeoMeow dashboard - once the team turns it on",
     },
     steps: [
+      CONNECT_CHANNEL,
       {
-        ru: "Пока расширение не вышло, включить его нельзя. Уже сейчас сервер твоего сайта может сам забирать посты целиком через открытый API SeoMeow (список постов и пост по адресу) и делать из них страницы.",
-        en: "Until the extension launches it cannot be turned on. Already today your site's server can pull whole posts itself through the open SeoMeow API (the post list and a post by its address) and turn them into pages.",
+        ru: "Поставь на сайт приёмник из открытого репозитория (extensions/site-sync/receivers): WordPress - плагин seomeow-site-sync, адрес вебхука https://<сайт>/wp-json/seomeow/v1/webhook; Next.js - готовый маршрут app/api/seomeow/route.ts; любой сервер на Node - один файл receiver.mjs без зависимостей. Приёмник проверяет подпись и сохраняет пост страницей.",
+        en: "Put a receiver from the open repository (extensions/site-sync/receivers) on your site: WordPress - the seomeow-site-sync plugin, webhook address https://<site>/wp-json/seomeow/v1/webhook; Next.js - the ready route app/api/seomeow/route.ts; any Node server - one dependency-free file, receiver.mjs. The receiver checks the signature and saves the post as a page.",
       },
       {
-        ru: "Чтобы подготовиться, реши, какой адрес будет у страницы поста на твоём сайте (например https://example.com/blog/{slug}), и проверь, что можешь добавить TXT-запись в DNS или мета-тег на главную: это подтверждение, что сайт твой.",
-        en: "To get ready, decide what address a post page will have on your site (for example https://example.com/blog/{slug}) and check that you can add a DNS TXT record or a meta tag to the home page: that is how you confirm the site is yours.",
+        ru: "Запусти сервис доставки (ключ не нужен): cd extensions/site-sync, npm run enable, npm run cli -- set webhook_url <адрес вебхука>, npm run cli -- secret --show и тот же секрет в SEOMEOW_SITE_SYNC_SECRET приёмника, затем npm run sync (один проход) или npm run watch (опрос каждые 5 минут). Новые и изменённые посты приходят на сайт целиком, журнал - npm run cli -- deliveries.",
+        en: "Run the delivery service (no key needed): cd extensions/site-sync, npm run enable, npm run cli -- set webhook_url <webhook address>, npm run cli -- secret --show and the same secret in the receiver's SEOMEOW_SITE_SYNC_SECRET, then npm run sync (one pass) or npm run watch (a poll every 5 minutes). New and edited posts arrive on the site in full; the log: npm run cli -- deliveries.",
       },
       {
-        ru: "Когда расширение выйдет: указываешь адрес вебхука, подтверждаешь сайт и выбираешь, где индексировать. Новые посты сами приходят на сайт целиком, а canonical или редирект включаются только для тех постов, чья страница на сайте уже открывается.",
-        en: "Once it launches: enter the webhook address, confirm the site and choose where to index. New posts arrive on the site in full on their own, and canonical or redirect apply only to posts whose page on the site already opens.",
+        ru: "Подтверди, что сайт твой: npm run cli -- verify token покажет TXT-запись в DNS (_seomeow-verify.<домен>) и мета-тег для главной; после публикации - npm run cli -- verify check. Пока блог SeoMeow не применяет canonical и редирект, обе страницы остаются в поиске (keep); npm run cli -- plan показывает, что блог сделает с каждым постом.",
+        en: "Confirm the site is yours: npm run cli -- verify token shows the DNS TXT record (_seomeow-verify.<domain>) and the meta tag for the home page; once published - npm run cli -- verify check. Until the SeoMeow blog applies canonical and redirect, both pages stay in search (keep); npm run cli -- plan shows what the blog will do with each post.",
+      },
+      {
+        ru: "В кабинете SeoMeow переключателя пока нет: доставку со стороны SeoMeow, без своего сервера, включит команда после ревью. До этого сервис доставки запускает разработчик сайта.",
+        en: "The SeoMeow dashboard has no switch yet: delivery from SeoMeow's side, without your own server, is turned on by the team after review. Until then the site's developer runs the delivery service.",
       },
     ],
     widget: "settings-preview",
@@ -830,29 +835,22 @@ export const GUIDES: Record<string, Guide> = {
       {
         label: { ru: "Статус", en: "Status" },
         text: {
-          ru: "planned: кода расширения нет ни в одном репозитории. Исходящих вебхуков в SeoMeow нет, подтверждения домена нет, блог всегда ставит canonical на свою страницу. План сборки с моделью данных, API, событиями, состояниями и приёмочными тестами - в docs/extensions/site-sync.md.",
-          en: "planned: no extension code in any repository. SeoMeow sends no outgoing webhooks, has no domain check, and the blog always sets the canonical to its own page. The build plan with the data model, API, events, states and acceptance tests is in docs/extensions/site-sync.md.",
+          ru: "beta. Работает: сервис extensions/site-sync в открытом репозитории - опрос публичного API блога (GET /api/v1/posts и /api/v1/posts/{slug} через @seomeow/sdk), вебхук post.changed с полным постом, подпись HMAC-SHA256, повторы, ключ идемпотентности, журнал доставок, защита от SSRF; приёмники для Node, Express, Next.js и плагин WordPress (проверен на настоящем WordPress 6 в Docker); подтверждение домена TXT или мета-тегом. Проверено на живом блоге. Не включено в SeoMeow: backend не отправляет вебхуки сам, блог не ставит canonical и 301 на сайт владельца. Подробности и команды - docs/extensions/site-sync.md.",
+          en: "beta. Works: the extensions/site-sync service in the open repository - polling the blog's public API (GET /api/v1/posts and /api/v1/posts/{slug} through @seomeow/sdk), a post.changed webhook with the full post, an HMAC-SHA256 signature, retries, an idempotency key, a delivery log, an SSRF guard; receivers for Node, Express, Next.js and a WordPress plugin (checked on a real WordPress 6 in Docker); the domain check by TXT or meta tag. Checked on a live blog. Not on in SeoMeow: the backend sends no webhooks itself and the blog sets no canonical or 301 to the owner's site. Details and commands: docs/extensions/site-sync.md.",
         },
       },
       {
-        label: { ru: "Что работает сегодня", en: "What works today" },
+        label: { ru: "Вебхук", en: "Webhook" },
         text: {
-          ru: "Забор по API без ключа: GET https://<канал>.seomeow.com/api/v1/posts и /api/v1/posts/{slug} отдают пост целиком (дерево content, теги, даты, картинка), в SDK - createClient, listPosts, getPost. HTML из дерева сайт пока собирает сам (contentToHtml в SDK - задача для контрибьюторов).",
-          en: "Pulling through the API without a key: GET https://<channel>.seomeow.com/api/v1/posts and /api/v1/posts/{slug} return the whole post (the content tree, tags, dates, image); in the SDK: createClient, listPosts, getPost. The site builds HTML from the tree itself for now (contentToHtml in the SDK is a contributor task).",
-        },
-      },
-      {
-        label: { ru: "События", en: "Events" },
-        text: {
-          ru: "План: post.changed (created, edited, unpublished) -> вебхук с полным постом: заголовок, HTML, дерево content, текст, теги, slug, адрес на SeoMeow. Подпись X-SeoMeow-Signature (HMAC-SHA256, как verifyWebhookSignature в SDK), повторы с паузами, журнал доставок. Сайт может вернуть {\"url\": ...} - адрес созданной страницы.",
-          en: "Plan: post.changed (created, edited, unpublished) -> a webhook with the full post: title, HTML, the content tree, text, tags, slug, the SeoMeow URL. Signed with X-SeoMeow-Signature (HMAC-SHA256, as verifyWebhookSignature in the SDK), retries with backoff, a delivery log. The site may answer {\"url\": ...} with the address of the page it created.",
+          ru: "POST с JSON-конвертом post.changed (created, edited, unpublished): заголовок, HTML, текст, дерево content, теги, даты, картинка, адрес на SeoMeow и на сайте. Заголовки: X-SeoMeow-Signature (t=<время>,v1=<HMAC>, как verifyWebhookSignature в SDK), X-SeoMeow-Event-Id и Idempotency-Key - одни и те же при повторах. Повторы при сетевой ошибке, 408, 429 и 5xx; другой 4xx - окончательный отказ. Сайт может ответить {\"url\": ...} - адрес созданной страницы.",
+          en: "A POST with the post.changed JSON envelope (created, edited, unpublished): title, HTML, text, the content tree, tags, dates, image, the SeoMeow and site addresses. Headers: X-SeoMeow-Signature (t=<time>,v1=<HMAC>, as verifyWebhookSignature in the SDK), X-SeoMeow-Event-Id and Idempotency-Key - the same on retries. Retries on network errors, 408, 429 and 5xx; any other 4xx is a final no. The site may answer {\"url\": ...} with the address of the page it created.",
         },
       },
       {
         label: { ru: "Индексация", en: "Indexing" },
         text: {
-          ru: "План: по умолчанию keep (ничего не меняется). canonical_to_site и redirect_to_site действуют на пост, только когда домен подтверждён и страница поста на сайте ответила 200; такой пост уходит из sitemap, llms.txt и IndexNow SeoMeow. IndexNow не может отправлять адреса чужого домена без файла ключа на нём, поэтому адреса своего сайта отправляет сам сайт.",
-          en: "Plan: keep by default (nothing changes). canonical_to_site and redirect_to_site apply to a post only once the domain is confirmed and the post's page on the site answered 200; such a post leaves SeoMeow's sitemap, llms.txt and IndexNow. IndexNow cannot submit another domain's URLs without a key file on it, so the site submits its own URLs.",
+          ru: "По умолчанию keep (ничего не меняется). canonical_to_site и redirect_to_site действуют на пост, только когда домен подтверждён и страница поста на сайте ответила 200; такой пост уходит из sitemap, llms.txt и IndexNow SeoMeow. Сервис уже считает этот план (npm run cli -- plan), применяет его блог - это следующий шаг в приватном репозитории. IndexNow не может отправлять адреса чужого домена без файла ключа на нём, поэтому адреса своего сайта отправляет сам сайт.",
+          en: "keep by default (nothing changes). canonical_to_site and redirect_to_site apply to a post only once the domain is confirmed and the post's page on the site answered 200; such a post leaves SeoMeow's sitemap, llms.txt and IndexNow. The service already computes this plan (npm run cli -- plan); the blog applying it is the next step, in the private repository. IndexNow cannot submit another domain's URLs without a key file on it, so the site submits its own URLs.",
         },
       },
       {

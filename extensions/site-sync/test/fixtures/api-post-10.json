@@ -1,0 +1,70 @@
+{
+  "id": "p10",
+  "channelId": "00000000-0000-0000-0000-0000000000aa",
+  "slug": "10-first-post",
+  "createdAt": "2026-11-28T09:00:00Z",
+  "lastModifiedAt": "2026-11-28T09:00:00Z",
+  "previewImage": "/cdn/m/10/p.jpg",
+  "title": "First post",
+  "description": "First post - short description.",
+  "content": {
+    "type": "Root",
+    "content": [
+      {
+        "type": "Image",
+        "id": "10",
+        "url": "/cdn/m/10/p.jpg"
+      },
+      {
+        "type": "Paragraph",
+        "content": [
+          {
+            "type": "Bold",
+            "content": [
+              {
+                "type": "Text",
+                "text": "Hello from the channel."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Paragraph",
+        "content": [
+          {
+            "type": "Text",
+            "text": "Plain text with "
+          },
+          {
+            "type": "TextLink",
+            "url": "https://example.org/page?a=1&b=2",
+            "content": [
+              {
+                "type": "Text",
+                "text": "a link"
+              }
+            ]
+          },
+          {
+            "type": "Text",
+            "text": " and <script>alert(1)</script> escaped."
+          }
+        ]
+      }
+    ]
+  },
+  "isShort": false,
+  "isFeatured": false,
+  "readTime": 1,
+  "moderation": [],
+  "action": null,
+  "tags": [
+    {
+      "type": "HASHTAG",
+      "slug": "news",
+      "displayName": "news"
+    }
+  ],
+  "indexOverride": null
+}
