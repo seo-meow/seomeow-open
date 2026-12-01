@@ -110,6 +110,7 @@ export function setupPrompt(lang: Lang, tool: AgentTool, ext: ExtensionManifest,
   if (ext.id === "embed") return embedSetupPrompt(ru, tool, args, ch, dashboard, name)
   if (ext.id === "rss") return rssSetupPrompt(ru, tool, args, ch, blog, dashboard, name)
   if (ext.id === "indexnow") return indexnowSetupPrompt(ru, tool, args, ch, blog, dashboard, name)
+  if (ext.id === "youtube-transcript") return youtubeTranscriptSetupPrompt(ru, tool, args, ch, dashboard, name)
   const steps = [
     ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
     ru ? `Вызови get_extension_setup (${args}) и перескажи шаги простыми словами.` : `Call get_extension_setup (${args}) and explain the steps in plain words.`,
@@ -220,5 +221,38 @@ function indexnowSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel
   const fallback = ru
     ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/indexnow`
     : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/indexnow`
+  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
+}
+
+/**
+ * "Set up with your AI chat" for youtube-transcript: on by default and without settings, so the
+ * chat explains what it does, checks a post with a video through get_post, says where the switch
+ * will be (beta: turning it off works only after the dashboard's extensions launch), and what off
+ * means (hidden, not deleted, back when it is on again).
+ */
+function youtubeTranscriptSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel: string, dashboard: string, name: string): string {
+  const head = ru
+    ? `Помоги разобраться с расшифровками видео в моём блоге: расширение SeoMeow «${name}» (youtube-transcript), канал ${channel || "(спроси у меня)"}.`
+    : `Help me understand the video transcripts on my blog: the SeoMeow extension "${name}" (youtube-transcript), channel ${channel || "(ask me)"}.`
+  const steps = [
+    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
+    ru ? `Вызови get_extension_setup (${args}) и перескажи простыми словами, что делает расширение.` : `Call get_extension_setup (${args}) and explain in plain words what the extension does.`,
+    ru
+      ? "Скажи, что оно включено по умолчанию и настроек у него нет. Расшифровка берётся из субтитров YouTube: у видео без субтитров её не будет."
+      : "Say it is on by default and has no settings. The transcript comes from the YouTube subtitles: a video without subtitles gets none.",
+    ru
+      ? "Найди мой последний пост со ссылкой на YouTube (list_posts, затем get_post) и покажи начало расшифровки или скажи, что её пока нет."
+      : "Find my latest post with a YouTube link (list_posts, then get_post) and show the start of its transcript, or say there is none yet.",
+    ru
+      ? `Скажи, где в кабинете (${dashboard}) будет переключатель «${name}». Предупреди: это бета, выключение заработает после запуска расширений в кабинете, а пока расшифровка работает для всех блогов.`
+      : `Tell me where in the dashboard (${dashboard}) the "${name}" switch will be. Warn me: it is beta, turning it off starts working once extensions launch in the dashboard; until then transcripts work for every blog.`,
+    ru
+      ? "Объясни, что значит выключение: новые расшифровки не делаются, готовые скрываются из блога, но не удаляются и возвращаются при включении."
+      : "Explain what off means: no new transcripts, the made ones are hidden from the blog but not deleted, and come back when it is on again.",
+    ru ? "Сам ничего не меняй: MCP пока только читает." : "Change nothing yourself: MCP is read-only for now.",
+  ]
+  const fallback = ru
+    ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/youtube-transcript`
+    : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/youtube-transcript`
   return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
 }

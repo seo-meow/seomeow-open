@@ -23,6 +23,7 @@ export const DOCS: readonly DocEntry[] = [
   { slug: "extension-embed", source: "docs/extensions/embed.md", title: { ru: "Расширение embed", en: "Extension: embed" }, lang: "ru" },
   { slug: "extension-rss", source: "docs/extensions/rss.md", title: { ru: "Расширение rss", en: "Extension: rss" }, lang: "ru" },
   { slug: "extension-indexnow", source: "docs/extensions/indexnow.md", title: { ru: "Расширение indexnow", en: "Extension: indexnow" }, lang: "ru" },
+  { slug: "extension-youtube-transcript", source: "docs/extensions/youtube-transcript.md", title: { ru: "Расширение youtube-transcript", en: "Extension: youtube-transcript" }, lang: "ru" },
   { slug: "create-extension", source: "packages/create-extension/README.md", title: { ru: "create-seomeow-extension", en: "create-seomeow-extension" }, lang: "ru" },
   { slug: "agents", source: "AGENTS.md", title: { ru: "AGENTS.md", en: "AGENTS.md" }, lang: "en" },
   { slug: "contributing", source: "CONTRIBUTING.md", title: { ru: "Участие в проекте", en: "Contributing" }, lang: "ru" },
@@ -44,6 +45,7 @@ export type DocSlug =
   | "extension-embed"
   | "extension-rss"
   | "extension-indexnow"
+  | "extension-youtube-transcript"
   | "create-extension"
   | "agents"
   | "contributing"

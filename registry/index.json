@@ -1404,8 +1404,8 @@
         "site/assets/media/youtube-transcript.svg"
       ],
       "description": {
-        "ru": "Если в посте есть видео YouTube, его расшифровка добавляется к посту текстом — содержание видео находят поисковики и ИИ-ассистенты.",
-        "en": "When a post contains a YouTube video, its transcript is added to the post as text, so search engines and AI assistants can find what the video says."
+        "ru": "Если в посте есть ссылка на видео YouTube, под видео в блоге появляется его полная расшифровка текстом - видео можно прочитать, а не только посмотреть. Включено для каждого блога по умолчанию; выключение в кабинете - скоро.",
+        "en": "When a post links a YouTube video, the blog shows the video's full transcript as text under it, so the video can be read, not only watched. On for every blog by default; turning it off in the dashboard is coming soon."
       },
       "author": {
         "name": "SeoMeow",
@@ -1414,7 +1414,8 @@
       },
       "contributors": [
         "alesharik",
-        "AlexanderAbramovPav"
+        "AlexanderAbramovPav",
+        "AleksandrPalchikov"
       ],
       "kind": "builtin",
       "categories": [

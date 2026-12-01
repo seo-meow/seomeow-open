@@ -310,7 +310,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   const files = readdirSync(docsDir).filter((f) => f.endsWith(".md"))
 
   it("every extension doc is built into the site and belongs to a catalog extension", () => {
-    expect(files.sort()).toEqual(expect.arrayContaining(["embed.md", "indexnow.md", "rss.md"]))
+    expect(files.sort()).toEqual(expect.arrayContaining(["embed.md", "indexnow.md", "rss.md", "youtube-transcript.md"]))
     for (const file of files) {
       const id = file.replace(/\.md$/, "")
       expect(registry.extensions.some((e) => e.id === id), id).toBe(true)
@@ -328,7 +328,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   })
 
   it("the extension page links its doc (developer block and next to 'Customize'); others do not", () => {
-    for (const id of ["embed", "rss", "indexnow"]) {
+    for (const id of ["embed", "rss", "indexnow", "youtube-transcript"]) {
       for (const lang of LANGS) {
         const html = renderDetail(registry, id, lang)
         expect(html).toContain(`<a class="btn" href="docs/extension-${id}.html" data-ext-doc>`)
@@ -415,6 +415,23 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(en).toContain("https://<channel>.seomeow.com/sitemap.xml")
     expect(en).toContain("#/ext/indexnow")
     expect(en).toContain("it is beta, turning it off starts working once extensions launch")
+  })
+
+  it("youtube-transcript: the prompt checks a post with get_post, says beta and that off hides, not deletes", () => {
+    const yt = registry.extensions.find((e) => e.id === "youtube-transcript")!
+    const ru = setupPrompt("ru", "claude", yt, "alpha.seomeow.com")
+    expect(ru.split("\n").length).toBeLessThanOrEqual(12)
+    expect(ru).toContain('get_extension_setup (id "youtube-transcript", channel "alpha.seomeow.com")')
+    expect(ru).toContain("включено по умолчанию и настроек у него нет")
+    expect(ru).toContain("list_posts, затем get_post")
+    expect(ru).toContain("https://alpha.seomeow.com/dashboard/extensions")
+    expect(ru).toContain("это бета, выключение заработает после запуска расширений в кабинете")
+    expect(ru).toContain("готовые скрываются из блога, но не удаляются и возвращаются при включении")
+    expect(ru).not.toContain("draft_extension_settings")
+    expect(ru).not.toMatch(/[—–]/)
+    const en = setupPrompt("en", "cursor", yt)
+    expect(en).toContain("#/ext/youtube-transcript")
+    expect(en).toContain("hidden from the blog but not deleted")
   })
 
   it("the modal shows what the chat will answer and the settings draft (or the steps)", () => {

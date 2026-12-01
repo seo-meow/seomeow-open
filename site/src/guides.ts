@@ -128,11 +128,43 @@ export const GUIDES: Record<string, Guide> = {
   "youtube-transcript": {
     nameEn: "YouTube transcripts",
     mode: "auto",
+    modeLabel: { ru: "Работает само для каждого блога; выключение в кабинете - скоро", en: "Works on its own for every blog; turning it off in the dashboard is coming soon" },
     steps: [
       CONNECT_CHANNEL,
       {
-        ru: "Публикуй посты со ссылкой на видео YouTube — расшифровка добавится на страницу поста текстом.",
-        en: "Post links to YouTube videos: the transcript is added to the post's page as text.",
+        ru: "Публикуй пост со ссылкой на видео YouTube (вида youtube.com/watch?v=...). SeoMeow сам возьмёт субтитры видео, и вскоре после публикации под видео в блоге появится блок «Полный транскрипт видео». Делать ничего не нужно.",
+        en: "Publish a post with a link to a YouTube video (like youtube.com/watch?v=...). SeoMeow takes the video's subtitles on its own, and soon after publishing the blog shows a “Full video transcript” block under the video. Nothing to do.",
+      },
+      {
+        ru: "Не хочешь показывать расшифровки (например, видео не твои)? Открой кабинет блога, раздел «Расширения», и выключи «Расшифровка YouTube». Расшифровки пропадут из блога, но не удалятся: включишь обратно - вернутся. Бета: переключатель заработает после запуска расширений в кабинете, а пока расшифровка работает для всех блогов.",
+        en: "Don't want to show transcripts (say, the videos are not yours)? Open your blog's dashboard, the “Extensions” section, and turn “YouTube transcripts” off. The transcripts disappear from the blog but are not deleted: turn it back on and they return. Beta: the switch starts working once extensions launch in the dashboard; until then transcripts work for every blog.",
+      },
+    ],
+    note: {
+      ru: "Расшифровка берётся из субтитров видео на YouTube (авторских или автоматических): если у видео их нет, расшифровки не будет. Пока распознаются ссылки youtube.com и www.youtube.com, короткие youtu.be и m.youtube.com - нет. Видео из постов, опубликованных пока расширение выключено, получат расшифровку после включения.",
+      en: "The transcript comes from the video's YouTube subtitles (the author's or automatic ones): a video without subtitles gets no transcript. For now links to youtube.com and www.youtube.com are recognized, short youtu.be and m.youtube.com links are not. Videos of posts published while the extension is off get their transcripts once it is on again.",
+    },
+    devNotes: [
+      {
+        label: { ru: "Данные", en: "Data" },
+        text: {
+          ru: "Расшифровку делает ядро SeoMeow: backend находит в посте ссылки YouTube и берёт субтитры у сервиса transcript. Публичный API: GET /api/v1/posts/{slug}/resources отдаёт у видео поле transcript (поле content - краткое содержание - сейчас не заполняется). MCP: get_post отдаёт расшифровку ИИ-ассистенту.",
+          en: "The SeoMeow core does the transcript: the backend finds YouTube links in a post and takes the subtitles from the transcript service. Public API: GET /api/v1/posts/{slug}/resources returns the video's transcript field (the content field, a summary, is not filled today). MCP: get_post gives the transcript to the AI assistant.",
+        },
+      },
+      {
+        label: { ru: "Если выключено", en: "When it is off" },
+        text: {
+          ru: "Бета, на ревью и за флагами: после запуска backend не будет запрашивать расшифровки для видео канала, а блог и API будут отдавать видео без transcript. Сохранённые расшифровки не удаляются и вернутся при включении. По умолчанию расширение включено. Сейчас выключить нельзя.",
+          en: "Beta, in review and behind flags: after launch the backend will not request transcripts for the channel's videos, and the blog and the API will return the videos without transcript. Stored transcripts are not deleted and return when it is turned on. On by default. Today it cannot be turned off.",
+        },
+      },
+      {
+        label: { ru: "Поиск и ИИ", en: "Search and AI" },
+        text: {
+          ru: "Сейчас текст расшифровки попадает в страницу только после нажатия на блок, поэтому поисковики его не видят. После запуска расширений (бета) текст будет в HTML страницы сразу, в свёрнутом блоке. Что и когда проиндексировать, решает поисковик.",
+          en: "Today the transcript text gets into the page only after a click on the block, so search engines do not see it. After extensions launch (beta) the text is in the page's HTML at once, in a collapsed block. What and when to index is up to each engine.",
+        },
       },
     ],
   },
