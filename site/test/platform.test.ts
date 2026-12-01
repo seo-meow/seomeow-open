@@ -322,7 +322,8 @@ describe("forks (P0.6)", () => {
 
 describe("extension docs (docs/extensions/<id>.md)", () => {
   const docsDir = resolve(dirname(INDEX_FILE), "..", "docs", "extensions")
-  const files = readdirSync(docsDir).filter((f) => f.endsWith(".md"))
+  // README.md is the index of all extensions, not the doc of one.
+  const files = readdirSync(docsDir).filter((f) => f.endsWith(".md") && f !== "README.md")
 
   it("every extension doc is built into the site and belongs to a catalog extension", () => {
     expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "insights.md", "is-ai-ready.md", "max-export.md", "rss.md", "youtube-transcript.md", "sitemap.md", "llms-txt.md", "ads-erid.md", "comments.md", "site-sync.md", "custom-domain.md", "translate.md", "book.md", "avatar.md", "audio2text.md"]))
@@ -355,6 +356,50 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
     const fork = { ...registry.extensions.find((e) => e.id === "audio2text")!, id: "community-audio2text" }
     const withFork = { ...registry, extensions: [...registry.extensions, fork] }
     expect(renderDetail(withFork, "community-audio2text", "ru")).not.toContain("data-ext-doc")
+  })
+
+  it("the index docs/extensions/README.md lists every catalog extension with its status and a link to its doc", () => {
+    const index = readFileSync(join(docsDir, "README.md"), "utf8")
+    for (const part of ["> **Что:**", "> **Дата:**", "> **Главное:**", "](../oss/START-HERE.md)"]) expect(index, part).toContain(part)
+    const rows = index.split("\n").filter((l) => l.startsWith("| `"))
+    expect(rows.length).toBe(registry.extensions.length)
+    for (const ext of registry.extensions) {
+      const row = rows.find((r) => r.startsWith(`| \`${ext.id}\``))
+      expect(row, ext.id).toBeDefined()
+      expect(row, ext.id).toContain(`](${ext.id}.md)`)
+      // The status column starts with the manifest status (a note like "платное" may follow).
+      expect(row!.split("|")[3]!.trim().startsWith(ext.status), `${ext.id}: ${ext.status}`).toBe(true)
+      // The task count matches the doc's "Задачи для контрибьюторов".
+      const doc = readFileSync(join(docsDir, `${ext.id}.md`), "utf8")
+      const tasks = (doc.split("## Задачи для контрибьюторов")[1] ?? "").split(/\n## /)[0]!.split("Готово, когда:").length - 1
+      expect(row!.trim().replace(/\|$/, "").split("|").pop()!.trim(), `${ext.id} tasks`).toBe(String(tasks))
+    }
+    // The built page links every extension doc.
+    const html = renderMarkdown(index, "docs/extensions/README.md", "ru", false).html
+    for (const ext of registry.extensions) expect(html, ext.id).toContain(`href="extension-${ext.id}.html"`)
+    expect(html).toContain('href="start-here.html"')
+  })
+
+  it("START-HERE is built, says honestly what is not live yet, and links the index, MCP, AGENTS.md and the release guide", () => {
+    const text = readFileSync(resolve(docsDir, "..", "oss", "START-HERE.md"), "utf8")
+    for (const part of ["> **Что:**", "> **Дата:**", "> **Главное:**", "```mermaid", "git commit -s", "npm run check:emoji", "--from", "Claude Code", "Cursor", "Codex", "«Проверено»", "не опубликованы", "site/tokens.css"]) {
+      expect(text, part).toContain(part)
+    }
+    const html = renderMarkdown(text, "docs/oss/START-HERE.md", "ru", false).html
+    for (const slug of ["extensions", "mcp", "agents", "publish-your-version", "extension-guide", "create-extension", "contributing", "design-system", "security", "index"]) {
+      expect(html, slug).toContain(`href="${slug}.html"`)
+    }
+  })
+
+  it("AGENTS.md and the build page point to START-HERE and the extensions index", () => {
+    const agents = readFileSync(resolve(docsDir, "..", "..", "AGENTS.md"), "utf8")
+    expect(agents).toContain("(docs/oss/START-HERE.md)")
+    expect(agents).toContain("(docs/extensions/README.md)")
+    for (const lang of LANGS) {
+      const build = renderBuild(lang, registry)
+      expect(build).toContain('href="docs/start-here.html"')
+      expect(build).toContain('href="docs/extensions.html"')
+    }
   })
 
   it("comments doc: planned with no code, a full build spec, Comment inside BlogPosting, no trace when off", () => {

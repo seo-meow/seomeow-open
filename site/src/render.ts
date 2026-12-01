@@ -662,6 +662,8 @@ ${kit}
   <h3>extension.yaml</h3>
   ${copyBlock(manifest, lang)}
   <p class="links">
+    <a href="${esc(docHref("start-here"))}">${esc(t.startHereLink)}</a>
+    <a href="${esc(docHref("extensions"))}">${esc(t.extensionsIndexLink)}</a>
     <a href="${esc(docHref("extension-guide"))}">${esc(t.buildGuideLink)}</a>
     <a href="${esc(docHref("mcp"))}">${esc(t.buildDocsLink)}</a>
     <a href="${esc(docHref("agents"))}">AGENTS.md</a>

@@ -5,6 +5,15 @@
 > - This is the open part of SeoMeow: extension catalog, SDK, MCP server, embed widget, extension template, marketplace site. The SeoMeow core is private and is not here.
 > - Extensions run on the developer's side and use the public API. Never add code that expects to run inside SeoMeow.
 > - Before you say "done": `npm run typecheck && npm run registry:validate && npm test` must pass, and `registry/index.json` must be rebuilt if a manifest changed.
+> - Start here: [docs/oss/START-HERE.md](docs/oss/START-HERE.md) (Russian: clone, MCP, create-seomeow-extension, rules, review, verified badge, community). All 18 extensions with status, code location and docs: [docs/extensions/README.md](docs/extensions/README.md).
+
+## Start here
+
+| Read | When |
+|---|---|
+| [docs/oss/START-HERE.md](docs/oss/START-HERE.md) | first task in this repository: setup, MCP for Claude Code / Cursor / Codex, what an outside contributor can and cannot change, rules, PR and review |
+| [docs/extensions/README.md](docs/extensions/README.md) | picking an extension or a task: status, what works today, where the code lives, link to `docs/extensions/<id>.md` and its "Задачи для контрибьюторов" |
+| `docs/extensions/<id>.md` | working on one extension: architecture, manifest, lifecycle, local testing, security, tasks with acceptance criteria |
 
 ## Commands
 
@@ -31,7 +40,7 @@
 | `packages/create-extension` | `npx create-seomeow-extension <id>` |
 | `templates/extension` | extension template: manifest + Node webhook service |
 | `site/` | marketplace showcase (plain TS + CSS, esbuild); icons in `site/assets/icons`, previews in `site/assets/media`; repository docs listed in `site/src/docs.ts` are built into `site/dist/docs/<slug>.html` |
-| `docs/` | embed and MCP docs; `docs/design-system.md` = design tokens and UI rules (values in `site/tokens.css`) |
+| `docs/` | embed and MCP docs; `docs/oss/START-HERE.md` = contributor guide; `docs/extensions/README.md` = index of all extensions; `docs/extensions/<id>.md` = one doc per catalog extension; `docs/design-system.md` = design tokens and UI rules (values in `site/tokens.css`) |
 
 ## Adding an extension (the usual task)
 
@@ -44,6 +53,8 @@
 ## Rules
 
 - Honest status: `planned` until it works, `beta` while known limits exist. Do not invent install counts, prices or dates.
+- No emoji anywhere in this repository (code, docs, manifests, commit messages): `npm run check:emoji`, also in CI.
+- Every catalog extension has `docs/extensions/<id>.md` (Russian, summary block, Mermaid diagram, the sections `site/test/platform.test.ts` lists) and a row in `docs/extensions/README.md`; a new doc is also listed in `site/src/docs.ts`.
 - Ask only for the scopes you need. `events` require the `webhooks` scope.
 - Brand in this repo: SeoMeow only.
 - Every value from a manifest that reaches HTML is escaped (`esc()` in `site/src/catalog.ts`).

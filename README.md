@@ -46,6 +46,7 @@ npm test
 - Своё расширение за 15 минут: [templates/extension/README.md](templates/extension/README.md) или одной командой `npx create-seomeow-extension <id>`
 - Дизайн-система витрины (токены, компоненты, правила доступности): [docs/design-system.md](docs/design-system.md)
 - Витрина маркетплейса: `npm run site:build`, затем `python3 -m http.server 8787` и http://127.0.0.1:8787/site/
+- С чего начать контрибьютору (с ИИ-агентом): [docs/oss/START-HERE.md](docs/oss/START-HERE.md); все расширения со статусом и документами: [docs/extensions/README.md](docs/extensions/README.md)
 - Для ИИ-агентов: [AGENTS.md](AGENTS.md); для веб-чатов с ИИ: [site/llms.txt](site/llms.txt)
 
 ## Как устроены расширения

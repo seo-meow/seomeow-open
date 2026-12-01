@@ -64,4 +64,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions are accepted under the DCO
 
 - Marketplace showcase: `npm run site:build`, then `python3 -m http.server 8787` and open http://127.0.0.1:8787/site/
 - New extension in one command: `npx create-seomeow-extension <id>`
+- Contributor guide with an AI agent (in Russian): [docs/oss/START-HERE.md](docs/oss/START-HERE.md); all extensions with status and docs: [docs/extensions/README.md](docs/extensions/README.md)
 - For AI coding agents: [AGENTS.md](AGENTS.md); for web AI chats: [site/llms.txt](site/llms.txt)

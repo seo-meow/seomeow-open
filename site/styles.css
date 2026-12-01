@@ -500,7 +500,8 @@ select.mini-input { font-family: var(--font-sans); }
 @media (hover: none) { .prose .anchor { opacity: 1; } }
 .table-wrap { overflow-x: auto; margin: 0 0 var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
 .prose table { border-collapse: collapse; width: 100%; font-size: var(--text-sm); }
-.prose th, .prose td { text-align: left; vertical-align: top; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); }
+/* break-word, not the prose-wide anywhere: a column is never narrower than its longest word (no "be/ta"), the wrap scrolls instead */
+.prose th, .prose td { text-align: left; vertical-align: top; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); overflow-wrap: break-word; }
 .prose th { background: var(--color-surface-2); font-weight: var(--weight-semibold); color: var(--color-heading); }
 .prose tr:last-child td { border-bottom: 0; }
 .doc-file { font-family: var(--font-mono); font-size: 0.875em; }

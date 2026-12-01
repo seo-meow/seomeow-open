@@ -167,6 +167,8 @@ const ru = {
   devYou: "ты",
   // Docs built into the site
   docsLink: "Документация",
+  startHereLink: "С чего начать контрибьютору",
+  extensionsIndexLink: "Все расширения: статус и документы",
   buildPublishLink: "Как выпустить свою версию для других",
   // P0.5: set up through your AI chat
   setupOpen: "Настроить через свой ИИ-чат",
@@ -395,6 +397,8 @@ const en: Dict = {
   promptLabel: "Prompt for your AI agent",
   devYou: "you",
   docsLink: "Docs",
+  startHereLink: "Start here (contributors)",
+  extensionsIndexLink: "All extensions: status and docs",
   buildPublishLink: "Release your version for others",
   setupOpen: "Set up with your AI chat",
   setupTitle: (name: string) => `Set up "${name}" with your AI chat`,
