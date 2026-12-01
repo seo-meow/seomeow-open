@@ -227,13 +227,14 @@ describe("MCP server", () => {
     const insights = await callJson("get_extension_setup", { id: "insights", channel: "Demo_Channel" })
     expect(insights).toMatchObject({
       id: "insights",
-      status: "planned",
-      how: "soon",
+      status: "beta",
+      how: "auto",
       can_change_via_mcp: false,
       default_settings: { digest_frequency: "every_2_months", dashboard_hints: true, recommendations: true },
     })
     expect(insights.settings_schema.properties.digest_frequency.oneOf).toHaveLength(3)
     expect(insights.next_steps.join(" ")).toContain("draft_extension_settings")
+    expect(insights.steps.join(" ")).toContain("/digest off")
 
     const rss = await callJson("get_extension_setup", { id: "rss", channel: "Demo_Channel", lang: "en" })
     expect(rss.name).toBe("RSS")
@@ -265,7 +266,9 @@ describe("MCP server", () => {
       valid: true,
       settings: { digest_frequency: "monthly", dashboard_hints: true, recommendations: true },
     })
-    expect(ok.apply).toContain("not live yet")
+    expect(ok.apply).toContain("Beta: the settings form in the SeoMeow dashboard is launching")
+    const planned = await callJson("draft_extension_settings", { id: "translate", settings: { languages: ["en"] } })
+    expect(planned.apply).toContain("not live yet")
 
     const bad = await call("draft_extension_settings", { id: "insights", settings: { digest_frequency: "weekly", colour: "red" } })
     expect(bad.isError).toBe(true)

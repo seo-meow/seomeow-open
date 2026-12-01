@@ -310,7 +310,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   const files = readdirSync(docsDir).filter((f) => f.endsWith(".md"))
 
   it("every extension doc is built into the site and belongs to a catalog extension", () => {
-    expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "rss.md", "youtube-transcript.md"]))
+    expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "insights.md", "rss.md", "youtube-transcript.md"]))
     for (const file of files) {
       const id = file.replace(/\.md$/, "")
       expect(registry.extensions.some((e) => e.id === id), id).toBe(true)
@@ -328,7 +328,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   })
 
   it("the extension page links its doc (developer block and next to 'Customize'); others do not", () => {
-    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt"]) {
+    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt", "insights"]) {
       for (const lang of LANGS) {
         const html = renderDetail(registry, id, lang)
         expect(html).toContain(`<a class="btn" href="docs/extension-${id}.html" data-ext-doc>`)
@@ -481,6 +481,37 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(doc).toContain("ai_job_claims")
     expect(doc).toContain("ExtensionService.channelsOff")
     expect(doc).not.toContain("кусками по 1000")
+  })
+
+  it("insights: the prompt asks the frequency, checks it with draft_extension_settings, names the card date, /digest off and that off deletes nothing", () => {
+    const ins = registry.extensions.find((e) => e.id === "insights")!
+    const ru = setupPrompt("ru", "claude", ins, "alpha.seomeow.com")
+    expect(ru.split("\n").length).toBeLessThanOrEqual(12)
+    expect(ru).toContain('get_extension_setup (id "insights", channel "alpha.seomeow.com")')
+    expect(ru).toContain("включено по умолчанию и отчёт приходит раз в два месяца")
+    expect(ru).toContain("раз в два месяца, раз в месяц или не присылать")
+    expect(ru).toContain("draft_extension_settings")
+    expect(ru).toContain("https://alpha.seomeow.com/dashboard/extensions")
+    expect(ru).toContain("дата следующего отчёта")
+    expect(ru).toContain("/digest off и /digest on")
+    expect(ru).toContain("выключение ничего не удаляет")
+    expect(ru).not.toMatch(/[—–]/)
+    const en = setupPrompt("en", "cursor", ins)
+    expect(en).toContain("#/ext/insights")
+    expect(en).toContain("the bot command wins over the dashboard")
+  })
+
+  it("insights doc: honest beta, the schedule pinned to the same values as the bot and the cabinet, the sync rules", () => {
+    const doc = readFileSync(resolve(dirname(INDEX_FILE), "..", "docs", "extensions", "insights.md"), "utf8")
+    expect(doc).toContain("Статус: beta")
+    expect(doc).toContain("ни одному автору отчёт ещё не отправлялся")
+    expect(doc).toContain("FNV-1a")
+    expect(doc).toContain("2026-12-27T09:00")
+    expect(doc).toContain("indexnow,youtube-transcript,ai-alt,insights")
+    expect(doc).toContain("?steps=0")
+    expect(doc).toContain("`/digest off` в боте")
+    expect(doc).toContain("create-seomeow-extension my-insights --from insights")
+    expect(doc).not.toMatch(/гарантир|в топ/)
   })
 
   it("the modal shows what the chat will answer and the settings draft (or the steps)", () => {

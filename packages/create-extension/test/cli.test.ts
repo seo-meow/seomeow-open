@@ -71,7 +71,7 @@ describe("create-seomeow-extension", () => {
     })
     expect(manifest.scopes).toEqual(["posts:read", "channel:read", "stats:read", "webhooks"])
     expect(Object.keys(manifest.settings.properties)).toEqual(["digest_frequency", "dashboard_hints", "recommendations"])
-    expect(manifest.description.ru).toContain("Короткий понятный отчёт")
+    expect(manifest.description.ru).toContain("Короткий отчёт о том, как растёт блог")
     // forked_from sits right after author, so the PR diff reads naturally.
     const keys = Object.keys(manifest)
     expect(keys.indexOf("forked_from")).toBe(keys.indexOf("author") + 1)

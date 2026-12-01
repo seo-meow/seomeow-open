@@ -112,6 +112,7 @@ export function setupPrompt(lang: Lang, tool: AgentTool, ext: ExtensionManifest,
   if (ext.id === "indexnow") return indexnowSetupPrompt(ru, tool, args, ch, blog, dashboard, name)
   if (ext.id === "youtube-transcript") return youtubeTranscriptSetupPrompt(ru, tool, args, ch, dashboard, name)
   if (ext.id === "ai-alt") return aiAltSetupPrompt(ru, tool, args, ch, dashboard, name)
+  if (ext.id === "insights") return insightsSetupPrompt(ru, tool, args, ch, dashboard, name)
   const steps = [
     ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
     ru ? `Вызови get_extension_setup (${args}) и перескажи шаги простыми словами.` : `Call get_extension_setup (${args}) and explain the steps in plain words.`,
@@ -288,5 +289,41 @@ function aiAltSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel: s
   const fallback = ru
     ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/ai-alt`
     : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/ai-alt`
+  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
+}
+
+/**
+ * "Set up with your AI chat" for insights: on by default (the digest goes to every owner), three
+ * settings. The chat asks how often the owner wants the report and whether they want the hints and
+ * the "What to do next" block, checks the JSON with draft_extension_settings, says where the card
+ * with the next date is, that /digest off in the bot wins, and that off deletes nothing.
+ */
+function insightsSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel: string, dashboard: string, name: string): string {
+  const head = ru
+    ? `Помоги настроить отчёт о моём блоге: расширение SeoMeow «${name}» (insights), канал ${channel || "(спроси у меня)"}.`
+    : `Help me set up the report about my blog: the SeoMeow extension "${name}" (insights), channel ${channel || "(ask me)"}.`
+  const steps = [
+    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
+    ru
+      ? `Вызови get_extension_setup (${args}) и перескажи простыми словами, что будет в отчёте и куда он приходит.`
+      : `Call get_extension_setup (${args}) and explain in plain words what the report contains and where it arrives.`,
+    ru
+      ? "Скажи, что расширение включено по умолчанию и отчёт приходит раз в два месяца. Спроси, как часто я хочу его получать (раз в два месяца, раз в месяц или не присылать), нужны ли подсказки в аналитике кабинета и блок «Что сделать дальше»."
+      : "Say it is on by default and the report comes every two months. Ask how often I want it (every two months, monthly or off), and whether I want the hints in the dashboard analytics and the \"What to do next\" block.",
+    ru ? "Проверь ответ тулом draft_extension_settings и покажи готовый JSON." : "Check the answer with draft_extension_settings and show the final JSON.",
+    ru
+      ? `Скажи, где в кабинете (${dashboard}) карточка «${name}»: там дата следующего отчёта и «Настройки». Предупреди: это бета, рассылка и переключатель заработают после запуска.`
+      : `Tell me where in the dashboard (${dashboard}) the "${name}" card is: it shows the next report date and "Settings". Warn me: it is beta, the report and the switch start working after launch.`,
+    ru
+      ? "Объясни, что в боте есть /digest off и /digest on и что команда в боте главнее кабинета."
+      : "Explain that the bot has /digest off and /digest on, and that the bot command wins over the dashboard.",
+    ru
+      ? "Объясни, что выключение ничего не удаляет: при включении частота и настройки вернутся."
+      : "Explain that turning it off deletes nothing: when it is on again, the frequency and settings come back.",
+    ru ? "Сам ничего не меняй: MCP пока только читает." : "Change nothing yourself: MCP is read-only for now.",
+  ]
+  const fallback = ru
+    ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/insights`
+    : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/insights`
   return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
 }

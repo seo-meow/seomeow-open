@@ -449,7 +449,9 @@ export function createSeoMeowMcpServer(options: SeoMeowMcpOptions): McpServer {
           apply:
             found.status === "planned"
               ? "The extension is not live yet: keep these settings, they apply as soon as it launches."
-              : "Open the SeoMeow dashboard, Extensions, this extension, and set these values (or paste the JSON where the form offers it).",
+              : found.status === "beta"
+                ? "Beta: the settings form in the SeoMeow dashboard is launching. If Extensions does not show it for your channel yet, keep these settings and set them there once it does."
+                : "Open the SeoMeow dashboard, Extensions, this extension, and set these values (or paste the JSON where the form offers it).",
         })
       })
   )

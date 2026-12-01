@@ -783,8 +783,8 @@
         "site/assets/media/insights.svg"
       ],
       "description": {
-        "ru": "Короткий понятный отчёт о том, как растут канал и блог: просмотры, читатели, заходы из поисковиков и ИИ, переходы в Telegram, самые сильные посты. Раз в два месяца отчёт приходит в бота, а в кабинете рядом с цифрами появляются подсказки и следующие шаги: что сработало и что стоит сделать дальше.",
-        "en": "A short, clear report on how the channel and blog grow: views, readers, visits from search and AI, clicks to Telegram, the strongest posts. Every two months the report arrives in the bot, and in the dashboard hints and next steps appear next to the numbers: what worked and what to do next."
+        "ru": "Короткий отчёт о том, как растёт блог: просмотры, заходы из поисковиков, переходы в Telegram, самые сильные посты и что сделать дальше. Отчёт приходит в бота раз в два месяца (или раз в месяц), а в аналитике кабинета рядом с цифрами появляются подсказки. Бета - рассылка и подсказки запускаются; после запуска включено для каждого блога, частота и выключение - в кабинете.",
+        "en": "A short report on how the blog grows: views, visits from search, clicks to Telegram, the strongest posts and what to do next. The report arrives in the bot every two months (or monthly), and hints appear next to the numbers in the dashboard analytics. Beta - the report and the hints are launching; after launch it is on for every blog, the frequency and turning it off are in the dashboard."
       },
       "author": {
         "name": "SeoMeow",
@@ -843,26 +843,28 @@
           },
           "dashboard_hints": {
             "type": "boolean",
-            "title": "Подсказки в кабинете",
+            "title": "Подсказки в аналитике кабинета",
+            "description": "Короткая подсказка рядом с цифрой, например при низкой доле поиска.",
             "x-en": {
-              "title": "Hints in the dashboard"
+              "title": "Hints in the dashboard analytics",
+              "description": "A short hint next to a number, for example when the share of search is low."
             },
             "default": true
           },
           "recommendations": {
             "type": "boolean",
-            "title": "Блок рекомендаций",
-            "description": "Что стоит сделать дальше, на основе цифр канала.",
+            "title": "Блок «Что сделать дальше» в отчёте",
+            "description": "Два-три шага на основе цифр блога в конце отчёта в боте.",
             "x-en": {
-              "title": "Recommendations block",
-              "description": "What to do next, based on the channel's numbers."
+              "title": "The \"What to do next\" block in the report",
+              "description": "Two or three steps based on the blog's numbers at the end of the report in the bot."
             },
             "default": true
           }
         }
       },
       "homepage": "https://seomeow.com",
-      "status": "planned"
+      "status": "beta"
     },
     {
       "id": "is-ai-ready",

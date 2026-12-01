@@ -281,6 +281,67 @@ export const GUIDES: Record<string, Guide> = {
       },
     ],
   },
+  insights: {
+    nameEn: "Analytics, hints and next steps",
+    mode: "auto",
+    modeLabel: {
+      ru: "Отчёт приходит в бота сам; частота и выключение - в кабинете. Бета: рассылка и подсказки запускаются",
+      en: "The report arrives in the bot on its own; the frequency and turning it off are in the dashboard. Beta: the report and the hints are launching",
+    },
+    steps: [
+      CONNECT_CHANNEL,
+      {
+        ru: "Включать ничего не нужно: раз в два месяца бот SeoMeow сам пришлёт короткий отчёт о блоге - просмотры, заходы из поисковиков, переходы в Telegram, лучшие посты и два-три шага, что сделать дальше. Цифры берутся из аналитики блога (Яндекс Метрика).",
+        en: "Nothing to turn on: every two months the SeoMeow bot sends a short report about the blog - views, visits from search, clicks to Telegram, the best posts and two or three steps on what to do next. The numbers come from the blog's analytics (Yandex Metrica).",
+      },
+      {
+        ru: "Хочешь чаще, реже или без отчёта? Открой кабинет блога, раздел «Расширения», карточку «Аналитика, подсказки и следующие шаги». Там видна дата следующего отчёта, а в «Настройках» - частота (раз в два месяца, раз в месяц, не присылать), подсказки в аналитике и блок «Что сделать дальше».",
+        en: "Want it more often, less often or not at all? Open your blog's dashboard, the “Extensions” section, the “Аналитика, подсказки и следующие шаги” card. It shows the date of the next report, and “Settings” has the frequency (every two months, monthly, off), the analytics hints and the “What to do next” block.",
+      },
+      {
+        ru: "Отключить отчёт можно и в боте: команда /digest off, вернуть - /digest on. Команда в боте главнее кабинета: после /digest off отчёт не придёт, что бы ни стояло в настройках.",
+        en: "You can also turn the report off in the bot: /digest off, and /digest on to bring it back. The bot command wins over the dashboard: after /digest off no report comes, whatever the settings say.",
+      },
+      {
+        ru: "Бета: рассылка, подсказки и переключатель в кабинете заработают после запуска, это скоро. Выключение расширения ничего не удаляет: включишь снова - отчёт пойдёт с той же частотой.",
+        en: "Beta: the report, the hints and the dashboard switch start working after launch, soon. Turning the extension off deletes nothing: turn it back on and the report comes at the same frequency.",
+      },
+    ],
+    note: {
+      ru: "Отчёт получает только владелец канала, в боте. Читателям блога расширение ничего не показывает.",
+      en: "Only the channel owner gets the report, in the bot. The extension shows nothing to the blog's readers.",
+    },
+    devNotes: [
+      {
+        label: { ru: "Данные", en: "Data" },
+        text: {
+          ru: "Текст собирает и проверяет блог (GET /front-api/insights-digest, закрыт токеном): ежедневная выгрузка Яндекс Метрики (просмотры, заходы, поиск, переходы в Telegram, просмотры постов) и список постов. Каждое число в тексте сверяется с данными: текст с числом, которого нет в данных, не уходит. Расписание и отправку делает бот.",
+          en: "The blog builds and checks the text (GET /front-api/insights-digest, behind a token): the daily Yandex Metrica export (views, visits, search, clicks to Telegram, post views) and the post list. Every number in the text is checked against the data: a text with a number the data does not have is never sent. The bot does the schedule and the sending.",
+        },
+      },
+      {
+        label: { ru: "Расписание", en: "Schedule" },
+        text: {
+          ru: "День отчёта у каждого канала свой: FNV-1a от id канала по модулю 60 (или 30) дней, не раньше 12:00 по Москве. Кабинет считает дату следующего отчёта той же формулой. Один период не отправляется дважды.",
+          en: "Each channel has its own day: FNV-1a of the channel id modulo 60 (or 30) days, not before 12:00 Moscow time. The dashboard computes the next date with the same formula. A period is never sent twice.",
+        },
+      },
+      {
+        label: { ru: "Если выключено", en: "When it is off" },
+        text: {
+          ru: "Бета, на ревью и за флагами: бот перестаёт присылать отчёт со следующего часового прохода, подсказки в аналитике пропадают. Настройки сохраняются и возвращаются при включении. Кнопки «Удалить данные» у расширения нет: без сохранённой строки отчёт снова включён по умолчанию.",
+          en: "Beta, in review and behind flags: the bot stops the report from its next hourly pass, the analytics hints disappear. The settings are kept and come back when it is on again. There is no “Delete data” button: without a saved row the report is on by default again.",
+        },
+      },
+      {
+        label: { ru: "Поиск и ИИ", en: "Search and AI" },
+        text: {
+          ru: "Читатели блога ничего не видят, на индексацию расширение не влияет: это инструмент для автора. Подсказки ведут к расширениям, которые помогают поиску (IndexNow, sitemap).",
+          en: "The blog's readers see nothing, and the extension does not affect indexing: it is a tool for the author. The hints point to the extensions that help search (IndexNow, sitemap).",
+        },
+      },
+    ],
+  },
   "max-export": {
     nameEn: "Export to MAX",
     mode: "manual",
