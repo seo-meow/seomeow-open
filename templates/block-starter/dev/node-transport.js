@@ -47,8 +47,25 @@ export function nodeGuardedFetch({ lookupImpl } = {}) {
     })
 }
 
-/** The fetch the dev server should use here: pinned DNS in Node, global fetch in WebContainers. */
-export function devFetch() {
-  if (process.versions?.webcontainer) return globalThis.fetch.bind(globalThis)
-  return nodeGuardedFetch()
+const UNSUPPORTED = /ENOTSUP|ENOSYS|ERR_NOT_IMPLEMENTED|ERR_METHOD_NOT_IMPLEMENTED|not implemented|not supported/i
+
+/**
+ * The fetch the dev server should use here: pinned DNS in Node; global fetch in WebContainers
+ * (StackBlitz), or when this runtime cannot do raw https with a custom lookup. A refusal by the
+ * guard itself never falls back. The host allowlist of safeFetch applies in every case.
+ */
+export function devFetch({ guarded = nodeGuardedFetch(), fallback = globalThis.fetch?.bind(globalThis), webcontainer = Boolean(process.versions?.webcontainer) } = {}) {
+  if (webcontainer || process.env.SEOMEOW_DEV_FETCH === "global") return fallback
+  let useFallback = false
+  return async (url, init) => {
+    if (useFallback) return fallback(url, init)
+    try {
+      return await guarded(url, init)
+    } catch (error) {
+      if (error instanceof SafeFetchError || init?.signal?.aborted) throw error
+      if (!UNSUPPORTED.test(`${error?.code ?? ""} ${error?.message ?? ""}`)) throw error
+      useFallback = true
+      return fallback(url, init)
+    }
+  }
 }

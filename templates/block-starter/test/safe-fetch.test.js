@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { guardedLookup, nodeGuardedFetch } from "../dev/node-transport.js"
+import { devFetch, guardedLookup, nodeGuardedFetch } from "../dev/node-transport.js"
 import { SafeFetchError, checkUrl, isPrivateAddress, safeFetch } from "../src/lib/safe-fetch.js"
 import { channelOrigin } from "../src/lib/seomeow-api.js"
 
@@ -115,4 +115,15 @@ test("guardedLookup pins DNS: refuses a name that resolves to a private address"
 test("nodeGuardedFetch refuses to connect when DNS answers with a loopback address", async () => {
   const f = nodeGuardedFetch({ lookupImpl: (_h, _o, cb) => cb(null, [{ address: "127.0.0.1", family: 4 }]) })
   await assert.rejects(f("https://rebind.seomeow.com/api/v1/channel"), /private address/)
+})
+
+test("devFetch falls back to global fetch only when raw https is unsupported, never after a guard refusal", async () => {
+  const ok = async () => new Response("fallback")
+  const unsupported = devFetch({ guarded: async () => { throw Object.assign(new Error("dns.lookup is not implemented"), { code: "ENOSYS" }) }, fallback: ok, webcontainer: false })
+  assert.equal(await (await unsupported("https://a.seomeow.com/")).text(), "fallback")
+  const refused = devFetch({ guarded: async () => { throw new SafeFetchError("a.seomeow.com resolves to a private address") }, fallback: ok, webcontainer: false })
+  await assert.rejects(refused("https://a.seomeow.com/"), SafeFetchError)
+  const offline = devFetch({ guarded: async () => { throw Object.assign(new Error("getaddrinfo ENOTFOUND"), { code: "ENOTFOUND" }) }, fallback: ok, webcontainer: false })
+  await assert.rejects(offline("https://a.seomeow.com/"), /ENOTFOUND/)
+  assert.equal(devFetch({ fallback: ok, webcontainer: true }), ok)
 })
