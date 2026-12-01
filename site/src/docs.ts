@@ -35,7 +35,7 @@ export const DOCS: readonly DocEntry[] = [
   { slug: "extension-ads-erid", source: "docs/extensions/ads-erid.md", title: { ru: "Расширение ads-erid", en: "Extension: ads-erid" }, lang: "ru" },
   { slug: "extension-comments", source: "docs/extensions/comments.md", title: { ru: "Расширение comments (план)", en: "Extension: comments (plan)" }, lang: "ru" },
   { slug: "extension-site-sync", source: "docs/extensions/site-sync.md", title: { ru: "Расширение site-sync", en: "Extension: site-sync" }, lang: "ru" },
-  { slug: "extension-custom-domain", source: "docs/extensions/custom-domain.md", title: { ru: "Расширение custom-domain (план)", en: "Extension: custom-domain (plan)" }, lang: "ru" },
+  { slug: "extension-custom-domain", source: "docs/extensions/custom-domain.md", title: { ru: "Расширение custom-domain", en: "Extension: custom-domain" }, lang: "ru" },
   { slug: "extension-translate", source: "docs/extensions/translate.md", title: { ru: "Расширение translate (план)", en: "Extension: translate (plan)" }, lang: "ru" },
   { slug: "extension-book", source: "docs/extensions/book.md", title: { ru: "Расширение book (план)", en: "Extension: book (plan)" }, lang: "ru" },
   { slug: "extension-avatar", source: "docs/extensions/avatar.md", title: { ru: "Расширение avatar (план)", en: "Extension: avatar (plan)" }, lang: "ru" },

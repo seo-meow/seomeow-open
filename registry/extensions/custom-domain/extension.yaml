@@ -4,20 +4,20 @@ name: Свой домен
 icon: site/assets/icons/custom-domain.svg
 media: [site/assets/media/custom-domain.svg]
 description:
-  ru: "Блог канала открывается на своём домене (например blog.example.com) вместо поддомена seomeow.com: CNAME-запись на адрес блога, проверка DNS, сертификат TLS, старый адрес отдаёт постоянный редирект на новый. В разработке: кода пока нет, открыт план сборки. Сегодня блог работает только на поддомене <канал>.seomeow.com."
-  en: "The channel's blog opens on a domain of its own (for example blog.example.com) instead of a seomeow.com subdomain: a CNAME record to the blog's address, a DNS check, a TLS certificate, and a permanent redirect from the old address to the new one. In development: no code yet, the build plan is open. Today a blog works only on its <channel>.seomeow.com subdomain."
+  ru: "Блог канала открывается на своём домене (например blog.example.com) вместо поддомена seomeow.com: CNAME-запись на адрес блога, проверка DNS, сертификат только для проверенного домена. Бета: открытый сервис проверяет домен и готовит конфигурацию Caddy, Traefik или nginx (проверено вживую). На краю сети SeoMeow пока не включено: сегодня блог открывается на своём домене только за своим сервером. Canonical пока на поддомене."
+  en: "The channel's blog opens on a domain of its own (for example blog.example.com) instead of a seomeow.com subdomain: a CNAME record to the blog, a DNS check, a certificate only for a checked domain. Beta: an open service checks the domain and generates a Caddy, Traefik or nginx config (run live). Not on at SeoMeow's edge yet: today the blog opens on its own domain only behind the owner's server. Canonical stays on the subdomain for now."
 author:
   name: SeoMeow
   github: seo-meow
   url: https://seomeow.com
-# Contributors: no code yet. Add your GitHub login here with your first PR to this extension.
-contributors: []
+# Contributors: add your GitHub login here with your first PR to this extension.
+contributors: [AleksandrPalchikov]
 kind: builtin
 categories: [seo]
 sources: [telegram]
 scopes: [channel:read]
 homepage: https://seomeow.com
-status: planned
+status: beta
 settings:
   type: object
   required: [domain]
@@ -26,8 +26,8 @@ settings:
       type: string
       format: hostname
       title: Домен блога
-      description: "Без https:// и без пути. Лучше поддомен своего сайта (blog.example.com): на него ставится CNAME-запись. Корневой домен (example.com) - позже, через ALIAS или A-записи."
+      description: "Без https:// и без пути. Лучше поддомен своего сайта (blog.example.com): на него ставится CNAME-запись. Корневой домен (example.com) - через A-записи на адреса блога и TXT-запись _seomeow-verify с кодом."
       x-en:
         title: Blog domain
-        description: "No https:// and no path. A subdomain of the owner's site works best (blog.example.com): it takes a CNAME record. A root domain (example.com) comes later, through ALIAS or A records."
+        description: "No https:// and no path. A subdomain of the owner's site works best (blog.example.com): it takes a CNAME record. A root domain (example.com) - through A records to the blog's addresses and a _seomeow-verify TXT record with a code."
       examples: [blog.example.com]

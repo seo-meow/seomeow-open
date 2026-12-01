@@ -449,23 +449,24 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
     expect(text).not.toContain("Кода расширения нет ни в одном репозитории")
   })
 
-  it("custom-domain doc: planned with no code, dns archived, CNAME to the channel subdomain, certificates only for checked domains, no trace when off", () => {
+  it("custom-domain doc: beta, what runs today with commands, the edge configs, checks bound to the channel, no trace when off", () => {
     const text = readFileSync(join(docsDir, "custom-domain.md"), "utf8")
-    expect(text).toContain("Статус: planned")
-    expect(text).toContain("Кода расширения нет ни в одном репозитории")
-    for (const part of ["## Модель данных", "## API и события", "## Проверка домена", "## TLS и край сети", "## Индексация и адреса", "## Состояния интерфейса", "## Приёмочные тесты", "## Риски и открытые вопросы", "### Декомпозиция для команды", "## Задачи для контрибьюторов"]) {
+    expect(text).toContain("Статус: beta")
+    expect(text).not.toContain("Кода расширения нет ни в одном репозитории")
+    for (const part of ["## Что работает сегодня", "## Модель данных", "## API и события", "## Проверка домена", "## TLS и край сети", "## Индексация и адреса", "## Состояния интерфейса", "## Приёмочные тесты", "## Риски и открытые вопросы", "### Декомпозиция для команды", "## Задачи для контрибьюторов"]) {
       expect(text, part).toContain(part)
     }
-    // The archived dns service is named, and the check does not live there.
-    expect(text).toContain("seo-meow/dns")
-    expect(text).toContain("в архиве")
-    // What exists today, named by the real code: host lookup, baseLink, the backend fix.
-    for (const today of ["findInfoByDomain", "ChannelInfoConverter", "baseLink", "60405ae", "TRAEFIK DEFAULT CERT"]) expect(text).toContain(today)
-    // The check binds the domain to this very channel; certificates only for checked domains.
+    // The commands a person runs today, and what the live runs showed.
+    for (const cmd of ["npm run demo", "npm run demo -- --source fixture", "sh edge/caddy-e2e.sh", "sh edge/traefik-e2e.sh", "npm run check", "npm run edge -- caddy", "GET /ask?domain=", "GET /edge/traefik"]) expect(text, cmd).toContain(cmd)
+    for (const fact of ["TRAEFIK DEFAULT CERT", "edge_default_cert", "findInfoByDomain", "60405ae", "seo-meow/dns", "в архиве"]) expect(text, fact).toContain(fact)
+    // The check binds the domain to this very channel; certificates only for live domains; apex through TXT.
     expect(text).toContain("ровно на `<поддомен канала>.seomeow.com`")
-    expect(text).toContain("Сертификат выпускается только для домена со статусом `dns_ok` или `active`")
+    expect(text).toContain("Сертификат выпускается только для живого домена")
     expect(text).toContain("RFC 1034")
-    // HSTS includeSubDomains must not reach the author's own domain.
+    expect(text).toContain("_seomeow-verify")
+    // Honest about what is not done: SeoMeow's edge and canonical on the domain.
+    expect(text).toContain("На краю сети SeoMeow не включено")
+    expect(text).toContain("canonical, sitemap и JSON-LD называют поддомен")
     expect(text).toContain("без `includeSubDomains`")
     expect(text).toContain("Следа при выключении нет")
     expect(text).toContain("mermaid")
@@ -660,20 +661,23 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(setupPrompt("ru", "claude", siteSync, "Alexandr_Palchikov")).not.toContain("включить его пока нельзя")
   })
 
-  it("custom-domain: the prompt names today's subdomain, asks for the domain and DNS access, nothing to add to DNS yet", () => {
+  it("custom-domain: the prompt walks through the open service, says SeoMeow's edge is not on yet, no planned wording", () => {
     const customDomain = registry.extensions.find((e) => e.id === "custom-domain")!
     for (const lang of LANGS) {
       const p = setupPrompt(lang, "claude", customDomain, "Alexandr_Palchikov")
       expect(p.split("\n").length).toBeLessThanOrEqual(SETUP_PROMPT_MAX_LINES)
       expect(p).toContain("get_channel")
       expect(p).toContain("CNAME")
+      expect(p).toContain("extensions/custom-domain")
+      expect(p).toContain("npm run check")
+      expect(p).toContain("edge_default_cert")
       expect(p).toContain("draft_extension_settings")
       expect(p).toContain("/docs/extension-custom-domain.html")
-      expect(p).not.toMatch(/[—–]/)
+      expect(p).not.toMatch(/[\u2014\u2013]/)
     }
     const ru = setupPrompt("ru", "claude", customDomain, "Alexandr_Palchikov")
-    expect(ru).toContain("сейчас в DNS ничего добавлять не нужно")
-    expect(ru).toContain("включить его пока нельзя")
+    expect(ru).toContain("Скажи прямо: это бета")
+    expect(ru).not.toContain("включить его пока нельзя")
   })
 
   it("book: the prompt sizes the archive by tags, asks what the book is for, and says no book can be built today", () => {
@@ -880,22 +884,25 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(renderDetail(registry, "translate", "en")).toContain("Coming soon: in development, no code yet")
   })
 
-  it("custom-domain page: «Скоро» with no code, honest steps, the status and the plan, a domain setting", () => {
+  it("custom-domain page: beta with honest steps (the open service, own edge today, SeoMeow's edge after the team), a domain setting", () => {
     const html = renderDetail(registry, "custom-domain", "ru")
-    expect(html).toContain("Скоро: в разработке, кода пока нет")
-    expect(html).toContain("Пока расширение не вышло, включить его нельзя")
-    expect(html).toContain("planned: кода расширения нет ни в одном репозитории")
-    expect(html).toContain("seo-meow/dns (PowerDNS) в архиве")
+    expect(html).toContain("Бета: проверка домена и конфигурация края работают")
+    expect(html).toContain("cd extensions/custom-domain, npm run enable")
+    expect(html).toContain("npm run edge -- caddy")
+    expect(html).toContain("edge_default_cert")
+    expect(html).not.toContain("Скоро: в разработке")
+    expect(html).not.toContain("станут доступны")
     expect(html).not.toContain("вашем")
     const manifest = registry.extensions.find((e) => e.id === "custom-domain")!
-    expect(manifest.status).toBe("planned")
-    expect(manifest.description.ru).toContain("В разработке: кода пока нет")
-    expect(manifest.contributors).toEqual([])
+    expect(manifest.status).toBe("beta")
+    expect(manifest.description.ru).toContain("На краю сети SeoMeow пока не включено")
+    expect(manifest.description.ru).not.toContain("кода пока нет")
+    expect(manifest.contributors).toEqual(["AleksandrPalchikov"])
     const props = (manifest.settings?.properties ?? {}) as Record<string, { format?: string }>
     expect(props.domain?.format).toBe("hostname")
     expect(manifest.settings?.required).toEqual(["domain"])
-    expect(JSON.stringify(manifest)).not.toMatch(/[—–]/)
-    expect(renderDetail(registry, "custom-domain", "en")).toContain("Coming soon: in development, no code yet")
+    expect(JSON.stringify(manifest)).not.toMatch(/[\u2014\u2013]/)
+    expect(renderDetail(registry, "custom-domain", "en")).toContain("Beta: the domain check and the edge config work")
   })
 
   it("site-sync page: beta, real steps (receiver, delivery service, domain check, the team's switch), honest status, keep by default", () => {

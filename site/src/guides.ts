@@ -617,23 +617,28 @@ export const GUIDES: Record<string, Guide> = {
   },
   "custom-domain": {
     nameEn: "Custom domain",
-    mode: "soon",
+    mode: "manual",
     modeLabel: {
-      ru: "Скоро: в разработке, кода пока нет. План сборки открыт для контрибьюторов",
-      en: "Coming soon: in development, no code yet. The build plan is open to contributors",
+      ru: "Бета: проверка домена и конфигурация края работают; на краю сети SeoMeow - после включения командой",
+      en: "Beta: the domain check and the edge config work; at SeoMeow's edge - once the team turns it on",
     },
     steps: [
+      CONNECT_CHANNEL,
       {
-        ru: "Пока расширение не вышло, включить его нельзя: блог работает только на своём поддомене <канал>.seomeow.com. В DNS своего домена сейчас ничего не добавляй: без расширения домен откроет ошибку.",
-        en: "Until the extension launches it cannot be turned on: the blog works only on its <channel>.seomeow.com subdomain. Do not add anything to your domain's DNS now: without the extension the domain would open an error.",
+        ru: "Выбери адрес. Лучше поддомен своего сайта, например blog.example.com: на него ставится CNAME-запись. Проверь, что у тебя есть доступ к DNS этого домена (у регистратора, в Cloudflare или у хостинга).",
+        en: "Pick the address. A subdomain of your site works best, for example blog.example.com: it takes a CNAME record. Check that you can edit this domain's DNS (at the registrar, in Cloudflare or at your host).",
       },
       {
-        ru: "Чтобы подготовиться, выбери адрес. Лучше поддомен своего сайта, например blog.example.com: на него ставится CNAME-запись. Проверь, что у тебя есть доступ к настройкам DNS этого домена (у регистратора, в Cloudflare или у хостинга).",
-        en: "To get ready, pick the address. A subdomain of your site works best, for example blog.example.com: it takes a CNAME record. Check that you can edit this domain's DNS (at the registrar, in Cloudflare or at your host).",
+        ru: "Проверь домен сервисом из открытого репозитория (ключ не нужен): cd extensions/custom-domain, npm run enable, npm run cli -- set domain blog.example.com. Он покажет запись blog.example.com CNAME <канал>.seomeow.com (в Cloudflare - «DNS only», без оранжевого облака). Добавь её в DNS и запусти npm run check: проверка DNS должна пройти.",
+        en: "Check the domain with the service from the open repository (no key needed): cd extensions/custom-domain, npm run enable, npm run cli -- set domain blog.example.com. It shows the record blog.example.com CNAME <channel>.seomeow.com (in Cloudflare - “DNS only”, no orange cloud). Add it to your DNS and run npm run check: the DNS check should pass.",
       },
       {
-        ru: "Когда расширение выйдет: вписываешь домен в кабинете, добавляешь CNAME-запись с него на <канал>.seomeow.com (в Cloudflare без оранжевого облака), SeoMeow проверяет DNS и выпускает сертификат. После этого блог открывается на твоём домене, а старый адрес сам переводит читателей и поисковики на новый.",
-        en: "Once it launches: enter the domain in the dashboard, add a CNAME record from it to <channel>.seomeow.com (in Cloudflare without the orange cloud), and SeoMeow checks DNS and issues a certificate. Then the blog opens on your domain and the old address sends readers and search engines to the new one on its own.",
+        ru: "Блог на своём домене уже сейчас, если у тебя есть свой сервер: npm run edge -- caddy (или traefik, nginx) даёт готовую конфигурацию. Сертификат выпускается только для проверенного домена, блог открывается на нём. Canonical пока остаётся на поддомене, поэтому в поиске главным адресом остаётся старый.",
+        en: "The blog on your domain right now, if you have your own server: npm run edge -- caddy (or traefik, nginx) gives a ready config. The certificate is issued for the checked domain only, and the blog opens on it. Canonical stays on the subdomain for now, so search keeps the old address as the main one.",
+      },
+      {
+        ru: "Без своего сервера: пока команда SeoMeow не включит расширение на своём краю сети, npm run check честно покажет edge_default_cert - сертификата для твоего домена у SeoMeow ещё нет, и домен откроет ошибку. Поэтому без своего сервера запись в DNS добавляй только для проверки или после включения.",
+        en: "Without your own server: until the SeoMeow team turns the extension on at its edge, npm run check honestly shows edge_default_cert - SeoMeow has no certificate for your domain yet, and the domain would open an error. So without a server of your own, add the DNS record only to test it or after the launch.",
       },
     ],
     widget: "settings-preview",
@@ -641,29 +646,29 @@ export const GUIDES: Record<string, Guide> = {
       {
         label: { ru: "Статус", en: "Status" },
         text: {
-          ru: "planned: кода расширения нет ни в одном репозитории. Backend находит канал только по хосту <канал>.seomeow.com, сертификат один на *.seomeow.com, край сети отвечает 404 на любой другой хост. Сервис seo-meow/dns (PowerDNS) в архиве и чужие домены не проверял. План сборки с моделью данных, API, событиями, состояниями и приёмочными тестами - в docs/extensions/custom-domain.md.",
-          en: "planned: no extension code in any repository. The backend finds a channel only by its <channel>.seomeow.com host, there is one certificate for *.seomeow.com, and the edge answers 404 to any other host. The seo-meow/dns service (PowerDNS) is archived and never checked other domains. The build plan with the data model, API, events, states and acceptance tests is in docs/extensions/custom-domain.md.",
-        },
-      },
-      {
-        label: { ru: "Что уже готово", en: "What is ready" },
-        text: {
-          ru: "Блог строит все адреса (canonical, sitemap.xml, llms.txt, robots.txt, JSON-LD) от хоста запроса, файл ключа IndexNow отдаётся на любом хосте, а публичный API находит канал по заголовку X-Host. Поэтому, когда backend научится находить канал по своему домену, страницы блога заработают на нём почти без правок.",
-          en: "The blog builds every address (canonical, sitemap.xml, llms.txt, robots.txt, JSON-LD) from the request host, the IndexNow key file is served on any host, and the public API finds the channel by the X-Host header. So once the backend can find a channel by its own domain, the blog pages work there with few changes.",
+          ru: "beta. Работает: сервис extensions/custom-domain в открытом репозитории - настройка domain, проверка DNS (CNAME ровно на <канал>.seomeow.com или A/AAAA на адреса блога с TXT-кодом _seomeow-verify), проверка HTTPS через край SeoMeow, ask-эндпоинт для on-demand TLS в Caddy, конфигурации Caddy, Traefik и nginx, небольшой прокси, включение и выключение с сохранением настроек. Проверено вживую: Caddy 2.10 и Traefik 3.5 в Docker перед настоящим блогом, сертификат только для проверенного домена, после выключения - 421 и 404. Не сделано: край сети SeoMeow (Traefik + Varnish) чужие домены пока не обслуживает; canonical на своём домене и 301 с поддомена - в закрытом репозитории блога. Подробности и команды - docs/extensions/custom-domain.md.",
+          en: "beta. Works: the extensions/custom-domain service in the open repository - the domain setting, the DNS check (a CNAME to exactly <channel>.seomeow.com, or A/AAAA to the blog's addresses with a _seomeow-verify TXT code), an HTTPS probe through SeoMeow's edge, the ask endpoint for Caddy's on-demand TLS, Caddy, Traefik and nginx configs, a small proxy, turning on and off with the settings kept. Run live: Caddy 2.10 and Traefik 3.5 in Docker in front of a real blog, a certificate for the checked domain only, 421 and 404 after turning it off. Not done: SeoMeow's edge (Traefik + Varnish) does not serve other domains yet; canonical on the domain and 301 from the subdomain belong to the private blog repository. Details and commands: docs/extensions/custom-domain.md.",
         },
       },
       {
         label: { ru: "Проверка и TLS", en: "Check and TLS" },
         text: {
-          ru: "План: CNAME с домена ровно на <канал>.seomeow.com доказывает, что владелец DNS выбрал именно этот канал. После проверки край сети выпускает сертификат Let's Encrypt по HTTP-01 только для проверенных доменов, backend проверяет домен по HTTPS и только тогда включает его. Корневой домен - вторым этапом: TXT-запись _seomeow-verify и ALIAS или A-записи.",
-          en: "Plan: a CNAME from the domain to exactly <channel>.seomeow.com proves the DNS owner chose this very channel. After the check the edge issues a Let's Encrypt certificate over HTTP-01 for checked domains only, the backend probes the domain over HTTPS and only then turns it on. A root domain comes second: a _seomeow-verify TXT record and ALIAS or A records.",
+          ru: "CNAME с домена ровно на <канал>.seomeow.com доказывает, что владелец DNS выбрал именно этот канал; CNAME на другой блог не проходит, хотя ведёт на те же адреса. Для корневого домена A-записи общие для всех блогов, поэтому канал называет TXT-код. Сертификат выпускается только для домена, прошедшего проверку после последнего включения: Caddy спрашивает GET /ask?domain=..., Traefik и nginx получают только такие домены. Повторная проверка (npm run cli -- recheck) снимает домен с края, если запись пропала.",
+          en: "A CNAME from the domain to exactly <channel>.seomeow.com proves the DNS owner chose this very channel; a CNAME to another blog fails, though it leads to the same addresses. For a root domain the A records are shared by every blog, so a TXT code names the channel. A certificate is issued only for a domain that passed the check after the last turn-on: Caddy asks GET /ask?domain=..., Traefik and nginx get only such domains. A re-check (npm run cli -- recheck) takes the domain off the edge if the record is gone.",
+        },
+      },
+      {
+        label: { ru: "Край сети", en: "Edge" },
+        text: {
+          ru: "Край отправляет запрос в блог с Host <канал>.seomeow.com, поэтому блог и backend находят канал без правок; исходный домен идёт в X-Forwarded-Host и X-SeoMeow-Custom-Domain. HSTS на своём домене - без includeSubDomains (у блога он есть и на корневом домене автора на год сломал бы http у всех его поддоменов), /dashboard уводится на поддомен, неизвестный хост получает 421. Для Traefik (край SeoMeow) сервис отдаёт динамическую конфигурацию для HTTP-провайдера: GET /edge/traefik.",
+          en: "The edge sends the request to the blog with Host <channel>.seomeow.com, so the blog and the backend find the channel unchanged; the original domain travels in X-Forwarded-Host and X-SeoMeow-Custom-Domain. HSTS on the domain goes without includeSubDomains (the blog sends it, and on an author's root domain it would break http on all of their subdomains for a year), /dashboard is sent to the subdomain, an unknown host gets 421. For Traefik (SeoMeow's edge) the service serves dynamic config for the HTTP provider: GET /edge/traefik.",
         },
       },
       {
         label: { ru: "Индексация", en: "Indexing" },
         text: {
-          ru: "План: у активного домена поддомен отдаёт 301 на тот же путь нового домена (кроме кабинета и API), baseLink канала становится адресом домена, поэтому IndexNow, карты сайта, ссылки бота и внутренние ссылки постов переходят на него. Выключение возвращает всё на поддомен.",
-          en: "Plan: with an active domain the subdomain answers 301 to the same path on the new domain (except the dashboard and the API), and the channel's baseLink becomes the domain, so IndexNow, sitemaps, bot links and internal post links move to it. Turning it off moves everything back to the subdomain.",
+          ru: "Сейчас canonical, sitemap и JSON-LD называют поддомен: блог строит адреса от Host, а край присылает поддомен. Так дублей нет, но главным адресом остаётся старый. Следующий шаг: блог за флагом берёт адрес из X-SeoMeow-Custom-Domain, поддомен отвечает 301 на тот же путь своего домена, baseLink канала становится доменом - тогда IndexNow, карты сайта и ссылки бота переходят на него.",
+          en: "Today canonical, sitemap and JSON-LD name the subdomain: the blog builds addresses from Host, and the edge sends the subdomain. There are no duplicates, but the old address stays the main one. Next step: behind a flag the blog takes the address from X-SeoMeow-Custom-Domain, the subdomain answers 301 to the same path on the domain, and the channel's baseLink becomes the domain - then IndexNow, sitemaps and bot links move to it.",
         },
       },
       {

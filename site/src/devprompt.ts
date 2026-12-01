@@ -347,6 +347,8 @@ function setupBranch(ctx: SetupContext, core: boolean, planned: boolean): SetupB
       return commentsSetupPrompt(ctx)
     case "site-sync":
       return siteSyncSetupPrompt(ctx)
+    case "custom-domain":
+      return customDomainSetupPrompt(ctx)
   }
   return {
     goal: [descriptionGoal(ctx.ext, "ru"), descriptionGoal(ctx.ext, "en")],
@@ -364,7 +366,7 @@ function setupBranch(ctx: SetupContext, core: boolean, planned: boolean): SetupB
 
 /**
  * Planned: it cannot be turned on yet, so the chat says so plainly and helps prepare: settings as a
- * draft for launch day, plus what each extension needs before launch (DNS for custom-domain, languages for
+ * draft for launch day, plus what each extension needs before launch (languages for
  * translate, the archive for book, captions for audio2text, a first analysis for avatar).
  */
 function plannedSetupPrompt(ctx: SetupContext): SetupBranch {
@@ -376,19 +378,6 @@ function plannedSetupPrompt(ctx: SetupContext): SetupBranch {
     ],
   ]
   let mcp: Pair | undefined
-  if (ext.id === "custom-domain") {
-    talk.push(
-      [
-        `Назови текущий адрес блога (${blog}): сегодня блог работает только там. Спроси, какой домен я хочу и есть ли у меня доступ к его DNS; посоветуй поддомен своего сайта (blog.example.com), а не корневой домен.`,
-        `Name the blog's current address (${blog}): today the blog works only there. Ask which domain I want and whether I can edit its DNS; suggest a subdomain of my site (blog.example.com) rather than the root domain.`,
-      ],
-      [
-        withBlog("Объясни, что после запуска понадобится CNAME-запись с моего домена на <канал>.seomeow.com (в Cloudflare без проксирования), а сейчас в DNS ничего добавлять не нужно: пока расширения нет, домен откроет ошибку.", blog),
-        withBlog("Explain that after launch I will need a CNAME record from my domain to <channel>.seomeow.com (in Cloudflare without proxying), and that nothing should be added to DNS now: until the extension exists the domain would open an error.", blog),
-      ],
-    )
-    mcp = ["С MCP вызови get_channel и сверь адрес блога.", "With MCP, call get_channel and check the blog's address."]
-  }
   if (ext.id === "translate") {
     talk.push(
       [
@@ -702,6 +691,37 @@ function siteSyncSetupPrompt(ctx: SetupContext): SetupBranch {
       "You change nothing on the channel yourself, edit no site or DNS and message no one: I install the receiver and run the service.",
     ],
     finale: ["В конце скажи мне одним сообщением: какой приёмник поставить, какие команды запустить и как проверить, что пост пришёл на сайт (npm run cli -- deliveries).", "At the end, tell me in one message: which receiver to install, which commands to run and how to check the post reached the site (npm run cli -- deliveries)."],
+  }
+}
+
+/** custom-domain (beta): pick a subdomain, the open service checks DNS and makes the edge config; SeoMeow's edge serves it once the team turns it on. */
+function customDomainSetupPrompt(ctx: SetupContext): SetupBranch {
+  const { blog } = ctx
+  return {
+    goal: ["открыть блог на своём домене вместо поддомена seomeow.com", "open the blog on my own domain instead of a seomeow.com subdomain"],
+    talk: [
+      [
+        `Назови текущий адрес блога (${blog}). Спроси, какой домен я хочу и есть ли у меня доступ к его DNS; посоветуй поддомен своего сайта (blog.example.com): на него ставится CNAME-запись на <канал>.seomeow.com (в Cloudflare - «DNS only»).`,
+        `Name the blog's current address (${blog}). Ask which domain I want and whether I can edit its DNS; suggest a subdomain of my site (blog.example.com): it takes a CNAME record to <channel>.seomeow.com (in Cloudflare - “DNS only”).`,
+      ],
+      [
+        `Проведи по сервису из открытого репозитория extensions/custom-domain (ключ не нужен): npm run enable, npm run cli -- set domain <домен> (покажет запись), затем npm run check. Команды и устройство: ${SITE_DOC("extension-custom-domain")}.`,
+        `Walk me through the service from the open repository extensions/custom-domain (no key needed): npm run enable, npm run cli -- set domain <domain> (shows the record), then npm run check. Commands and design: ${SITE_DOC("extension-custom-domain")}.`,
+      ],
+      [
+        "Скажи прямо: это бета. Край сети SeoMeow пока не обслуживает свои домены (npm run check покажет edge_default_cert), поэтому блог откроется на домене только за моим сервером с конфигурацией из npm run edge -- caddy, traefik или nginx; без сервера запись в DNS лучше добавить после включения командой. Canonical пока остаётся на поддомене.",
+        "Say plainly: it is beta. SeoMeow's edge does not serve custom domains yet (npm run check shows edge_default_cert), so the blog opens on the domain only behind my own server with the config from npm run edge -- caddy, traefik or nginx; without a server, the DNS record is better added once the team turns it on. Canonical stays on the subdomain for now.",
+      ],
+    ],
+    mcp: ["С MCP вызови get_channel и сверь адрес блога: на него должна указывать CNAME-запись.", "With MCP, call get_channel and check the blog's address: the CNAME record must point to it."],
+    honesty: [
+      "Ты ничего не меняешь на канале сам, не правишь DNS и сервер и никому не пишешь: запись добавляю и сервис запускаю я.",
+      "You change nothing on the channel yourself, edit no DNS or server and message no one: I add the record and run the service.",
+    ],
+    finale: [
+      "В конце скажи мне одним сообщением: какой домен выбрать, какую запись добавить в DNS и что показал npm run check.",
+      "At the end, tell me in one message: which domain to pick, which DNS record to add and what npm run check showed.",
+    ],
   }
 }
 

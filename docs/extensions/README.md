@@ -2,9 +2,9 @@
 
 > **Что:** список всех 18 расширений каталога: что каждое делает, статус в каталоге, что из него работает сегодня, где живёт код, ссылка на документ и сколько в документе задач для контрибьюторов.
 > **Дата:** 2026-12-01.
-> **Главное:** в продакшене работают 5 расширений (sitemap, llms-txt, ads-erid, indexnow, youtube-transcript). У восьми в статусе beta код написан и покрыт тестами, но лежит на ревью и выключен флагами (comments и site-sync, кроме того, запускаются отдельными сервисами из этого репозитория). Пять запланированы: кода нет, в документе план сборки и приёмочные тесты. Ничего из новых частей ещё не смёржено и не выкатано. Начать работу: [С чего начать](../oss/START-HERE.md).
+> **Главное:** в продакшене работают 5 расширений (sitemap, llms-txt, ads-erid, indexnow, youtube-transcript). У девяти в статусе beta код написан и покрыт тестами, но лежит на ревью и выключен флагами (comments, site-sync и custom-domain, кроме того, запускаются отдельными сервисами из этого репозитория). Четыре запланированы: кода нет, в документе план сборки и приёмочные тесты. Ничего из новых частей ещё не смёржено и не выкатано. Начать работу: [С чего начать](../oss/START-HERE.md).
 
-English summary: 18 extensions. 5 run in production today, 8 are beta (code written and tested, under review, behind flags that are off; comments and site-sync also run as services from this repository), 5 are planned (no code yet, each doc is a build spec). Every doc has "Задачи для контрибьюторов" with acceptance criteria.
+English summary: 18 extensions. 5 run in production today, 9 are beta (code written and tested, under review, behind flags that are off; comments, site-sync and custom-domain also run as services from this repository), 4 are planned (no code yet, each doc is a build spec). Every doc has "Задачи для контрибьюторов" with acceptance criteria.
 
 ## Как читать таблицы
 
@@ -42,6 +42,7 @@ English summary: 18 extensions. 5 run in production today, 8 are beta (code writ
 | `is-ai-ready` - Is AI Ready | проверка готовности блога к ИИ-поиску с советами по каждому пункту | beta | сама проверка работает в продакшене на `seomeow.com/is-ai-ready`; карточка в кабинете и адрес по ссылке на ревью | is-ai-ready, blogs (приватные) | [is-ai-ready](is-ai-ready.md) | 5 |
 | `comments` - Комментарии на сайте | обсуждение поста из группы обсуждения канала под постом: виджет Telegram или список в HTML с разметкой `Comment` | beta | сервис `extensions/comments` работает на живых блогах без ключа (`npm run demo`, `npm run serve`); виджет в блоге за флагом ждёт ревью; в блогах не включено: нужно решение команды о данных комментаторов и `SEOMEOW_EXTENSIONS_AVAILABLE` | seomeow-open `extensions/comments`, blogs; дальше crawl-bot | [comments](comments.md) | 6 |
 | `site-sync` - Контент на свой сайт | каждый новый или изменённый пост целиком на сайт автора подписанным вебхуком; canonical или 301 только после подтверждения домена | beta | сервис `extensions/site-sync` работает на живых блогах без ключа (`npm run demo`, `npm run sync`, `npm run watch`): опрос публичного API, вебхук с HMAC, повторы, журнал доставок; приёмники для Node, Express, Next.js и плагин WordPress (проверен на настоящем WordPress в Docker); подтверждение домена TXT или мета-тегом; в кабинете не включается, canonical и 301 блог пока не применяет | seomeow-open `extensions/site-sync`; дальше backend, blogs | [site-sync](site-sync.md) | 8 |
+| `custom-domain` - Свой домен | блог на своём домене: проверка DNS (CNAME на поддомен канала или A-записи с TXT-кодом), сертификат только для проверенного домена | beta | сервис `extensions/custom-domain` работает без ключа (`npm run demo`, `npm run check`, `npm run serve`): проверка домена, ask-эндпоинт для on-demand TLS, конфигурации Caddy, Traefik и nginx, прокси; Caddy и Traefik проверены в Docker перед живым блогом; на краю сети SeoMeow не включено (решение и выкладка - Арсеньев), canonical пока на поддомене (blogs, за флагом) | seomeow-open `extensions/custom-domain`; дальше край сети, blogs, backend | [custom-domain](custom-domain.md) | 8 |
 
 ## Planned: кода нет, документ - план сборки
 
@@ -49,7 +50,6 @@ English summary: 18 extensions. 5 run in production today, 8 are beta (code writ
 
 | Расширение | Что будет делать | Статус | Что мешает сегодня | Код (план) | Документ | Задач |
 |---|---|---|---|---|---|---|
-| `custom-domain` - Свой домен | блог на своём домене с сертификатом и 301 со старого адреса | planned | на краю сети нет маршрута и сертификата для чужого домена | backend, край сети, blogs | [custom-domain](custom-domain.md) | 8 |
 | `translate` - Перевод блога на другие языки | переводы постов с адресами `/<язык>/`, hreflang, картой сайта и llms.txt на каждый язык | planned, платное | переводы не хранятся, адресов `/en/` нет; цена и лимит не решены | backend, blogs, indexnow | [translate](translate.md) | 8 |
 | `book` - Книга из Telegram-канала | книга EPUB и PDF из постов: главы по темам, редактура, обложка | planned | нет движка вёрстки и хранилища файлов; цена не решена | backend, новый компонент вёрстки | [book](book.md) | 8 |
 | `avatar` - Цифровой аватар | приватный чат автора со своими постами: ответы только по постам со ссылками | planned | цена, лимиты и провайдер модели не решены | backend, blogs | [avatar](avatar.md) | 8 |

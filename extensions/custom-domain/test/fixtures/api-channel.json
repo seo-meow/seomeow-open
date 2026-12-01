@@ -1,0 +1,10 @@
+{
+  "id": "00000000-0000-4000-8000-000000000001",
+  "name": "Demo Site",
+  "description": "A made-up channel for tests and the offline demo.",
+  "tgLink": "https://t.me/demo_site",
+  "tgChannelName": "demo_site",
+  "image": "/cdn/c.jpg",
+  "baseLink": "https://demo-site.seomeow.com",
+  "subscribers": 42
+}

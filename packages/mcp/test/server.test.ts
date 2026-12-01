@@ -119,7 +119,7 @@ describe("MCP server", () => {
     expect(all.count).toBeGreaterThanOrEqual(12)
     const planned = await callJson("list_extensions", { status: "planned" })
     expect(planned.extensions.map((e: { id: string }) => e.id)).toEqual(
-      expect.arrayContaining(["custom-domain", "translate", "audio2text"])
+      expect.arrayContaining(["translate", "audio2text"])
     )
     const max = await callJson("list_extensions", { query: "max" })
     expect(max.extensions.map((e: { id: string }) => e.id)).toContain("max-export")

@@ -106,7 +106,7 @@ describe("registry", () => {
 
   it("describes builtin modules honestly", () => {
     const status = Object.fromEntries(extensions.map((e) => [e.id, e.status]))
-    expect(status).toMatchObject({ rss: "beta", "max-export": "beta", "is-ai-ready": "beta", "custom-domain": "planned", embed: "beta" })
+    expect(status).toMatchObject({ rss: "beta", "max-export": "beta", "is-ai-ready": "beta", "custom-domain": "beta", embed: "beta" })
     expect(extensions.every((e) => e.kind === "builtin")).toBe(true)
   })
 
