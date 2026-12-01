@@ -643,8 +643,8 @@
         "site/assets/media/embed.svg"
       ],
       "description": {
-        "ru": "Лента постов канала на любом сайте — web component, тег script или iframe для Tilda и WordPress. Карточки ведут на страницы блога, без cookies.",
-        "en": "A feed of the channel's posts on any website, as a web component, a script tag or an iframe for Tilda and WordPress. Cards link to the blog's pages; no cookies."
+        "ru": "Лента последних постов канала на любом сайте: готовый код из кабинета вставляется в Tilda, WordPress или любой конструктор. Посты ведут на страницы блога.",
+        "en": "The channel's latest posts on any website: the ready-made code from the dashboard goes into Tilda, WordPress or any site builder. Posts link to the blog's pages."
       },
       "author": {
         "name": "SeoMeow",
@@ -973,8 +973,8 @@
         "site/assets/media/rss.svg"
       ],
       "description": {
-        "ru": "RSS, Atom и JSON Feed блога канала, чтобы посты попадали в RSS-ридеры и агрегаторы. Сервис готов, маршрут /rss на адресе блога включается после деплоя.",
-        "en": "RSS, Atom and JSON Feed for the channel's blog, so posts reach feed readers and aggregators. The service is built; the /rss route on the blog goes live after deployment."
+        "ru": "Лента новых постов блога для RSS-читалок, Telegram-ботов и рассылок. В ленте полный текст поста или только его начало со ссылкой на блог.",
+        "en": "A feed of new blog posts for feed readers, Telegram bots and newsletters. Each entry carries the full post or just its opening with a link to the blog."
       },
       "author": {
         "name": "SeoMeow",
@@ -998,6 +998,33 @@
         "posts:read",
         "channel:read"
       ],
+      "settings": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "title": "Сколько последних постов в ленте",
+            "x-en": {
+              "title": "Number of latest posts in the feed"
+            },
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20,
+            "x-public": true
+          },
+          "full_content": {
+            "type": "boolean",
+            "title": "Полный текст постов",
+            "description": "Если выключено, в ленте только начало поста и ссылка «Читать в блоге».",
+            "x-en": {
+              "title": "Full text of posts",
+              "description": "When off, the feed carries only the opening of each post and a \"Read on the blog\" link."
+            },
+            "default": true,
+            "x-public": true
+          }
+        }
+      },
       "homepage": "https://seomeow.com",
       "status": "beta"
     },

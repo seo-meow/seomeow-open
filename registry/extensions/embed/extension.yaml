@@ -4,8 +4,8 @@ name: Канал на вашем сайте
 icon: site/assets/icons/embed.svg
 media: [site/assets/media/embed.svg]
 description:
-  ru: Лента постов канала на любом сайте — web component, тег script или iframe для Tilda и WordPress. Карточки ведут на страницы блога, без cookies.
-  en: A feed of the channel's posts on any website, as a web component, a script tag or an iframe for Tilda and WordPress. Cards link to the blog's pages; no cookies.
+  ru: "Лента последних постов канала на любом сайте: готовый код из кабинета вставляется в Tilda, WordPress или любой конструктор. Посты ведут на страницы блога."
+  en: "The channel's latest posts on any website: the ready-made code from the dashboard goes into Tilda, WordPress or any site builder. Posts link to the blog's pages."
 author:
   name: SeoMeow
   github: seo-meow

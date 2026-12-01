@@ -4,8 +4,8 @@ name: RSS
 icon: site/assets/icons/rss.svg
 media: [site/assets/media/rss.svg]
 description:
-  ru: RSS, Atom и JSON Feed блога канала, чтобы посты попадали в RSS-ридеры и агрегаторы. Сервис готов, маршрут /rss на адресе блога включается после деплоя.
-  en: RSS, Atom and JSON Feed for the channel's blog, so posts reach feed readers and aggregators. The service is built; the /rss route on the blog goes live after deployment.
+  ru: "Лента новых постов блога для RSS-читалок, Telegram-ботов и рассылок. В ленте полный текст поста или только его начало со ссылкой на блог."
+  en: "A feed of new blog posts for feed readers, Telegram bots and newsletters. Each entry carries the full post or just its opening with a link to the blog."
 author:
   name: SeoMeow
   github: seo-meow
@@ -15,6 +15,31 @@ contributors: [alesharik, AleksandrPalchikov, AlexanderAbramovPav]
 kind: builtin
 categories: [content, seo]
 sources: [telegram]
+# Public read API of the blog only (/api/v1/channel, /api/v1/posts, /api/v1/extensions): no key, no cookies, no events.
 scopes: [posts:read, channel:read]
+# The dashboard keeps these per channel; turning the extension off and on again keeps them.
+# x-public: the dashboard also copies the value into settings.public, the only part of the settings the
+# backend's public GET /api/v1/extensions returns, so the rss service (seo-meow/rss) can read it by Host.
+settings:
+  type: object
+  properties:
+    limit:
+      type: integer
+      title: Сколько последних постов в ленте
+      x-en:
+        title: Number of latest posts in the feed
+      minimum: 1
+      maximum: 50
+      default: 20
+      x-public: true
+    full_content:
+      type: boolean
+      title: Полный текст постов
+      description: Если выключено, в ленте только начало поста и ссылка «Читать в блоге».
+      x-en:
+        title: Full text of posts
+        description: When off, the feed carries only the opening of each post and a "Read on the blog" link.
+      default: true
+      x-public: true
 homepage: https://seomeow.com
 status: beta
