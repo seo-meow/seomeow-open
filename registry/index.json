@@ -1611,7 +1611,8 @@
         "posts:read"
       ],
       "homepage": "https://seomeow.com",
-      "status": "stable"
+      "status": "stable",
+      "pricing": "paid"
     }
   ]
 }

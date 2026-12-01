@@ -24,3 +24,4 @@ sources: [telegram]
 scopes: [posts:read]
 homepage: https://seomeow.com
 status: stable
+pricing: paid
