@@ -80,9 +80,22 @@ export async function probe(fetchImpl: typeof fetch, blogOrigin: string, n: numb
   return { number: n, url, contentType: contentType.split(";")[0]!.trim().toLowerCase(), size, family }
 }
 
-/** The whole file, at most `maxBytes` (checked against Content-Length first, then while reading). */
-export async function download(fetchImpl: typeof fetch, url: string, maxBytes: number): Promise<Uint8Array> {
-  const res = await fetchImpl(url, { redirect: "manual" })
+/**
+ * The whole file, at most `maxBytes` (checked against Content-Length first, then while reading) and
+ * within `timeoutMs` (a first fetch of a large video through the CDN took minutes on 2026-12-01).
+ */
+export async function download(fetchImpl: typeof fetch, url: string, maxBytes: number, timeoutMs = 900_000): Promise<Uint8Array> {
+  const signal = AbortSignal.timeout(timeoutMs)
+  try {
+    return await readCapped(fetchImpl, url, maxBytes, signal)
+  } catch (e) {
+    if (signal.aborted) throw new MediaError(`${url} did not finish downloading in ${Math.round(timeoutMs / 1000)} s`, "timeout")
+    throw e
+  }
+}
+
+async function readCapped(fetchImpl: typeof fetch, url: string, maxBytes: number, signal: AbortSignal): Promise<Uint8Array> {
+  const res = await fetchImpl(url, { redirect: "manual", signal })
   if (res.status !== 200) {
     await res.body?.cancel().catch(() => undefined)
     throw new MediaError(`the CDN answered ${res.status} for ${url}`, res.status >= 300 && res.status < 400 ? "redirect" : "cdn_error")
@@ -96,8 +109,11 @@ export async function download(fetchImpl: typeof fetch, url: string, maxBytes: n
   let got = 0
   const reader = res.body?.getReader()
   if (!reader) return new Uint8Array()
+  const onAbort = () => void reader.cancel().catch(() => undefined)
+  signal.addEventListener("abort", onAbort, { once: true })
   for (;;) {
     const { done, value } = await reader.read()
+    if (signal.aborted) throw new MediaError(`${url}: download aborted`, "timeout")
     if (done) break
     got += value.byteLength
     if (got > maxBytes) {

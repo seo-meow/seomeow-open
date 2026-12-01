@@ -109,6 +109,7 @@ export async function main(argv: string[], rawEnv: Env = process.env, print: Pri
       ffprobe: env.SEOMEOW_AUDIO2TEXT_FFPROBE,
       maxBytes: envNum(env, "SEOMEOW_AUDIO2TEXT_MAX_MB", 100) * 1024 * 1024,
       maxMinutesPerRun: envNum(env, "SEOMEOW_AUDIO2TEXT_MAX_MINUTES_PER_RUN", 60),
+      downloadTimeoutMs: envNum(env, "SEOMEOW_AUDIO2TEXT_DOWNLOAD_TIMEOUT_S", 900) * 1000,
       now: deps.now,
     })
     const json = (v: unknown) => print(JSON.stringify(v, null, 2))

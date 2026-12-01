@@ -53,7 +53,8 @@ Run on 01.12.2026 against live blogs: `alexandr-palchikov.seomeow.com`, 40 posts
 an OpenAI-compatible engine. The OpenAI cloud path is covered by tests against a stub, not run with a
 real key.
 
-Guards: `SEOMEOW_AUDIO2TEXT_MAX_MB` (100), `max_duration_minutes` (10, checked before the engine),
+Guards: `SEOMEOW_AUDIO2TEXT_MAX_MB` (100), `SEOMEOW_AUDIO2TEXT_DOWNLOAD_TIMEOUT_S` (900, a stalled
+CDN download ends as `timeout`), `max_duration_minutes` (10, checked before the engine),
 `SEOMEOW_AUDIO2TEXT_MAX_MINUTES_PER_RUN` (60), the archive only with `transcribe_archive` and, for a
 paid remote engine, `--confirm`; a stored transcript is never sent again while the file size is the same.
 

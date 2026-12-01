@@ -6,6 +6,7 @@
  * fails, repeats a GET over node:https against each resolved address in turn (TLS still checks
  * the real host name).
  */
+import { channelBaseUrl } from "@seomeow/sdk"
 import { lookup } from "node:dns/promises"
 import { request } from "node:https"
 
@@ -75,15 +76,31 @@ export function isLoopbackHost(host: string): boolean {
   return h === "localhost" || h === "::1" || /^127\.\d+\.\d+\.\d+$/.test(h)
 }
 
-/** The blog address: https only (http only on 127.0.0.1 for a local mock of the API). */
+/**
+ * The blog address: https only (http only on 127.0.0.1 for a local mock of the API). A channel
+ * username (`Alexandr_Palchikov`, `@alexandr_palchikov`) or a t.me link is that channel's SeoMeow
+ * blog, as the SDK's `channelBaseUrl` builds it; a host or URL is taken as given.
+ */
 export function checkBlogUrl(raw: string): string {
   let u: URL
+  const t = raw.trim()
+  const telegram = /^(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me)\//i.test(t)
+  const bareName = !/^https?:\/\//i.test(t) && !t.includes(".") && !isLoopbackHost(t.split(":")[0] ?? "")
+  const host = telegram || bareName ? safeChannelBase(t) : t
   try {
-    u = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`)
+    u = new URL(/^https?:\/\//i.test(host) ? host : `https://${host}`)
   } catch {
     throw new Error(`not a blog address: ${raw}`)
   }
   if (u.username || u.password) throw new Error("the blog address must not hold a user or password")
   if (u.protocol !== "https:" && !(u.protocol === "http:" && isLoopbackHost(u.hostname))) throw new Error(`the blog address must be https: ${raw}`)
   return u.origin
+}
+
+function safeChannelBase(name: string): string {
+  try {
+    return channelBaseUrl(name)
+  } catch {
+    throw new Error(`not a blog address: ${name}`)
+  }
 }

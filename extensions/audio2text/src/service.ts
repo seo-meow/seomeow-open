@@ -96,6 +96,8 @@ export interface ServiceOptions {
   maxBytes?: number
   /** Minutes of audio sent to the engine in one run. */
   maxMinutesPerRun?: number
+  /** Longest download of one file, ms. */
+  downloadTimeoutMs?: number
   now?: () => Date
 }
 
@@ -240,7 +242,7 @@ export class Audio2Text {
       try {
         let bytes: Uint8Array
         try {
-          bytes = await download(this.o.fetch, `${this.client.baseUrl}/cdn/m/${m.number}`, this.maxBytes)
+          bytes = await download(this.o.fetch, `${this.client.baseUrl}/cdn/m/${m.number}`, this.maxBytes, this.o.downloadTimeoutMs)
         } catch (e) {
           // e.g. undici "terminated": the CDN closed the connection mid-file (seen on a 2026-12-01 run)
           throw e instanceof MediaError ? e : new MediaError(`download of /cdn/m/${m.number} failed: ${(e as Error).message}`, "download_failed")

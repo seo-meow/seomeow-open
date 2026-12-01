@@ -5,6 +5,7 @@ import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
 import { main } from "../src/cli.js"
+import { checkBlogUrl } from "../src/net.js"
 import { FIXTURE_BLOG, fixtureBlogFetch, mp4, oggOpus } from "../src/fixtures.js"
 import { candidateNumbers, download, familyOf, inspect, mediaUrl, MediaError, mp4Info, oggDuration, probe } from "../src/media.js"
 import { blockHtml, jsonLd, jsonLdScript, paragraphs, resourceJson, summaryLabel } from "../src/render.js"
@@ -101,6 +102,36 @@ describe("media: lengths and shapes read from the container, no decoding", () =>
     const undeclared = (async () => new Response(new ReadableStream({ start: (c) => (c.enqueue(new Uint8Array(8)), c.enqueue(new Uint8Array(8)), c.close()) }), { status: 200 })) as unknown as typeof fetch
     await expect(download(undeclared, "https://x.seomeow.com/cdn/m/1", 10)).rejects.toMatchObject({ reason: "too_large" })
     expect((await download(fixtureBlogFetch(), `${FIXTURE_BLOG}/cdn/m/12`, 10_000)).length).toBe(oggOpus(100).length)
+  })
+
+  it("download gives up after the timeout instead of hanging on a stalled CDN", async () => {
+    // Four bytes, then nothing: the stream never ends until the signal aborts it.
+    const stalled = (async (_u: string, init: RequestInit) =>
+      new Response(
+        new ReadableStream({
+          start(c) {
+            c.enqueue(new Uint8Array(4))
+            init.signal?.addEventListener("abort", () => c.error(new Error("aborted")))
+          },
+        }),
+        { status: 200 },
+      )) as unknown as typeof fetch
+    await expect(download(stalled, "https://x.seomeow.com/cdn/m/1", 1000, 50)).rejects.toMatchObject({ reason: "timeout" })
+  })
+})
+
+describe("blog address", () => {
+  it("a channel username, @name or t.me link is the channel's blog; a host or URL is kept; http only on loopback", () => {
+    // Found on a live run: SEOMEOW_AUDIO2TEXT_BLOG=alexandr-palchikov went to https://alexandr-palchikov and failed.
+    expect(checkBlogUrl("alexandr-palchikov")).toBe("https://alexandr-palchikov.seomeow.com")
+    expect(checkBlogUrl("@Alexandr_Palchikov")).toBe("https://alexandr-palchikov.seomeow.com")
+    expect(checkBlogUrl("https://t.me/Alexandr_Palchikov")).toBe("https://alexandr-palchikov.seomeow.com")
+    expect(checkBlogUrl("themistervo.seomeow.com")).toBe("https://themistervo.seomeow.com")
+    expect(checkBlogUrl("https://blog.example.org/post/1")).toBe("https://blog.example.org")
+    expect(checkBlogUrl("http://127.0.0.1:8787")).toBe("http://127.0.0.1:8787")
+    expect(() => checkBlogUrl("http://alexandr-palchikov.seomeow.com")).toThrow(/https/)
+    expect(() => checkBlogUrl("https://u:p@x.seomeow.com")).toThrow(/user or password/)
+    expect(() => checkBlogUrl("not a name!")).toThrow(/not a blog address/)
   })
 })
 
