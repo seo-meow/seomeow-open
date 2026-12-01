@@ -81,5 +81,13 @@ const wpJson = await fetch(`${WP}/wp-json/seomeow/v1/webhook`, { method: "POST",
 say(`7. /wp-json/seomeow/v1/webhook without a signature -> HTTP ${wpJson.status}`)
 assert.equal(wpJson.status, 401)
 
+for (const slug of [".", "..", "../x"]) {
+  const bad = { ...last!, id: `evt_unsafe_${slug.length}`, data: { ...last!.data, action: "unpublished" as const, slug } }
+  delete (bad.data as { post?: unknown }).post
+  const r = await deliver(bad, { target: hook, secret, allowLocal: true, backoffMs: [0] })
+  say(`8. a signed unpublished with slug ${JSON.stringify(slug)} -> HTTP ${r.status}`)
+  assert.equal(r.status, 400)
+}
+
 say(`deliveries logged: ${log.entries.length}; outcomes: ${[...new Set(log.entries.map((e) => e.outcome))].join(", ")}`)
 say("WordPress e2e: all checks passed")

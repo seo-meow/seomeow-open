@@ -13,7 +13,8 @@ import { join } from "node:path"
 
 export const runtime = "nodejs"
 
-const SLUG_RE = /^[A-Za-z0-9._-]{1,200}$/
+// A slug becomes a file name: starts with a letter or digit, no "..", so "." / ".." / paths are refused.
+const SLUG_RE = /^(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/
 
 function verify(raw: string, header: string | null, secret: string, nowSec = Math.floor(Date.now() / 1000)): boolean {
   if (!header) return false
@@ -47,7 +48,7 @@ export async function POST(req: Request): Promise<Response> {
     return Response.json({ error: "bad_json" }, { status: 400 })
   }
   const { data } = event
-  if (event.type !== "post.changed" || !data || !SLUG_RE.test(data.slug)) return Response.json({ error: "bad_event" }, { status: 400 })
+  if (event.type !== "post.changed" || !data || typeof data.slug !== "string" || !SLUG_RE.test(data.slug)) return Response.json({ error: "bad_event" }, { status: 400 })
 
   const dir = process.env.SEOMEOW_CONTENT_DIR ?? join(process.cwd(), "content", "seomeow")
   const file = join(dir, `${data.slug}.json`)

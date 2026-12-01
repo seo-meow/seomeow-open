@@ -32,10 +32,10 @@ settings:
       type: string
       format: uri
       title: Адрес вебхука
-      description: "Куда отправляется пост при доставке «Вебхук» или «WordPress». Только https."
+      description: "Куда сервис site-sync отправляет пост при доставке «Вебхук» или «WordPress». Только https."
       x-en:
         title: Webhook address
-        description: "Where SeoMeow sends the post for the Webhook or WordPress delivery. https only."
+        description: "Where the site-sync service sends the post for the Webhook or WordPress delivery. https only."
       examples: [https://example.com/api/seomeow]
     post_url_pattern:
       type: string
@@ -54,16 +54,16 @@ settings:
       oneOf:
         - const: webhook
           title: Вебхук
-          description: SeoMeow отправляет полный пост на адрес вебхука при публикации и правке, с подписью HMAC.
+          description: "Сервис site-sync опрашивает открытый API блога и отправляет полный пост на адрес вебхука после публикации и правки, с подписью HMAC. Сегодня сервис запускает владелец сайта; сам SeoMeow вебхуки пока не отправляет."
           x-en:
             title: Webhook
-            description: SeoMeow sends the full post to the webhook address when it is published or edited, signed with HMAC.
+            description: "The site-sync service polls the blog's open API and sends the full post to the webhook address after it is published or edited, signed with HMAC. Today the site owner runs the service; SeoMeow itself sends no webhooks yet."
         - const: wordpress
           title: WordPress
-          description: Плагин WordPress принимает тот же вебхук и создаёт запись. SeoMeow не хранит пароли от сайта.
+          description: Плагин WordPress принимает тот же вебхук от сервиса site-sync и создаёт запись. Пароли от сайта не нужны и не хранятся.
           x-en:
             title: WordPress
-            description: A WordPress plugin receives the same webhook and creates the post. SeoMeow stores no site passwords.
+            description: A WordPress plugin receives the same webhook from the site-sync service and creates the post. No site passwords are needed or stored.
         - const: api_pull
           title: Забирать по API
           description: Сервер сайта сам запрашивает посты через открытый API, без вебхуков.

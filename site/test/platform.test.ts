@@ -902,7 +902,7 @@ describe("set up with your AI chat (P0.5)", () => {
     const html = renderDetail(registry, "site-sync", "ru")
     expect(html).toContain("Бета: сервис доставки и приёмники для сайта работают")
     for (const step of ["extensions/site-sync/receivers", "/wp-json/seomeow/v1/webhook", "npm run cli -- secret --show", "npm run watch", "verify token", "переключателя пока нет"]) expect(html, step).toContain(step)
-    expect(html).toContain("проверен на настоящем WordPress 6 в Docker")
+    expect(html).toContain("все четыре проверены вживую: Next.js 15 после next build, Express 5, WordPress 6 в Docker")
     expect(html).toContain("блог не ставит canonical и 301 на сайт владельца")
     // Nothing that is not there: no "coming soon" for what works, no "no code".
     expect(html).not.toContain("Скоро: в разработке, кода пока нет")

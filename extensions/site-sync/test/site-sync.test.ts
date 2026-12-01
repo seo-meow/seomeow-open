@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import type { Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import { tmpdir } from "node:os"
@@ -9,16 +9,17 @@ import { signWebhookPayload, verifyWebhookSignature } from "@seomeow/sdk"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
 import { seomeowWebhook } from "../receivers/express/server.mjs"
-import { startReceiver, verifySignature } from "../receivers/node/receiver.mjs"
+import { removePost, savePost, startReceiver, verifySignature } from "../receivers/node/receiver.mjs"
 import { POST as nextPost } from "../receivers/nextjs/app/api/seomeow/route.js"
-import { fingerprint, main } from "../src/cli.js"
+import { fingerprint, main, watchInterval } from "../src/cli.js"
 import { deliver } from "../src/deliver.js"
 import { FIXTURE_BLOG, fixtureBlogFetch } from "../src/fixtures.js"
 import { contentToHtml, safeHref } from "../src/html.js"
 import { indexingPlan } from "../src/indexing.js"
 import { memoryLog } from "../src/log.js"
 import { AddressError, isPrivateAddress, resolveSafe } from "../src/net.js"
-import { DEFAULT_SETTINGS, resolveSettings, SettingsError } from "../src/settings.js"
+import { DEFAULT_SETTINGS, ignoredSettings, resolveSettings, SettingsError } from "../src/settings.js"
+import { isSafeSlug } from "../src/slug.js"
 import { fileStore, Installation, memoryStore } from "../src/state.js"
 import { BlogError, ConfigError, eventId, ExtensionOffError, SiteSync } from "../src/sync.js"
 import type { PostChangedEvent } from "../src/types.js"
@@ -396,5 +397,130 @@ describe("CLI", () => {
     expect(await run("sync", "--source", "fixture", "--blog", "x")).toBe(1)
     expect(await run("disable")).toBe(0)
     expect(await run("sync", "--source", "fixture")).toBe(3)
+  })
+})
+
+describe("unsafe slugs: never a path on the site", () => {
+  const BAD = [".", "..", "../x", "a/b", "a..b", "-x", "_x", ".hidden", "", "x".repeat(201), "a\\b", "a b"]
+  const GOOD = ["10-first-post", "a", "Post_2.v2", "x".repeat(200)]
+
+  it("the shared rule: plain file names only", () => {
+    for (const s of BAD) expect(isSafeSlug(s), JSON.stringify(s)).toBe(false)
+    for (const s of GOOD) expect(isSafeSlug(s), s).toBe(true)
+    expect(isSafeSlug(undefined)).toBe(false)
+    expect(isSafeSlug(42)).toBe(false)
+  })
+
+  it("node receiver: signed unpublished with '.' or '..' is refused and deletes nothing", async () => {
+    await receiver()
+    const site = join(dir, "site")
+    mkdirSync(join(site, "blog", "10-first-post"), { recursive: true })
+    writeFileSync(join(site, "index.html"), '<meta name="seomeow-site-verification" content="t">')
+    writeFileSync(join(site, "blog", "10-first-post", "index.html"), "post")
+    for (const slug of BAD) {
+      const body = JSON.stringify({ id: `evt_bad_${slug.length}_${Math.random()}`, type: "post.changed", data: { action: "unpublished", slug } })
+      const res = await fetch(`${base}/seomeow`, { method: "POST", body, headers: { "x-seomeow-signature": await signWebhookPayload(body, SECRET) } })
+      expect(res.status, JSON.stringify(slug)).toBe(400)
+    }
+    // A signed `created` with post.slug ".." is refused too.
+    const body = JSON.stringify({ id: "evt_bad_created", type: "post.changed", data: { action: "created", publish_mode: "publish", slug: "..", post: { slug: ".." } } })
+    expect((await fetch(`${base}/seomeow`, { method: "POST", body, headers: { "x-seomeow-signature": await signWebhookPayload(body, SECRET) } })).status).toBe(400)
+    expect(existsSync(join(site, "index.html"))).toBe(true)
+    expect(existsSync(join(site, "blog", "10-first-post", "index.html"))).toBe(true)
+    // The file helpers refuse on their own, for code that calls them directly.
+    expect(() => removePost(site, ".")).toThrow(/unsafe slug/)
+    expect(() => removePost(site, "..")).toThrow(/unsafe slug/)
+    expect(() => savePost(site, { publish_mode: "publish", post: { slug: ".." } }, "http://site.test")).toThrow(/unsafe slug/)
+    expect(existsSync(join(site, "index.html"))).toBe(true)
+  })
+
+  it("Next.js route and Express handler refuse '.' and '..' with 400", async () => {
+    process.env.SEOMEOW_SITE_SYNC_SECRET = SECRET
+    process.env.SEOMEOW_CONTENT_DIR = join(dir, "next")
+    const saved: unknown[] = []
+    const handler = seomeowWebhook({ secret: SECRET, save: async (d: unknown) => (saved.push(d), null) })
+    for (const slug of [".", "..", "../etc"]) {
+      const body = JSON.stringify({ id: `evt_${slug}`, type: "post.changed", data: { action: "unpublished", publish_mode: "publish", slug } })
+      const header = await signWebhookPayload(body, SECRET)
+      const next = await nextPost(new Request("https://site.test/api/seomeow", { method: "POST", body, headers: { "x-seomeow-signature": header } }))
+      expect(next.status, slug).toBe(400)
+      let status = 0
+      const res = { status: (s: number) => ((status = s), res), json: () => res }
+      await handler({ body: Buffer.from(body), get: () => header }, res)
+      expect(status, slug).toBe(400)
+    }
+    expect(saved).toEqual([])
+  })
+
+  it("the service never sends an unsafe slug from the blog API, or a post that answers with another slug", async () => {
+    await receiver()
+    const base1 = fixtureBlogFetch()
+    const evil = (async (input: RequestInfo | URL) => {
+      const url = new URL(String(input instanceof Request ? input.url : input))
+      const res = await base1(input)
+      if (url.pathname === "/api/v1/posts") {
+        const page = (await res.json()) as { posts: Record<string, unknown>[] }
+        const first = page.posts[0]!
+        return Response.json({ ...page, posts: [{ ...first, id: "p_dot", slug: ".." }, { ...first, id: "p_dot2", slug: "." }, ...page.posts] })
+      }
+      if (url.pathname === "/api/v1/posts/11-second-post") {
+        const post = (await res.json()) as Record<string, unknown>
+        return Response.json({ ...post, slug: ".." })
+      }
+      return res
+    }) as typeof fetch
+    const inst = installation()
+    const sent: PostChangedEvent[] = []
+    const svc = new SiteSync({ blog: FIXTURE_BLOG, installation: inst, log: memoryLog(), fetch: evil, backoffMs: [0, 0, 0], onEvent: (e) => sent.push(e) })
+    const r = await svc.sync({ limit: 50 })
+    expect(r.failed.map((f) => f.slug).sort()).toEqual([".", "..", "11-second-post"])
+    expect(r.failed.find((f) => f.slug === "..")!.error).toMatch(/unsafe slug/)
+    expect(r.failed.find((f) => f.slug === "11-second-post")!.error).toMatch(/expected "11-second-post"/)
+    expect(sent.map((e) => e.data.slug).sort()).toEqual(["10-first-post", "12-third-post"])
+    expect(Object.keys(inst.cursor()).sort()).toEqual(["10-first-post", "12-third-post"])
+    expect(existsSync(join(dir, "site", "blog", "10-first-post", "index.html"))).toBe(true)
+  })
+
+  it("--full: an unsafe slug in the delivered list is reported, not sent as unpublished", async () => {
+    await receiver()
+    const store = memoryStore({ enabled: true, settings: { webhook_url: `${base}/seomeow` }, cursor: { "..": { postId: "p", channelId: "c", lastModifiedAt: "x", hash: "h", eventId: "e", deliveredAt: "x" } } })
+    const inst = new Installation(store, { envSecret: SECRET, allowLocal: true })
+    const sent: PostChangedEvent[] = []
+    const svc = new SiteSync({ blog: FIXTURE_BLOG, installation: inst, log: memoryLog(), fetch: fixtureBlogFetch(), backoffMs: [0, 0, 0], onEvent: (e) => sent.push(e) })
+    const r = await svc.sync({ full: true })
+    expect(r.failed).toEqual([{ slug: "..", error: expect.stringMatching(/unsafe slug/) }])
+    expect(r.unpublished).toEqual([])
+    expect(r.created).toHaveLength(3)
+  })
+})
+
+describe("clear messages", () => {
+  it("a stored http://127.0.0.1 webhook_url without SEOMEOW_SITE_SYNC_ALLOW_LOCAL=1 is named, not 'not set'", async () => {
+    const stored = { enabled: true, settings: { webhook_url: "http://127.0.0.1:8790/seomeow" }, cursor: {} }
+    expect(ignoredSettings(stored.settings, false).webhook_url).toMatch(/stored but ignored.*SEOMEOW_SITE_SYNC_ALLOW_LOCAL=1/)
+    expect(ignoredSettings(stored.settings, true)).toEqual({})
+    const inst = new Installation(memoryStore(stored), { envSecret: SECRET })
+    await expect(service(inst).svc.sync()).rejects.toThrow(/webhook_url "http:\/\/127\.0\.0\.1:8790\/seomeow" is stored but ignored/)
+    await expect(service(inst).svc.sync()).rejects.not.toThrow(/is not set/)
+    // The CLI says the same and shows it in status.
+    const state = join(dir, "s.json")
+    fileStore(state).write(stored)
+    const out: string[] = []
+    const env = { SEOMEOW_SITE_SYNC_STATE: state, SEOMEOW_SITE_SYNC_LOG: join(dir, "l.jsonl"), SEOMEOW_SITE_SYNC_SECRET: SECRET }
+    expect(await main(["status"], env, (s) => out.push(s))).toBe(0)
+    expect(JSON.parse(out.pop()!).ignored_settings.webhook_url).toMatch(/stored but ignored/)
+    expect(await main(["sync", "--source", "fixture"], env, (s) => out.push(s))).toBe(1)
+    expect(out.join("\n")).toMatch(/stored but ignored/)
+    expect(out.join("\n")).not.toMatch(/is not set/)
+  })
+
+  it("watch --interval below 30 s says it uses 30 s; not a number says it uses 300 s", () => {
+    const out: string[] = []
+    expect(watchInterval("5", (s) => out.push(s))).toBe(30)
+    expect(out.pop()).toMatch(/--interval 5 is below the minimum of 30 s.*using 30 s/)
+    expect(watchInterval("abc", (s) => out.push(s))).toBe(300)
+    expect(out.pop()).toMatch(/not a number.*300 s/)
+    expect(watchInterval("600", (s) => out.push(s))).toBe(600)
+    expect(out).toEqual([])
   })
 })

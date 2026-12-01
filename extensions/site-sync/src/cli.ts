@@ -51,6 +51,22 @@ function bool(args: string[], name: string): boolean {
   return true
 }
 
+export const MIN_INTERVAL_SEC = 30
+
+/** The `watch` poll interval in seconds: at least 30 s, and it says so when it raises the value. */
+export function watchInterval(asked: string, out: (s: string) => void = () => {}): number {
+  const n = Number(asked)
+  if (!Number.isFinite(n) || n <= 0) {
+    out(`site-sync: warning: --interval ${JSON.stringify(asked)} is not a number of seconds; using 300 s`)
+    return 300
+  }
+  if (n < MIN_INTERVAL_SEC) {
+    out(`site-sync: warning: --interval ${n} is below the minimum of ${MIN_INTERVAL_SEC} s (the blog's API is polled, not pushed); using ${MIN_INTERVAL_SEC} s`)
+    return MIN_INTERVAL_SEC
+  }
+  return Math.round(n)
+}
+
 export const fingerprint = (secret: string | undefined) => (secret ? `sha256:${createHash("sha256").update(secret).digest("hex").slice(0, 12)}` : "not set")
 
 function summary(r: SyncReport): string {
@@ -77,7 +93,7 @@ export async function main(argv: string[], env: Record<string, string | undefine
         const s = installation.state()
         out(
           JSON.stringify(
-            { enabled: s.enabled, settings: installation.settings(), secret: fingerprint(installation.secret()), delivered: Object.keys(s.cursor).length, verification: s.verification ?? null, blog, offline, allowLocal },
+            { enabled: s.enabled, settings: installation.settings(), ignored_settings: installation.ignoredSettings(), secret: fingerprint(installation.secret()), delivered: Object.keys(s.cursor).length, verification: s.verification ?? null, blog, offline, allowLocal },
             null,
             2,
           ),
@@ -122,9 +138,12 @@ export async function main(argv: string[], env: Record<string, string | undefine
         return r.failed.length ? 4 : 0
       }
       case "watch": {
-        const interval = Math.max(30, Number(flag(rest, "interval") ?? env.SEOMEOW_SITE_SYNC_INTERVAL ?? 300))
+        const asked = flag(rest, "interval") ?? env.SEOMEOW_SITE_SYNC_INTERVAL ?? "300"
+        const interval = watchInterval(asked, out)
         const limit = Number(flag(rest, "limit") ?? 10)
         const s = service()
+        const ignored = installation.ignoredSettings()
+        for (const [key, why] of Object.entries(ignored)) out(`site-sync: warning: ${key} ${why}`)
         out(`site-sync: polling ${s.blogUrl} every ${interval} s`)
         for (;;) {
           try {

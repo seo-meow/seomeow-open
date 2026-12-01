@@ -12,7 +12,7 @@ interface Saved {
 }
 
 async function load(slug: string): Promise<Saved | null> {
-  if (!/^[A-Za-z0-9._-]{1,200}$/.test(slug)) return null
+  if (!/^(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/.test(slug)) return null
   const dir = process.env.SEOMEOW_CONTENT_DIR ?? join(process.cwd(), "content", "seomeow")
   return readFile(join(dir, `${slug}.json`), "utf8").then((s) => JSON.parse(s) as Saved).catch(() => null)
 }

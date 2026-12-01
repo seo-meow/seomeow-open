@@ -20,12 +20,24 @@
 import { createHmac, timingSafeEqual } from "node:crypto"
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from "node:fs"
 import { createServer } from "node:http"
-import { join, resolve } from "node:path"
+import { join, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const TOLERANCE_SEC = 300
 const MAX_BODY = 5 * 1024 * 1024
-const SLUG_RE = /^[A-Za-z0-9._-]{1,200}$/
+// A slug becomes a file and folder name below --dir: starts with a letter or digit, no "..", so
+// "." / ".." / paths are refused (they would point at the blog folder or the site itself).
+const SLUG_RE = /^(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/
+export const isSafeSlug = (slug) => typeof slug === "string" && SLUG_RE.test(slug)
+
+/** <dir>/<sub>/<name>, refused unless it is strictly inside <dir>/<sub> (a second guard after SLUG_RE). */
+function inside(dir, sub, name) {
+  if (!isSafeSlug(name.replace(/\.json$/, ""))) throw new Error(`unsafe slug: ${JSON.stringify(name)}`)
+  const root = resolve(dir, sub)
+  const p = resolve(root, name)
+  if (!p.startsWith(root + sep)) throw new Error(`unsafe slug: ${JSON.stringify(name)}`)
+  return p
+}
 
 /** `t=<unix>,v1=<hex>[,v1=<hex>]`; v1 = HMAC-SHA256(secret, "<t>.<raw body>"). */
 export function verifySignature(rawBody, header, secret, nowSec = Math.floor(Date.now() / 1000)) {
@@ -86,20 +98,22 @@ function writeIndex(dir) {
 
 export function savePost(dir, data, publicUrl) {
   const post = data.post
-  mkdirSync(join(dir, "posts"), { recursive: true })
-  writeFileSync(join(dir, "posts", `${post.slug}.json`), `${JSON.stringify({ publish_mode: data.publish_mode, action: data.action, post }, null, 2)}\n`)
   const folder = data.publish_mode === "draft" ? "drafts" : "blog"
-  rmSync(join(dir, folder === "blog" ? "drafts" : "blog", post.slug), { recursive: true, force: true })
-  mkdirSync(join(dir, folder, post.slug), { recursive: true })
-  writeFileSync(join(dir, folder, post.slug, "index.html"), page(post))
+  const json = inside(dir, "posts", `${post.slug}.json`)
+  const target = inside(dir, folder, post.slug)
+  const other = inside(dir, folder === "blog" ? "drafts" : "blog", post.slug)
+  mkdirSync(join(dir, "posts"), { recursive: true })
+  writeFileSync(json, `${JSON.stringify({ publish_mode: data.publish_mode, action: data.action, post }, null, 2)}\n`)
+  rmSync(other, { recursive: true, force: true })
+  mkdirSync(target, { recursive: true })
+  writeFileSync(join(target, "index.html"), page(post))
   writeIndex(dir)
   return folder === "blog" ? `${publicUrl.replace(/\/$/, "")}/blog/${encodeURIComponent(post.slug)}/` : null
 }
 
 export function removePost(dir, slug) {
-  rmSync(join(dir, "posts", `${slug}.json`), { force: true })
-  rmSync(join(dir, "blog", slug), { recursive: true, force: true })
-  rmSync(join(dir, "drafts", slug), { recursive: true, force: true })
+  const paths = [inside(dir, "posts", `${slug}.json`), inside(dir, "blog", slug), inside(dir, "drafts", slug)]
+  for (const p of paths) rmSync(p, { recursive: true, force: true })
   writeIndex(dir)
 }
 
@@ -160,7 +174,10 @@ export function createReceiver({ secret, dir, publicUrl, failFirst = 0, log = ()
         return json(res, 400, { error: "bad_json" })
       }
       const data = event?.data
-      if (event?.type !== "post.changed" || !data || !SLUG_RE.test(data.slug ?? "")) return json(res, 400, { error: "bad_event" })
+      if (event?.type !== "post.changed" || !data || !isSafeSlug(data.slug)) {
+        log(`rejected: bad_event (slug ${JSON.stringify(data?.slug)})`)
+        return json(res, 400, { error: "bad_event" })
+      }
       mkdirSync(dir, { recursive: true })
       const seen = seenEvents(dir)
       if (seen[event.id]) {

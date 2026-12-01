@@ -11,7 +11,7 @@ import { randomBytes } from "node:crypto"
 import { chmodSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs"
 import { dirname } from "node:path"
 
-import { isSettingKey, parseSetting, resolveSettings, SettingsError } from "./settings.js"
+import { ignoredSettings, isSettingKey, parseSetting, resolveSettings, SettingsError } from "./settings.js"
 import type { CursorEntry, SiteSyncSettings, VerificationState } from "./types.js"
 
 export interface StoredState {
@@ -89,6 +89,11 @@ export class Installation {
 
   settings(): SiteSyncSettings {
     return resolveSettings(this.store.read().settings, this.options.allowLocal)
+  }
+
+  /** Stored settings this run ignores, with the reason (see `ignoredSettings`). */
+  ignoredSettings(): Record<string, string> {
+    return ignoredSettings(this.store.read().settings, this.options.allowLocal)
   }
 
   /** The signing secret. Created on the first enable and kept when turned off. */

@@ -16,3 +16,4 @@ export function createReceiver(opts: ReceiverOptions): (req: IncomingMessage, re
 export function startReceiver(opts: ReceiverOptions & { port?: number; host?: string }): Promise<Server>
 export function savePost(dir: string, data: unknown, publicUrl: string): string | null
 export function removePost(dir: string, slug: string): void
+export function isSafeSlug(slug: unknown): slug is string

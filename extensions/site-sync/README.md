@@ -49,12 +49,18 @@ Settings: `site_url`, `webhook_url`, `post_url_pattern`, `delivery`, `publish_mo
 
 Each one checks `X-SeoMeow-Signature` (`t=<unix>,v1=<hex>`, HMAC-SHA256 over `"<t>.<raw body>"`,
 300 seconds window), drops an event id it already has and answers `{"url": "<page address>"}`.
+A slug becomes a file name on the site, so every receiver answers 400 unless it matches
+`^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$` with no `..` (no `.`, `..` or paths), and the service never
+sends any other slug, even when the blog's API returns one. All four were run live: Node, Next.js 15
+(`next build && next start`), Express 5 (`SITE_URL` sets the returned page address) and WordPress 6.
 
 ## Tests
 
 ```bash
 npx vitest run extensions/site-sync    # from the repository root, no network
 npm run test:wordpress                 # from here: a real WordPress 6 + MariaDB in Docker
+                                       # (a checkout outside $HOME copies the plugin to ~/.cache first,
+                                       #  since colima and Docker Desktop mount only $HOME)
 ```
 
 ## Limits of this minimum

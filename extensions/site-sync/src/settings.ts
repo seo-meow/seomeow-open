@@ -66,6 +66,23 @@ export function parseSetting<K extends keyof SiteSyncSettings>(key: K, value: un
   throw new SettingsError(`unknown setting: ${String(key)}`)
 }
 
+/**
+ * Stored values that `resolveSettings` drops, with the reason: e.g. an http://127.0.0.1 webhook_url
+ * saved with SEOMEOW_SITE_SYNC_ALLOW_LOCAL=1 and read by a run without it.
+ */
+export function ignoredSettings(stored: Readonly<Record<string, unknown>> | undefined, allowLocal = false): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const [key, value] of Object.entries(stored ?? {})) {
+    if (!isSettingKey(key)) continue
+    try {
+      parseSetting(key, value, allowLocal)
+    } catch (e) {
+      out[key] = `${JSON.stringify(value)} is stored but ignored: ${(e as Error).message.replace(`${key}: `, "")}`
+    }
+  }
+  return out
+}
+
 /** Stored settings over the defaults. Unknown keys and invalid values fall back to the default. */
 export function resolveSettings(stored: Readonly<Record<string, unknown>> | undefined, allowLocal = false): SiteSyncSettings {
   const out: SiteSyncSettings = { ...DEFAULT_SETTINGS }

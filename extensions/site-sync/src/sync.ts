@@ -10,6 +10,8 @@
  * - `--full` walks every page; a delivered slug no longer listed -> `unpublished`.
  * - A failed delivery leaves the cursor as it was, so the next poll tries again with the same
  *   event id (the site skips what it already has).
+ * - A slug that is not safe as a file name on the site (`.`, `..`, a path; see slug.ts) is never
+ *   sent: it is reported as failed. The blog host comes from `--blog`, so its answers are not trusted.
  * - Off: nothing is fetched and nothing is sent.
  */
 import { createHash } from "node:crypto"
@@ -21,6 +23,7 @@ import { contentToHtml } from "./html.js"
 import type { DeliveryLog } from "./log.js"
 import type { Lookup } from "./net.js"
 import { sitePostUrl } from "./settings.js"
+import { isSafeSlug } from "./slug.js"
 import type { Installation } from "./state.js"
 import type { PostChangedEvent, SiteSyncSettings, SyncAction, SyncedPost } from "./types.js"
 
@@ -128,7 +131,11 @@ export class SiteSync {
       report.skipped = `delivery is ${settings.delivery}: the site pulls posts itself, nothing is sent`
       return report
     }
-    if (!settings.webhook_url) throw new ConfigError("webhook_url is not set: npm run cli -- set webhook_url https://example.com/api/seomeow")
+    if (!settings.webhook_url) {
+      const ignored = installation.ignoredSettings().webhook_url
+      if (ignored) throw new ConfigError(`webhook_url ${ignored}. Run with SEOMEOW_SITE_SYNC_ALLOW_LOCAL=1 for a local receiver, or set an https address`)
+      throw new ConfigError("webhook_url is not set: npm run cli -- set webhook_url https://example.com/api/seomeow")
+    }
     const secret = installation.secret()
     if (!secret) throw new ConfigError("no signing secret: run `npm run enable` once, or set SEOMEOW_SITE_SYNC_SECRET")
     report.target = new URL(settings.webhook_url).origin
@@ -151,6 +158,10 @@ export class SiteSync {
 
     // Oldest first, so the site receives posts in the order they were written.
     for (const item of [...items].reverse()) {
+      if (!isSafeSlug(item.slug)) {
+        report.failed.push({ slug: String(item.slug), error: "unsafe slug from the blog API (not a plain file name), not sent" })
+        continue
+      }
       const prev = cursor[item.slug]
       if (prev && prev.lastModifiedAt === item.lastModifiedAt && !options.transform) {
         report.unchanged++
@@ -160,6 +171,7 @@ export class SiteSync {
       try {
         post = await this.client.getPost(item.slug)
         if (options.transform) post = options.transform(post)
+        if (post.slug !== item.slug) throw new Error(`the post answered with slug ${JSON.stringify(post.slug)}, expected ${JSON.stringify(item.slug)}`)
       } catch (e) {
         report.failed.push({ slug: item.slug, error: `get post: ${(e as Error).message}` })
         continue
@@ -195,6 +207,10 @@ export class SiteSync {
       const listed = new Set(items.map((i) => i.slug))
       for (const [slug, entry] of Object.entries(cursor)) {
         if (listed.has(slug)) continue
+        if (!isSafeSlug(slug)) {
+          report.failed.push({ slug, error: "unsafe slug in the delivered list (not a plain file name), not sent" })
+          continue
+        }
         const event = this.event(entry.channelId ?? "", "unpublished", entry.postId, slug, entry.hash, entry.lastModifiedAt, settings)
         const res = await deliver(event, deliverOpts)
         if (res.ok) {

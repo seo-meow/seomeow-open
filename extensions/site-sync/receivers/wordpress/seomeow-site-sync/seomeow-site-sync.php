@@ -87,7 +87,9 @@ function seomeow_ss_handle(WP_REST_Request $request)
         return new WP_REST_Response(array('error' => 'bad_signature'), 401);
     }
     $event = json_decode($raw, true);
-    if (!is_array($event) || ($event['type'] ?? '') !== 'post.changed' || !isset($event['data']['slug'])) {
+    // The same slug rule as the other receivers: starts with a letter or digit, no "..", at most 200.
+    if (!is_array($event) || ($event['type'] ?? '') !== 'post.changed' || !isset($event['data']['slug'])
+        || !is_string($event['data']['slug']) || !preg_match('/^(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/', $event['data']['slug'])) {
         return new WP_REST_Response(array('error' => 'bad_event'), 400);
     }
     $data = $event['data'];
