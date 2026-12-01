@@ -252,6 +252,9 @@ main { flex: 1; min-width: 0; padding-bottom: var(--space-16); }
 .back { display: inline-flex; align-items: center; min-height: var(--touch-target); margin-top: var(--space-5); text-decoration: none; font-size: var(--text-sm); color: var(--color-text-secondary); transition: color var(--duration-base) var(--ease-standard); }
 .back:hover { color: var(--color-heading); }
 .detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); max-width: 880px; }
+/* Extension page: centred column 1040px wide, the back link aligned with it (no empty strip on the right). */
+main:has(> .detail) { max-width: calc(1040px + 2 * var(--gutter)); }
+main:has(> .detail) .detail { max-width: none; }
 .detail-head { display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap; padding: var(--space-4) 0 var(--space-2); }
 .detail-titles { flex: 1 1 260px; min-width: 0; }
 .detail-head h1 { font-size: clamp(var(--text-3xl), 4vw, var(--text-4xl)); font-weight: var(--weight-extrabold); margin-bottom: var(--space-2); overflow-wrap: anywhere; }
