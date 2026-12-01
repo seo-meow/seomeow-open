@@ -1,6 +1,7 @@
 import { channelBaseUrl, type ExtensionManifest } from "@seomeow/sdk"
 import { displayName } from "./guides.js"
 import { DASHBOARD_EXTENSIONS_PATH, PUBLIC_SITE_URL } from "./config.js"
+import { extensionDoc } from "./docs.js"
 import { type Lang, REPO_URL } from "./i18n.js"
 
 /**
@@ -72,11 +73,13 @@ export function devPrompt(lang: Lang, tool: AgentTool, mode: PromptMode, id: str
       ? `Объясни, как открыть PR с registry/extensions/${id}/extension.yaml в ${REPO}.`
       : `Explain how to open a PR with registry/extensions/${id}/extension.yaml to ${REPO}.`,
   ]
+  const doc = target ? extensionDoc(target.id) : undefined
+  const about = doc ? (ru ? `, устройство расширения: ${SITE_DOC(doc.slug)}` : `, how the extension works: ${SITE_DOC(doc.slug)}`) : ""
   const rules =
     mode === "customize"
       ? ru
-        ? `Правила: ${SITE_DOC("agents")}, выпуск своей версии: ${SITE_DOC("publish-your-version")}`
-        : `Rules: ${SITE_DOC("agents")}, releasing your version: ${SITE_DOC("publish-your-version")}`
+        ? `Правила: ${SITE_DOC("agents")}, выпуск своей версии: ${SITE_DOC("publish-your-version")}${about}`
+        : `Rules: ${SITE_DOC("agents")}, releasing your version: ${SITE_DOC("publish-your-version")}${about}`
       : ru
         ? `Правила репозитория: ${SITE_DOC("agents")}`
         : `Repository rules: ${SITE_DOC("agents")}`

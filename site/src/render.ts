@@ -16,7 +16,7 @@ import {
   setupPrompt,
   TOOL_NAMES,
 } from "./devprompt.js"
-import { distHref, docHref } from "./docs.js"
+import { distHref, docHref, extensionDocHref } from "./docs.js"
 import { displayName, type Guide, guideFor } from "./guides.js"
 import {
   CATEGORY_NAMES,
@@ -271,6 +271,18 @@ export function renderSettingsPreview(ext: ExtensionManifest, lang: Lang): strin
 </section>`
 }
 
+/** "Extension docs" row of the developer block, when docs/extensions/<id>.md is built. */
+function extensionDocRow(id: string, label: string): [string, string][] {
+  const href = extensionDocHref(id)
+  return href ? [[label, `<a href="${esc(href)}">docs/extensions/${esc(id)}.md</a>`]] : []
+}
+
+/** Visible link to the extension's own doc next to "Customize for yourself", or "". */
+function extensionDocLink(id: string, label: string): string {
+  const href = extensionDocHref(id)
+  return href ? `<a class="btn" href="${esc(href)}" data-ext-doc>${esc(label)}</a>` : ""
+}
+
 function devBlock(ext: ExtensionManifest, lang: Lang): string {
   const t = STRINGS[lang]
   const notes = guideFor(ext).devNotes ?? []
@@ -295,6 +307,7 @@ function devBlock(ext: ExtensionManifest, lang: Lang): string {
     [t.devLicense, ext.license ? `<code>${esc(ext.license)}</code>` : `<span class="muted">${esc(t.devNone)}</span>`],
     [t.devManifest, manifestLink],
     [t.devRepo, link(ext.repo)],
+    ...extensionDocRow(ext.id, t.devDocs),
     [t.devHomepage, link(ext.homepage)],
     ...notes.map((n): [string, string] => [n.label[lang], esc(n.text[lang])]),
   ]
@@ -447,6 +460,7 @@ export function forksBlock(registry: RegistryIndex, ext: ExtensionManifest, lang
   ${list}
   <p class="fork-actions">
     <button type="button" class="btn" data-dev-open="customize" data-dev-ext="${esc(ext.id)}">${UI_ICONS.wrench}${esc(t.forksCta)}</button>
+    ${extensionDocLink(ext.id, t.devDocs)}
     <a class="btn" href="${esc(docHref("publish-your-version"))}">${esc(t.buildPublishLink)}</a>
     ${share}
   </p>

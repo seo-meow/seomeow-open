@@ -206,6 +206,14 @@ describe("docs rendering", () => {
     expect(slugify("MCP-сервер SeoMeow: `@seomeow/mcp`")).toBe("mcp-сервер-seomeow-seomeowmcp")
   })
 
+  it("a Mermaid block stays text (no diagram script on the site) with a note above it", () => {
+    const { html } = renderMarkdown("# T\n\n```mermaid\nflowchart LR\n  a --> b\n```\n\n```bash\nnpm test\n```\n", "docs/x.md", "ru", false)
+    expect(html.match(/data-mermaid-note/g)).toHaveLength(1)
+    expect(html).toContain("Схема в формате Mermaid")
+    expect(html).toContain("a --&gt; b")
+    expect(html).not.toContain("<script")
+  })
+
   it("rewrites links: docs to pages, site files to dist, other repository files to GitHub or plain text", () => {
     expect(resolveLink("mcp.md#tools", "docs/README.md", false)).toBe("mcp.html#tools")
     expect(resolveLink("../templates/extension/README.md", "docs/README.md", false)).toBe("extension-guide.html")
@@ -281,6 +289,53 @@ describe("forks (P0.6)", () => {
     expect(prompt).toContain("/docs/publish-your-version.html")
     const modal = renderDevModalBody(registry, "ru", { ...DEFAULT_DEV_STATE, mode: "customize", extId: "rss" })
     expect(modal).toContain("npx create-seomeow-extension my-rss --from rss")
+  })
+
+  it("the customize prompt also links the extension's own doc when it has one, still within 12 lines", () => {
+    for (const id of ["embed", "rss"]) {
+      const ext = registry.extensions.find((e) => e.id === id)!
+      for (const lang of LANGS) {
+        const prompt = devPrompt(lang, "claude", "customize", `my-${id}`, ext)
+        expect(prompt).toContain(`/docs/extension-${id}.html`)
+        expect(prompt.split("\n").length).toBeLessThanOrEqual(MAX_PROMPT_LINES)
+      }
+    }
+    const sitemap = registry.extensions.find((e) => e.id === "sitemap")!
+    expect(devPrompt("ru", "claude", "customize", "my-sitemap", sitemap)).not.toContain("/docs/extension-")
+  })
+})
+
+describe("extension docs (docs/extensions/<id>.md)", () => {
+  const docsDir = resolve(dirname(INDEX_FILE), "..", "docs", "extensions")
+  const files = readdirSync(docsDir).filter((f) => f.endsWith(".md"))
+
+  it("every extension doc is built into the site and belongs to a catalog extension", () => {
+    expect(files.sort()).toEqual(expect.arrayContaining(["embed.md", "rss.md"]))
+    for (const file of files) {
+      const id = file.replace(/\.md$/, "")
+      expect(registry.extensions.some((e) => e.id === id), id).toBe(true)
+      expect(DOCS.find((d) => d.source === `docs/extensions/${file}`)?.slug, id).toBe(`extension-${id}`)
+    }
+  })
+
+  it("each doc has the summary block, a Mermaid diagram and the sections an outside developer needs", () => {
+    for (const file of files) {
+      const text = readFileSync(join(docsDir, file), "utf8")
+      for (const part of ["> **Что:**", "> **Дата:**", "> **Главное:**", "```mermaid", "## Статус", "## Архитектура", "## Где живёт код", "## Манифест", "## Включение, выключение, повторное включение", "## Как сделать свою версию", "--from", "## Как проверить локально", "## Безопасность", "## Дорожная карта", "## Задачи для контрибьюторов", "Готово, когда:"]) {
+        expect(text, `${file}: ${part}`).toContain(part)
+      }
+    }
+  })
+
+  it("the extension page links its doc (developer block and next to 'Customize'); others do not", () => {
+    for (const id of ["embed", "rss"]) {
+      for (const lang of LANGS) {
+        const html = renderDetail(registry, id, lang)
+        expect(html).toContain(`<a class="btn" href="docs/extension-${id}.html" data-ext-doc>`)
+        expect(html).toContain(`<a href="docs/extension-${id}.html">docs/extensions/${id}.md</a>`)
+      }
+    }
+    expect(renderDetail(registry, "sitemap", "ru")).not.toContain("data-ext-doc")
   })
 })
 

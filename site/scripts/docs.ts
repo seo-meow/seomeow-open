@@ -47,8 +47,8 @@ interface Rendered {
 }
 
 const STRINGS = {
-  ru: { copy: "Скопировать", copied: "Скопировано", failed: "Выдели и скопируй вручную", code: "Код", table: "Таблица", anchor: "Ссылка на раздел", toc: "На этой странице" },
-  en: { copy: "Copy", copied: "Copied", failed: "Select and copy by hand", code: "Code", table: "Table", anchor: "Link to section", toc: "On this page" },
+  ru: { copy: "Скопировать", copied: "Скопировано", failed: "Выдели и скопируй вручную", code: "Код", table: "Таблица", anchor: "Ссылка на раздел", toc: "На этой странице", mermaid: "Схема в формате Mermaid: GitHub и редакторы с поддержкой Mermaid рисуют её картинкой, здесь показан её текст." },
+  en: { copy: "Copy", copied: "Copied", failed: "Select and copy by hand", code: "Code", table: "Table", anchor: "Link to section", toc: "On this page", mermaid: "A Mermaid diagram: GitHub and Mermaid-aware editors draw it as a picture; here it is shown as text." },
 }
 
 /** Markdown of one doc to HTML. `source` is its repository path, used to resolve relative links. */
@@ -75,7 +75,9 @@ export function renderMarkdown(markdown: string, source: string, lang: "ru" | "e
         return `<h${token.depth} id="${esc(id)}">${inner}<a class="anchor" href="#${esc(id)}" aria-label="${esc(t.anchor)}: ${esc(plain)}">#</a></h${token.depth}>\n`
       },
       code(token: Tokens.Code) {
-        return `<div class="code"><pre tabindex="0" aria-label="${esc(t.code)}"><code>${esc(token.text)}</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="${esc(t.copied)}" data-failed="${esc(t.failed)}">${esc(t.copy)}</button></div>\n`
+        // No diagram renderer runs on the site (no external scripts): a Mermaid block stays text, with a note.
+        const note = token.lang === "mermaid" ? `<p class="hint" data-mermaid-note>${esc(t.mermaid)}</p>\n` : ""
+        return `${note}<div class="code"><pre tabindex="0" aria-label="${esc(t.code)}"><code>${esc(token.text)}</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="${esc(t.copied)}" data-failed="${esc(t.failed)}">${esc(t.copy)}</button></div>\n`
       },
       html(token: Tokens.HTML | Tokens.Tag) {
         // Docs are ours, but raw HTML never runs on the site: show it as text.

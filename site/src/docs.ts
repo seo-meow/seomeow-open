@@ -20,6 +20,8 @@ export const DOCS: readonly DocEntry[] = [
   { slug: "publish-your-version", source: "docs/publish-your-version.md", title: { ru: "Как выпустить свою версию для других", en: "Release your version for others" }, lang: "ru" },
   { slug: "mcp", source: "docs/mcp.md", title: { ru: "MCP-сервер", en: "MCP server" }, lang: "ru" },
   { slug: "embed", source: "docs/embed.md", title: { ru: "Канал на вашем сайте", en: "Channel on your site" }, lang: "ru" },
+  { slug: "extension-embed", source: "docs/extensions/embed.md", title: { ru: "Расширение embed", en: "Extension: embed" }, lang: "ru" },
+  { slug: "extension-rss", source: "docs/extensions/rss.md", title: { ru: "Расширение rss", en: "Extension: rss" }, lang: "ru" },
   { slug: "create-extension", source: "packages/create-extension/README.md", title: { ru: "create-seomeow-extension", en: "create-seomeow-extension" }, lang: "ru" },
   { slug: "agents", source: "AGENTS.md", title: { ru: "AGENTS.md", en: "AGENTS.md" }, lang: "en" },
   { slug: "contributing", source: "CONTRIBUTING.md", title: { ru: "Участие в проекте", en: "Contributing" }, lang: "ru" },
@@ -38,6 +40,8 @@ export type DocSlug =
   | "publish-your-version"
   | "mcp"
   | "embed"
+  | "extension-embed"
+  | "extension-rss"
   | "create-extension"
   | "agents"
   | "contributing"
@@ -72,4 +76,18 @@ export function docHref(slug: DocSlug, anchor = ""): string {
 /** The doc built from a repository path, if any (e.g. "docs/mcp.md"). */
 export function docForSource(source: string): DocEntry | undefined {
   return DOCS.find((d) => d.source === source)
+}
+
+/** Source of an extension's own doc: docs/extensions/<id>.md. */
+export const extensionDocSource = (id: string) => `docs/extensions/${id}.md`
+
+/** The built doc of one extension (docs/extensions/<id>.md listed in DOCS), if it has one. */
+export function extensionDoc(id: string): DocEntry | undefined {
+  return docForSource(extensionDocSource(id))
+}
+
+/** Link to the built doc of one extension, or null when it has none. */
+export function extensionDocHref(id: string): string | null {
+  const doc = extensionDoc(id)
+  return doc ? distHref(`docs/${doc.slug}.html`) : null
 }
