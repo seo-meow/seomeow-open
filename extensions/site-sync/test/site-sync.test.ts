@@ -14,6 +14,7 @@ import { POST as nextPost } from "../receivers/nextjs/app/api/seomeow/route.js"
 import { fingerprint, main, watchInterval } from "../src/cli.js"
 import { deliver } from "../src/deliver.js"
 import { FIXTURE_BLOG, fixtureBlogFetch } from "../src/fixtures.js"
+import { guardedFetch } from "../src/blogfetch.js"
 import { contentToHtml, safeHref } from "../src/html.js"
 import { indexingPlan } from "../src/indexing.js"
 import { memoryLog } from "../src/log.js"
@@ -522,5 +523,61 @@ describe("clear messages", () => {
     expect(out.pop()).toMatch(/not a number.*300 s/)
     expect(watchInterval("600", (s) => out.push(s))).toBe(600)
     expect(out).toEqual([])
+  })
+})
+
+describe("review findings (independent pass, 01.12.2026)", () => {
+  it("SSRF guard: old site-local, 6to4, hex IPv4-mapped and discard IPv6 ranges are refused", () => {
+    for (const a of ["fec0::1", "2002:a00:1::1", "::ffff:a00:1", "100::1"]) expect(isPrivateAddress(a), a).toBe(true)
+    expect(isPrivateAddress("2a00:1450:4001:80b::200e")).toBe(false)
+    expect(isPrivateAddress("::ffff:5db8:d822")).toBe(false) // 93.184.216.34
+    expect(isPrivateAddress("::ffff:7f00:1")).toBe(true) // 127.0.0.1
+  })
+
+  it("the blog fetch: https and public addresses only, no redirects", async () => {
+    const seen: RequestInit[] = []
+    const base = (async (_i: RequestInfo | URL, init?: RequestInit) => (seen.push(init ?? {}), new Response("{}"))) as typeof fetch
+    const lookup = (address: string) => async () => [{ address, family: address.includes(":") ? 6 : 4 }]
+    await expect(guardedFetch(base)("http://127.0.0.1:8080/api/v1/posts")).rejects.toThrow(/blog address refused.*https only/)
+    await expect(guardedFetch(base, { lookup: lookup("10.0.0.5") })("https://evil.test/api/v1/posts")).rejects.toThrow(/private or reserved/)
+    expect((await guardedFetch(base, { lookup: lookup("93.184.216.34") })("https://blog.test/api/v1/posts")).status).toBe(200)
+    expect(seen).toEqual([{ redirect: "error" }])
+    expect((await guardedFetch(base, { allowLocal: true })("http://127.0.0.1:8080/api/v1/posts")).status).toBe(200)
+  })
+
+  it("Next.js route: a body over 5 MB is refused with 413 before the signature is checked", async () => {
+    process.env.SEOMEOW_SITE_SYNC_SECRET = SECRET
+    const big = "x".repeat(5 * 1024 * 1024 + 1)
+    const res = await nextPost(new Request("https://site.test/api/seomeow", { method: "POST", body: big }))
+    expect(res.status).toBe(413)
+    const stream = new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(big)); c.close() } })
+    const res2 = await nextPost(new Request("https://site.test/api/seomeow", { method: "POST", body: stream, duplex: "half" } as RequestInit))
+    expect(res2.status).toBe(413)
+  })
+
+  it("Express handler keeps at most 1000 event ids", async () => {
+    const seen = new Map<string, string | null>()
+    const handler = seomeowWebhook({ secret: SECRET, save: async () => null, seen })
+    for (let i = 0; i < 1005; i++) {
+      const body = Buffer.from(JSON.stringify({ id: `evt_${i}`, type: "post.changed", data: { action: "unpublished", slug: "x" } }))
+      const header = await signWebhookPayload(body, SECRET)
+      const res = { status: () => res, json: () => res }
+      await handler({ body, get: () => header }, res)
+    }
+    expect(seen.size).toBe(1000)
+    expect(seen.has("evt_0")).toBe(false)
+    expect(seen.has("evt_1004")).toBe(true)
+  })
+
+  it("node receiver: a signed post without required fields gets 400 and the receiver keeps running", async () => {
+    await receiver()
+    const send = async (post: unknown) => {
+      const body = JSON.stringify({ id: `evt_shape_${Math.random()}`, type: "post.changed", data: { action: "created", publish_mode: "publish", slug: "x1", post } })
+      return fetch(`${base}/seomeow`, { method: "POST", body, headers: { "x-seomeow-signature": await signWebhookPayload(body, SECRET) } })
+    }
+    expect((await send({ slug: "x1", html: "<p>a</p>", tags: [] })).status).toBe(400) // no created_at
+    expect((await send({ slug: "x1", html: 1, created_at: "2026-12-01T00:00:00Z", tags: [] })).status).toBe(400)
+    expect((await send({ slug: "x1", html: "<p>a</p>", created_at: "2026-12-01T00:00:00Z", tags: ["t"], title: "T", description: "", seomeow_url: "https://b.test/x1", site_url: null })).status).toBe(200)
+    expect(existsSync(join(dir, "site", "blog", "x1", "index.html"))).toBe(true)
   })
 })

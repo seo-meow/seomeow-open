@@ -83,6 +83,10 @@ function seomeow_ss_find_post($seomeow_id)
 function seomeow_ss_handle(WP_REST_Request $request)
 {
     $raw = $request->get_body();
+    // The same 5 MB limit as the other receivers (PHP has already read the body; post_max_size bounds that).
+    if (strlen($raw) > 5 * 1024 * 1024) {
+        return new WP_REST_Response(array('error' => 'too_large'), 413);
+    }
     if (!seomeow_ss_verify($raw, $request->get_header('x-seomeow-signature'), seomeow_ss_secret())) {
         return new WP_REST_Response(array('error' => 'bad_signature'), 401);
     }

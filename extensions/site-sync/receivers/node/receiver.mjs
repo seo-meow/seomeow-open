@@ -83,8 +83,14 @@ function writeIndex(dir) {
   const items = existsSync(postsDir)
     ? readdirSync(postsDir)
         .filter((f) => f.endsWith(".json"))
-        .map((f) => JSON.parse(readFileSync(join(postsDir, f), "utf8")))
-        .filter((e) => e.publish_mode !== "draft")
+        .map((f) => {
+          try {
+            return JSON.parse(readFileSync(join(postsDir, f), "utf8"))
+          } catch {
+            return null
+          }
+        })
+        .filter((e) => e && e.post && e.publish_mode !== "draft")
         .sort((a, b) => b.post.created_at.localeCompare(a.post.created_at))
     : []
   mkdirSync(join(dir, "blog"), { recursive: true })
@@ -115,6 +121,15 @@ export function removePost(dir, slug) {
   const paths = [inside(dir, "posts", `${slug}.json`), inside(dir, "blog", slug), inside(dir, "drafts", slug)]
   for (const p of paths) rmSync(p, { recursive: true, force: true })
   writeIndex(dir)
+}
+
+/** The fields `page()` and the index use; anything else in the post is kept as received. */
+function isPost(p) {
+  const str = (v) => typeof v === "string"
+  return (
+    !!p && typeof p === "object" && str(p.slug) && str(p.html) && str(p.created_at) && /^\d{4}-\d{2}-\d{2}/.test(p.created_at) &&
+    Array.isArray(p.tags) && p.tags.every(str) && ["title", "description", "site_url", "seomeow_url"].every((k) => p[k] == null || str(p[k]))
+  )
 }
 
 function seenEvents(dir) {
@@ -185,9 +200,14 @@ export function createReceiver({ secret, dir, publicUrl, failFirst = 0, log = ()
         return json(res, 200, { duplicate: true, ...(seen[event.id].url ? { url: seen[event.id].url } : {}) })
       }
       let pageUrl = null
-      if (data.action === "unpublished") removePost(dir, data.slug)
-      else if (data.post && data.post.slug === data.slug) pageUrl = savePost(dir, data, publicUrl)
-      else return json(res, 400, { error: "bad_event" })
+      try {
+        if (data.action === "unpublished") removePost(dir, data.slug)
+        else if (isPost(data.post) && data.post.slug === data.slug) pageUrl = savePost(dir, data, publicUrl)
+        else return json(res, 400, { error: "bad_event" })
+      } catch (e) {
+        log(`failed: ${e?.message ?? e}`)
+        return json(res, 500, { error: "save_failed" })
+      }
       seen[event.id] = { at: new Date().toISOString(), slug: data.slug, url: pageUrl }
       const ids = Object.keys(seen)
       for (const id of ids.slice(0, Math.max(0, ids.length - 1000))) delete seen[id]

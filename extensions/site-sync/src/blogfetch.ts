@@ -9,6 +9,8 @@
 import { lookup } from "node:dns/promises"
 import { request } from "node:https"
 
+import { AddressError, type Lookup, resolveSafe } from "./net.js"
+
 const CONNECT_ERRORS = new Set(["UND_ERR_CONNECT_TIMEOUT", "ECONNREFUSED", "ETIMEDOUT", "EHOSTUNREACH", "ENETUNREACH", "ECONNRESET"])
 
 function isConnectError(e: unknown): boolean {
@@ -67,5 +69,24 @@ export function resilientFetch(base: typeof fetch = fetch, timeoutMs = 8000): ty
       }
       throw last
     }
+  }) as typeof fetch
+}
+
+/**
+ * The blog host comes from `--blog`, so the service checks it like any other outgoing address:
+ * https only, every resolved address public (loopback only with `allowLocal`), and no redirects
+ * (the public API answers directly). The address is checked before each request, not pinned: the
+ * person running the service chose this host, unlike a webhook_url typed by a channel owner.
+ */
+export function guardedFetch(base: typeof fetch, opts: { allowLocal?: boolean; lookup?: Lookup } = {}): typeof fetch {
+  return (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(typeof input === "string" || input instanceof URL ? input.toString() : input.url)
+    try {
+      await resolveSafe(url, opts)
+    } catch (e) {
+      if (e instanceof AddressError) throw new Error(`blog address refused: ${e.message}`)
+      throw e
+    }
+    return base(input, { ...init, redirect: "error" })
   }) as typeof fetch
 }

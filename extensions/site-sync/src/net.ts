@@ -22,7 +22,12 @@ for (const [net, prefix] of [
   ["192.0.0.0", 24], ["192.0.2.0", 24], ["192.168.0.0", 16], ["198.18.0.0", 15], ["198.51.100.0", 24], ["203.0.113.0", 24],
   ["224.0.0.0", 4], ["240.0.0.0", 4],
 ] as const) blocked.addSubnet(net, prefix, "ipv4")
-for (const [net, prefix] of [["::", 128], ["::1", 128], ["fc00::", 7], ["fe80::", 10], ["ff00::", 8], ["2001:db8::", 32], ["64:ff9b::", 96]] as const) {
+// fec0::/10 (old site-local), 2002::/16 (6to4, can wrap a private IPv4), 100::/64 (discard). IPv4-mapped
+// addresses (::ffff:a.b.c.d and ::ffff:XXXX:XXXX) are checked as the IPv4 address they carry.
+for (const [net, prefix] of [
+  ["::", 128], ["::1", 128], ["fc00::", 7], ["fe80::", 10], ["fec0::", 10], ["ff00::", 8], ["2001:db8::", 32], ["64:ff9b::", 96],
+  ["2002::", 16], ["100::", 64],
+] as const) {
   blocked.addSubnet(net, prefix, "ipv6")
 }
 
@@ -32,6 +37,12 @@ export function isPrivateAddress(address: string): boolean {
   if (family === 6) {
     const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(address)
     if (mapped) return blocked.check(mapped[1]!, "ipv4")
+    const hex = /^(?:0{0,4}:){0,5}:?ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i.exec(address)
+    if (hex) {
+      const hi = parseInt(hex[1]!, 16)
+      const lo = parseInt(hex[2]!, 16)
+      return blocked.check(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`, "ipv4")
+    }
     return blocked.check(address, "ipv6")
   }
   return true

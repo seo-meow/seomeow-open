@@ -16,6 +16,28 @@ export const runtime = "nodejs"
 // A slug becomes a file name: starts with a letter or digit, no "..", so "." / ".." / paths are refused.
 const SLUG_RE = /^(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/
 
+const MAX_BODY = 5 * 1024 * 1024
+
+/** The raw body as text, or null when it is larger than MAX_BODY (read in chunks, never buffered past it). */
+async function readBody(req: Request): Promise<string | null> {
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY) return null
+  if (!req.body) return ""
+  const reader = req.body.getReader()
+  const chunks: Uint8Array[] = []
+  let size = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    size += value.byteLength
+    if (size > MAX_BODY) {
+      await reader.cancel()
+      return null
+    }
+    chunks.push(value)
+  }
+  return Buffer.concat(chunks).toString("utf8")
+}
+
 function verify(raw: string, header: string | null, secret: string, nowSec = Math.floor(Date.now() / 1000)): boolean {
   if (!header) return false
   let t: number | undefined
@@ -39,7 +61,8 @@ interface PostChanged {
 export async function POST(req: Request): Promise<Response> {
   const secret = process.env.SEOMEOW_SITE_SYNC_SECRET
   if (!secret) return Response.json({ error: "not_configured" }, { status: 500 })
-  const raw = await req.text()
+  const raw = await readBody(req)
+  if (raw === null) return Response.json({ error: "too_large" }, { status: 413 })
   if (!verify(raw, req.headers.get("x-seomeow-signature"), secret)) return Response.json({ error: "bad_signature" }, { status: 401 })
   let event: PostChanged
   try {

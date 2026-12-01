@@ -25,7 +25,7 @@ import { join, resolve } from "node:path"
 import { signWebhookPayload } from "@seomeow/sdk"
 
 import { startReceiver } from "../receivers/node/receiver.mjs"
-import { resilientFetch } from "./blogfetch.js"
+import { guardedFetch, resilientFetch } from "./blogfetch.js"
 import { deliver, USER_AGENT } from "./deliver.js"
 import { FIXTURE_BLOG, FIXTURES_DIR, fixtureBlogFetch } from "./fixtures.js"
 import { indexingPlan } from "./indexing.js"
@@ -82,7 +82,7 @@ export async function main(argv: string[], env: Record<string, string | undefine
   const allowLocal = env.SEOMEOW_SITE_SYNC_ALLOW_LOCAL === "1"
   const installation = new Installation(fileStore(resolve(env.SEOMEOW_SITE_SYNC_STATE ?? ".data/state.json")), { envSecret: env.SEOMEOW_SITE_SYNC_SECRET, allowLocal })
   const log = fileLog(resolve(env.SEOMEOW_SITE_SYNC_LOG ?? ".data/deliveries.jsonl"))
-  const fetchImpl = offline ? fixtureBlogFetch(env.SEOMEOW_SITE_SYNC_FIXTURES ?? FIXTURES_DIR, (Number(flag(args, "fixture-version") ?? 1) === 2 ? 2 : 1)) : resilientFetch()
+  const fetchImpl = offline ? fixtureBlogFetch(env.SEOMEOW_SITE_SYNC_FIXTURES ?? FIXTURES_DIR, (Number(flag(args, "fixture-version") ?? 1) === 2 ? 2 : 1)) : guardedFetch(resilientFetch(), { allowLocal })
   const [command = "status", ...rest] = args
   const service = () => new SiteSync({ blog, installation, log, ...(fetchImpl ? { fetch: fetchImpl } : {}) })
 

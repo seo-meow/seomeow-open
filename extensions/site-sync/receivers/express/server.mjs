@@ -66,6 +66,8 @@ export function seomeowWebhook({ secret, save, seen = new Map() }) {
     try {
       const url = await save(event.data)
       seen.set(event.id, url)
+      // Keep the last 1000 ids (a Map iterates in insertion order).
+      while (seen.size > 1000) seen.delete(seen.keys().next().value)
       return res.status(200).json(url ? { url } : { ok: true })
     } catch (e) {
       return res.status(500).json({ error: String(e?.message ?? e) })
