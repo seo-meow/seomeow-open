@@ -15,6 +15,7 @@ import {
   resolveUrl,
   SeoMeowError,
 } from "@seomeow/sdk"
+import { registerAvatarTools } from "./avatar.js"
 import { type ChannelPolicy, guardedFetch, safeChannel, unsafeScaffoldDirectory } from "./guard.js"
 import { z } from "zod"
 import { ScaffoldError, scaffoldExtension } from "./scaffold.js"
@@ -40,6 +41,11 @@ export interface SeoMeowMcpOptions {
    * exact match. The stdio entry reads them from SEOMEOW_MCP_ALLOWED_HOSTS. See guard.ts.
    */
   allowedHosts?: readonly string[]
+  /**
+   * The avatar extension's tools (avatar_find_posts, avatar_channel_report), in beta: off unless
+   * true. The stdio entry turns them on with SEOMEOW_MCP_AVATAR=1.
+   */
+  avatar?: boolean
 }
 
 const MAX_TEXT = 20_000
@@ -110,7 +116,10 @@ export function createSeoMeowMcpServer(options: SeoMeowMcpOptions): McpServer {
         "get_extension_setup explains how to turn an extension on for a channel and returns its settings schema; " +
         "draft_extension_settings checks a settings object before the owner applies it in the dashboard (MCP cannot change a channel today). " +
         "validate_manifest and scaffold_extension help build a new extension (from_id starts from a catalog extension); embed_snippet returns code to show a channel feed on a website. " +
-        "Post pages live at <blog>/post/<slug>.",
+        "Post pages live at <blog>/post/<slug>." +
+        (options.avatar
+          ? " Avatar tools (beta): avatar_find_posts finds the posts that answer a question about the channel (answer only from them, with links); avatar_channel_report computes themes, tone, evolution and post ideas from the posts."
+          : ""),
     }
   )
 
@@ -488,6 +497,8 @@ export function createSeoMeowMcpServer(options: SeoMeowMcpOptions): McpServer {
         return text(`${code}\n\n${notes[v]} The CDN URL works once @seomeow/embed is published to npm. Guide: docs/embed.md.`)
       })
   )
+
+  if (options.avatar) registerAvatarTools(server, client, safely, channelArg)
 
   return server
 }

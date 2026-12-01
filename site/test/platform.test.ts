@@ -241,10 +241,10 @@ describe("update history", () => {
     expect(html).toContain("<details class=\"releases-older\"><summary>Предыдущие версии (1)</summary>")
     expect(html.indexOf(`v${comments.version}`)).toBeLessThan(html.indexOf("v0.1.0"))
     expect(changelogBlock(comments, "en")).toContain("Update history")
-    expect(changelogBlock(registry.extensions.find((e) => e.id === "avatar")!, "ru")).toBe("")
+    expect(changelogBlock(registry.extensions.find((e) => e.id === "audio2text")!, "ru")).toBe("")
     expect(renderDetail(registry, "comments", "ru")).toContain('class="panel changelog"')
     expect(renderDetail(registry, "comments", "ru")).toMatch(new RegExp(`<a class="pill pill-version" href="[^"]*comments" data-changelog-jump title="История обновлений">v${comments.version!.replace(/\./g, "\\.")}</a>`))
-    expect(renderDetail(registry, "avatar", "ru")).not.toContain("data-changelog-jump")
+    expect(renderDetail(registry, "audio2text", "ru")).not.toContain("data-changelog-jump")
   })
 
   it("escapes changelog text and drops a PR link that is not https", () => {
@@ -274,7 +274,7 @@ describe("authors and contributors (P0.4)", () => {
   })
 
   it("planned builtins without code invite the first contributor; community authors show their own name", () => {
-    expect(authorsBlock(registry.extensions.find((e) => e.id === "avatar")!, "ru")).toContain("Пока никого")
+    expect(authorsBlock(registry.extensions.find((e) => e.id === "audio2text")!, "ru")).toContain("Пока никого")
     const html = authorsBlock(fork, "en")
     expect(html).toContain("Анна Иванова")
     expect(html).toContain("github.com/anna-dev")
@@ -571,39 +571,31 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
     expect(text).not.toMatch(/[\u2014\u2013]/)
   })
 
-  it("avatar doc: planned with no code, what exists today by the real code, the measured search, answers only from found posts, no trace when off", () => {
+  it("avatar doc: beta with a working open service, commands to run, live evidence, honest limits, the built-in plan and contributor tasks", () => {
     const text = readFileSync(join(docsDir, "avatar.md"), "utf8")
-    expect(text).toContain("Статус: planned")
-    expect(text).toContain("Кода расширения нет ни в одном репозитории")
-    for (const part of ["## Модель данных", "## API и события", "## Объём и цена", "## Состояния интерфейса", "## Приёмочные тесты", "## Безопасность", "## Риски и открытые вопросы", "### Декомпозиция для команды", "## Задачи для контрибьюторов"]) {
+    expect(text).toContain("Статус: beta")
+    for (const part of ["## Что работает сегодня", "### Проверено на живом блоге (01.12.2026)", "## Архитектура: открытый сервис", "### Что пока грубо (честно)", "## Модель данных", "## API и события", "## Приёмочные тесты", "## Безопасность", "### Открытый сервис (проверено тестами)", "## Риски и открытые вопросы", "### Декомпозиция для команды", "## Задачи для контрибьюторов"]) {
       expect(text, part).toContain(part)
     }
-    // What exists today, named by the real code.
-    for (const today of ["PostSearchRepository", "websearch_to_tsquery", "posts_search", "ts_rank_cd", "PostDescriptionService", "ProcessTask", "ai_job_claims", "PostModerationType", "USER_ADS", "ChannelAuthentication", "ROLE_ADMIN", "AdminMaxExportController", "dailyViewsStore", "lib/extensions/render/avatar.ts", "groupForChannel", "simpleSettingsFields", "SimpleLoggerAdvisor"]) expect(text).toContain(today)
-    // The measured search: a plain question finds nothing today, "or" finds 12.
-    expect(text).toContain("«как продвигать блог в поиске» - 0 постов, «продвигать or блог or поиск» - 12")
-    expect(text).toContain("8 x 1568 = около 12,5 тысячи")
-    // Honest limits: no fine-tuning, no reader voice, no indexing, refuses without sources.
-    expect(text).toContain("дообучать модель на постах")
+    // Commands a person can run today.
+    for (const cmd of ["npm run enable", "npm run index -- --blog <канал>.seomeow.com", 'npm run ask -- "', "npm run report -- --views telegram", "npm run serve", "npm run demo", "SEOMEOW_MCP_AVATAR=1", "avatar_find_posts", "avatar_channel_report"]) expect(text, cmd).toContain(cmd)
+    // The code it describes exists.
+    for (const f of ["corpus.ts", "rank.ts", "answer.ts", "verify.ts", "report.ts", "views.ts", "server.ts", "providers.ts", "state.ts", "fixtures.ts"]) expect(existsSync(join(docsDir, "..", "..", "extensions", "avatar", "src", f)), f).toBe(true)
+    expect(existsSync(join(docsDir, "..", "..", "packages", "mcp", "src", "avatar.ts"))).toBe(true)
+    // What exists in the core for the built-in, named by the real code, stays.
+    for (const today of ["PostSearchRepository", "websearch_to_tsquery", "posts_search", "ts_rank_cd", "PostDescriptionService", "PostModerationType", "USER_ADS", "ChannelAuthentication", "dailyViewsStore", "lib/extensions/render/avatar.ts", "groupForChannel"]) expect(text).toContain(today)
+    // Honest limits and evidence.
+    expect(text).toContain("Поиск по словам: синонимы и пересказ не находит")
+    expect(text).toContain("5 ответов отклонены из-за неточных цитат")
     expect(text).toContain("от лица автора читателям аватар не отвечает никогда")
     expect(text).toContain("модель не вызывается")
-    // The summary counts the team tasks of the decomposition table (V1-V6) and the contributor tasks for an own version.
-    expect(text).toContain("Сборка встроенного - 6 задач команды")
     expect(text).toContain("| V6 |")
     expect(text).not.toContain("| V7 |")
-    expect(text).toContain("это задачи 1-4 для контрибьюторов")
-    expect(text).toContain("Следа при выключении нет")
-    // Security acceptance for the planned surface: injection, spend, hidden and deleted posts, views, reader mode.
-    expect(text).toContain("### Приёмка безопасности (до `beta`)")
-    for (const id of ["| A17 |", "| S1 |", "| S2 |", "| S3 |"]) expect(text, id).toContain(id)
-    for (const threat of ["Инъекция в тексте поста или вопроса", "Траты и злоупотребление", "Чужие, скрытые и удалённые посты", "Утечка просмотров", "Голос автора у читателей"]) expect(text, threat).toContain(threat)
+    expect(text).toContain("тест фиксирует риск 8")
     expect(text).toContain("tgDeletedAt")
-    expect(text).toContain("независимое ревью безопасности другим исполнителем")
-    // Comments as a source wait for the comments extension and the team decision on commenters' personal data.
     expect(text).toContain("решения команды о персональных данных комментаторов")
-    // Risk 8 (the backend list wins over the catalog status) is pinned by a blogs test, not only described.
-    expect(text).toContain("тест фиксирует это поведение")
-    expect(text).not.toMatch(/[\u2014\u2013]/)
+    expect(text).not.toContain("Кода расширения нет ни в одном репозитории")
+    expect(text).not.toMatch(/[—–]/)
   })
 
   it("audio2text doc: planned with no code, what exists today by the real code, the measured blog behaviour, no trace when off", () => {
@@ -780,57 +772,67 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(JSON.stringify(manifest)).not.toMatch(/[\u2014\u2013]/)
   })
 
-  it("avatar: the prompt makes a short analysis in the chat's own model, explains the all-words search, and says it cannot be turned on yet", () => {
+  it("avatar: the prompt walks through the open service and the MCP tools, says what goes to the model provider, and that it is beta", () => {
     const avatar = registry.extensions.find((e) => e.id === "avatar")!
     for (const lang of LANGS) {
       const p = setupPrompt(lang, "claude", avatar, "Alexandr_Palchikov")
       expect(p.split("\n").length).toBeLessThanOrEqual(SETUP_PROMPT_MAX_LINES)
-      expect(p).toContain("list_posts")
-      expect(p).toContain("get_post")
+      expect(p).toContain("extensions/avatar")
+      expect(p).toContain("feat/phase-0")
+      expect(p).toContain("https://alexandr-palchikov.seomeow.com")
+      expect(p).toContain("avatar_find_posts")
+      expect(p).toContain("SEOMEOW_MCP_AVATAR=1")
       expect(p).toContain("isAdvertising")
-      expect(p).toContain("search_posts")
       expect(p).toContain("draft_extension_settings")
       expect(p).toContain("/docs/extension-avatar.html")
-      expect(p).not.toMatch(/[\u2014\u2013]/)
+      expect(p).not.toMatch(/[—–]/)
     }
     const ru = setupPrompt("ru", "claude", avatar, "Alexandr_Palchikov")
-    expect(ru).toContain("включить его пока нельзя")
-    expect(ru).toContain("это делает модель этого чата, а не SeoMeow")
-    expect(ru).toContain("где есть все слова запроса сразу")
+    expect(ru).toContain("это бета")
+    expect(ru).toContain("их тексты уходят этому провайдеру")
+    expect(ru).toContain("Поиск по словам, не по смыслу")
     expect(ru).toContain("«Только владелец канала»")
+    expect(ru).not.toContain("включить его пока нельзя")
   })
 
-  it("avatar page: «Скоро» with no code, honest steps, privacy and status; manifest is planned, posts by default, readers only as an assistant", () => {
+  it("avatar page: beta with honest run steps, what is not there yet and who owns it; manifest is beta with a history, posts by default, readers not built", () => {
     const html = renderDetail(registry, "avatar", "ru")
-    expect(html).toContain("Скоро: в разработке, кода пока нет")
-    expect(html).toContain("Пока расширение не вышло, включить его нельзя и поговорить с аватаром нельзя")
-    expect(html).toContain("planned: кода расширения нет ни в одном репозитории")
-    expect(html).toContain("Разбор делает модель твоего чата, а не SeoMeow")
-    expect(html).toContain("если в постах ответа нет, аватар так и скажет")
-    expect(html).toContain("провайдер и его условия о хранении и обучении будут названы до запуска")
-    expect(html).toContain("это задачи 1-4 для контрибьюторов")
-    // Promises that nothing backs today are gone.
+    expect(html).toContain("Бета: открытый сервис отвечает по постам канала")
+    expect(html).toContain("npm run index -- --blog")
+    expect(html).toContain("npm run report -- --views telegram")
+    expect(html).toContain("http://127.0.0.1:8790")
+    expect(html).toContain("если ни один пост не подходит, сервис так и скажет")
+    expect(html).toContain("Чего пока нет")
+    expect(html).toContain("ревью и слияние PR #1 - команда")
+    expect(html).toContain("Цена не решена")
+    expect(html).toContain("beta. Работает: сервис extensions/avatar")
+    expect(html).toContain("data-changelog-jump")
+    // Nothing that works is still promised as "soon"; nothing unbacked is promised.
+    expect(html).not.toContain("Пока расширение не вышло")
+    expect(html).not.toContain("станут доступны")
     expect(html).not.toContain("На них не обучаются сторонние модели")
-    expect(html).not.toContain("Аватар учится на твоих постах")
     expect(html).not.toContain("вашем")
     const manifest = registry.extensions.find((e) => e.id === "avatar")!
-    expect(manifest.status).toBe("planned")
-    expect(manifest.description.ru).toContain("В разработке: кода пока нет")
-    expect(manifest.description.ru).toContain("Сегодня поговорить с аватаром нельзя")
-    expect(manifest.description.ru).not.toContain("ИИ, собранный из всех постов канала, отвечает голосом автора")
-    expect(manifest.contributors).toEqual([])
+    expect(manifest.status).toBe("beta")
+    expect(manifest.version).toBe("0.1.0")
+    expect(manifest.changelog?.[0]?.by).toEqual(["AleksandrPalchikov"])
+    expect(manifest.contributors).toEqual(["AleksandrPalchikov"])
+    expect(manifest.description.ru).toContain("Бета: открытый сервис")
+    expect(manifest.description.ru).toContain("Кнопки в кабинете SeoMeow нет")
+    expect(manifest.description.ru).not.toContain("кода пока нет")
     expect(manifest.scopes).toEqual(["posts:read", "channel:read", "stats:read"])
     expect(manifest.events ?? []).toEqual([])
     const props = (manifest.settings?.properties ?? {}) as Record<string, { default?: unknown; minItems?: number; description?: string; oneOf?: { const: string; description?: string }[]; items?: { oneOf?: { const: string; description?: string }[] } }>
     expect(props.visibility?.default).toBe("private")
+    expect(props.visibility?.oneOf?.find((o) => o.const === "public_on_blog")?.description).toContain("Не собрано")
     expect(props.visibility?.oneOf?.find((o) => o.const === "public_on_blog")?.description).toContain("только как ассистент")
     expect(props.sources?.default).toEqual(["posts"])
     expect(props.sources?.minItems).toBe(1)
     expect(props.sources?.items?.oneOf?.find((o) => o.const === "comments")?.description).toContain("После выхода расширения comments и решения команды о персональных данных комментаторов")
     expect(props.analysis_reports?.default).toEqual(["themes", "tone", "evolution", "resonance", "ideas"])
     expect(props.persona_strictness?.oneOf?.find((o) => o.const === "close_to_author")?.description).toContain("Только для владельца канала")
-    expect(JSON.stringify(manifest)).not.toMatch(/[\u2014\u2013]/)
-    // The picture shows what the plan promises (an answer with its source posts) and stays inside its 270px frame.
+    expect(JSON.stringify(manifest)).not.toMatch(/[—–]/)
+    // The picture shows what the service does (an answer with its source posts) and stays inside its 270px frame.
     const svg = readFileSync(join(import.meta.dirname, "..", "assets", "media", "avatar.svg"), "utf8")
     expect(svg).toContain(">Источники<")
     expect(svg).toContain('<rect x="30" y="22" width="290" height="228"')

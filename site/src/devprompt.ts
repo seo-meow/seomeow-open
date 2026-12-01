@@ -353,6 +353,8 @@ function setupBranch(ctx: SetupContext, core: boolean, planned: boolean): SetupB
       return translateSetupPrompt(ctx)
     case "book":
       return bookSetupPrompt(ctx)
+    case "avatar":
+      return avatarSetupPrompt(ctx)
   }
   return {
     goal: [descriptionGoal(ctx.ext, "ru"), descriptionGoal(ctx.ext, "en")],
@@ -370,7 +372,7 @@ function setupBranch(ctx: SetupContext, core: boolean, planned: boolean): SetupB
 
 /**
  * Planned: it cannot be turned on yet, so the chat says so plainly and helps prepare: settings as a
- * draft for launch day, plus what each extension needs before launch (captions for audio2text, a first analysis for avatar).
+ * draft for launch day, plus what each extension needs before launch (captions for audio2text).
  */
 function plannedSetupPrompt(ctx: SetupContext): SetupBranch {
   const { ext, dashboard, blog } = ctx
@@ -395,22 +397,6 @@ function plannedSetupPrompt(ctx: SetupContext): SetupBranch {
     mcp = [
       withBlog("С MCP найди короткие посты через list_posts (size 30); с доступом к сети проверь заголовки https://<канал>.seomeow.com/cdn/m/<номер> (номер - число в начале slug): audio/ogg - голосовое, video/mp4 - видео.", blog),
       withBlog("With MCP, find the short posts with list_posts (size 30); with network access, check the headers of https://<channel>.seomeow.com/cdn/m/<number> (the number at the start of the slug): audio/ogg is a voice message, video/mp4 a video.", blog),
-    ]
-  }
-  if (ext.id === "avatar") {
-    talk.push(
-      [
-        "Если я пришлю 10-15 своих последних постов без рекламы, сделай короткий разбор: 3-5 главных тем, какой у меня тон, 3 идеи постов на темы, о которых давно не было. Скажи, что это делает модель этого чата, а не SeoMeow, и только по прочитанным постам.",
-        "If I send 10-15 of my latest non-ad posts, make a short analysis: 3-5 main themes, my tone, 3 post ideas on themes I have not covered for a while. Say this is done by this chat's model, not SeoMeow, and only over the posts it read.",
-      ],
-      [
-        "Объясни, что поиск по постам блога находит посты, где есть все слова запроса сразу: искать лучше 1-2 ключевыми словами, а не вопросом целиком. Спроси, какие вопросы я задавал бы аватару и кто должен его видеть; посоветуй «Только владелец канала».",
-        "Explain that the blog's post search finds posts that contain all the query words at once: search with 1-2 keywords, not a whole question. Ask which questions I would put to the avatar and who should see it; suggest «Только владелец канала» (channel owner only).",
-      ],
-    )
-    mcp = [
-      "С MCP прочитай посты сам: list_posts (size 50), totalPosts, затем get_post 10-15 последних без рекламы (isAdvertising), ссылки на посты в разборе; поиск по постам - search_posts.",
-      "With MCP, read the posts yourself: list_posts (size 50), totalPosts, then get_post for 10-15 of the latest non-ad posts (isAdvertising), with links to the posts in the analysis; post search is search_posts.",
     ]
   }
   if (ctx.settings) {
@@ -729,6 +715,40 @@ function bookSetupPrompt(ctx: SetupContext): SetupBranch {
     finale: [
       "В конце скажи мне одним сообщением: какие посты в книге, сколько постов и страниц покажет estimate и где лежат готовые файлы.",
       "At the end, tell me in one message: which posts go in, how many posts and pages estimate shows and where the finished files are.",
+    ],
+  }
+}
+
+/** avatar (beta): the open service answers from the channel's posts and analyses it locally; MCP tools let the chat's own model write. */
+function avatarSetupPrompt(ctx: SetupContext): SetupBranch {
+  const { blog } = ctx
+  return {
+    goal: ["задавать вопросы своим постам и получать ответы со ссылками на посты, плюс разбор канала: темы, тон, что заходит, идеи постов", "ask my posts questions and get answers linking the posts, plus a channel analysis: themes, tone, what resonates, post ideas"],
+    talk: [
+      [
+        "Спроси, какие вопросы я задал бы своим постам и что хочу от разбора; предложи «Как отвечать»: от лица автора или как ассистент. Значения проверь через draft_extension_settings; «Кто видит» - только «Только владелец канала», режим для читателей не собран.",
+        "Ask which questions I would put to my posts and what I want from the analysis; suggest «Как отвечать» (how it answers): as the author or as an assistant. Check the values with draft_extension_settings; «Кто видит» (who sees it) is «Только владелец канала» (channel owner only) only, the reader mode is not built.",
+      ],
+      [
+        withBlog(`Проведи по сервису extensions/avatar из открытого репозитория github.com/seo-meow/seomeow-open (пока в ветке feat/phase-0, PR #1: git clone, git checkout feat/phase-0, npm install): npm run enable, npm run index -- --blog <канал>.seomeow.com, npm run ask -- "вопрос", npm run report -- --views telegram (report.html), npm run serve - приватная страница чата на http://127.0.0.1:8790. Команды и устройство: ${SITE_DOC("extension-avatar")}.`, blog),
+        withBlog(`Walk me through the extensions/avatar service from the open repository github.com/seo-meow/seomeow-open (for now on the feat/phase-0 branch, PR #1: git clone, git checkout feat/phase-0, npm install): npm run enable, npm run index -- --blog <channel>.seomeow.com, npm run ask -- "question", npm run report -- --views telegram (report.html), npm run serve - a private chat page at http://127.0.0.1:8790. Commands and design: ${SITE_DOC("extension-avatar")}.`, blog),
+      ],
+      [
+        "Скажи прямо: это бета. Без ключа модели ответ - список самых подходящих постов со ссылками; с OPENAI_API_KEY, совместимым адресом в OPENAI_BASE_URL (в том числе локальная модель) или ANTHROPIC_API_KEY модель отвечает только по найденным постам, и их тексты уходят этому провайдеру. Ответ с выдуманным источником, неточной цитатой или ссылкой не показывается. Поиск по словам, не по смыслу: другие слова и синонимы он не находит. Кнопки в кабинете SeoMeow пока нет.",
+        "Say plainly: it is beta. Without a model key the answer is a list of the most relevant posts with links; with OPENAI_API_KEY, a compatible address in OPENAI_BASE_URL (a local model too) or ANTHROPIC_API_KEY the model answers only from the posts found, and their text goes to that provider. An answer with an invented source, an inexact quote or a link is not shown. The search is by words, not meaning: it misses other words and synonyms. The SeoMeow dashboard has no button yet.",
+      ],
+    ],
+    mcp: [
+      "Если MCP запущен с SEOMEOW_MCP_AVATAR=1, отвечай на мои вопросы о канале через avatar_find_posts (только по выданным постам, со ссылками) и сделай разбор через avatar_channel_report; без флага - list_posts и get_post 10-15 последних постов без рекламы (isAdvertising), поиск - search_posts.",
+      "If the MCP runs with SEOMEOW_MCP_AVATAR=1, answer my questions about the channel with avatar_find_posts (only from the posts it returns, with links) and make the analysis with avatar_channel_report; without the flag, use list_posts and get_post for 10-15 of the latest non-ad posts (isAdvertising), search with search_posts.",
+    ],
+    honesty: [
+      "Ты ничего не меняешь на канале сам, не задаёшь ключ модели без моего «да» и никому не пишешь.",
+      "You change nothing on the channel yourself, set no model key without my yes and message no one.",
+    ],
+    finale: [
+      "В конце скажи мне одним сообщением: какие команды запустить, где лежит report.html и как открыть страницу чата.",
+      "At the end, tell me in one message: which commands to run, where report.html is and how to open the chat page.",
     ],
   }
 }

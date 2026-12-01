@@ -304,15 +304,42 @@
         "site/assets/media/avatar.svg"
       ],
       "description": {
-        "ru": "ИИ по постам канала для владельца: отвечает на вопросы о канале и проверяет идеи, опираясь на посты, со ссылками на посты, из которых собран ответ; говорит от лица автора или как ассистент. По кнопке делает разбор: главные темы и как они менялись, тон, что заходит читателям, идеи для новых постов. Видит только владелец канала. В разработке: кода пока нет, открыт план сборки. Сегодня поговорить с аватаром нельзя. Цена не решена.",
-        "en": "An AI over the channel's posts for its owner: it answers questions about the channel and tests ideas against the posts, linking the posts each answer is built from, in the author's voice or as an assistant. On request it analyses the main themes and how they changed, the tone, what resonates with readers and ideas for new posts. Only the channel owner sees it. In development: no code yet, the build plan is open. Today there is no avatar to talk to. Pricing is not decided."
+        "ru": "Вопрос к постам своего канала: ответ только по найденным постам со ссылками, от лица автора или как ассистент; нет ответа в постах - так и сказано. Разбор: теги, тон, как менялся по месяцам, что заходит (просмотры из ленты Telegram), идеи постов. Бета: открытый сервис на компьютере владельца через публичный API; модель по ключу, без ключа - подходящие посты и разбор без модели; инструменты MCP для своего ИИ-чата. Кнопки в кабинете SeoMeow нет. Цена не решена.",
+        "en": "Ask the channel's posts: answers only from the posts found, with links, in the author's voice or as an assistant; no answer in the posts - it says so. Analysis: tags, tone, change by month, what resonates (views from Telegram's preview), post ideas. Beta: an open service on the owner's computer through the public API; a model needs a key, without one the best posts and a model-free analysis; MCP tools for the owner's AI chat. No SeoMeow dashboard button. Pricing not decided."
       },
       "author": {
         "name": "SeoMeow",
         "github": "seo-meow",
         "url": "https://seomeow.com"
       },
-      "contributors": [],
+      "contributors": [
+        "AleksandrPalchikov"
+      ],
+      "version": "0.1.0",
+      "changelog": [
+        {
+          "version": "0.1.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Первая версия: открытый сервис extensions/avatar сохраняет посты канала через публичный API (без рекламы ADS, USER_ADS и скрытых модерацией) и ищет по ним локально (BM25, любое из слов, без ключа)",
+              "Ответ только по найденным постам со ссылками на них: модель по ключу (OpenAI-совместимый адрес, локальная модель или Claude), проверка источников, дословных цитат и ссылок в тексте; без ключа и при непрошедшей проверке - самые подходящие посты",
+              "Разбор канала без модели: теги и сквозные слова, тон по счётчикам, месяцы, ушедшие и новые темы, что заходит по просмотрам из t.me/s, идеи с опорой на посты; идеи моделью по --with-model",
+              "Приватная страница чата на 127.0.0.1 и инструменты avatar_find_posts и avatar_channel_report в MCP-сервере (включаются SEOMEOW_MCP_AVATAR=1)"
+            ],
+            "en": [
+              "First version: the open extensions/avatar service saves the channel's posts through the public API (without ADS, USER_ADS ads and posts hidden by moderation) and searches them locally (BM25, any of the words, no key)",
+              "Answers only from the posts found, with links to them: a model with a key (an OpenAI-compatible address, a local model or Claude), checks on sources, verbatim quotes and links in the text; without a key or when the checks fail, the most relevant posts",
+              "A channel analysis with no model: tags and recurring words, tone by counters, months, themes that went quiet or rose, what resonates by views from t.me/s, ideas grounded in posts; model ideas with --with-model",
+              "A private chat page on 127.0.0.1 and the avatar_find_posts and avatar_channel_report tools in the MCP server (on with SEOMEOW_MCP_AVATAR=1)"
+            ]
+          }
+        }
+      ],
       "kind": "builtin",
       "categories": [
         "analytics",
@@ -347,10 +374,10 @@
               {
                 "const": "public_on_blog",
                 "title": "Читатели блога",
-                "description": "Позже, отдельным решением команды. Читателям аватар отвечает только как ассистент, с пометкой «ответ ИИ» и ссылками на посты, не от лица автора.",
+                "description": "Не собрано: позже, отдельным решением команды. Читателям аватар отвечает только как ассистент, с пометкой «ответ ИИ» и ссылками на посты, не от лица автора. Сервис с этим значением не отвечает и называет причину.",
                 "x-en": {
                   "title": "Blog readers",
-                  "description": "Later, by a separate team decision. Readers get answers only as an assistant, marked as an AI answer and linking the posts, never in the author's voice."
+                  "description": "Not built: later, by a separate team decision. Readers get answers only as an assistant, marked as an AI answer and linking the posts, never in the author's voice. With this value the service does not answer and says why."
                 }
               }
             ]
@@ -393,10 +420,10 @@
           "analysis_reports": {
             "type": "array",
             "title": "Отчёты",
-            "description": "Собираются по кнопке в кабинете, не по расписанию. «Что заходит» - по просмотрам постов в блоге.",
+            "description": "Собираются по команде, не по расписанию. «Что заходит» - по просмотрам постов: в открытом сервисе из публичной ленты Telegram (t.me/s), в кабинете - по просмотрам в блоге после шага команды.",
             "x-en": {
               "title": "Reports",
-              "description": "Built on request in the dashboard, not on a schedule. What resonates is based on post views on the blog."
+              "description": "Built on request, not on a schedule. What resonates uses post views: in the open service from Telegram's public preview (t.me/s), in the dashboard from blog views after the team's step."
             },
             "default": [
               "themes",
@@ -478,7 +505,7 @@
         }
       },
       "homepage": "https://seomeow.com",
-      "status": "planned"
+      "status": "beta"
     },
     {
       "id": "book",

@@ -23,6 +23,8 @@ const server = createSeoMeowMcpServer({
   templateDir: findTemplateDir(),
   sdkDependency: findLocalSdk(),
   allowedHosts: parseAllowedHosts(process.env.SEOMEOW_MCP_ALLOWED_HOSTS),
+  // Beta: the avatar extension's tools are off unless the person who runs the server turns them on.
+  avatar: process.env.SEOMEOW_MCP_AVATAR === "1",
 })
 await server.connect(new StdioServerTransport())
 // stdout belongs to the protocol; log to stderr only.

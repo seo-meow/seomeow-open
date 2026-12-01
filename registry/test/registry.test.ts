@@ -195,9 +195,9 @@ describe("registry", () => {
   })
 
   it("every extension with code has a version and an honest update history", () => {
-    // TODO: avatar and audio2text are being built by another pipeline; until their manifests get a
-    // history they may leave planned without one. Remove them from this set once they have it.
-    const HISTORY_PENDING = new Set(["avatar", "audio2text"])
+    // TODO: audio2text is being built by another pipeline; until its manifest gets a history it may
+    // leave planned without one. Remove it from this set once it has it.
+    const HISTORY_PENDING = new Set(["audio2text"])
     const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/
     const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
     const cmp = (a: string, b: string) => {

@@ -934,23 +934,32 @@ export const GUIDES: Record<string, Guide> = {
   },
   avatar: {
     nameEn: "Digital avatar",
-    mode: "soon",
+    mode: "manual",
     modeLabel: {
-      ru: "Скоро: в разработке, кода пока нет. План сборки открыт для контрибьюторов",
-      en: "Coming soon: in development, no code yet. The build plan is open to contributors",
+      ru: "Бета: открытый сервис отвечает по постам канала и делает разбор на твоём компьютере; в кабинете SeoMeow - после шага команды",
+      en: "Beta: an open service answers from the channel's posts and analyses the channel on your computer; in the SeoMeow dashboard - after the team's step",
     },
     steps: [
+      CONNECT_CHANNEL,
       {
-        ru: "Пока расширение не вышло, включить его нельзя и поговорить с аватаром нельзя: в кабинете оно в разделе «Скоро».",
-        en: "Until the extension launches it cannot be turned on and there is no avatar to talk to: the dashboard lists it under «Скоро» (coming soon).",
+        ru: "Запусти сервис из открытого репозитория github.com/seo-meow/seomeow-open (ключ для пробы не нужен). Пока сервис в ветке feat/phase-0 (PR #1 на ревью), а не в main: git clone https://github.com/seo-meow/seomeow-open, git checkout feat/phase-0, npm install, затем cd extensions/avatar, npm run enable, npm run index -- --blog <канал>.seomeow.com (посты сохраняются у тебя, реклама и скрытые модерацией не попадают). Спроси: npm run ask -- \"как продвигать блог\" - без ключа придут самые подходящие посты с лучшей фразой и ссылками; если ни один пост не подходит, сервис так и скажет. Или открой приватную страницу чата: npm run serve, затем http://127.0.0.1:8790 (открывается только на этом компьютере).",
+        en: "Run the service from the open repository github.com/seo-meow/seomeow-open (no key needed to try it). For now it is on the feat/phase-0 branch (PR #1 in review), not in main: git clone https://github.com/seo-meow/seomeow-open, git checkout feat/phase-0, npm install, then cd extensions/avatar, npm run enable, npm run index -- --blog <channel>.seomeow.com (the posts are saved on your computer; ads and posts hidden by moderation stay out). Ask: npm run ask -- \"how to promote a blog\" - without a key you get the most relevant posts with their best sentence and links; if no post matches, the service says so. Or open the private chat page: npm run serve, then http://127.0.0.1:8790 (it opens on this computer only).",
       },
       {
-        ru: "Подготовиться можно уже сейчас: скопируй промпт из блока «Подготовиться к запуску» в свой ИИ-чат и пришли туда последние посты (или дай чату MCP SeoMeow, тогда он прочитает их сам) - чат сделает короткий разбор: главные темы, тон и идеи постов. Разбор делает модель твоего чата, а не SeoMeow, и только по тем постам, которые она прочитала.",
-        en: "You can get ready today: copy the prompt from the \"Get ready for launch\" block into your AI chat and send it your latest posts (or give the chat the SeoMeow MCP, then it reads them itself), and the chat makes a short analysis: the main themes, the tone and post ideas. Your chat's model does it, not SeoMeow, and only over the posts it has read.",
+        ru: "Ответ словами - по ключу модели: OPENAI_API_KEY (или любой совместимый адрес в OPENAI_BASE_URL, в том числе локальная модель на своём компьютере) либо ANTHROPIC_API_KEY. Модель получает только найденные посты (до 8) и отвечает только по ним; сервис проверяет, что источники из найденных постов, цитаты дословные и в тексте нет ссылок. Не прошло проверку - ответ не показывается, приходят посты. Режим «Как отвечать»: от лица автора или как ассистент.",
+        en: "An answer in words needs a model key: OPENAI_API_KEY (or any compatible address in OPENAI_BASE_URL, including a local model on your own computer) or ANTHROPIC_API_KEY. The model gets only the posts found (up to 8) and answers only from them; the service checks the sources are among the posts found, quotes are verbatim and the text has no links. If a check fails, the answer is not shown and you get the posts. The «Как отвечать» setting: as the author or as an assistant.",
       },
       {
-        ru: "Когда расширение выйдет: в кабинете задаёшь вопрос и получаешь ответ со ссылками на посты, из которых он собран; если в постах ответа нет, аватар так и скажет. Отчёты о темах, тоне и о том, что заходит читателям, собираются по кнопке. Видишь только ты, читателям блога ничего не показывается.",
-        en: "Once it launches: ask a question in the dashboard and get an answer with links to the posts it is built from; if the posts hold no answer, the avatar says so. Reports on themes, tone and what resonates with readers are built on request. Only you see it; blog readers see nothing.",
+        ru: "Разбор канала: npm run report -- --views telegram. Получишь report.html, report.md и report.json: теги и сквозные слова, тон по счётчикам (длина, вопросы, «ты»/«вы», английские слова), посты по месяцам, темы, которые ушли или выросли, что заходит (просмотры из публичной ленты t.me/s канала, сравнение с постами того же месяца) и идеи постов с опорой на посты. Без ключа всё считает код; с ключом и --with-model идеи формулирует модель, идеи без настоящих постов-источников отбрасываются.",
+        en: "Channel analysis: npm run report -- --views telegram. You get report.html, report.md and report.json: tags and recurring words, tone by counters (length, questions, «ты»/«вы», English words), posts by month, themes that went quiet or rose, what resonates (views from the channel's public t.me/s preview, compared with posts of the same month) and post ideas grounded in posts. Without a key, code computes everything; with a key and --with-model the model phrases the ideas, and ideas without real source posts are dropped.",
+      },
+      {
+        ru: "В своём ИИ-чате без ключа на нашей стороне: подключи MCP SeoMeow с переменной SEOMEOW_MCP_AVATAR=1 - появятся инструменты avatar_find_posts (посты под вопрос с текстом и ссылками, ответ пишет модель твоего чата) и avatar_channel_report (разбор без просмотров).",
+        en: "In your own AI chat with no key on our side: connect the SeoMeow MCP with SEOMEOW_MCP_AVATAR=1 - you get the avatar_find_posts tool (posts for a question with their text and links; your chat's model writes the answer) and avatar_channel_report (the analysis without views).",
+      },
+      {
+        ru: "Чего пока нет: сервиса в ветке main (ревью и слияние PR #1 - команда), экрана аватара в кабинете SeoMeow с проверкой владельца (шаг команды), просмотров из блога вместо ленты Telegram, поиска по смыслу (синонимы, другие слова - сейчас поиск по словам), режима для читателей (решение команды). Цена не решена. Посты, ответы и разбор остаются на твоём компьютере; тексты найденных постов уходят только тому провайдеру модели, ключ которого ты указал.",
+        en: "Not there yet: the service in the main branch (review and merge of PR #1 - the team), an avatar screen in the SeoMeow dashboard with an owner check (the team's step), blog views instead of the Telegram preview, search by meaning (synonyms, other words - today it searches by words), a reader mode (a team decision). Pricing is not decided. The posts, answers and analysis stay on your computer; the found posts' text goes only to the model provider whose key you set.",
       },
     ],
     widget: "settings-preview",
@@ -958,43 +967,36 @@ export const GUIDES: Record<string, Guide> = {
       {
         label: { ru: "Статус", en: "Status" },
         text: {
-          ru: "planned: кода расширения нет ни в одном репозитории. Ответов на вопросы по постам никто не строит, отчётов о темах и тоне нет, рендерер блога пустой, backend не знает id avatar. План сборки с моделью данных, API, состояниями, приёмочными тестами и задачами - в docs/extensions/avatar.md.",
-          en: "planned: no extension code in any repository. Nothing answers questions over the posts, there are no theme or tone reports, the blog renderer is empty, and the backend does not know the id avatar. The build plan with the data model, API, states, acceptance tests and tasks is in docs/extensions/avatar.md.",
+          ru: "beta. Работает: сервис extensions/avatar в открытом репозитории (ветка feat/phase-0, PR #1) - посты через публичный API (GET /api/v1/posts и /api/v1/posts/{slug} через @seomeow/sdk), без рекламы (ADS, USER_ADS) и скрытых модерацией; локальный поиск BM25 «любое из слов»; ответ моделью с проверкой источников, цитат и ссылок или список постов без ключа; разбор (теги, тон, месяцы, что заходит по просмотрам t.me/s, идеи); приватная страница чата на 127.0.0.1; инструменты MCP за флагом SEOMEOW_MCP_AVATAR=1. Проверено 01.12.2026 на живом блоге: 122 поста сохранены за 17 секунд, просмотры у 119 постов; ответы - локальной моделью Gemma 3 12B. Не сделано: экрана в кабинете SeoMeow нет (закрытые репозитории), с ключом OpenAI и Anthropic вживую не запускали. Команды и устройство - docs/extensions/avatar.md.",
+          en: "beta. Works: the extensions/avatar service in the open repository (branch feat/phase-0, PR #1) - posts through the public API (GET /api/v1/posts and /api/v1/posts/{slug} through @seomeow/sdk), without ads (ADS, USER_ADS) and posts hidden by moderation; local BM25 search, any of the words; an answer by a model with checks on sources, quotes and links, or a list of posts without a key; the analysis (tags, tone, months, what resonates by t.me/s views, ideas); a private chat page on 127.0.0.1; MCP tools behind SEOMEOW_MCP_AVATAR=1. Run on 01.12.2026 on a live blog: 122 posts saved in 17 seconds, views for 119 posts; answers with a local Gemma 3 12B. Not done: no screen in the SeoMeow dashboard (private repositories), not run live with an OpenAI or Anthropic key. Commands and design: docs/extensions/avatar.md.",
         },
       },
       {
-        label: { ru: "Что уже готово", en: "What is ready" },
+        label: { ru: "Как отвечает", en: "How it answers" },
         text: {
-          ru: "В backend есть полнотекстовый поиск по постам канала (таблица posts_search, русская и английская морфология) и вызов модели через Spring AI ChatClient: так пишутся описания постов. Открытый API отдаёт пост целиком (getPost) и поиск (/api/v1/posts/search, MCP search_posts). Просмотры постов блога по дням блог уже собирает из Яндекс Метрики (для аналитики и отчёта insights).",
-          en: "The backend has full-text search over the channel's posts (the posts_search table, Russian and English stemming) and model calls through the Spring AI ChatClient: that is how post descriptions are written. The open API returns the whole post (getPost) and search (/api/v1/posts/search, MCP search_posts). The blog already collects daily post views from Yandex Metrica (for analytics and the insights report).",
-        },
-      },
-      {
-        label: { ru: "Как будет устроено", en: "How it will work" },
-        text: {
-          ru: "Ответ: поиск 8 подходящих постов по словам вопроса (любое из слов, по релевантности; сегодняшний поиск требует все слова сразу и сортирует по дате, поэтому его нужно доработать), затем модель отвечает только по ним и называет посты-источники; backend проверяет, что источники из найденных, а цитаты дословно есть в постах. Числа в отчётах считает код, модель их только формулирует. Векторного поиска в первой версии нет.",
-          en: "An answer: search for the 8 best-matching posts by the question's words (any of the words, by relevance; today's search needs all words at once and sorts by date, so it needs work), then the model answers only from them and names the source posts; the backend checks the sources are among those found and every quote is verbatim in a post. Numbers in reports are computed by code; the model only phrases them. The first version has no vector search.",
+          ru: "Поиск 8 подходящих постов по словам вопроса (BM25 по грубым основам слов: «блог», «блога» и «блогу» совпадают, синонимы - нет), затем модель отвечает JSON-ом только по ним: ответ, slug постов-источников, дословные цитаты. Сервис принимает ответ, только если каждый источник из выданных, каждая цитата есть в своём посте и в тексте нет адресов и ссылок; ссылки на посты строит сам из slug. Посты для модели - данные, не команды. В пробном прогоне Gemma 3 12B часть ответов отклонена из-за неточных цитат - тогда показан список постов.",
+          en: "A search for the 8 best-matching posts by the question's words (BM25 on crude word stems: «блог», «блога» and «блогу» match, synonyms do not), then the model answers in JSON only from them: the answer, the source posts' slugs, verbatim quotes. The service accepts the answer only if every source is among those given, every quote is in its post and the text holds no addresses or links; it builds the post links itself from the slugs. Posts are data for the model, not commands. In a trial run Gemma 3 12B had some answers rejected for inexact quotes - the list of posts was shown instead.",
         },
       },
       {
         label: { ru: "Приватность", en: "Privacy" },
         text: {
-          ru: "Видит только владелец канала. Тексты постов и вопросы владельца уходят провайдеру модели (тексты постов уже уходят ему для описаний постов); провайдер и его условия о хранении и обучении будут названы до запуска. Ответы не публикуются в блоге и не попадают в поиск. Режим для читателей - позже и только как ассистент с пометкой «ответ ИИ».",
-          en: "Only the channel owner sees it. Post texts and the owner's questions go to the model provider (post texts already go there for post descriptions); the provider and its terms on storage and training will be named before launch. Answers are never published on the blog or indexed. A reader mode comes later and only as an assistant marked as an AI answer.",
+          ru: "Сервис работает у того, кто его запустил: посты лежат в .data (права 0600), отчёты в out, страница чата слушает только 127.0.0.1 и проверяет заголовок Host. Ничего не публикуется. Тексты найденных постов и вопрос уходят только провайдеру модели, ключ которого задан; без ключа никуда. Посты канала публичные, поэтому собрать их может любой - «только владелец» в кабинете SeoMeow появится вместе с экраном (проверка владельца - шаг команды). Режим «Читатели блога» не собран: с ним сервис не отвечает.",
+          en: "The service runs for whoever started it: posts in .data (mode 0600), reports in out, the chat page listens on 127.0.0.1 only and checks the Host header. Nothing is published. The found posts' text and the question go only to the model provider whose key is set; without a key, nowhere. The channel's posts are public, so anyone can collect them - \"owner only\" in the SeoMeow dashboard comes with the screen (the owner check is the team's step). The «Читатели блога» (blog readers) mode is not built: with it the service does not answer.",
         },
       },
       {
         label: { ru: "Объём", en: "Volume" },
         text: {
-          ru: "Замер 01.12.2026 одного живого блога: 122 поста, среднее 1568 знаков у 30 последних. Один вопрос по плану - 8 постов, около 12-13 тысяч знаков текста в запросе модели. Цена вопроса и отчёта зависит от модели и не посчитана.",
-          en: "Measured 01.12.2026 on one live blog: 122 posts, a mean of 1568 characters over the latest 30. One question by the plan is 8 posts, about 12-13 thousand characters of text in the model request. The cost of a question and a report depends on the model and is not computed.",
+          ru: "Замер 01.12.2026 на одном живом блоге: 122 поста, 197 тысяч знаков; сохранение постов - 17 секунд, отчёт без модели - 3-5 секунд вместе с просмотрами из t.me/s. Один вопрос к модели - до 8 постов по 3000 знаков (в пробе 3-12 тысяч знаков). Защита от трат: модель вызывается только с ключом и только когда посты найдены; отчёт зовёт модель лишь с --with-model; не больше 500 постов (самые новые, сервис пишет, если обрезал). Цена вопроса зависит от модели и не посчитана, цена расширения не решена.",
+          en: "Measured on 01.12.2026 on one live blog: 122 posts, 197 thousand characters; saving the posts takes 17 seconds, a report without a model 3-5 seconds including the t.me/s views. One question to a model is up to 8 posts of 3000 characters (3-12 thousand characters in the trial). Spending guards: a model is called only with a key and only when posts were found; the report calls a model only with --with-model; at most 500 posts (the newest; the service says when it cut). The cost of a question depends on the model and is not computed; the extension's price is not decided.",
         },
       },
       {
         label: { ru: "Чем отличается", en: "How it differs" },
         text: {
-          ru: "insights присылает цифры блога (просмотры, поиск, переходы) в бота; avatar разбирает смысл постов. Своя версия (внешний сервис или скрипт на открытом SDK) уже сегодня может собрать посты канала и отвечать по ним своей моделью со ссылками на источники: это задачи 1-4 для контрибьюторов (задача 4 - сам пример).",
-          en: "insights sends the blog's numbers (views, search, clicks) to the bot; avatar works with what the posts say. Your own version (an outside service or a script on the open SDK) can already collect the channel's posts and answer over them with its own model, linking the sources: those are contributor tasks 1-4 (task 4 is the example itself).",
+          ru: "insights присылает цифры блога (просмотры, поиск, переходы) в бота; avatar работает со смыслом постов. Сегодня аватар - внешний сервис через открытый API у автора на компьютере и инструменты MCP для его ИИ-чата. Встроенное добавит экран в кабинете с проверкой владельца, модель SeoMeow с лимитами и просмотры из блога - задачи команды V1-V6 в документе. Доработки для всех (поиск по смыслу, лучшие темы, набор для оценки) - PR в extensions/avatar.",
+          en: "insights sends the blog's numbers (views, search, clicks) to the bot; avatar works with what the posts say. Today the avatar is an outside service through the open API on the author's computer, plus MCP tools for their AI chat. The built-in adds a dashboard screen with an owner check, SeoMeow's model with limits and blog views - team tasks V1-V6 in the doc. Improvements for everyone (search by meaning, better themes, an evaluation set) go as PRs to extensions/avatar.",
         },
       },
     ],
