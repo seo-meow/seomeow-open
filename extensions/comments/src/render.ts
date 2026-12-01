@@ -72,13 +72,19 @@ function formatDate(iso: string, lang: Lang): string {
   return d.toLocaleDateString(lang === "ru" ? "ru-RU" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
 }
 
+/** The photo over the monogram: a photo that fails to load leaves the monogram (alt=""). */
+function avatarImg(src: string | undefined): string {
+  if (!src || !/^(?:https?:\/\/[^\s"'<>]+|\.?\/[^\s"'<>]*|avatars\/[^\s"'<>]+)$/.test(src)) return ""
+  return `<img class="smc-photo" src="${escapeHtml(src)}" alt="" width="36" height="36" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
+}
+
 function commentHtml(c: ShownComment, lang: Lang): string {
   const t = T[lang]
   const cls = ["smc-comment", c.parentId !== null ? "smc-reply" : "", c.isAuthor ? "smc-by-author" : ""].filter(Boolean).join(" ")
   const initial = c.name.match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase() ?? "?"
   return [
     `<li class="${cls}" id="comment-${c.id}">`,
-    `<div class="smc-head"><span class="smc-avatar" aria-hidden="true">${escapeHtml(initial)}</span>`,
+    `<div class="smc-head"><span class="smc-avatar" aria-hidden="true">${escapeHtml(initial)}${avatarImg(c.avatar)}</span>`,
     `<div class="smc-who"><div class="smc-meta"><span class="smc-name">${escapeHtml(c.name)}</span>`,
     c.isAuthor ? ` <span class="smc-badge">${t.author}</span>` : "",
     `</div>`,
@@ -274,7 +280,8 @@ export const COMMENTS_CSS = `
 .smc-comment{min-width:0}
 .smc-reply{margin-left:1.25rem;padding-left:1rem;border-left:2px solid var(--smc-border)}
 .smc-head{display:flex;align-items:center;gap:.75rem;min-width:0}
-.smc-avatar{flex:none;display:inline-flex;align-items:center;justify-content:center;width:2.25rem;height:2.25rem;border-radius:9999px;background:var(--smc-avatar-bg);color:var(--smc-avatar-fg);font-weight:600;font-size:.9375rem;line-height:1}
+.smc-avatar{position:relative;overflow:hidden;flex:none;display:inline-flex;align-items:center;justify-content:center;width:2.25rem;height:2.25rem;border-radius:9999px;background:var(--smc-avatar-bg);color:var(--smc-avatar-fg);font-weight:600;font-size:.9375rem;line-height:1}
+.smc-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .smc-who{min-width:0;display:flex;flex-direction:column}
 .smc-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;min-width:0}
 .smc-name{font-weight:600;color:var(--smc-strong);overflow-wrap:anywhere}

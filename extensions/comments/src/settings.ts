@@ -11,6 +11,7 @@ export const DEFAULT_SETTINGS: Readonly<CommentsSettings> = Object.freeze({
   hide_links: true,
   moderation: "auto_spam_filter",
   max_per_post: 50,
+  show_avatars: true,
 })
 
 const ENUMS = {
@@ -40,10 +41,10 @@ export function parseSetting<K extends keyof CommentsSettings>(key: K, value: un
     }
     return n as CommentsSettings[K]
   }
-  if (key === "hide_links") {
+  if (key === "hide_links" || key === "show_avatars") {
     if (value === true || value === "true") return true as CommentsSettings[K]
     if (value === false || value === "false") return false as CommentsSettings[K]
-    throw new SettingsError("hide_links: expected true or false")
+    throw new SettingsError(`${key}: expected true or false`)
   }
   throw new SettingsError(`unknown setting: ${String(key)}`)
 }

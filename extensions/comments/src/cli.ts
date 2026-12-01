@@ -53,6 +53,8 @@ export async function main(argv: string[], env: Record<string, string | undefine
       installation,
       ...(offline ? { fetch: fixtureBlogFetch(env.SEOMEOW_COMMENTS_FIXTURES ?? FIXTURES_DIR, FIXTURE_BLOG) } : {}),
       source: cachedSource(sourceFromEnv(sourceEnv), Number(env.SEOMEOW_COMMENTS_CACHE_SECONDS ?? 300) * 1000),
+      // The demo is a static folder: photos go to out/avatars/ next to index.html.
+      publicUrl: command === "demo" ? "." : (env.SEOMEOW_COMMENTS_PUBLIC_URL ?? ""),
     })
   const ids = () => {
     const [post, comment] = rest.map(Number)
@@ -113,6 +115,8 @@ export async function main(argv: string[], env: Record<string, string | undefine
         const { channel, posts: list } = await service.latest(posts)
         mkdirSync(outDir, { recursive: true })
         writeFileSync(join(outDir, "index.html"), demoPage(channel, list, { widget: true, source: service.source.name }))
+        mkdirSync(join(outDir, "avatars"), { recursive: true })
+        for (const [name, photo] of service.avatars.entries()) writeFileSync(join(outDir, "avatars", name), photo.body)
         writeFileSync(join(outDir, "comments.json"), `${JSON.stringify(list.map((p) => ("error" in p ? p : { slug: p.slug, postId: p.postId, postUrl: p.postUrl, view: p.view })), null, 2)}\n`)
         writeFileSync(join(outDir, "jsonld.json"), `${JSON.stringify(list.flatMap((p) => ("error" in p ? [] : [p.jsonLd])), null, 2)}\n`)
         for (const p of list) {

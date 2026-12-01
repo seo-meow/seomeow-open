@@ -19,6 +19,9 @@ const FIXTURES = join(import.meta.dirname, "fixtures")
 const fixture = (name: string) => readFileSync(join(FIXTURES, name), "utf8")
 const REPO = join(import.meta.dirname, "..", "..", "..")
 
+/** A tiny JPEG standing in for a commenter's photo on Telegram's CDN. */
+const PHOTO = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 0xff, 0xd9])
+
 function demoThread(): Thread {
   return parseDiscussionHtml(fixture("demo_channel_10.html"), { channel: "demo_channel", postId: 10, channelTitle: "Demo Channel" })
 }
@@ -38,6 +41,7 @@ function fakeFetch(calls: string[], overrides: Record<string, () => Response> = 
       if (m && existsSync(join(FIXTURES, `api-post-${m[1]}.json`))) return json(`api-post-${m[1]}.json`)
       return new Response(JSON.stringify({ status: 404 }), { status: 404 })
     }
+    if (u.host === "cdn4.telesco.pe") return new Response(PHOTO, { status: 200, headers: { "content-type": "image/jpeg" } })
     if (u.host === "t.me") {
       const [, channel, post] = u.pathname.split("/")
       try {
@@ -69,9 +73,11 @@ describe("parse: Telegram discussion widget page", () => {
     expect(t.comments.find((c) => c.id === 108)).toMatchObject({ authorName: "Hacker <img>", text: "<script>alert(1)</script> is just text & stays text" })
   })
 
-  it("keeps no username, profile link, avatar or peer id anywhere in the parsed data", () => {
-    const json = JSON.stringify(demoThread())
-    for (const leak of ["ivan_demo_user", "spam_bot_demo", "telesco.pe", "c1000000001", "data-peer"]) expect(json).not.toContain(leak)
+  it("keeps no username, profile link or peer id in the parsed data; the photo link only as photoUrl", () => {
+    const thread = demoThread()
+    const json = JSON.stringify(thread)
+    for (const leak of ["ivan_demo_user", "spam_bot_demo", "c1000000001", "data-peer"]) expect(json).not.toContain(leak)
+    expect(thread.comments[0]?.photoUrl).toBe("https://cdn4.telesco.pe/file/fake.jpg")
   })
 
   it("tells a channel without a discussion group from a post without comments", () => {
@@ -317,10 +323,46 @@ describe("service: blog public API + source", () => {
     expect(r.html).toContain('class="smc-discussion"')
     expect((r.jsonLd as any).headline).toBe("First demo post")
     expect(calls.sort()).toEqual([
+      "https://cdn4.telesco.pe/file/fake.jpg",
       "https://demo-channel.seomeow.com/api/v1/channel",
       "https://demo-channel.seomeow.com/api/v1/posts/10-first-demo-post",
       "https://t.me/demo_channel/10?embed=1&discussion=1&comments_limit=50",
     ])
+  })
+
+  it("photos: kept by the service under their hash, served from /avatars, never Telegram's link; off with the setting or anonymous names", async () => {
+    installation.set("view", "list")
+    const s = service(installation, [])
+    const r = await s.forPost("10-first-demo-post")
+    const avatar = r.view.comments[0]?.avatar
+    expect(avatar).toMatch(/^\/avatars\/[0-9a-f]{64}\.jpg$/)
+    expect(r.view.comments.every((c) => c.photoSource === undefined)).toBe(true)
+    expect(r.html).toContain(`<img class="smc-photo" src="${avatar}" alt=""`)
+    for (const out of [r.html, JSON.stringify(r.view), JSON.stringify(r.jsonLd)]) expect(out).not.toContain("telesco.pe")
+    const photo = await handle(s, installation, new URL(`http://x${avatar}`))
+    expect(photo).toMatchObject({ status: 200, type: "image/jpeg" })
+    expect(photo.photo).toEqual(PHOTO)
+    expect((await handle(s, installation, new URL("http://x/avatars/../../etc/passwd"))).status).toBe(404)
+    expect((await handle(s, installation, new URL(`http://x/avatars/${"0".repeat(64)}.jpg`))).status).toBe(404)
+    installation.set("show_avatars", "false")
+    expect((await service(installation, []).forPost("10-first-demo-post")).html).not.toContain("smc-photo")
+    installation.set("show_avatars", "true")
+    installation.set("show_names", "anonymous")
+    expect((await service(installation, []).forPost("10-first-demo-post")).html).not.toContain("smc-photo")
+  })
+
+  it("photos: a photo that fails, is not an image or is not on Telegram's CDN is simply not shown", async () => {
+    const { AvatarStore } = await import("../src/avatars.js")
+    const reply = (res: Response) => (async () => res) as unknown as typeof fetch
+    expect(await new AvatarStore({ fetch: reply(new Response("no", { status: 404 })) }).save("https://cdn4.telesco.pe/file/a.jpg")).toBeNull()
+    expect(await new AvatarStore({ fetch: reply(new Response("<html>", { headers: { "content-type": "text/html" } })) }).save("https://cdn4.telesco.pe/file/a.jpg")).toBeNull()
+    const never = (async () => {
+      throw new Error("must not be fetched")
+    }) as unknown as typeof fetch
+    expect(await new AvatarStore({ fetch: never }).save("https://evil.example/file/a.jpg")).toBeNull()
+    expect(await new AvatarStore({ fetch: never }).save("http://cdn4.telesco.pe/file/a.jpg")).toBeNull()
+    const big = new Uint8Array(600 * 1024)
+    expect(await new AvatarStore({ fetch: reply(new Response(big, { headers: { "content-type": "image/jpeg" } })) }).save("https://cdn4.telesco.pe/file/a.jpg")).toBeNull()
   })
 
   it("HTTP routes: JSON, embed fragment, demo page, health", async () => {

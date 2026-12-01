@@ -91,6 +91,7 @@ export function buildView(
       date: c.date,
       edited: c.edited,
       url: `${discussionUrl}?comment=${c.id}`,
+      ...(c.photoUrl && settings.show_avatars && settings.show_names !== "anonymous" ? { photoSource: c.photoUrl } : {}),
     })
     shownIds.add(c.id)
   }
