@@ -6,8 +6,10 @@ import { AGENT_TOOLS, type AgentTool } from "./devprompt.js"
 import { FEEDBACK_API_BASE, LOGIN_URL, SHOW_GITHUB_LINKS } from "./config.js"
 import { docHref, setDistBase } from "./docs.js"
 import { type Lang, LANGS, REPO_URL, STRINGS } from "./i18n.js"
+import { type ChatKey, CHAT_LINKS } from "./devprompt.js"
 import {
   channelBase,
+  connectData,
   EMPTY_FILTERS,
   type Filters,
   type RegistryIndex,
@@ -166,6 +168,65 @@ export function mount(
     }
   }
 
+  /** The connect block follows the channel field: prompt, chat links, dashboard, the sample bubble. */
+  function updateConnect(section: HTMLElement): void {
+    const ext = registry.extensions.find((e) => e.id === section.dataset.ext)
+    if (!ext) return
+    const t = STRINGS[lang]
+    const data = connectData(ext, lang, setup.channel)
+    const code = section.querySelector("[data-connect-prompt]")
+    if (code) code.textContent = data.prompt
+    for (const key of Object.keys(CHAT_LINKS) as ChatKey[]) {
+      const link = section.querySelector<HTMLAnchorElement>(`[data-connect-open="${key}"]`)
+      if (!link) continue
+      link.href = data.chats[key].href
+      link.dataset.prefilled = String(data.chats[key].prefilled)
+    }
+    const dashboard = section.querySelector<HTMLAnchorElement>("[data-connect-dashboard]")
+    if (dashboard) dashboard.href = data.dashboard
+    const noChannel = section.querySelector<HTMLElement>("[data-connect-nochannel]")
+    if (noChannel) noChannel.hidden = data.known
+    const input = section.querySelector<HTMLInputElement>("[data-connect-channel]")
+    if (input && input.value.trim().replace(/^@/, "") !== setup.channel) input.value = setup.channel
+    if (data.invalid) input?.setAttribute("aria-invalid", "true")
+    else input?.removeAttribute("aria-invalid")
+    const hint = section.querySelector("[data-connect-hint]")
+    if (hint) hint.textContent = data.invalid ? t.channelInvalid : t.connectStep1Hint
+    const me = section.querySelector("[data-connect-me]")
+    if (me) me.textContent = data.me
+  }
+
+  /** Copies the connect prompt; says what to do next in the step itself (aria-live), never an alert. */
+  function copyConnectPrompt(section: HTMLElement, message: (ok: boolean) => string, button?: HTMLElement): void {
+    const t = STRINGS[lang]
+    const source = section.querySelector("[data-connect-prompt]")
+    const status = section.querySelector<HTMLElement>("[data-connect-status]")
+    void copyText(source?.textContent ?? "").then((ok) => {
+      if (status) {
+        status.textContent = message(ok)
+        status.dataset.kind = ok ? "ok" : "error"
+      }
+      if (ok) {
+        section.querySelector("[data-connect-step3]")?.setAttribute("data-state", "next")
+        const label = button?.querySelector("[data-connect-copy-label]")
+        if (label) {
+          label.textContent = t.copied
+          setTimeout(() => (label.textContent = STRINGS[lang].copy), 2000)
+        }
+      } else if (source) {
+        const range = document.createRange()
+        range.selectNodeContents(source)
+        const selection = window.getSelection()
+        selection?.removeAllRanges()
+        selection?.addRange(range)
+        section.querySelector("[data-prompt-fold]")?.setAttribute("data-open", "true")
+        const toggle = section.querySelector<HTMLElement>("[data-prompt-toggle]")
+        toggle?.setAttribute("aria-expanded", "true")
+        if (toggle) toggle.textContent = t.connectCollapse
+      }
+    })
+  }
+
   /** Keeps the address shareable: #/ext/<id>?open=setup while the modal is open, #/ext/<id> after. */
   function syncModalHash(open: ModalLink | null, extId: string): void {
     const route = parseRoute(location.hash)
@@ -224,6 +285,13 @@ export function mount(
     if (target.matches?.("[data-setup-channel]")) {
       setup.channel = target.value.trim()
       refreshSetup(target, "[data-setup-channel]")
+      document.querySelectorAll<HTMLElement>("[data-connect]").forEach(updateConnect)
+      return
+    }
+    if (target.matches?.("[data-connect-channel]")) {
+      setup.channel = target.value.trim().replace(/^@/, "")
+      const section = target.closest<HTMLElement>("[data-connect]")
+      if (section) updateConnect(section)
       return
     }
     if (target.matches?.("[data-dev-id]")) {
@@ -327,7 +395,7 @@ export function mount(
       root.innerHTML = renderHome(registry, lang, filters, meta)
     } else if (route.page === "ext") {
       if (pageKey !== lastPage || !root.querySelector("[data-detail-id]")) {
-        root.innerHTML = renderDetail(registry, route.id, lang)
+        root.innerHTML = renderDetail(registry, route.id, lang, setup.channel)
         wireDetail()
       }
       const known = registry.extensions.some((e) => e.id === route.id)
@@ -504,6 +572,42 @@ export function mount(
   })
   document.addEventListener("click", (event) => {
     const target = event.target as HTMLElement
+    if (target.closest("[data-connect-jump]")) {
+      const section = document.getElementById("connect")
+      section?.scrollIntoView?.({ block: "start", behavior: matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
+      const field = section?.querySelector<HTMLElement>("[data-connect-channel]") ?? section
+      field?.focus({ preventScroll: true })
+      return
+    }
+    const connectCopy = target.closest<HTMLElement>("[data-connect-copy]")
+    if (connectCopy) {
+      const section = connectCopy.closest<HTMLElement>("[data-connect]")
+      if (section) copyConnectPrompt(section, (ok) => (ok ? STRINGS[lang].connectCopied : STRINGS[lang].copyFailed), connectCopy)
+      return
+    }
+    const connectOpen = target.closest<HTMLAnchorElement>("[data-connect-open]")
+    if (connectOpen) {
+      // The link opens the chat on its own; the prompt goes to the clipboard as well, so a chat
+      // that drops the prefilled text, or a link too long to carry it, still needs only a paste.
+      const section = connectOpen.closest<HTMLElement>("[data-connect]")
+      const name = CHAT_LINKS[(connectOpen.dataset.connectOpen as ChatKey) ?? "chatgpt"]?.name ?? ""
+      const prefilled = connectOpen.dataset.prefilled === "true"
+      if (section) {
+        copyConnectPrompt(section, (ok) =>
+          prefilled ? STRINGS[lang].connectOpenedPrefilled(name) : ok ? STRINGS[lang].connectOpenedPaste(name) : STRINGS[lang].copyFailed,
+        )
+      }
+      return
+    }
+    const promptToggle = target.closest<HTMLButtonElement>("[data-prompt-toggle]")
+    if (promptToggle) {
+      const fold = promptToggle.closest<HTMLElement>("[data-prompt-fold]")
+      const open = fold?.dataset.open !== "true"
+      fold?.setAttribute("data-open", String(open))
+      promptToggle.setAttribute("aria-expanded", String(open))
+      promptToggle.textContent = open ? STRINGS[lang].connectCollapse : STRINGS[lang].connectShowAll
+      return
+    }
     const setupOpen = target.closest<HTMLElement>("[data-setup-open]")
     if (setupOpen) {
       openSetup(setupOpen.dataset.setupExt ?? setup.extId, setupOpen)

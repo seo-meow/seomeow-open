@@ -2,10 +2,13 @@ import type { ExtensionManifest } from "@seomeow/sdk"
 import { channelBaseUrl } from "@seomeow/sdk"
 import { esc, extHref, iconTile, verifiedBadge, previewHtml, type RegistryIndex, renderCard, sortExtensions, TOPICS, UI_ICONS } from "./catalog.js"
 import { embedSnippet } from "../../packages/mcp/src/snippet.js"
-import { COMMUNITY_URL, FEEDBACK_API_BASE, githubBlobUrl, SHOW_GITHUB_LINKS } from "./config.js"
+import { COMMUNITY_URL, DASHBOARD_EXTENSIONS_PATH, FEEDBACK_API_BASE, githubBlobUrl, LOGIN_URL, SHOW_GITHUB_LINKS } from "./config.js"
 import {
   AGENT_TOOLS,
   type AgentTool,
+  CHAT_LINKS,
+  type ChatKey,
+  chatLink,
   CREATE_COMMAND,
   customizeId,
   devPrompt,
@@ -17,7 +20,7 @@ import {
   TOOL_NAMES,
 } from "./devprompt.js"
 import { distHref, docHref, extensionDocHref } from "./docs.js"
-import { displayName, type Guide, guideFor, isCoreExtension } from "./guides.js"
+import { CONNECT_CHANNEL, displayName, type Guide, guideFor, isCoreExtension } from "./guides.js"
 import {
   CATEGORY_NAMES,
   type Lang,
@@ -312,14 +315,21 @@ function devBlock(ext: ExtensionManifest, lang: Lang): string {
     [t.devHomepage, link(ext.homepage)],
     ...notes.map((n): [string, string] => [n.label[lang], esc(n.text[lang])]),
   ]
+  const mcp = AGENT_TOOLS.map((tool) => `<div class="dev-mcp-item"><span class="dev-mcp-name">${esc(TOOL_NAMES[tool])}</span>${copyBlock(MCP_COMMANDS[tool], lang)}</div>`).join("")
   return `<details class="panel dev">
   <summary><span>${esc(t.forDevelopers)}</span> <span class="muted">${esc(t.devSummary)}</span></summary>
   <dl class="dev-table">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>
+  <section class="dev-mcp" aria-labelledby="dev-mcp-title">
+    <h3 id="dev-mcp-title">${esc(t.devMcpTitle)}</h3>
+    <p class="hint">${esc(t.devMcpText)}</p>
+    ${mcp}
+    <p class="dev-mcp-actions"><button type="button" class="btn" data-dev-open="customize" data-dev-ext="${esc(ext.id)}">${UI_ICONS.wrench}${esc(t.devCustomize)}</button></p>
+  </section>
   ${copyBlock(JSON.stringify(ext, null, 2), lang)}
 </details>`
 }
 
-export function renderDetail(registry: RegistryIndex, id: string, lang: Lang): string {
+export function renderDetail(registry: RegistryIndex, id: string, lang: Lang, channel = ""): string {
   const t = STRINGS[lang]
   const ext = registry.extensions.find((e) => e.id === id)
   if (!ext) {
@@ -349,18 +359,18 @@ export function renderDetail(registry: RegistryIndex, id: string, lang: Lang): s
       ${badges(ext, lang, registry)}
     </div>
     <div class="detail-actions">
-      <button type="button" class="btn btn-primary" data-setup-open data-setup-ext="${esc(ext.id)}">${UI_ICONS.sparkle}${esc(t.setupOpen)}</button>
-      <button type="button" class="btn" data-dev-open="customize" data-dev-ext="${esc(ext.id)}">${UI_ICONS.wrench}${esc(t.devCustomize)}</button>
+      <button type="button" class="btn btn-go btn-lg" data-connect-jump aria-controls="connect">${esc(connectCtaLabel(ext, lang))}${UI_ICONS.arrow}</button>
     </div>
   </header>
   <div class="detail-media">${previewHtml(ext, lang, true)}</div>
+  ${renderConnect(ext, lang, channel)}
   <section class="panel">
     <h2>${esc(t.whatItGives)}</h2>
     <p class="big">${esc(ext.description[lang])}</p>
     <div class="chips">${cats}</div>
   </section>
   <section class="panel connect connect-${guide.mode}">
-    <h2>${esc(t.howToConnect)}</h2>
+    <h2>${esc(t.connectDetails)}</h2>
     <p class="mode"><span class="mode-dot" aria-hidden="true"></span>${esc(modeLabel(guide, lang))}</p>
     <ol class="steps">${steps}</ol>
     ${guide.note ? `<p class="note">${esc(guide.note[lang])}</p>` : ""}
@@ -373,6 +383,173 @@ export function renderDetail(registry: RegistryIndex, id: string, lang: Lang): s
   ${renderFeedbackForm(ext, lang)}
   ${devBlock(ext, lang)}
 </article>`
+}
+
+// ---------- connect in 3 steps ----------
+
+/** The header button: what the connect block offers for this extension. */
+export function connectCtaLabel(ext: ExtensionManifest, lang: Lang): string {
+  const t = STRINGS[lang]
+  if (isCoreExtension(ext.id)) return t.connectCtaCore
+  return ext.status === "planned" ? t.connectCtaPlanned : t.connectCta
+}
+
+/** The blog's dashboard, extensions page; the SeoMeow login when the channel is not known. */
+export function dashboardHref(channel: string): string {
+  const base = channel.trim() ? channelBase(channel.trim()) : null
+  return base ? `${base}${DASHBOARD_EXTENSIONS_PATH}` : LOGIN_URL
+}
+
+/** Everything in the connect block that follows the channel field: the app updates these in place. */
+export interface ConnectData {
+  prompt: string
+  dashboard: string
+  /** The channel was typed and is a valid name. */
+  known: boolean
+  /** Typed but not a channel name. */
+  invalid: boolean
+  chats: Record<ChatKey, { href: string; prefilled: boolean }>
+  me: string
+}
+
+export function connectData(ext: ExtensionManifest, lang: Lang, channel: string): ConnectData {
+  const ch = channel.trim()
+  const known = Boolean(ch && channelBase(ch))
+  const prompt = setupPrompt(lang, "claude", ext, known ? ch : "")
+  const chats = { chatgpt: chatLink("chatgpt", prompt), claude: chatLink("claude", prompt) }
+  return { prompt, dashboard: dashboardHref(known ? ch : ""), known, invalid: Boolean(ch) && !known, chats, me: meLine(prompt) }
+}
+
+/** The author's bubble in the sample chat: the prompt's first line without addresses, cut short. */
+export function meLine(prompt: string): string {
+  const first = (prompt.split("\n")[0] ?? "")
+    .replace(/ \((?:адрес блога|blog address)[^)]*\)/, "")
+    .replace(/: https:\/\/\S+\.seomeow\.com\./, ".")
+  return clip(first, 110)
+}
+
+/** `text` cut at a word boundary to at most `max` characters, with an ellipsis when cut. */
+export function clip(text: string, max: number): string {
+  const clean = text.replace(/\s+/g, " ").trim()
+  if (clean.length <= max) return clean
+  const cut = clean.slice(0, max - 1)
+  const space = cut.lastIndexOf(" ")
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[,:;.\s-]+$/, "")}…`
+}
+
+function firstSentence(text: string): string {
+  return (text.split(/(?<=[.!?])\s/)[0] ?? text).trim()
+}
+
+/**
+ * "How the AI chat answers": three bubbles built from the extension's own guide and settings, so the
+ * sample never claims what the page does not. The author's prompt (cut), the chat's short plan (the
+ * first sentence of up to three steps, the setting names) and where it ends: the dashboard switch,
+ * "already on", or "cannot be turned on yet".
+ */
+export function chatDemo(ext: ExtensionManifest, lang: Lang, me: string, idPrefix = "connect"): string {
+  const t = STRINGS[lang]
+  const guide = guideFor(ext)
+  const name = displayName(ext, lang)
+  const planned = ext.status === "planned"
+  const steps = guide.steps
+    .map((s) => s[lang])
+    .filter((s) => s !== CONNECT_CHANNEL[lang] && !/^(Бета|Beta):/.test(s))
+    .slice(0, 3)
+    .map((s) => clip(firstSentence(s), 96))
+  const settingNames = Object.entries(asObject(ext.settings?.properties))
+    .map(([key, raw]) => localized(asObject(raw), "title", lang) || key)
+    .slice(0, 3)
+  const plan = `<p>${esc(t.chatDemoIntro)}</p><ol>${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>${
+    settingNames.length && !planned ? `<p>${esc(t.chatDemoSettings(settingNames.join(", ")))}</p>` : ""
+  }`
+  const done = planned ? t.chatDemoDonePlanned : guide.mode === "auto" ? t.chatDemoDoneAuto(name) : t.chatDemoDone(name)
+  return `<figure class="chat-demo" aria-labelledby="${idPrefix}-chat-title">
+  <div class="chat-demo-bar"><span id="${idPrefix}-chat-title">${esc(t.chatDemoLabel)}</span></div>
+  <p class="bubble bubble-me" style="--i:0" data-connect-me>${esc(me)}</p>
+  <div class="bubble bubble-ai" style="--i:1"><span class="bubble-who">${esc(t.chatDemoAi)}</span>${plan}</div>
+  <p class="bubble bubble-ai" style="--i:2"><span class="bubble-who">${esc(t.chatDemoAi)}</span>${esc(done)}</p>
+  <figcaption>${esc(t.chatDemoCaption)}</figcaption>
+</figure>`
+}
+
+/** Core extensions: one line instead of three steps, with a link to check it. */
+function connectCore(ext: ExtensionManifest, lang: Lang, channel: string): string {
+  const t = STRINGS[lang]
+  const guide = guideFor(ext)
+  const known = channel.trim() ? channelBase(channel.trim()) : null
+  const base = known ?? channelBase(DEFAULT_CHANNEL) ?? ""
+  const path = guide.channelLinks?.[0]?.path
+  const href = path ? `${base}${path}` : `${base}/dashboard`
+  const label = known ? (path ? t.connectCoreCheck : t.connectCoreCheckDashboard) : t.connectCoreExample
+  return `<section class="panel connect-core" id="connect" tabindex="-1" aria-labelledby="connect-title">
+  <span class="connect-core-icon" aria-hidden="true">${UI_ICONS.check}</span>
+  <p><strong id="connect-title">${esc(t.connectCoreTitle)}</strong> <span class="muted">${esc(t.connectCoreText)}</span></p>
+  <a class="btn" href="${esc(href)}" target="_blank" rel="noopener" data-connect-core>${esc(label)}</a>
+</section>`
+}
+
+/**
+ * The connect block right under the preview: channel (optional), the prompt to copy or open in a
+ * chat, the dashboard. It is the page's main path; the AI-chat modal stays for links with ?open=setup.
+ */
+export function renderConnect(ext: ExtensionManifest, lang: Lang, channel = ""): string {
+  if (isCoreExtension(ext.id)) return connectCore(ext, lang, channel)
+  const t = STRINGS[lang]
+  const guide = guideFor(ext)
+  const planned = ext.status === "planned"
+  const data = connectData(ext, lang, channel)
+  const chatButtons = (Object.keys(CHAT_LINKS) as ChatKey[])
+    .map(
+      (key) =>
+        `<a class="btn" href="${esc(data.chats[key].href)}" target="_blank" rel="noopener" data-connect-open="${key}" data-prefilled="${data.chats[key].prefilled}">${esc(t.connectOpenIn(CHAT_LINKS[key].name))}</a>`,
+    )
+    .join("")
+  const step3 = planned
+    ? `<h3>${esc(t.connectStep3Planned)}</h3><p class="flow-line">${esc(t.connectStep3PlannedText)}</p>`
+    : `<h3>${esc(guide.mode === "auto" ? t.connectStep3Auto : t.connectStep3)}</h3>
+        <p class="flow-line">${esc(guide.mode === "auto" ? t.connectStep3AutoText : t.connectStep3Text)}</p>
+        <div class="flow-actions"><a class="btn" href="${esc(data.dashboard)}" target="_blank" rel="noopener" data-connect-dashboard>${esc(t.connectOpenDashboard)}${UI_ICONS.arrow}</a></div>
+        <p class="hint" data-connect-nochannel${data.known ? " hidden" : ""}>${esc(t.connectNoChannel)}</p>`
+  return `<section class="panel connect-flow" id="connect" aria-labelledby="connect-title" data-connect data-ext="${esc(ext.id)}">
+  <h2 id="connect-title">${esc(planned ? t.connectTitlePlanned : t.connectTitle)}</h2>
+  <ol class="flow" role="list">
+    <li class="flow-step">
+      <span class="flow-n" aria-hidden="true">1</span>
+      <div class="flow-body">
+        <h3 id="connect-step1">${esc(t.connectStep1)}</h3>
+        <p class="flow-line" id="connect-step1-hint" data-connect-hint>${esc(data.invalid ? t.channelInvalid : t.connectStep1Hint)}</p>
+        <div class="flow-input">
+          <span aria-hidden="true">@</span>
+          <input id="connect-channel" data-connect-channel value="${esc(channel)}" placeholder="${esc(DEFAULT_CHANNEL)}" aria-label="${esc(t.connectChannelLabel)}" aria-describedby="connect-step1-hint" autocomplete="off" autocapitalize="off" spellcheck="false"${data.invalid ? ' aria-invalid="true"' : ""}>
+        </div>
+      </div>
+    </li>
+    <li class="flow-step">
+      <span class="flow-n" aria-hidden="true">2</span>
+      <div class="flow-body">
+        <h3>${esc(t.connectStep2)}</h3>
+        <p class="flow-line">${esc(t.connectStep2Hint)}</p>
+        <div class="prompt-fold" data-prompt-fold data-open="false">
+          <pre class="prompt-text" id="connect-prompt" tabindex="0" aria-label="${esc(t.connectPromptLabel)}"><code data-connect-prompt>${esc(data.prompt)}</code></pre>
+          <button type="button" class="prompt-more" data-prompt-toggle aria-expanded="false" aria-controls="connect-prompt">${esc(t.connectShowAll)}</button>
+        </div>
+        <div class="flow-actions">
+          <button type="button" class="btn btn-go btn-lg flow-copy" data-connect-copy>${UI_ICONS.copy}<span data-connect-copy-label>${esc(t.copy)}</span></button>
+          <div class="flow-chats">${chatButtons}</div>
+        </div>
+        <p class="flow-status" role="status" aria-live="polite" data-connect-status></p>
+      </div>
+    </li>
+    <li class="flow-step" data-connect-step3>
+      <span class="flow-n" aria-hidden="true">3</span>
+      <div class="flow-body">
+        ${step3}
+      </div>
+    </li>
+  </ol>
+  ${chatDemo(ext, lang, data.me)}
+</section>`
 }
 
 // ---------- authors and contributors (P0.4) ----------
@@ -570,10 +747,6 @@ export function renderSetupKit(registry: RegistryIndex, lang: Lang, state: Setup
     (tool) =>
       `<button type="button" role="tab" class="tab" data-setup-tool="${tool}" aria-selected="${state.tool === tool}" tabindex="${state.tool === tool ? 0 : -1}">${esc(TOOL_NAMES[tool])}</button>`,
   ).join("")
-  const terminal = t
-    .setupTerminal(guide.steps.length, hasSettings, guide.mode === "soon")
-    .map((line, i) => `<div class="term-line" style="--i:${i}"><span class="${line.ok ? "ok" : "arrow"}">${line.ok ? UI_ICONS.check : UI_ICONS.arrow}</span>${esc(line.text)}</div>`)
-    .join("")
   const strip = t.setupStrip
     .map((label, i) => `<li><span class="strip-icon" aria-hidden="true">${STRIP_ICONS[i] ?? ""}</span><span>${esc(label)}</span></li>`)
     .join(`<li class="strip-arrow" aria-hidden="true">→</li>`)
@@ -597,10 +770,7 @@ export function renderSetupKit(registry: RegistryIndex, lang: Lang, state: Setup
   </div>
   <ol class="strip" role="list">${strip}</ol>
   <div class="devkit-show">
-    <figure class="terminal" aria-label="${esc(t.setupTerminalLabel)}">
-      <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>${esc(TOOL_NAMES[state.tool])}</span></div>
-      ${terminal}
-    </figure>
+    ${chatDemo(ext, lang, meLine(prompt), "setup")}
     ${show}
   </div>
   <details class="what-ai">

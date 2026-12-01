@@ -15,7 +15,7 @@ import { buildSite } from "../scripts/build.js"
 import { renderMarkdown, resolveLink, slugify } from "../scripts/docs.js"
 import { renderCard } from "../src/catalog.js"
 import { showGithubLinks } from "../src/config.js"
-import { AGENT_TOOLS, devPrompt, MAX_PROMPT_LINES, setupPrompt } from "../src/devprompt.js"
+import { AGENT_TOOLS, devPrompt, MAX_PROMPT_LINES, SETUP_PROMPT_MAX_LINES, setupPrompt } from "../src/devprompt.js"
 import { DOCS } from "../src/docs.js"
 import { LANGS } from "../src/i18n.js"
 import {
@@ -252,12 +252,13 @@ describe("authors and contributors (P0.4)", () => {
     expect(avatarUrl("ok-login")).toBe("https://github.com/ok-login.png?size=80")
   })
 
-  it("every extension page has the authors block, the AI-chat button, customize, forks and feedback", () => {
+  it("every extension page has the authors block, the connect button, customize, forks and feedback", () => {
     for (const lang of LANGS) {
       for (const ext of registry.extensions) {
         const html = renderDetail(registry, ext.id, lang)
         expect(html, ext.id).toContain('aria-labelledby="authors-title"')
-        expect(html, ext.id).toContain(`data-setup-open data-setup-ext="${ext.id}"`)
+        expect(html, ext.id).toContain("data-connect-jump")
+        expect(html, ext.id).toContain('id="connect"')
         expect(html, ext.id).toContain(`data-dev-open="customize" data-dev-ext="${ext.id}"`)
         expect(html, ext.id).toContain('aria-labelledby="forks-title"')
         expect(html, ext.id).toContain(`data-feedback-form data-ext="${ext.id}"`)
@@ -593,15 +594,16 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
 })
 
 describe("set up with your AI chat (P0.5)", () => {
-  it("the prompt stays at most 12 lines, names this extension and the read-only MCP tools", () => {
+  it("the prompt stays within its line limit, names this extension, and keeps the read-only MCP tools as an optional last line", () => {
     for (const lang of LANGS) {
       for (const tool of AGENT_TOOLS) {
         for (const ext of registry.extensions) {
           for (const channel of ["", "Alexandr_Palchikov"]) {
             const p = setupPrompt(lang, tool, ext, channel)
-            expect(p.split("\n").length, `${ext.id}/${tool}`).toBeLessThanOrEqual(MAX_PROMPT_LINES)
-            expect(p).toContain(`(${ext.id})`)
-            expect(p).toContain("get_extension_setup")
+            expect(p.split("\n").length, `${ext.id}/${tool}`).toBeLessThanOrEqual(SETUP_PROMPT_MAX_LINES)
+            expect(p).toContain(`/#/ext/${ext.id}`)
+            expect(p).toContain(`get_extension_setup (id "${ext.id}"`)
+            expect(p.split("\n").at(-1)!.includes("get_extension_setup") || p.split("\n").at(-2)!.includes("get_extension_setup"), ext.id).toBe(true)
             expect(p.includes("draft_extension_settings"), ext.id).toBe(Boolean(ext.settings))
           }
         }
@@ -625,9 +627,9 @@ describe("set up with your AI chat (P0.5)", () => {
     const ru = setupPrompt("ru", "claude", comments, "Alexandr_Palchikov")
     expect(ru).toContain("привязана ли к каналу группа обсуждений")
     expect(ru).toContain("кнопка «Обсудить в Telegram» под постами уже есть в блоге")
-    expect(ru).toContain("сохраню его, пока расширение не вышло")
+    expect(ru).toContain("сохраню их у себя, пока расширение не вышло")
     expect(ru).toContain("/docs/extension-comments.html")
-    expect(ru.split("\n").length).toBeLessThanOrEqual(MAX_PROMPT_LINES)
+    expect(ru.split("\n").length).toBeLessThanOrEqual(SETUP_PROMPT_MAX_LINES)
     // A planned extension without a doc (a community fork) falls back to the catalog page.
     const fork = { ...registry.extensions.find((e) => e.id === "audio2text")!, id: "community-audio2text" }
     expect(setupPrompt("ru", "claude", fork)).toContain("/#/ext/community-audio2text")
@@ -637,7 +639,7 @@ describe("set up with your AI chat (P0.5)", () => {
     const siteSync = registry.extensions.find((e) => e.id === "site-sync")!
     for (const lang of LANGS) {
       const p = setupPrompt(lang, "claude", siteSync, "Alexandr_Palchikov")
-      expect(p.split("\n").length).toBeLessThanOrEqual(MAX_PROMPT_LINES)
+      expect(p.split("\n").length).toBeLessThanOrEqual(SETUP_PROMPT_MAX_LINES)
       expect(p).toContain("list_posts")
       expect(p).toContain("get_post")
       expect(p).toContain("/api/v1/posts/{slug}")
@@ -652,7 +654,7 @@ describe("set up with your AI chat (P0.5)", () => {
     const customDomain = registry.extensions.find((e) => e.id === "custom-domain")!
     for (const lang of LANGS) {
       const p = setupPrompt(lang, "claude", customDomain, "Alexandr_Palchikov")
-      expect(p.split("\n").length).toBeLessThanOrEqual(MAX_PROMPT_LINES)
+      expect(p.split("\n").length).toBeLessThanOrEqual(SETUP_PROMPT_MAX_LINES)
       expect(p).toContain("get_channel")
       expect(p).toContain("CNAME")
       expect(p).toContain("draft_extension_settings")
@@ -668,7 +670,7 @@ describe("set up with your AI chat (P0.5)", () => {
     const book = registry.extensions.find((e) => e.id === "book")!
     for (const lang of LANGS) {
       const p = setupPrompt(lang, "claude", book, "Alexandr_Palchikov")
-      expect(p.split("\n").length).toBeLessThanOrEqual(MAX_PROMPT_LINES)
+      expect(p.split("\n").length).toBeLessThanOrEqual(SETUP_PROMPT_MAX_LINES)
       expect(p).toContain("list_posts")
       expect(p).toContain("list_tags")
       expect(p).toContain("draft_extension_settings")
@@ -717,7 +719,7 @@ describe("set up with your AI chat (P0.5)", () => {
     const avatar = registry.extensions.find((e) => e.id === "avatar")!
     for (const lang of LANGS) {
       const p = setupPrompt(lang, "claude", avatar, "Alexandr_Palchikov")
-      expect(p.split("\n").length).toBeLessThanOrEqual(MAX_PROMPT_LINES)
+      expect(p.split("\n").length).toBeLessThanOrEqual(SETUP_PROMPT_MAX_LINES)
       expect(p).toContain("list_posts")
       expect(p).toContain("get_post")
       expect(p).toContain("isAdvertising")
@@ -773,7 +775,7 @@ describe("set up with your AI chat (P0.5)", () => {
     const ext = registry.extensions.find((e) => e.id === "audio2text")!
     for (const lang of LANGS) {
       const p = setupPrompt(lang, "claude", ext, "Alexandr_Palchikov")
-      expect(p.split("\n").length).toBeLessThanOrEqual(MAX_PROMPT_LINES)
+      expect(p.split("\n").length).toBeLessThanOrEqual(SETUP_PROMPT_MAX_LINES)
       expect(p).toContain("list_posts")
       expect(p).toContain("noindex")
       expect(p).toContain("/cdn/m/")
@@ -831,7 +833,7 @@ describe("set up with your AI chat (P0.5)", () => {
     const translate = registry.extensions.find((e) => e.id === "translate")!
     for (const lang of LANGS) {
       const p = setupPrompt(lang, "claude", translate, "Alexandr_Palchikov")
-      expect(p.split("\n").length).toBeLessThanOrEqual(MAX_PROMPT_LINES)
+      expect(p.split("\n").length).toBeLessThanOrEqual(SETUP_PROMPT_MAX_LINES)
       expect(p).toContain("list_posts")
       expect(p).toContain("draft_extension_settings")
       expect(p).toContain("/docs/extension-translate.html")
@@ -944,10 +946,11 @@ describe("set up with your AI chat (P0.5)", () => {
   it("rss: the prompt sets the number of posts and full text, gives the feed address and where to paste it", () => {
     const rss = registry.extensions.find((e) => e.id === "rss")!
     const ru = setupPrompt("ru", "claude", rss, "alpha.seomeow.com")
-    expect(ru.split("\n").length).toBeLessThanOrEqual(12)
+    expect(ru.split("\n").length).toBeLessThanOrEqual(SETUP_PROMPT_MAX_LINES)
     expect(ru).toContain("get_extension_setup (id \"rss\", channel \"alpha.seomeow.com\")")
     expect(ru).toContain("сколько последних постов держать в ленте (1-50)")
-    expect(ru).toContain("limit и full_content тулом draft_extension_settings")
+    expect(ru).toContain("и проверить настройки через draft_extension_settings")
+    expect(ru).toContain("- Сколько последних постов в ленте: число от 1 до 50 (по умолчанию: 20)")
     expect(ru).toContain("https://alpha.seomeow.com/dashboard/extensions")
     expect(ru).toContain("Дай адрес ленты: https://alpha.seomeow.com/rss.")
     expect(ru).toContain("Feedly")
@@ -964,7 +967,7 @@ describe("set up with your AI chat (P0.5)", () => {
   it("indexnow: the prompt says it is on by default, where to turn it off and what that means", () => {
     const indexnow = registry.extensions.find((e) => e.id === "indexnow")!
     const ru = setupPrompt("ru", "claude", indexnow, "alpha.seomeow.com")
-    expect(ru.split("\n").length).toBeLessThanOrEqual(12)
+    expect(ru.split("\n").length).toBeLessThanOrEqual(SETUP_PROMPT_MAX_LINES)
     expect(ru).toContain('get_extension_setup (id "indexnow", channel "alpha.seomeow.com")')
     expect(ru).toContain("включено по умолчанию и настроек у него нет")
     expect(ru).toContain("https://alpha.seomeow.com/dashboard/extensions")
@@ -984,7 +987,7 @@ describe("set up with your AI chat (P0.5)", () => {
   it("youtube-transcript: the prompt checks a post with get_post, says beta and that off hides, not deletes", () => {
     const yt = registry.extensions.find((e) => e.id === "youtube-transcript")!
     const ru = setupPrompt("ru", "claude", yt, "alpha.seomeow.com")
-    expect(ru.split("\n").length).toBeLessThanOrEqual(12)
+    expect(ru.split("\n").length).toBeLessThanOrEqual(SETUP_PROMPT_MAX_LINES)
     expect(ru).toContain('get_extension_setup (id "youtube-transcript", channel "alpha.seomeow.com")')
     expect(ru).toContain("включено по умолчанию и настроек у него нет")
     expect(ru).toContain("list_posts, затем get_post")
@@ -1001,7 +1004,7 @@ describe("set up with your AI chat (P0.5)", () => {
   it("ai-alt: the prompt checks the latest posts with get_post, says the pause, beta and that off hides, not deletes", () => {
     const alt = registry.extensions.find((e) => e.id === "ai-alt")!
     const ru = setupPrompt("ru", "claude", alt, "alpha.seomeow.com")
-    expect(ru.split("\n").length).toBeLessThanOrEqual(12)
+    expect(ru.split("\n").length).toBeLessThanOrEqual(SETUP_PROMPT_MAX_LINES)
     expect(ru).toContain('get_extension_setup (id "ai-alt", channel "alpha.seomeow.com")')
     expect(ru).toContain("включено по умолчанию и настроек у него нет")
     expect(ru).toContain("создание новых описаний сейчас на паузе")
@@ -1037,7 +1040,7 @@ describe("set up with your AI chat (P0.5)", () => {
   it("insights: the prompt asks the frequency, checks it with draft_extension_settings, names the card date, /digest off and that off deletes nothing", () => {
     const ins = registry.extensions.find((e) => e.id === "insights")!
     const ru = setupPrompt("ru", "claude", ins, "alpha.seomeow.com")
-    expect(ru.split("\n").length).toBeLessThanOrEqual(12)
+    expect(ru.split("\n").length).toBeLessThanOrEqual(SETUP_PROMPT_MAX_LINES)
     expect(ru).toContain('get_extension_setup (id "insights", channel "alpha.seomeow.com")')
     expect(ru).toContain("включено по умолчанию и отчёт приходит раз в два месяца")
     expect(ru).toContain("раз в два месяца, раз в месяц или не присылать")
@@ -1068,7 +1071,7 @@ describe("set up with your AI chat (P0.5)", () => {
   it("max-export: the prompt explains the one-time transfer, the card and the 'скоро' button, the MAX admin step and that off deletes nothing", () => {
     const max = registry.extensions.find((e) => e.id === "max-export")!
     const ru = setupPrompt("ru", "claude", max, "alpha.seomeow.com")
-    expect(ru.split("\n").length).toBeLessThanOrEqual(12)
+    expect(ru.split("\n").length).toBeLessThanOrEqual(SETUP_PROMPT_MAX_LINES)
     expect(ru).toContain('get_extension_setup (id "max-export", channel "alpha.seomeow.com")')
     expect(ru).toContain("это разовый перенос: новые посты в MAX сами не попадут")
     expect(ru).toContain("https://alpha.seomeow.com/dashboard/extensions")
@@ -1076,7 +1079,7 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(ru).toContain("пока кнопка неактивна с пометкой «скоро»")
     expect(ru).toContain("добавить бота администратором")
     expect(ru).toContain("выключение ничего не удаляет")
-    expect(ru).toContain("никому не пиши")
+    expect(ru).toContain("никому не пишешь")
     expect(ru).not.toContain("draft_extension_settings")
     expect(ru).not.toMatch(/[—–]/)
     const en = setupPrompt("en", "cursor", max)
@@ -1100,7 +1103,7 @@ describe("set up with your AI chat (P0.5)", () => {
   it("is-ai-ready: the prompt names the card and its button, the audit link with the blog until then, no ranking promise, off only removes the button", () => {
     const ext = registry.extensions.find((e) => e.id === "is-ai-ready")!
     const ru = setupPrompt("ru", "claude", ext, "alpha.seomeow.com")
-    expect(ru.split("\n").length).toBeLessThanOrEqual(12)
+    expect(ru.split("\n").length).toBeLessThanOrEqual(SETUP_PROMPT_MAX_LINES)
     expect(ru).toContain('get_extension_setup (id "is-ai-ready", channel "alpha.seomeow.com")')
     expect(ru).toContain("https://alpha.seomeow.com/dashboard/extensions")
     expect(ru).toContain("«Проверить блог»")
@@ -1109,7 +1112,7 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(ru).toContain("Не обещай место в поиске или в ответах ИИ")
     expect(ru).toContain("Фразы про выдачу на странице проверки - реклама GolOps, а не результат проверки")
     expect(ru).toContain("выключение убирает только кнопку из кабинета")
-    expect(ru).toContain("не запускай проверку за меня")
+    expect(ru).toContain("не запускаешь проверку за меня")
     expect(ru).not.toContain("draft_extension_settings")
     expect(ru).not.toMatch(/[—–]/)
     const en = setupPrompt("en", "cursor", ext)
@@ -1149,8 +1152,9 @@ describe("set up with your AI chat (P0.5)", () => {
 
   it("the modal shows what the chat will answer and the settings draft (or the steps)", () => {
     const translate = renderSetupModalBody(registry, "ru", { tool: "claude", extId: "translate", channel: "" })
-    expect(translate).toContain("Настроить «Перевод блога на другие языки» через ИИ-чат")
-    expect(translate).toContain("draft_extension_settings: всё верно")
+    expect(translate).toContain("Подключить «Перевод блога на другие языки» через ИИ-чат")
+    expect(translate).toContain("Пример ответа")
+    expect(translate).not.toContain('class="terminal"')
     expect(translate).toContain("Черновик настроек")
     const sitemap = renderSetupModalBody(registry, "en", { tool: "codex", extId: "sitemap", channel: "" })
     expect(sitemap).toContain("codex mcp add seomeow")
@@ -1233,7 +1237,7 @@ describe("feedback form (P0.3)", () => {
       location.hash = "#/ext/translate?open=setup"
       app.render()
       expect(dialog.hasAttribute("open")).toBe(true)
-      expect(dialog.querySelector("[data-dev-prompt]")!.textContent).toContain("(translate)")
+      expect(dialog.querySelector("[data-dev-prompt]")!.textContent).toContain("/#/ext/translate")
       ;(dialog.querySelector('[data-setup-tool="cursor"]') as HTMLButtonElement).click()
       expect(dialog.querySelector("[data-dev-prompt]")!.textContent).toContain(".cursor/mcp.json")
       const channel = dialog.querySelector<HTMLInputElement>("[data-setup-channel]")!

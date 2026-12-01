@@ -1,6 +1,6 @@
 import { channelBaseUrl, type ExtensionManifest } from "@seomeow/sdk"
-import { displayName, isCoreExtension } from "./guides.js"
-import { DASHBOARD_EXTENSIONS_PATH, IS_AI_READY_URL, PUBLIC_SITE_URL } from "./config.js"
+import { CONNECT_CHANNEL, displayName, guideFor, isCoreExtension } from "./guides.js"
+import { CONNECT_URL, DASHBOARD_EXTENSIONS_PATH, IS_AI_READY_URL, PUBLIC_SITE_URL } from "./config.js"
 import { extensionDoc } from "./docs.js"
 import { type Lang, REPO_URL } from "./i18n.js"
 
@@ -86,453 +86,654 @@ export function devPrompt(lang: Lang, tool: AgentTool, mode: PromptMode, id: str
   return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), rules].join("\n")
 }
 
+
+// ---------- "Connect": the prompt a channel author pastes into an ordinary AI chat ----------
+
 /**
- * "Set up with your AI chat": a prompt that connects the SeoMeow MCP and walks the channel owner
- * through turning on and configuring one extension. MCP is read-only today, so the chat explains
- * the dashboard steps and prepares a settings JSON checked by draft_extension_settings.
+ * Longest prompt the connect block shows. It carries the extension's steps, note and settings, so it
+ * is longer than the developer prompt; the page folds it to a few lines.
+ */
+export const SETUP_PROMPT_MAX_LINES = 40
+
+/** Where an author without a blog connects the channel: the SeoMeow bot, as the header button does. */
+const BOT_URL = CONNECT_URL
+
+type Pair = readonly [ru: string, en: string]
+
+interface SetupContext {
+  ru: boolean
+  lang: Lang
+  ext: ExtensionManifest
+  name: string
+  /** The channel as typed, for the MCP arguments; "" when not given. */
+  channel: string
+  /** https://<sub>.seomeow.com, or the https://<канал>.seomeow.com placeholder. */
+  blog: string
+  dashboard: string
+  settings: boolean
+}
+
+/** What one extension adds to the prompt: the goal in the author's words and what the chat should ask or explain. */
+interface SetupBranch {
+  goal: Pair
+  talk: Pair[]
+  /** One more MCP line for chats that have the SeoMeow MCP (Claude Code, Cursor). */
+  mcp?: Pair
+  honesty?: Pair
+  finale?: Pair
+}
+
+/** "@name" for a plain Telegram username, the text as typed otherwise (a t.me link, a blog address). */
+function channelHandle(channel: string): string {
+  return /^@?[A-Za-z0-9_]{3,32}$/.test(channel) ? `@${channel.replace(/^@/, "")}` : channel
+}
+
+/** The blog address in guide texts: <канал>.seomeow.com becomes the real one when the channel is known. */
+function withBlog(text: string, blog: string): string {
+  if (blog.includes("<")) return text
+  const host = blog.replace(/^https:\/\//, "")
+  return text.replace(/https:\/\/<(?:канал|channel)>\.seomeow\.com/g, blog).replace(/<(?:канал|channel)>\.seomeow\.com/g, host)
+}
+
+type JsonNode = Record<string, unknown>
+
+function node(value: unknown): JsonNode {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as JsonNode) : {}
+}
+
+function title(n: JsonNode, lang: Lang): string {
+  const en = node(n["x-en"])
+  const value = lang === "en" && typeof en.title === "string" ? en.title : n.title
+  return typeof value === "string" ? value : ""
+}
+
+function optionList(n: JsonNode): JsonNode[] {
+  if (Array.isArray(n.oneOf)) return n.oneOf.map(node)
+  if (Array.isArray(n.enum)) return n.enum.map((v) => ({ const: v }))
+  return []
+}
+
+function optionTitle(options: JsonNode[], value: unknown, lang: Lang): string {
+  const found = options.find((o) => o.const === value)
+  return (found && title(found, lang)) || String(value)
+}
+
+/** One line per setting: its name, the choices and the default, from the manifest's JSON Schema. */
+export function settingsLines(ext: ExtensionManifest, lang: Lang): string[] {
+  const ru = lang === "ru"
+  const yes = ru ? "да" : "yes"
+  const no = ru ? "нет" : "no"
+  const byDefault = ru ? "по умолчанию" : "default"
+  return Object.entries(node(ext.settings?.properties)).map(([key, raw]) => {
+    const n = node(raw)
+    const label = title(n, lang) || key
+    const items = node(n.items)
+    let choices = ""
+    let def = ""
+    if (n.type === "array" && optionList(items).length) {
+      const options = optionList(items)
+      choices = `${ru ? "можно несколько" : "several allowed"}: ${options.map((o) => title(o, lang) || String(o.const)).join(", ")}`
+      if (Array.isArray(n.default)) def = n.default.map((v) => optionTitle(options, v, lang)).join(", ")
+    } else if (optionList(n).length) {
+      const options = optionList(n)
+      choices = options.map((o) => title(o, lang) || String(o.const)).join(" / ")
+      if (n.default !== undefined) def = optionTitle(options, n.default, lang)
+    } else if (n.type === "boolean") {
+      choices = `${yes} / ${no}`
+      if (typeof n.default === "boolean") def = n.default ? yes : no
+    } else if (n.type === "integer" || n.type === "number") {
+      const range = typeof n.minimum === "number" && typeof n.maximum === "number" ? ` ${ru ? "от" : "from"} ${n.minimum} ${ru ? "до" : "to"} ${n.maximum}` : ""
+      choices = `${ru ? "число" : "a number"}${range}`
+      if (typeof n.default === "number") def = String(n.default)
+    } else if (n.type === "object") {
+      choices = Object.entries(node(n.properties)).map(([k, v]) => title(node(v), lang) || k).join(", ")
+    } else if (n.type === "array") {
+      choices = ru ? "список" : "a list"
+    } else {
+      const example = Array.isArray(n.examples) && n.examples.length ? `, ${ru ? "например" : "e.g."} ${String(n.examples[0])}` : ""
+      choices = `${ru ? "текст" : "text"}${example}`
+      if (typeof n.default === "string" && n.default) def = n.default
+    }
+    return `- ${label}: ${choices}${def ? ` (${byDefault}: ${def})` : ""}`
+  })
+}
+
+/** Steps from the extension's page, without the generic "connect your channel" step. */
+function guideSteps(ctx: SetupContext): string[] {
+  const connect = CONNECT_CHANNEL[ctx.lang]
+  return guideFor(ctx.ext)
+    .steps.map((s) => s[ctx.lang])
+    .filter((s) => s !== connect)
+    .map((s) => withBlog(s, ctx.blog))
+}
+
+/**
+ * The prompt of the connect block. A channel author pastes it into an ordinary AI chat (ChatGPT,
+ * Claude on the web), where no MCP can be connected, so it carries everything itself: who is asking
+ * and why, the steps, the note, the settings with their defaults, the dashboard and page links, what
+ * to ask or explain for this extension, that the chat changes nothing itself, and what the last
+ * message must say. Chats with the SeoMeow MCP get an optional line at the end.
  */
 export function setupPrompt(lang: Lang, tool: AgentTool, ext: ExtensionManifest, channel = ""): string {
   const ru = lang === "ru"
-  const name = displayName(ext, lang)
-  const settings = Boolean(ext.settings && Object.keys(ext.settings.properties ?? {}).length > 0)
+  const pick = (pair: Pair) => (ru ? pair[0] : pair[1])
   const ch = channel.trim()
   let blog = `https://<${ru ? "канал" : "channel"}>.seomeow.com`
+  let known = false
   try {
-    if (ch) blog = channelBaseUrl(ch)
+    if (ch) {
+      blog = channelBaseUrl(ch)
+      known = true
+    }
   } catch {
     // Not a channel name: keep the placeholder; the chat asks.
   }
-  const dashboard = `${blog}${DASHBOARD_EXTENSIONS_PATH}`
-  const head = ru
-    ? `Помоги настроить расширение SeoMeow «${name}» (${ext.id}) для моего канала ${ch || "(спроси у меня)"}.`
-    : `Help me set up the SeoMeow extension "${name}" (${ext.id}) for my channel ${ch || "(ask me)"}.`
-  const args = ch ? `id "${ext.id}", channel "${ch}"` : `id "${ext.id}"`
-  if (isCoreExtension(ext.id)) return coreSetupPrompt(ru, tool, args, ext.id, ch, blog, dashboard, name)
-  if (ext.status === "planned") return plannedSetupPrompt(ru, tool, args, ext, ch, dashboard, settings, name)
-  if (ext.id === "embed") return embedSetupPrompt(ru, tool, args, ch, dashboard, name)
-  if (ext.id === "rss") return rssSetupPrompt(ru, tool, args, ch, blog, dashboard, name)
-  if (ext.id === "indexnow") return indexnowSetupPrompt(ru, tool, args, ch, blog, dashboard, name)
-  if (ext.id === "youtube-transcript") return youtubeTranscriptSetupPrompt(ru, tool, args, ch, dashboard, name)
-  if (ext.id === "ai-alt") return aiAltSetupPrompt(ru, tool, args, ch, dashboard, name)
-  if (ext.id === "insights") return insightsSetupPrompt(ru, tool, args, ch, dashboard, name)
-  if (ext.id === "max-export") return maxExportSetupPrompt(ru, tool, args, ch, dashboard, name)
-  if (ext.id === "is-ai-ready") return isAiReadySetupPrompt(ru, tool, args, ch, blog, dashboard, name)
-  const steps = [
-    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
-    ru ? `Вызови get_extension_setup (${args}) и перескажи шаги простыми словами.` : `Call get_extension_setup (${args}) and explain the steps in plain words.`,
-    ...(settings
-      ? [
-          ru ? "Спроси, чего я хочу добиться, и предложи значения настроек." : "Ask what I want to achieve and propose setting values.",
-          ru ? "Проверь их тулом draft_extension_settings и покажи готовый JSON." : "Check them with draft_extension_settings and show the final JSON.",
-        ]
-      : []),
-    ru
-      ? `Скажи, где в кабинете (${dashboard}) включить расширение${settings ? " и сохранить настройки" : ""}, и как проверить, что оно работает.`
-      : `Tell me where in the dashboard (${dashboard}) to turn it on${settings ? " and save the settings" : ""}, and how to check it works.`,
-    ru ? "Сам ничего не меняй: MCP пока только читает." : "Change nothing yourself: MCP is read-only for now.",
-  ]
-  const fallback = ru
-    ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/${ext.id}`
-    : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/${ext.id}`
-  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
-}
+  const ctx: SetupContext = {
+    ru,
+    lang,
+    ext,
+    name: displayName(ext, lang),
+    channel: ch,
+    blog,
+    dashboard: `${blog}${DASHBOARD_EXTENSIONS_PATH}`,
+    settings: Boolean(ext.settings && Object.keys(ext.settings.properties ?? {}).length > 0),
+  }
+  const guide = guideFor(ext)
+  const core = isCoreExtension(ext.id)
+  const planned = !core && ext.status === "planned"
+  const branch = setupBranch(ctx, core, planned)
 
-/**
- * "Set up with your AI chat" for a planned extension: it cannot be turned on yet, so the chat says
- * so plainly, prepares the settings as a draft for launch day and points to the build plan when the
- * extension has one. For comments it also checks the discussion group the comments will come from.
- */
-function plannedSetupPrompt(ru: boolean, tool: AgentTool, args: string, ext: ExtensionManifest, channel: string, dashboard: string, settings: boolean, name: string): string {
-  const head = ru
-    ? `Помоги подготовиться к расширению SeoMeow «${name}» (${ext.id}) для моего канала ${channel || "(спроси у меня)"}.`
-    : `Help me get ready for the SeoMeow extension "${name}" (${ext.id}) for my channel ${channel || "(ask me)"}.`
-  const doc = extensionDoc(ext.id)
-  const steps = [
-    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
-    ru ? `Вызови get_extension_setup (${args}) и перескажи простыми словами, что расширение будет делать.` : `Call get_extension_setup (${args}) and explain in plain words what the extension will do.`,
-    ru
-      ? `Скажи прямо: расширение ещё в разработке, в кабинете (${dashboard}) оно в разделе «Скоро» без переключателя, включить его пока нельзя и проверить на блоге нечего.`
-      : `Say plainly: the extension is still in development, the dashboard (${dashboard}) lists it under “Скоро” (coming soon) with no switch, it cannot be turned on yet and there is nothing to check on the blog.`,
-    ...(ext.id === "comments"
-      ? [
-          ru
-            ? "Спроси, привязана ли к каналу группа обсуждений, и если нет, объясни, как привязать: Telegram, настройки канала, «Обсуждение». Добавь, что кнопка «Обсудить в Telegram» под постами уже есть в блоге."
-            : "Ask whether a discussion group is linked to the channel, and if not, explain how: Telegram, channel settings, “Discussion”. Add that the “Обсудить в Telegram” button under posts is already on the blog.",
-        ]
-      : []),
-    ...(ext.id === "site-sync"
-      ? [
-          ru
-            ? `Покажи, что мой сайт может забирать посты уже сейчас: вызови list_posts и get_post для канала и объясни, как сервер сайта делает то же через открытый API (https://<канал>.seomeow.com/api/v1/posts и /api/v1/posts/{slug}) без расширения.`
-            : `Show that my site can pull posts already: call list_posts and get_post for the channel and explain how the site's server does the same through the open API (https://<channel>.seomeow.com/api/v1/posts and /api/v1/posts/{slug}) without the extension.`,
-          ru
-            ? "Спроси, какой адрес будет у страницы поста на моём сайте, и могу ли я добавить TXT-запись в DNS или мета-тег на главную. Объясни, что canonical и редирект включатся только после подтверждения домена, и посоветуй начать с keep."
-            : "Ask what address a post page will have on my site and whether I can add a DNS TXT record or a meta tag to the home page. Explain that canonical and redirect turn on only after the domain check, and suggest starting with keep.",
-        ]
-      : []),
-    ...(ext.id === "custom-domain"
-      ? [
-          ru
-            ? "Вызови get_channel и назови текущий адрес блога (https://<канал>.seomeow.com): сегодня блог работает только там. Спроси, какой домен я хочу и есть ли у меня доступ к его DNS; посоветуй поддомен своего сайта (blog.example.com), а не корневой домен."
-            : "Call get_channel and name the blog's current address (https://<channel>.seomeow.com): today the blog works only there. Ask which domain I want and whether I can edit its DNS; suggest a subdomain of my site (blog.example.com) rather than the root domain.",
-          ru
-            ? "Объясни, что после запуска понадобится CNAME-запись с моего домена на <канал>.seomeow.com (в Cloudflare без проксирования), а сейчас в DNS ничего добавлять не нужно: пока расширения нет, домен откроет ошибку."
-            : "Explain that after launch I will need a CNAME record from my domain to <channel>.seomeow.com (in Cloudflare without proxying), and that nothing should be added to DNS now: until the extension exists the domain would open an error.",
-        ]
-      : []),
-    ...(ext.id === "translate"
-      ? [
-          ru
-            ? "Вызови list_posts для канала и назови, сколько постов в архиве. Объясни, что после запуска новые посты будут переводиться сами, а архив - только после подтверждения в кабинете, и что сегодня у блога нет ни адресов /en/, ни ссылок hreflang."
-            : "Call list_posts for the channel and name how many posts the archive has. Explain that after launch new posts will be translated on their own and the archive only after a confirmation in the dashboard, and that today the blog has no /en/ addresses and no hreflang links.",
-          ru
-            ? "Спроси, на каком языке пишется канал и на каких языках читают мои клиенты; посоветуй начать с 1-2 языков. Спроси, что не переводить: название канала, бренды, продукты, имена."
-            : "Ask which language the channel is written in and which languages my customers read; suggest starting with 1-2 languages. Ask what must stay untranslated: the channel name, brands, products, names.",
-        ]
-      : []),
-    ...(ext.id === "book"
-      ? [
-          ru
-            ? "Вызови list_posts и list_tags для канала: назови, сколько постов в архиве (totalPosts), покажи теги, для 2-3 интересных мне тегов узнай число постов через list_posts с tag и предложи период или теги для первой книги. Объясни, что сегодня собрать книгу нельзя; рекламные посты в неё не попадут, а пересланные исключаются, когда у поста есть признак пересылки (у старых постов он может не определиться)."
-            : "Call list_posts and list_tags for the channel: name how many posts the archive has (totalPosts), show the tags, get the post count for 2-3 tags I care about through list_posts with tag, and suggest a period or tags for the first book. Explain that no book can be built today; ad posts will not go into it, and forwarded posts are left out when the post carries a forward mark (older posts may have none).",
-          ru
-            ? "Спроси, для чего книга: подарок читателям, лид-магнит или тираж в типографии; от этого зависят форматы и обложка. Посоветуй редактуру «Бережно»: голос автора сохраняется."
-            : "Ask what the book is for: a gift for readers, a lead magnet or a print run; the formats and the cover depend on it. Suggest the «Бережно» (light) editing: the author's voice stays.",
-        ]
-      : []),
-    ...(ext.id === "audio2text"
-      ? [
-          ru
-            ? "Вызови list_posts (size 30) для канала и найди короткие посты: у поста с голосовым или видео в блоге есть только подпись. Объясни, что пост, где меньше 150 букв и цифр, блог закрывает от поисковиков (noindex), а голосовое или кружок без подписи вообще не становится постом. Если у тебя есть доступ к сети, проверь заголовки https://<канал>.seomeow.com/cdn/m/<номер> (номер - число в начале slug): audio/ogg - голосовое, video/mp4 - видео."
-            : "Call list_posts (size 30) for the channel and find the short posts: a post with a voice message or video has only its caption on the blog. Explain that the blog hides a post with under 150 letters and digits from search engines (noindex), and a voice message or round video without a caption does not become a post at all. If you have network access, check the headers of https://<channel>.seomeow.com/cdn/m/<number> (the number at the start of the slug): audio/ogg is a voice message, video/mp4 a video.",
-          ru
-            ? "Спроси, сколько голосовых, кружков и видео я публикую в месяц и какой они длины, и посоветуй до запуска добавлять к ним подпись в 1-2 строки, о чём запись. Скажи, что движок распознавания и цена ещё не выбраны."
-            : "Ask how many voice messages, round videos and videos I post a month and how long they are, and suggest adding a 1-2 line caption about the recording until launch. Say that the speech recognition engine and the price are not chosen yet.",
-        ]
-      : []),
-    ...(ext.id === "avatar"
-      ? [
-          ru
-            ? "Вызови list_posts (size 50) для канала и назови, сколько постов в архиве (totalPosts). Прочитай get_post 10-15 последних постов без рекламы (isAdvertising) и сделай короткий разбор: 3-5 главных тем со ссылками на посты, какой у меня тон, 3 идеи постов на темы, о которых давно не было. Скажи, что это делает модель этого чата, а не SeoMeow, и только по прочитанным постам."
-            : "Call list_posts (size 50) for the channel and name how many posts the archive has (totalPosts). Read 10-15 of the latest non-ad posts (isAdvertising) with get_post and make a short analysis: 3-5 main themes with links to the posts, my tone, 3 post ideas on themes I have not covered for a while. Say this is done by this chat's model, not SeoMeow, and only over the posts it read.",
-          ru
-            ? "Объясни, что search_posts находит посты, где есть все слова запроса сразу: искать лучше 1-2 ключевыми словами, а не вопросом целиком. Спроси, какие вопросы я задавал бы аватару и кто должен его видеть; посоветуй «Только владелец канала»."
-            : "Explain that search_posts finds posts that contain all the query words at once: search with 1-2 keywords, not a whole question. Ask which questions I would put to the avatar and who should see it; suggest «Только владелец канала» (channel owner only).",
-        ]
-      : []),
-    ...(settings
-      ? [
-          ru ? "Спроси, чего я хочу добиться, и предложи значения настроек на день запуска." : "Ask what I want to achieve and propose setting values for launch day.",
-          ru ? "Проверь их тулом draft_extension_settings и покажи JSON: сохраню его, пока расширение не вышло." : "Check them with draft_extension_settings and show the JSON: I will keep it until the extension launches.",
-        ]
-      : []),
-    ru ? "Сам ничего не меняй: MCP пока только читает." : "Change nothing yourself: MCP is read-only for now.",
-  ]
-  const more = doc
+  const who = known
     ? ru
-      ? `План сборки и задачи для контрибьюторов: ${SITE_DOC(doc.slug)}`
-      : `Build plan and contributor tasks: ${SITE_DOC(doc.slug)}`
+      ? `Я веду Telegram-канал ${channelHandle(ch)} и блог на SeoMeow: ${blog}.`
+      : `I run the Telegram channel ${channelHandle(ch)} and a blog on SeoMeow: ${blog}.`
     : ru
-      ? `Если MCP недоступен, описание есть на странице: ${PUBLIC_SITE_URL}/#/ext/${ext.id}`
-      : `If MCP is unavailable, the description is on the page: ${PUBLIC_SITE_URL}/#/ext/${ext.id}`
-  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), more].join("\n")
+      ? `Я веду Telegram-канал и блог на SeoMeow (адрес блога ${blog}, имя канала спроси у меня).`
+      : `I run a Telegram channel and a blog on SeoMeow (blog address ${blog}; ask me for the channel name).`
+  const want = core || guide.mode === "auto"
+    ? ru ? `Хочу разобраться с расширением «${ctx.name}»` : `I want to understand the "${ctx.name}" extension`
+    : planned
+      ? ru ? `Хочу подготовиться к расширению «${ctx.name}»` : `I want to get ready for the "${ctx.name}" extension`
+      : ru ? `Хочу подключить расширение «${ctx.name}»` : `I want to connect the "${ctx.name}" extension`
+  const lead = ru
+    ? "Объясни простыми словами и веди меня по шагам, по одному за раз."
+    : "Explain it in plain words and walk me through it one step at a time."
+
+  const lines: string[] = [`${who} ${want}: ${pick(branch.goal)}. ${lead}`, ""]
+  const steps = guideSteps(ctx)
+  if (steps.length) {
+    lines.push(ru ? `Шаги со страницы расширения (статус: ${STATUS_LABEL.ru[ext.status]}):` : `Steps from the extension's page (status: ${STATUS_LABEL.en[ext.status]}):`)
+    steps.forEach((s, i) => lines.push(`${i + 1}. ${s}`))
+  }
+  if (guide.note) lines.push(`${ru ? "Важно" : "Note"}: ${withBlog(guide.note[lang], blog)}`)
+  if (ctx.settings) {
+    lines.push(
+      planned
+        ? ru ? "Настройки, которые появятся после запуска:" : "Settings it will have after launch:"
+        : ru ? "Настройки (кабинет, карточка расширения, «Настройки»):" : "Settings (dashboard, the extension's card, «Настройки»):",
+    )
+    lines.push(...settingsLines(ext, lang))
+  }
+  lines.push(
+    ru
+      ? `Кабинет: ${ctx.dashboard}. Страница расширения: ${PUBLIC_SITE_URL}/#/ext/${ext.id}. Если блога ещё нет, канал подключается в боте ${BOT_URL}.`
+      : `Dashboard: ${ctx.dashboard}. Extension page: ${PUBLIC_SITE_URL}/#/ext/${ext.id}. No blog yet? The channel is connected in the bot ${BOT_URL}.`,
+  )
+  const doc = extensionDoc(ext.id)
+  if (planned && doc) lines.push(ru ? `План сборки и задачи для контрибьюторов: ${SITE_DOC(doc.slug)}` : `Build plan and contributor tasks: ${SITE_DOC(doc.slug)}`)
+  lines.push("", ru ? "Что сделать в разговоре:" : "In our conversation:")
+  lines.push(...branch.talk.map((t) => `- ${pick(t)}`))
+  lines.push(
+    pick(branch.honesty ?? ["Ты ничего не меняешь на канале сам: включаю и сохраняю я, в кабинете.", "You change nothing on the channel yourself: I turn it on and save it in the dashboard."]),
+  )
+  lines.push(
+    pick(
+      branch.finale ??
+        (planned
+          ? ["В конце скажи мне одним сообщением: что подготовить сейчас и какие значения выбрать в день запуска.", "At the end, tell me in one message: what to prepare now and which values to pick on launch day."]
+          : ctx.settings
+            ? ["В конце скажи мне одним сообщением: что нажать в кабинете, какие значения выбрать, как проверить на блоге.", "At the end, tell me in one message: what to press in the dashboard, which values to pick, how to check it on the blog."]
+            : ["В конце скажи мне одним сообщением: что нажать в кабинете и как проверить, что всё работает.", "At the end, tell me in one message: what to press in the dashboard and how to check that it all works."]),
+    ),
+  )
+  const args = ch ? `id "${ext.id}", channel "${ch}"` : `id "${ext.id}"`
+  const draft = ctx.settings ? (ru ? " и проверить настройки через draft_extension_settings" : " and check the settings with draft_extension_settings") : ""
+  lines.push(
+    "",
+    ru
+      ? `Если у тебя есть доступ к MCP SeoMeow (Claude Code, Cursor; подключение: ${MCP_COMMANDS[tool]}), можешь сверить шаги через get_extension_setup (${args})${draft}. MCP только читает.`
+      : `If you have the SeoMeow MCP (Claude Code, Cursor; to connect: ${MCP_COMMANDS[tool]}), you can check the steps with get_extension_setup (${args})${draft}. MCP is read-only.`,
+  )
+  if (branch.mcp) lines.push(pick(branch.mcp))
+  // Texts from manifests may carry a long dash; the prompt speaks with a plain hyphen.
+  return lines.join("\n").replace(/\s[\u2014\u2013]\s/g, " - ")
+}
+
+const STATUS_LABEL: Record<Lang, Record<ExtensionManifest["status"], string>> = {
+  ru: { stable: "работает", beta: "бета", planned: "в разработке" },
+  en: { stable: "live", beta: "beta", planned: "in development" },
+}
+
+/** The first clause of the manifest description, lower-cased: the generic goal of an extension. */
+function descriptionGoal(ext: ExtensionManifest, lang: Lang): string {
+  const first = ext.description[lang].split(/(?<=[.!?])\s|\s-\s|:\s/)[0] ?? ext.description[lang]
+  const clean = first.replace(/[.!?]$/, "").trim()
+  return clean.charAt(0).toLowerCase() + clean.slice(1)
+}
+
+function setupBranch(ctx: SetupContext, core: boolean, planned: boolean): SetupBranch {
+  if (core) return coreSetupPrompt(ctx)
+  if (planned) return plannedSetupPrompt(ctx)
+  switch (ctx.ext.id) {
+    case "embed":
+      return embedSetupPrompt(ctx)
+    case "rss":
+      return rssSetupPrompt(ctx)
+    case "indexnow":
+      return indexnowSetupPrompt(ctx)
+    case "youtube-transcript":
+      return youtubeTranscriptSetupPrompt(ctx)
+    case "ai-alt":
+      return aiAltSetupPrompt(ctx)
+    case "insights":
+      return insightsSetupPrompt(ctx)
+    case "max-export":
+      return maxExportSetupPrompt(ctx)
+    case "is-ai-ready":
+      return isAiReadySetupPrompt(ctx)
+  }
+  return {
+    goal: [descriptionGoal(ctx.ext, "ru"), descriptionGoal(ctx.ext, "en")],
+    talk: [
+      ...(ctx.settings
+        ? [["Спроси, чего я хочу добиться, и предложи значения настроек.", "Ask what I want to achieve and propose setting values."] as const]
+        : []),
+      [
+        `Скажи, где в кабинете (${ctx.dashboard}) включить расширение${ctx.settings ? " и сохранить настройки" : ""}, и как проверить, что оно работает.`,
+        `Tell me where in the dashboard (${ctx.dashboard}) to turn it on${ctx.settings ? " and save the settings" : ""}, and how to check it works.`,
+      ],
+    ],
+  }
 }
 
 /**
- * "Set up with your AI chat" for the core extensions (sitemap, llms-txt, ads-erid): always on and
- * without settings, so the chat explains what the extension does for this blog, says there is no
- * switch (the «Основа» label), and shows how to check it: the blog's files, or for ads-erid the
- * «Посты» section of the dashboard.
+ * Planned: it cannot be turned on yet, so the chat says so plainly and helps prepare: settings as a
+ * draft for launch day, plus what each extension needs before launch (a discussion group for
+ * comments, the open API and the domain check for site-sync, DNS for custom-domain, languages for
+ * translate, the archive for book, captions for audio2text, a first analysis for avatar).
  */
-function coreSetupPrompt(ru: boolean, tool: AgentTool, args: string, id: string, channel: string, blog: string, dashboard: string, name: string): string {
-  const head = ru
-    ? `Помоги разобраться с расширением SeoMeow «${name}» (${id}) для моего блога, канал ${channel || "(спроси у меня)"}.`
-    : `Help me understand the SeoMeow extension "${name}" (${id}) for my blog, channel ${channel || "(ask me)"}.`
-  const check =
+function plannedSetupPrompt(ctx: SetupContext): SetupBranch {
+  const { ext, dashboard, blog } = ctx
+  const talk: Pair[] = [
+    [
+      `Скажи прямо: расширение ещё в разработке, в кабинете (${dashboard}) оно в разделе «Скоро» без переключателя, включить его пока нельзя и проверить на блоге нечего.`,
+      `Say plainly: the extension is still in development, the dashboard (${dashboard}) lists it under “Скоро” (coming soon) with no switch, it cannot be turned on yet and there is nothing to check on the blog.`,
+    ],
+  ]
+  let mcp: Pair | undefined
+  if (ext.id === "comments") {
+    talk.push([
+      "Спроси, привязана ли к каналу группа обсуждений, и если нет, объясни, как привязать: Telegram, настройки канала, «Обсуждение». Добавь, что кнопка «Обсудить в Telegram» под постами уже есть в блоге.",
+      "Ask whether a discussion group is linked to the channel, and if not, explain how: Telegram, channel settings, “Discussion”. Add that the “Обсудить в Telegram” button under posts is already on the blog.",
+    ])
+  }
+  if (ext.id === "site-sync") {
+    talk.push(
+      [
+        `Объясни, что мой сайт может забирать посты уже сейчас, без расширения: его сервер берёт их через открытый API (${blog}/api/v1/posts и /api/v1/posts/{slug}), ключ не нужен.`,
+        `Explain that my site can pull posts already, without the extension: its server gets them through the open API (${blog}/api/v1/posts and /api/v1/posts/{slug}), no key needed.`,
+      ],
+      [
+        "Спроси, какой адрес будет у страницы поста на моём сайте, и могу ли я добавить TXT-запись в DNS или мета-тег на главную. Объясни, что canonical и редирект включатся только после подтверждения домена, и посоветуй начать с keep.",
+        "Ask what address a post page will have on my site and whether I can add a DNS TXT record or a meta tag to the home page. Explain that canonical and redirect turn on only after the domain check, and suggest starting with keep.",
+      ],
+    )
+    mcp = ["С MCP покажи пару постов через list_posts и get_post: так же их заберёт сервер сайта.", "With MCP, show a couple of posts with list_posts and get_post: the site's server pulls them the same way."]
+  }
+  if (ext.id === "custom-domain") {
+    talk.push(
+      [
+        `Назови текущий адрес блога (${blog}): сегодня блог работает только там. Спроси, какой домен я хочу и есть ли у меня доступ к его DNS; посоветуй поддомен своего сайта (blog.example.com), а не корневой домен.`,
+        `Name the blog's current address (${blog}): today the blog works only there. Ask which domain I want and whether I can edit its DNS; suggest a subdomain of my site (blog.example.com) rather than the root domain.`,
+      ],
+      [
+        withBlog("Объясни, что после запуска понадобится CNAME-запись с моего домена на <канал>.seomeow.com (в Cloudflare без проксирования), а сейчас в DNS ничего добавлять не нужно: пока расширения нет, домен откроет ошибку.", blog),
+        withBlog("Explain that after launch I will need a CNAME record from my domain to <channel>.seomeow.com (in Cloudflare without proxying), and that nothing should be added to DNS now: until the extension exists the domain would open an error.", blog),
+      ],
+    )
+    mcp = ["С MCP вызови get_channel и сверь адрес блога.", "With MCP, call get_channel and check the blog's address."]
+  }
+  if (ext.id === "translate") {
+    talk.push(
+      [
+        "Спроси, сколько постов в архиве канала. Объясни, что после запуска новые посты будут переводиться сами, а архив - только после подтверждения в кабинете, и что сегодня у блога нет ни адресов /en/, ни ссылок hreflang.",
+        "Ask how many posts the channel's archive has. Explain that after launch new posts will be translated on their own and the archive only after a confirmation in the dashboard, and that today the blog has no /en/ addresses and no hreflang links.",
+      ],
+      [
+        "Спроси, на каком языке пишется канал и на каких языках читают мои клиенты; посоветуй начать с 1-2 языков. Спроси, что не переводить: название канала, бренды, продукты, имена.",
+        "Ask which language the channel is written in and which languages my customers read; suggest starting with 1-2 languages. Ask what must stay untranslated: the channel name, brands, products, names.",
+      ],
+    )
+    mcp = ["С MCP посчитай архив сам: list_posts для канала, поле totalPosts.", "With MCP, count the archive yourself: list_posts for the channel, the totalPosts field."]
+  }
+  if (ext.id === "book") {
+    talk.push(
+      [
+        "Спроси, сколько постов в архиве и какие у канала темы и теги, и предложи период или теги для первой книги. Объясни, что сегодня собрать книгу нельзя; рекламные посты в неё не попадут, а пересланные исключаются, когда у поста есть признак пересылки (у старых постов он может не определиться).",
+        "Ask how many posts the archive has and which themes and tags the channel has, and suggest a period or tags for the first book. Explain that no book can be built today; ad posts will not go into it, and forwarded posts are left out when the post carries a forward mark (older posts may have none).",
+      ],
+      [
+        "Спроси, для чего книга: подарок читателям, лид-магнит или тираж в типографии; от этого зависят форматы и обложка. Посоветуй редактуру «Бережно»: голос автора сохраняется.",
+        "Ask what the book is for: a gift for readers, a lead magnet or a print run; the formats and the cover depend on it. Suggest the «Бережно» (light) editing: the author's voice stays.",
+      ],
+    )
+    mcp = [
+      "С MCP посчитай сам: list_posts и list_tags для канала (totalPosts и теги), число постов по 2-3 тегам через list_posts с tag.",
+      "With MCP, count it yourself: list_posts and list_tags for the channel (totalPosts and tags), the post count for 2-3 tags through list_posts with tag.",
+    ]
+  }
+  if (ext.id === "audio2text") {
+    talk.push(
+      [
+        "Объясни, что у поста с голосовым или видео в блоге есть только подпись: пост, где меньше 150 букв и цифр, блог закрывает от поисковиков (noindex), а голосовое или кружок без подписи вообще не становится постом.",
+        "Explain that a post with a voice message or video has only its caption on the blog: the blog hides a post with under 150 letters and digits from search engines (noindex), and a voice message or round video without a caption does not become a post at all.",
+      ],
+      [
+        "Спроси, сколько голосовых, кружков и видео я публикую в месяц и какой они длины, и посоветуй до запуска добавлять к ним подпись в 1-2 строки, о чём запись. Скажи, что движок распознавания и цена ещё не выбраны.",
+        "Ask how many voice messages, round videos and videos I post a month and how long they are, and suggest adding a 1-2 line caption about the recording until launch. Say that the speech recognition engine and the price are not chosen yet.",
+      ],
+    )
+    mcp = [
+      withBlog("С MCP найди короткие посты через list_posts (size 30); с доступом к сети проверь заголовки https://<канал>.seomeow.com/cdn/m/<номер> (номер - число в начале slug): audio/ogg - голосовое, video/mp4 - видео.", blog),
+      withBlog("With MCP, find the short posts with list_posts (size 30); with network access, check the headers of https://<channel>.seomeow.com/cdn/m/<number> (the number at the start of the slug): audio/ogg is a voice message, video/mp4 a video.", blog),
+    ]
+  }
+  if (ext.id === "avatar") {
+    talk.push(
+      [
+        "Если я пришлю 10-15 своих последних постов без рекламы, сделай короткий разбор: 3-5 главных тем, какой у меня тон, 3 идеи постов на темы, о которых давно не было. Скажи, что это делает модель этого чата, а не SeoMeow, и только по прочитанным постам.",
+        "If I send 10-15 of my latest non-ad posts, make a short analysis: 3-5 main themes, my tone, 3 post ideas on themes I have not covered for a while. Say this is done by this chat's model, not SeoMeow, and only over the posts it read.",
+      ],
+      [
+        "Объясни, что поиск по постам блога находит посты, где есть все слова запроса сразу: искать лучше 1-2 ключевыми словами, а не вопросом целиком. Спроси, какие вопросы я задавал бы аватару и кто должен его видеть; посоветуй «Только владелец канала».",
+        "Explain that the blog's post search finds posts that contain all the query words at once: search with 1-2 keywords, not a whole question. Ask which questions I would put to the avatar and who should see it; suggest «Только владелец канала» (channel owner only).",
+      ],
+    )
+    mcp = [
+      "С MCP прочитай посты сам: list_posts (size 50), totalPosts, затем get_post 10-15 последних без рекламы (isAdvertising), ссылки на посты в разборе; поиск по постам - search_posts.",
+      "With MCP, read the posts yourself: list_posts (size 50), totalPosts, then get_post for 10-15 of the latest non-ad posts (isAdvertising), with links to the posts in the analysis; post search is search_posts.",
+    ]
+  }
+  if (ctx.settings) {
+    talk.push([
+      "Спроси, чего я хочу добиться, и предложи значения настроек на день запуска: сохраню их у себя, пока расширение не вышло.",
+      "Ask what I want to achieve and propose setting values for launch day: I will keep them until the extension launches.",
+    ])
+  }
+  return {
+    goal: [descriptionGoal(ext, "ru").replace(/^в разработке$/, "понять, что оно будет делать"), descriptionGoal(ext, "en").replace(/^in development$/, "understand what it will do")],
+    talk,
+    mcp,
+    honesty: ["Ты ничего не меняешь на канале сам: включить расширение пока нельзя никому.", "You change nothing on the channel yourself: nobody can turn the extension on yet."],
+  }
+}
+
+/**
+ * Core (sitemap, llms-txt, ads-erid): always on and without settings. The chat explains what the
+ * extension does for this blog, says there is no switch (the «Основа» label), and shows how to check
+ * it: the blog's files, or for ads-erid the «Посты» section of the dashboard.
+ */
+function coreSetupPrompt(ctx: SetupContext): SetupBranch {
+  const { ext, blog, dashboard } = ctx
+  const id = ext.id
+  const check: Pair =
     id === "sitemap"
-      ? ru
-        ? `Открой ${blog}/sitemap.xml, ${blog}/sitemap-archive.xml и ${blog}/robots.txt и скажи, сколько постов в картах и есть ли обе ссылки в robots.txt.`
-        : `Open ${blog}/sitemap.xml, ${blog}/sitemap-archive.xml and ${blog}/robots.txt and tell me how many posts the sitemaps list and whether robots.txt names both.`
+      ? [
+          `Подскажи, как проверить: открыть ${blog}/sitemap.xml, ${blog}/sitemap-archive.xml и ${blog}/robots.txt, посмотреть, сколько постов в картах и есть ли обе ссылки в robots.txt. Если у тебя есть доступ к сети, открой их сам.`,
+          `Tell me how to check: open ${blog}/sitemap.xml, ${blog}/sitemap-archive.xml and ${blog}/robots.txt, see how many posts the sitemaps list and whether robots.txt names both. If you have network access, open them yourself.`,
+        ]
       : id === "llms-txt"
-        ? ru
-          ? `Открой ${blog}/llms.txt и скажи, верно ли описан канал и какие посты в нём есть. Если описание неточное, подскажи, как поправить описание канала в Telegram.`
-          : `Open ${blog}/llms.txt and tell me whether the channel is described right and which posts it lists. If the description is off, tell me how to fix the channel description in Telegram.`
-        : ru
-          ? `Объясни, как найти скрытые рекламные посты: кабинет (${dashboard.replace(/\/extensions$/, "")}), раздел «Посты и аналитика», колонки «Виден» и «Модерация».`
-          : `Explain how to find the hidden ad posts: the dashboard (${dashboard.replace(/\/extensions$/, "")}), the “Posts and analytics” section, the “Visible” and “Moderation” columns.`
-  const steps = [
-    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
-    ru ? `Вызови get_extension_setup (${args}) и перескажи простыми словами, что расширение делает для блога и читателей.` : `Call get_extension_setup (${args}) and explain in plain words what the extension does for the blog and its readers.`,
-    ru
-      ? `Скажи, что это основа: оно работает для каждого блога, настроек и переключателя нет, в кабинете (${dashboard}) у него метка «Основа, всегда включено».`
-      : `Say it is core: it works for every blog, has no settings and no switch, and the dashboard (${dashboard}) shows the “Core, always on” label.`,
-    check,
-    ru ? "Сам ничего не меняй: MCP пока только читает." : "Change nothing yourself: MCP is read-only for now.",
-  ]
-  const fallback = ru
-    ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/${id}`
-    : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/${id}`
-  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
+        ? [
+            `Подскажи, как проверить ${blog}/llms.txt: верно ли описан канал и какие посты в нём есть. Если описание неточное, подскажи, как поправить описание канала в Telegram. Если у тебя есть доступ к сети, открой файл сам.`,
+            `Tell me how to check ${blog}/llms.txt: whether the channel is described right and which posts it lists. If the description is off, tell me how to fix the channel description in Telegram. If you have network access, open the file yourself.`,
+          ]
+        : [
+            `Объясни, как найти скрытые рекламные посты: кабинет (${dashboard.replace(/\/extensions$/, "")}), раздел «Посты и аналитика», колонки «Виден» и «Модерация».`,
+            `Explain how to find the hidden ad posts: the dashboard (${dashboard.replace(/\/extensions$/, "")}), the “Posts and analytics” section, the “Visible” and “Moderation” columns.`,
+          ]
+  return {
+    goal: [descriptionGoal(ext, "ru"), descriptionGoal(ext, "en")],
+    talk: [
+      ["Перескажи простыми словами, что расширение делает для блога и читателей.", "Explain in plain words what the extension does for the blog and its readers."],
+      [
+        `Скажи, что это основа: оно работает для каждого блога, настроек и переключателя нет, в кабинете (${dashboard}) у него метка «Основа, всегда включено».`,
+        `Say it is core: it works for every blog, has no settings and no switch, and the dashboard (${dashboard}) shows the “Core, always on” label.`,
+      ],
+      check,
+    ],
+    honesty: ["Ты ничего не меняешь на канале сам, а включать тут нечего: расширение уже работает.", "You change nothing on the channel yourself, and there is nothing to turn on: the extension already works."],
+    finale: ["В конце скажи мне одним сообщением: что уже работает и как проверить это на блоге.", "At the end, tell me in one message: what already works and how to check it on the blog."],
+  }
 }
 
-/**
- * "Set up with your AI chat" for embed: the chat agrees on the number of posts and the theme, has
- * the owner turn the extension on with those settings, gives the code (embed_snippet) and walks the
- * owner through pasting it into their site builder.
- */
-function embedSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel: string, dashboard: string, name: string): string {
-  const head = ru
-    ? `Помоги поставить ленту моего канала на мой сайт: расширение SeoMeow «${name}» (embed), канал ${channel || "(спроси у меня)"}.`
-    : `Help me put my channel's feed on my website: the SeoMeow extension "${name}" (embed), channel ${channel || "(ask me)"}.`
-  const snippetArgs = channel ? `channel "${channel}", limit, theme` : "channel, limit, theme"
-  const steps = [
-    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
-    ru ? `Вызови get_extension_setup (${args}) и перескажи шаги простыми словами.` : `Call get_extension_setup (${args}) and explain the steps in plain words.`,
-    ru
-      ? "Спроси, сколько постов показывать (1-20), какую тему (как на устройстве, светлая, тёмная) и на чём сделан мой сайт (Tilda, WordPress, другое)."
-      : "Ask how many posts to show (1-20), which theme (follows the device, light, dark) and what my site is built with (Tilda, WordPress, other).",
-    ru ? "Проверь limit и theme тулом draft_extension_settings." : "Check limit and theme with draft_extension_settings.",
-    ru
-      ? `Скажи, где в кабинете (${dashboard}) включить расширение и сохранить эти настройки.`
-      : `Tell me where in the dashboard (${dashboard}) to turn the extension on and save these settings.`,
-    ru ? `Дай код тулом embed_snippet (${snippetArgs}).` : `Give me the code with embed_snippet (${snippetArgs}).`,
-    ru
-      ? "По шагам объясни, куда вставить код в моём конструкторе: Tilda - блок T123 «HTML-код», WordPress - блок «Произвольный HTML», другой - блок «HTML» или «Код». Потом опубликовать страницу."
-      : "Walk me through pasting the code into my builder: Tilda - block T123 “HTML code”, WordPress - the “Custom HTML” block, others - an “HTML” or “Code” block. Then publish the page.",
-    ru ? "Сам ничего не меняй: MCP пока только читает." : "Change nothing yourself: MCP is read-only for now.",
-  ]
-  const fallback = ru
-    ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/embed`
-    : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/embed`
-  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
+/** Embed: the number of posts and the theme, the switch with those settings, the code and the site builder. */
+function embedSetupPrompt(ctx: SetupContext): SetupBranch {
+  const snippetArgs = ctx.channel ? `channel "${ctx.channel}", limit, theme` : "channel, limit, theme"
+  return {
+    goal: ["поставить ленту моего канала на мой сайт", "put my channel's feed on my website"],
+    talk: [
+      [
+        "Спроси, сколько постов показывать (1-20), какую тему (как на устройстве, светлая, тёмная) и на чём сделан мой сайт (Tilda, WordPress, другое).",
+        "Ask how many posts to show (1-20), which theme (follows the device, light, dark) and what my site is built with (Tilda, WordPress, other).",
+      ],
+      [
+        `Скажи, где в кабинете (${ctx.dashboard}) включить расширение, сохранить эти настройки и скопировать код.`,
+        `Tell me where in the dashboard (${ctx.dashboard}) to turn the extension on, save these settings and copy the code.`,
+      ],
+      [
+        "По шагам объясни, куда вставить код в моём конструкторе: Tilda - блок T123 «HTML-код», WordPress - блок «Произвольный HTML», другой - блок «HTML» или «Код». Потом опубликовать страницу.",
+        "Walk me through pasting the code into my builder: Tilda - block T123 “HTML code”, WordPress - the “Custom HTML” block, others - an “HTML” or “Code” block. Then publish the page.",
+      ],
+    ],
+    mcp: [`С MCP дай код сам тулом embed_snippet (${snippetArgs}).`, `With MCP, give me the code yourself with embed_snippet (${snippetArgs}).`],
+  }
 }
 
-/**
- * "Set up with your AI chat" for rss: the chat agrees on the number of posts and full text or the
- * opening, has the owner turn the extension on with those settings, gives the feed address and
- * says where to paste it (a reader, a Telegram RSS bot, a newsletter service).
- */
-function rssSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel: string, blog: string, dashboard: string, name: string): string {
-  const head = ru
-    ? `Помоги подключить ленту RSS моего блога: расширение SeoMeow «${name}» (rss), канал ${channel || "(спроси у меня)"}.`
-    : `Help me set up my blog's RSS feed: the SeoMeow extension "${name}" (rss), channel ${channel || "(ask me)"}.`
-  const steps = [
-    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
-    ru ? `Вызови get_extension_setup (${args}) и перескажи шаги простыми словами.` : `Call get_extension_setup (${args}) and explain the steps in plain words.`,
-    ru
-      ? "Спроси, сколько последних постов держать в ленте (1-50) и давать полный текст или только начало поста со ссылкой на блог."
-      : "Ask how many latest posts the feed keeps (1-50) and whether it carries the full text or just the opening with a link to the blog.",
-    ru ? "Проверь limit и full_content тулом draft_extension_settings." : "Check limit and full_content with draft_extension_settings.",
-    ru
-      ? `Скажи, где в кабинете (${dashboard}) включить расширение «RSS» и сохранить эти настройки.`
-      : `Tell me where in the dashboard (${dashboard}) to turn on the "RSS" extension and save these settings.`,
-    ru ? `Дай адрес ленты: ${blog}/rss.` : `Give me the feed address: ${blog}/rss.`,
-    ru
-      ? "Объясни, куда его вставить: RSS-читалка (Feedly, Inoreader), Telegram-бот для RSS или сервис рассылок с RSS (Mailchimp)."
-      : "Explain where to paste it: a feed reader (Feedly, Inoreader), a Telegram RSS bot or a newsletter service with RSS (Mailchimp).",
-    ru ? "Сам ничего не меняй: MCP пока только читает." : "Change nothing yourself: MCP is read-only for now.",
-  ]
-  const fallback = ru
-    ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/rss`
-    : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/rss`
-  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
+/** RSS: the number of posts and full text, the switch with those settings, the feed address and where to paste it. */
+function rssSetupPrompt(ctx: SetupContext): SetupBranch {
+  return {
+    goal: ["лента новых постов блога для читалок, Telegram-ботов и рассылок", "a feed of my blog's new posts for readers, Telegram bots and newsletters"],
+    talk: [
+      [
+        "Спроси, сколько последних постов держать в ленте (1-50) и давать полный текст или только начало поста со ссылкой на блог.",
+        "Ask how many latest posts the feed keeps (1-50) and whether it carries the full text or just the opening with a link to the blog.",
+      ],
+      [
+        `Скажи, где в кабинете (${ctx.dashboard}) включить расширение «RSS» и сохранить эти настройки.`,
+        `Tell me where in the dashboard (${ctx.dashboard}) to turn on the "RSS" extension and save these settings.`,
+      ],
+      [`Дай адрес ленты: ${ctx.blog}/rss.`, `Give me the feed address: ${ctx.blog}/rss.`],
+      [
+        "Объясни, куда его вставить: RSS-читалка (Feedly, Inoreader), Telegram-бот для RSS или сервис рассылок с RSS (Mailchimp).",
+        "Explain where to paste it: a feed reader (Feedly, Inoreader), a Telegram RSS bot or a newsletter service with RSS (Mailchimp).",
+      ],
+    ],
+  }
 }
 
-/**
- * "Set up with your AI chat" for indexnow: on by default, so the chat explains what it does,
- * whether to keep it, where the switch will be (beta: turning it off works only after the
- * dashboard's extensions launch), what off means for search, and how to check the blog's sitemap.
- */
-function indexnowSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel: string, blog: string, dashboard: string, name: string): string {
-  const head = ru
-    ? `Помоги разобраться с быстрой индексацией моего блога: расширение SeoMeow «${name}» (indexnow), канал ${channel || "(спроси у меня)"}.`
-    : `Help me understand my blog's fast indexing: the SeoMeow extension "${name}" (indexnow), channel ${channel || "(ask me)"}.`
-  const steps = [
-    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
-    ru ? `Вызови get_extension_setup (${args}) и перескажи простыми словами, что делает расширение.` : `Call get_extension_setup (${args}) and explain in plain words what the extension does.`,
-    ru
-      ? "Скажи, что оно включено по умолчанию и настроек у него нет. Спроси, нужно ли моему блогу быть в поиске; выключать стоит, только если блог тестовый или закрытый."
-      : "Say it is on by default and has no settings. Ask whether my blog should be in search; turning it off makes sense only for a test or private blog.",
-    ru
-      ? `Скажи, где в кабинете (${dashboard}) будет переключатель «IndexNow». Предупреди: это бета, выключение заработает после запуска расширений в кабинете, а пока IndexNow работает для всех блогов.`
-      : `Tell me where in the dashboard (${dashboard}) the "IndexNow" switch will be. Warn me: it is beta, turning it off starts working once extensions launch in the dashboard; until then IndexNow works for every blog.`,
-    ru
-      ? "Объясни, что значит выключение: карта сайта работает, новые посты найдутся позже, задним числом ничего не отправляется, уже отправленное остаётся у поисковиков."
-      : "Explain what off means: the sitemap keeps working, new posts are found later, nothing is sent afterwards, what was sent stays with the engines.",
-    ru ? `Покажи, как проверить, что посты есть в карте сайта: ${blog}/sitemap.xml.` : `Show how to check the posts are in the sitemap: ${blog}/sitemap.xml.`,
-    ru ? "Сам ничего не меняй: MCP пока только читает." : "Change nothing yourself: MCP is read-only for now.",
-  ]
-  const fallback = ru
-    ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/indexnow`
-    : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/indexnow`
-  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
+/** IndexNow: on by default; whether to keep it, where the switch will be (beta), what off means, the sitemap. */
+function indexnowSetupPrompt(ctx: SetupContext): SetupBranch {
+  return {
+    goal: ["понять, как мои посты сами попадают в поисковики", "understand how my posts reach search engines on their own"],
+    talk: [
+      [
+        "Скажи, что оно включено по умолчанию и настроек у него нет. Спроси, нужно ли моему блогу быть в поиске; выключать стоит, только если блог тестовый или закрытый.",
+        "Say it is on by default and has no settings. Ask whether my blog should be in search; turning it off makes sense only for a test or private blog.",
+      ],
+      [
+        `Скажи, где в кабинете (${ctx.dashboard}) будет переключатель «IndexNow». Предупреди: это бета, выключение заработает после запуска расширений в кабинете, а пока IndexNow работает для всех блогов.`,
+        `Tell me where in the dashboard (${ctx.dashboard}) the "IndexNow" switch will be. Warn me: it is beta, turning it off starts working once extensions launch in the dashboard; until then IndexNow works for every blog.`,
+      ],
+      [
+        "Объясни, что значит выключение: карта сайта работает, новые посты найдутся позже, задним числом ничего не отправляется, уже отправленное остаётся у поисковиков.",
+        "Explain what off means: the sitemap keeps working, new posts are found later, nothing is sent afterwards, what was sent stays with the engines.",
+      ],
+      [`Покажи, как проверить, что посты есть в карте сайта: ${ctx.blog}/sitemap.xml.`, `Show how to check the posts are in the sitemap: ${ctx.blog}/sitemap.xml.`],
+    ],
+    honesty: ["Ты ничего не меняешь на канале сам: переключатель, если он понадобится, нажимаю я.", "You change nothing on the channel yourself: I press the switch if it is ever needed."],
+  }
 }
 
-/**
- * "Set up with your AI chat" for youtube-transcript: on by default and without settings, so the
- * chat explains what it does, checks a post with a video through get_post, says where the switch
- * will be (beta: turning it off works only after the dashboard's extensions launch), and what off
- * means (hidden, not deleted, back when it is on again).
- */
-function youtubeTranscriptSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel: string, dashboard: string, name: string): string {
-  const head = ru
-    ? `Помоги разобраться с расшифровками видео в моём блоге: расширение SeoMeow «${name}» (youtube-transcript), канал ${channel || "(спроси у меня)"}.`
-    : `Help me understand the video transcripts on my blog: the SeoMeow extension "${name}" (youtube-transcript), channel ${channel || "(ask me)"}.`
-  const steps = [
-    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
-    ru ? `Вызови get_extension_setup (${args}) и перескажи простыми словами, что делает расширение.` : `Call get_extension_setup (${args}) and explain in plain words what the extension does.`,
-    ru
-      ? "Скажи, что оно включено по умолчанию и настроек у него нет. Расшифровка берётся из субтитров YouTube: у видео без субтитров её не будет."
-      : "Say it is on by default and has no settings. The transcript comes from the YouTube subtitles: a video without subtitles gets none.",
-    ru
-      ? "Найди мой последний пост со ссылкой на YouTube (list_posts, затем get_post) и покажи начало расшифровки или скажи, что её пока нет."
-      : "Find my latest post with a YouTube link (list_posts, then get_post) and show the start of its transcript, or say there is none yet.",
-    ru
-      ? `Скажи, где в кабинете (${dashboard}) будет переключатель «${name}». Предупреди: это бета, выключение заработает после запуска расширений в кабинете, а пока расшифровка работает для всех блогов.`
-      : `Tell me where in the dashboard (${dashboard}) the "${name}" switch will be. Warn me: it is beta, turning it off starts working once extensions launch in the dashboard; until then transcripts work for every blog.`,
-    ru
-      ? "Объясни, что значит выключение: новые расшифровки не делаются, готовые скрываются из блога, но не удаляются и возвращаются при включении."
-      : "Explain what off means: no new transcripts, the made ones are hidden from the blog but not deleted, and come back when it is on again.",
-    ru ? "Сам ничего не меняй: MCP пока только читает." : "Change nothing yourself: MCP is read-only for now.",
-  ]
-  const fallback = ru
-    ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/youtube-transcript`
-    : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/youtube-transcript`
-  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
+/** youtube-transcript: on by default; a post with a video, where the switch will be (beta), off hides and does not delete. */
+function youtubeTranscriptSetupPrompt(ctx: SetupContext): SetupBranch {
+  return {
+    goal: ["понять, как под видео YouTube в моём блоге появляется расшифровка", "understand how a transcript appears under YouTube videos on my blog"],
+    talk: [
+      [
+        "Скажи, что оно включено по умолчанию и настроек у него нет. Расшифровка берётся из субтитров YouTube: у видео без субтитров её не будет.",
+        "Say it is on by default and has no settings. The transcript comes from the YouTube subtitles: a video without subtitles gets none.",
+      ],
+      [
+        "Попроси у меня ссылку на мой последний пост с видео YouTube в блоге и объясни, где под видео искать блок «Полный транскрипт видео».",
+        "Ask me for the link to my latest blog post with a YouTube video and explain where under the video to find the «Полный транскрипт видео» block.",
+      ],
+      [
+        `Скажи, где в кабинете (${ctx.dashboard}) будет переключатель «${ctx.name}». Предупреди: это бета, выключение заработает после запуска расширений в кабинете, а пока расшифровка работает для всех блогов.`,
+        `Tell me where in the dashboard (${ctx.dashboard}) the "${ctx.name}" switch will be. Warn me: it is beta, turning it off starts working once extensions launch in the dashboard; until then transcripts work for every blog.`,
+      ],
+      [
+        "Объясни, что значит выключение: новые расшифровки не делаются, готовые скрываются из блога, но не удаляются и возвращаются при включении.",
+        "Explain what off means: no new transcripts, the made ones are hidden from the blog but not deleted, and come back when it is on again.",
+      ],
+    ],
+    mcp: [
+      "С MCP найди мой последний пост со ссылкой на YouTube (list_posts, затем get_post) и покажи начало расшифровки или скажи, что её пока нет.",
+      "With MCP, find my latest post with a YouTube link (list_posts, then get_post) and show the start of its transcript, or say there is none yet.",
+    ],
+    honesty: ["Ты ничего не меняешь на канале сам: переключатель, если он понадобится, нажимаю я.", "You change nothing on the channel yourself: I press the switch if it is ever needed."],
+  }
 }
 
-/**
- * "Set up with your AI chat" for ai-alt: on by default and without settings, and making new alt
- * texts is paused in the core. The chat explains what it does, checks which images of the latest
- * posts have an alt text through get_post, says where the switch will be (beta) and what off means
- * (hidden, not deleted, back when it is on again).
- */
-function aiAltSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel: string, dashboard: string, name: string): string {
-  const head = ru
-    ? `Помоги разобраться с описаниями картинок в моём блоге: расширение SeoMeow «${name}» (ai-alt), канал ${channel || "(спроси у меня)"}.`
-    : `Help me understand the image descriptions on my blog: the SeoMeow extension "${name}" (ai-alt), channel ${channel || "(ask me)"}.`
-  const steps = [
-    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
-    ru ? `Вызови get_extension_setup (${args}) и перескажи простыми словами, что делает расширение и что такое alt.` : `Call get_extension_setup (${args}) and explain in plain words what the extension does and what alt is.`,
-    ru
-      ? "Скажи, что оно включено по умолчанию и настроек у него нет. Предупреди: создание новых описаний сейчас на паузе, блог показывает только уже готовые, у остальных фото общая подпись «Фотография поста»."
-      : "Say it is on by default and has no settings. Warn me: making new descriptions is paused for now, the blog shows only the ones already made, other photos get the plain alt \"Фотография поста\".",
-    ru
-      ? "Возьми 5 моих последних постов (list_posts, затем get_post у каждого) и покажи, у каких картинок есть описание и какое, а у каких его нет."
-      : "Take my 5 latest posts (list_posts, then get_post for each) and show which images have a description and what it says, and which have none.",
-    ru
-      ? `Скажи, где в кабинете (${dashboard}) будет переключатель «${name}». Предупреди: это бета, выключение заработает после запуска расширений в кабинете.`
-      : `Tell me where in the dashboard (${dashboard}) the "${name}" switch will be. Warn me: it is beta, turning it off starts working once extensions launch in the dashboard.`,
-    ru
-      ? "Объясни, что значит выключение: описания скрываются из блога, но не удаляются и возвращаются при включении."
-      : "Explain what off means: the descriptions are hidden from the blog but not deleted, and come back when it is on again.",
-    ru ? "Сам ничего не меняй: MCP пока только читает." : "Change nothing yourself: MCP is read-only for now.",
-  ]
-  const fallback = ru
-    ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/ai-alt`
-    : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/ai-alt`
-  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
+/** ai-alt: on by default, new alt texts paused; the latest posts' images, the switch (beta), off hides and does not delete. */
+function aiAltSetupPrompt(ctx: SetupContext): SetupBranch {
+  return {
+    goal: ["понять, что такое описания картинок (alt) в моём блоге и откуда они берутся", "understand what image descriptions (alt) on my blog are and where they come from"],
+    talk: [
+      [
+        "Объясни простыми словами, что такое alt и кому он нужен. Скажи, что расширение включено по умолчанию и настроек у него нет. Предупреди: создание новых описаний сейчас на паузе, блог показывает только уже готовые, у остальных фото общая подпись «Фотография поста».",
+        "Explain in plain words what alt is and who needs it. Say it is on by default and has no settings. Warn me: making new descriptions is paused for now, the blog shows only the ones already made, other photos get the plain alt \"Фотография поста\".",
+      ],
+      [
+        `Скажи, где в кабинете (${ctx.dashboard}) будет переключатель «${ctx.name}». Предупреди: это бета, выключение заработает после запуска расширений в кабинете.`,
+        `Tell me where in the dashboard (${ctx.dashboard}) the "${ctx.name}" switch will be. Warn me: it is beta, turning it off starts working once extensions launch in the dashboard.`,
+      ],
+      [
+        "Объясни, что значит выключение: описания скрываются из блога, но не удаляются и возвращаются при включении.",
+        "Explain what off means: the descriptions are hidden from the blog but not deleted, and come back when it is on again.",
+      ],
+    ],
+    mcp: [
+      "С MCP возьми 5 моих последних постов (list_posts, затем get_post у каждого) и покажи, у каких картинок есть описание и какое, а у каких его нет.",
+      "With MCP, take my 5 latest posts (list_posts, then get_post for each) and show which images have a description and what it says, and which have none.",
+    ],
+    honesty: ["Ты ничего не меняешь на канале сам: переключатель, если он понадобится, нажимаю я.", "You change nothing on the channel yourself: I press the switch if it is ever needed."],
+  }
 }
 
-/**
- * "Set up with your AI chat" for insights: on by default (the digest goes to every owner), three
- * settings. The chat asks how often the owner wants the report and whether they want the hints and
- * the "What to do next" block, checks the JSON with draft_extension_settings, says where the card
- * with the next date is, that /digest off in the bot wins, and that off deletes nothing.
- */
-function insightsSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel: string, dashboard: string, name: string): string {
-  const head = ru
-    ? `Помоги настроить отчёт о моём блоге: расширение SeoMeow «${name}» (insights), канал ${channel || "(спроси у меня)"}.`
-    : `Help me set up the report about my blog: the SeoMeow extension "${name}" (insights), channel ${channel || "(ask me)"}.`
-  const steps = [
-    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
-    ru
-      ? `Вызови get_extension_setup (${args}) и перескажи простыми словами, что будет в отчёте и куда он приходит.`
-      : `Call get_extension_setup (${args}) and explain in plain words what the report contains and where it arrives.`,
-    ru
-      ? "Скажи, что расширение включено по умолчанию и отчёт приходит раз в два месяца. Спроси, как часто я хочу его получать (раз в два месяца, раз в месяц или не присылать), нужны ли подсказки в аналитике кабинета и блок «Что сделать дальше»."
-      : "Say it is on by default and the report comes every two months. Ask how often I want it (every two months, monthly or off), and whether I want the hints in the dashboard analytics and the \"What to do next\" block.",
-    ru ? "Проверь ответ тулом draft_extension_settings и покажи готовый JSON." : "Check the answer with draft_extension_settings and show the final JSON.",
-    ru
-      ? `Скажи, где в кабинете (${dashboard}) карточка «${name}»: там дата следующего отчёта и «Настройки». Предупреди: это бета, рассылка и переключатель заработают после запуска.`
-      : `Tell me where in the dashboard (${dashboard}) the "${name}" card is: it shows the next report date and "Settings". Warn me: it is beta, the report and the switch start working after launch.`,
-    ru
-      ? "Объясни, что в боте есть /digest off и /digest on и что команда в боте главнее кабинета."
-      : "Explain that the bot has /digest off and /digest on, and that the bot command wins over the dashboard.",
-    ru
-      ? "Объясни, что выключение ничего не удаляет: при включении частота и настройки вернутся."
-      : "Explain that turning it off deletes nothing: when it is on again, the frequency and settings come back.",
-    ru ? "Сам ничего не меняй: MCP пока только читает." : "Change nothing yourself: MCP is read-only for now.",
-  ]
-  const fallback = ru
-    ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/insights`
-    : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/insights`
-  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
+/** insights: on by default, three settings; the frequency, the card with the next date, /digest off wins, off deletes nothing. */
+function insightsSetupPrompt(ctx: SetupContext): SetupBranch {
+  return {
+    goal: ["настроить отчёт о моём блоге", "set up the report about my blog"],
+    talk: [
+      ["Перескажи простыми словами, что будет в отчёте и куда он приходит.", "Explain in plain words what the report contains and where it arrives."],
+      [
+        "Скажи, что расширение включено по умолчанию и отчёт приходит раз в два месяца. Спроси, как часто я хочу его получать (раз в два месяца, раз в месяц или не присылать), нужны ли подсказки в аналитике кабинета и блок «Что сделать дальше».",
+        "Say it is on by default and the report comes every two months. Ask how often I want it (every two months, monthly or off), and whether I want the hints in the dashboard analytics and the \"What to do next\" block.",
+      ],
+      [
+        `Скажи, где в кабинете (${ctx.dashboard}) карточка «${ctx.name}»: там дата следующего отчёта и «Настройки». Предупреди: это бета, рассылка и переключатель заработают после запуска.`,
+        `Tell me where in the dashboard (${ctx.dashboard}) the "${ctx.name}" card is: it shows the next report date and "Settings". Warn me: it is beta, the report and the switch start working after launch.`,
+      ],
+      [
+        "Объясни, что в боте есть /digest off и /digest on и что команда в боте главнее кабинета. Объясни, что выключение ничего не удаляет: при включении частота и настройки вернутся.",
+        "Explain that the bot has /digest off and /digest on, and that the bot command wins over the dashboard. Explain that turning it off deletes nothing: when it is on again, the frequency and settings come back.",
+      ],
+    ],
+  }
 }
 
-/**
- * "Set up with your AI chat" for max-export: no settings, a one-time transfer through the MAX bot.
- * The chat explains the steps, that it is one-time (new posts do not follow), what is not
- * transferred, where the card and the button are (beta: the button is "soon"), how to add the bot
- * as an administrator in MAX, and that turning it off deletes nothing in MAX.
- */
-function maxExportSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel: string, dashboard: string, name: string): string {
-  const head = ru
-    ? `Помоги перенести историю моего Telegram-канала в MAX: расширение SeoMeow «${name}» (max-export), канал ${channel || "(спроси у меня)"}.`
-    : `Help me transfer my Telegram channel's history to MAX: the SeoMeow extension "${name}" (max-export), channel ${channel || "(ask me)"}.`
-  const steps = [
-    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
-    ru ? `Вызови get_extension_setup (${args}) и перескажи шаги простыми словами.` : `Call get_extension_setup (${args}) and explain the steps in plain words.`,
-    ru
-      ? "Скажи, что это разовый перенос: новые посты в MAX сами не попадут. Опросы и стикеры не переносятся, текст таких сообщений переносится."
-      : "Say it is a one-time transfer: new posts will not go to MAX on their own. Polls and stickers are not transferred, the text of such messages is.",
-    ru
-      ? `Скажи, где в кабинете (${dashboard}) карточка «${name}»: включить расширение и нажать «Открыть бота в MAX». Предупреди: это бета, пока кнопка неактивна с пометкой «скоро».`
-      : `Tell me where in the dashboard (${dashboard}) the "${name}" card is: turn the extension on and press "Open the bot in MAX". Warn me: it is beta, for now the button is disabled and marked "soon".`,
-    ru
-      ? "Объясни по шагам, как в MAX добавить бота администратором в мой канал и выбрать этот канал в чате с ботом."
-      : "Explain step by step how to add the bot as an administrator to my MAX channel and pick that channel in the chat with the bot.",
-    ru
-      ? "Объясни, что выключение ничего не удаляет: перенесённые посты остаются в MAX, а уже начатый перенос дойдёт до конца."
-      : "Explain that turning it off deletes nothing: transferred posts stay in MAX, and a transfer already running finishes.",
-    ru ? "Сам ничего не меняй и никому не пиши: MCP пока только читает." : "Change nothing yourself and message no one: MCP is read-only for now.",
-  ]
-  const fallback = ru
-    ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/max-export`
-    : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/max-export`
-  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
+/** max-export: a one-time transfer through the MAX bot; the card and the "скоро" button, the admin step, off deletes nothing. */
+function maxExportSetupPrompt(ctx: SetupContext): SetupBranch {
+  return {
+    goal: ["перенести историю моего Telegram-канала в MAX", "transfer my Telegram channel's history to MAX"],
+    talk: [
+      [
+        "Скажи, что это разовый перенос: новые посты в MAX сами не попадут. Опросы и стикеры не переносятся, текст таких сообщений переносится.",
+        "Say it is a one-time transfer: new posts will not go to MAX on their own. Polls and stickers are not transferred, the text of such messages is.",
+      ],
+      [
+        `Скажи, где в кабинете (${ctx.dashboard}) карточка «${ctx.name}»: включить расширение и нажать «Открыть бота в MAX». Предупреди: это бета, пока кнопка неактивна с пометкой «скоро».`,
+        `Tell me where in the dashboard (${ctx.dashboard}) the "${ctx.name}" card is: turn the extension on and press "Open the bot in MAX". Warn me: it is beta, for now the button is disabled and marked "soon".`,
+      ],
+      [
+        "Объясни по шагам, как в MAX добавить бота администратором в мой канал и выбрать этот канал в чате с ботом.",
+        "Explain step by step how to add the bot as an administrator to my MAX channel and pick that channel in the chat with the bot.",
+      ],
+      [
+        "Объясни, что выключение ничего не удаляет: перенесённые посты остаются в MAX, а уже начатый перенос дойдёт до конца.",
+        "Explain that turning it off deletes nothing: transferred posts stay in MAX, and a transfer already running finishes.",
+      ],
+    ],
+    honesty: [
+      "Ты ничего не меняешь на канале сам и никому не пишешь: включаю расширение и запускаю перенос я.",
+      "You change nothing on the channel yourself and message no one: I turn the extension on and start the transfer.",
+    ],
+  }
 }
 
-/**
- * "Set up with your AI chat" for is-ai-ready: no settings, the audit runs in a separate SeoMeow
- * tool. The chat says where the card and its button are (beta: until then, the audit by its own
- * link with the blog's address), explains the report in plain words, separates what the owner can
- * fix from what the SeoMeow core already does, promises no ranking, and says that off only removes
- * the button.
- */
-function isAiReadySetupPrompt(ru: boolean, tool: AgentTool, args: string, channel: string, blog: string, dashboard: string, name: string): string {
-  const head = ru
-    ? `Помоги проверить, готов ли мой блог SeoMeow к ИИ-поиску: расширение «${name}» (is-ai-ready), канал ${channel || "(спроси у меня)"}.`
-    : `Help me check whether my SeoMeow blog is ready for AI search: the extension "${name}" (is-ai-ready), channel ${channel || "(ask me)"}.`
-  const steps = [
-    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
-    ru ? `Вызови get_extension_setup (${args}) и перескажи шаги простыми словами.` : `Call get_extension_setup (${args}) and explain the steps in plain words.`,
-    ru
-      ? `Скажи, где в кабинете (${dashboard}) карточка «${name}»: включить расширение и нажать «Проверить блог». Предупреди: это бета, пока кнопки нет - открой ${IS_AI_READY_URL} и введи адрес ${blog}.`
-      : `Tell me where in the dashboard (${dashboard}) the "${name}" card is: turn the extension on and press "Проверить блог" (check the blog). Warn me: it is beta, until the button is there open ${IS_AI_READY_URL} and enter ${blog}.`,
-    ru
-      ? "Когда я пришлю отчёт или его пункты, объясни простыми словами, что поправить в постах и описании канала, а что SeoMeow уже делает сам (robots.txt, sitemap, llms.txt)."
-      : "When I send the report or its items, explain in plain words what to fix in the posts and the channel description, and what SeoMeow already does on its own (robots.txt, sitemap, llms.txt).",
-    ru
-      ? "Не обещай место в поиске или в ответах ИИ: оценка - это проверка признаков страницы. Фразы про выдачу на странице проверки - реклама GolOps, а не результат проверки."
-      : "Promise no position in search or in AI answers: the score checks signals on the page. Lines about search results on the audit page are GolOps marketing, not the audit's result.",
-    ru
-      ? "Объясни, что выключение убирает только кнопку из кабинета, на блоге ничего не меняется."
-      : "Explain that turning it off only removes the button from the dashboard, nothing changes on the blog.",
-    ru ? "Сам ничего не меняй и не запускай проверку за меня: MCP пока только читает." : "Change nothing yourself and do not run the audit for me: MCP is read-only for now.",
-  ]
-  const fallback = ru
-    ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/is-ai-ready`
-    : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/is-ai-ready`
-  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
+/** is-ai-ready: the card and its button (beta: the audit by its own link), the report in plain words, no ranking promise. */
+function isAiReadySetupPrompt(ctx: SetupContext): SetupBranch {
+  return {
+    goal: ["проверить, готов ли мой блог к ИИ-поиску", "check whether my blog is ready for AI search"],
+    talk: [
+      [
+        `Скажи, где в кабинете (${ctx.dashboard}) карточка «${ctx.name}»: включить расширение и нажать «Проверить блог». Предупреди: это бета, пока кнопки нет - открой ${IS_AI_READY_URL} и введи адрес ${ctx.blog}.`,
+        `Tell me where in the dashboard (${ctx.dashboard}) the "${ctx.name}" card is: turn the extension on and press "Проверить блог" (check the blog). Warn me: it is beta, until the button is there open ${IS_AI_READY_URL} and enter ${ctx.blog}.`,
+      ],
+      [
+        "Когда я пришлю отчёт или его пункты, объясни простыми словами, что поправить в постах и описании канала, а что SeoMeow уже делает сам (robots.txt, sitemap, llms.txt).",
+        "When I send the report or its items, explain in plain words what to fix in the posts and the channel description, and what SeoMeow already does on its own (robots.txt, sitemap, llms.txt).",
+      ],
+      [
+        "Не обещай место в поиске или в ответах ИИ: оценка - это проверка признаков страницы. Фразы про выдачу на странице проверки - реклама GolOps, а не результат проверки.",
+        "Promise no position in search or in AI answers: the score checks signals on the page. Lines about search results on the audit page are GolOps marketing, not the audit's result.",
+      ],
+      [
+        "Объясни, что выключение убирает только кнопку из кабинета, на блоге ничего не меняется.",
+        "Explain that turning it off only removes the button from the dashboard, nothing changes on the blog.",
+      ],
+    ],
+    honesty: [
+      "Ты ничего не меняешь на канале сам и не запускаешь проверку за меня: включаю и проверяю я.",
+      "You change nothing on the channel yourself and do not run the audit for me: I turn it on and run it.",
+    ],
+  }
+}
+
+// ---------- prefilled chat links ----------
+
+/** A chat link longer than this may be cut by the chat or the browser: then the link only opens the chat. */
+export const PREFILL_URL_MAX = 6000
+
+export const CHAT_LINKS = {
+  chatgpt: { name: "ChatGPT", base: "https://chatgpt.com/", prefill: (q: string) => `https://chatgpt.com/?q=${encodeURIComponent(q)}` },
+  claude: { name: "Claude", base: "https://claude.ai/new", prefill: (q: string) => `https://claude.ai/new?q=${encodeURIComponent(q)}` },
+} as const
+
+export type ChatKey = keyof typeof CHAT_LINKS
+
+/** The chat with the prompt already typed, or just the chat when the link would be too long. */
+export function chatLink(chat: ChatKey, prompt: string): { href: string; prefilled: boolean } {
+  const url = CHAT_LINKS[chat].prefill(prompt)
+  return url.length <= PREFILL_URL_MAX ? { href: url, prefilled: true } : { href: CHAT_LINKS[chat].base, prefilled: false }
 }

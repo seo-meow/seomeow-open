@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { INDEX_FILE } from "../../registry/scripts/paths.js"
-import { MAX_PROMPT_LINES, setupPrompt } from "../src/devprompt.js"
+import { SETUP_PROMPT_MAX_LINES, setupPrompt } from "../src/devprompt.js"
 import { CORE_IDS, guideFor, isCoreExtension } from "../src/guides.js"
 import { LANGS } from "../src/i18n.js"
 import { type RegistryIndex, renderCard, renderDetail } from "../src/render.js"
@@ -96,7 +96,7 @@ describe("core extensions", () => {
     for (const lang of LANGS) {
       for (const id of CORE_IDS) {
         const prompt = setupPrompt(lang, "claude", byId(id), "Alexandr_Palchikov")
-        expect(prompt.split("\n").length, `${id} ${lang}`).toBeLessThanOrEqual(MAX_PROMPT_LINES)
+        expect(prompt.split("\n").length, `${id} ${lang}`).toBeLessThanOrEqual(SETUP_PROMPT_MAX_LINES)
         expect(prompt, id).toContain("get_extension_setup")
         expect(prompt, id).toContain(lang === "ru" ? "«Основа, всегда включено»" : "“Core, always on”")
         expect(prompt, id).not.toMatch(/выключи |turn it off/)

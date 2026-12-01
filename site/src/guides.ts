@@ -47,12 +47,12 @@ export interface Guide {
 
 export { MAX_BOT_URL }
 
-const CONNECT_CHANNEL: Text = {
+export const CONNECT_CHANNEL: Text = {
   ru: "Подключи Telegram-канал к SeoMeow: у канала появится блог на адресе <канал>.seomeow.com.",
   en: "Connect your Telegram channel to SeoMeow: the channel gets a blog at <channel>.seomeow.com.",
 }
 const NOTHING_TO_DO: Text = {
-  ru: "Больше ничего делать не нужно — расширение работает само для каждого поста.",
+  ru: "Больше ничего делать не нужно - расширение работает само для каждого поста.",
   en: "Nothing else to do: the extension works on its own for every post.",
 }
 const SOON_STEP: Text = {
@@ -525,7 +525,7 @@ export const GUIDES: Record<string, Guide> = {
       },
     ],
     note: {
-      ru: "Выключишь расширение в кабинете — на сайтах с этим кодом останется строка «Лента отключена автором» и ссылка на блог, без ошибок. Включишь снова — лента вернётся с теми же настройками. Ниже можно посмотреть, как лента будет выглядеть.",
+      ru: "Выключишь расширение в кабинете - на сайтах с этим кодом останется строка «Лента отключена автором» и ссылка на блог, без ошибок. Включишь снова - лента вернётся с теми же настройками. Ниже можно посмотреть, как лента будет выглядеть.",
       en: "Turn the extension off in the dashboard and sites with this code show “The author has turned this feed off” and a link to the blog, with no errors. Turn it on again and the feed comes back with the same settings. Below you can see how the feed looks.",
     },
     widget: "embed",
@@ -928,8 +928,8 @@ export const GUIDES: Record<string, Guide> = {
         en: "Until the extension launches it cannot be turned on and there is no avatar to talk to: the dashboard lists it under «Скоро» (coming soon).",
       },
       {
-        ru: "Подготовиться можно уже сейчас: кнопка «Настроить через свой ИИ-чат» даёт промпт, с которым твой ИИ-чат прочитает последние посты блога через MCP SeoMeow и сделает короткий разбор: главные темы со ссылками на посты, тон и идеи постов. Разбор делает модель твоего чата, а не SeoMeow, и только по тем постам, которые она прочитала.",
-        en: "You can get ready today: the «Настроить через свой ИИ-чат» (set up with your AI chat) button gives a prompt with which your AI chat reads the blog's latest posts through the SeoMeow MCP and makes a short analysis: the main themes with links to the posts, the tone and post ideas. Your chat's model does it, not SeoMeow, and only over the posts it has read.",
+        ru: "Подготовиться можно уже сейчас: скопируй промпт из блока «Подготовиться к запуску» в свой ИИ-чат и пришли туда последние посты (или дай чату MCP SeoMeow, тогда он прочитает их сам) - чат сделает короткий разбор: главные темы, тон и идеи постов. Разбор делает модель твоего чата, а не SeoMeow, и только по тем постам, которые она прочитала.",
+        en: "You can get ready today: copy the prompt from the \"Get ready for launch\" block into your AI chat and send it your latest posts (or give the chat the SeoMeow MCP, then it reads them itself), and the chat makes a short analysis: the main themes, the tone and post ideas. Your chat's model does it, not SeoMeow, and only over the posts it has read.",
       },
       {
         ru: "Когда расширение выйдет: в кабинете задаёшь вопрос и получаешь ответ со ссылками на посты, из которых он собран; если в постах ответа нет, аватар так и скажет. Отчёты о темах, тоне и о том, что заходит читателям, собираются по кнопке. Видишь только ты, читателям блога ничего не показывается.",
