@@ -20,7 +20,8 @@ needed. Full doc (Russian): [docs/extensions/book.md](../../docs/extensions/book
 
 ## Run it
 
-Node 20+, from the repository root after `npm install`:
+The `seomeow-open` repository is private until the first release (see docs/oss/START-HERE.md); the
+SeoMeow team gives access. Node 20+, from the repository root after `npm install`:
 
 ```bash
 cd extensions/book
@@ -37,8 +38,17 @@ npm run disable                        # nothing fetched or built; settings and 
 ```
 
 Build flags: `--title`, `--author`, `--cover-file <jpg|png>` (with `cover: upload`), `--no-images`,
-`--max-posts N`, `--out <dir>`, `--confirm` (editing with a real model). Exit codes: 0 ok, 1 error,
+`--max-posts N` (default 400), `--max-pages N` (default 60 listing pages of 50), `--out <dir>`, `--confirm`
+(editing with a real model). Exit codes: 0 ok, 1 error,
 2 configuration, 3 the extension is off, 4 editing needs `--confirm`.
+
+Limits are never silent: when more posts match than `--max-posts`, the book keeps the earliest ones
+and `estimate` and `build` end with `warning: the book holds the first N of M matching posts ...`
+(also `matched`, `truncated`, `warnings` in `report.json` and a line on the book's about page); when
+the listing stops at `--max-pages`, a second warning says so. Narrow the period or tags.
+
+A build writes into a sibling work folder and replaces the previous book only when it has finished;
+`--cover-file` is read before anything else, so it may live in the previous build's folder.
 
 ## Model providers (optional)
 
@@ -50,7 +60,9 @@ Build flags: `--title`, `--author`, `--cover-file <jpg|png>` (with `cover: uploa
 
 Only the text of `Text` nodes goes to the model, as a JSON array; only an array of the same length is
 accepted, with the same numbers, no new addresses and a length within the mode, otherwise the
-original stays. The topic plan sends titles, tags and dates only. Editing with a real model needs
+original stays. These checks do not catch style: the model tries to keep the author's voice, but
+reread the edits (a local 12B model dropped colloquial words and once changed a verb's tense). The
+topic plan sends titles, tags and dates only. Editing with a real model needs
 `--confirm` and stops at `SEOMEOW_BOOK_MAX_CHARS` characters per run.
 
 Run on 01.12.2026 against the live blog `alexandr-palchikov.seomeow.com`: the whole archive (122

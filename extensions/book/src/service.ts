@@ -6,14 +6,18 @@
  * Off: nothing is fetched and nothing is built (ExtensionOffError); the settings and the books
  * already built stay. Money guard: editing with a real model needs an explicit confirmation that
  * names the characters it sends, and a per-run character limit.
+ *
+ * The output folder is replaced only after a build succeeds: everything is written to a sibling
+ * work folder first, an uploaded cover is read before anything is touched, and a failed build
+ * (network, browser, a bad cover) leaves the previous book where it was.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
-import { join } from "node:path"
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs"
+import { basename, dirname, join } from "node:path"
 
 import { type ChannelInfo, type ContentNode, createClient, type GetWithBody, SeoMeowClient } from "@seomeow/sdk"
 
 import { ImageFetcher, sniffImage } from "./assets.js"
-import { assemble, detectLanguage } from "./book.js"
+import { assemble, type Book, detectLanguage } from "./book.js"
 import { planChapters } from "./chapters.js"
 import { COVER_H, COVER_W } from "./cover.js"
 import { editableLeaves, type EditOutcome, editPost } from "./edit.js"
@@ -51,6 +55,8 @@ export interface ServiceOptions {
   chrome?: string | null
   epubcheckJar?: string
   maxPosts?: number
+  /** Most listing pages walked (50 posts each). Default 60. */
+  maxPages?: number
   /** Characters sent to the model per run. Default 60000. */
   maxChars?: number
   images?: boolean
@@ -67,7 +73,14 @@ export interface Estimate {
   pages_a5: number
   excluded: { ads: number; violation: number; forwarded: number | "not marked in the public API"; out_of_period: number; failed: number }
   via: Selection["via"]
+  /** Posts that passed the rules before the max_posts cut; `posts` is the oldest max_posts of them. */
+  matched: number
+  max_posts: number
   truncated: boolean
+  /** false: the listing stopped at its page limit, so more posts exist than were looked at. */
+  list_complete: boolean
+  /** Plain lines about the limits above (empty when the book holds every matching post). */
+  warnings: string[]
   editing: BookSettings["editing"]
   provider: string
   demo: boolean
@@ -116,7 +129,7 @@ export class BookService {
 
   private async select(s: BookSettings): Promise<Selection> {
     try {
-      return await selectPosts(this.client, s.scope, { maxPosts: this.o.maxPosts })
+      return await selectPosts(this.client, s.scope, { maxPosts: this.o.maxPosts, maxPages: this.o.maxPages })
     } catch (e) {
       throw new BlogError(`${this.client.baseUrl}: ${(e as Error).message}`)
     }
@@ -138,7 +151,11 @@ export class BookService {
         failed: sel.excluded.failed.length,
       },
       via: sel.via,
+      matched: sel.matched,
+      max_posts: sel.max_posts,
       truncated: sel.truncated,
+      list_complete: sel.list_complete,
+      warnings: limitWarnings(sel),
       editing: s.editing,
       provider: `${this.o.provider.id} (${this.o.provider.model})`,
       demo: this.o.provider.demo,
@@ -153,8 +170,23 @@ export class BookService {
     return this.estimateOf(s, await this.select(s))
   }
 
+  /** The uploaded cover, read and checked before any request or file change. */
+  private readCover(): NonNullable<Book["coverRaster"]> {
+    let data: Buffer
+    try {
+      data = readFileSync(this.o.coverFile!)
+    } catch (e) {
+      throw new SettingsError(`--cover-file ${this.o.coverFile}: ${(e as NodeJS.ErrnoException).code ?? (e as Error).message}`)
+    }
+    const type = sniffImage(data)
+    if (type !== "image/jpeg" && type !== "image/png") throw new SettingsError("--cover-file must be a JPEG or PNG (checked by its first bytes)")
+    if (data.length > 10 * 1024 * 1024) throw new SettingsError("--cover-file is larger than 10 MB")
+    return { data, mediaType: type, ext: type === "image/png" ? "png" : "jpg" }
+  }
+
   async build(opts: { confirm?: boolean } = {}): Promise<BuildReport> {
     const s = this.requireOn()
+    const uploaded = s.cover === "upload" ? this.readCover() : undefined
     const channel = await this.channel()
     const sel = await this.select(s)
     if (!sel.posts.length) throw new BlogError("no posts match the settings (scope): nothing to put in a book")
@@ -178,25 +210,47 @@ export class BookService {
     }
     if (s.editing !== "as_is" && provider.demo)
       notes.push(lang === "ru" ? "Редактура: демо-режим без модели, убраны только лишние пробелы. Тексты постов - как в канале." : "Editing: demo mode without a model, only extra spaces removed. The post texts are as in the channel.")
-    if (s.editing !== "as_is" && !provider.demo) notes.push(lang === "ru" ? `Редактура: модель ${provider.model}, режим ${s.editing === "light" ? "бережный" : "глубокий"}.` : `Editing: model ${provider.model}, ${s.editing} mode.`)
+    if (s.editing !== "as_is" && !provider.demo) notes.push(lang === "ru" ? `Редактура: модель ${provider.model}, режим ${s.editing === "light" ? "бережный" : "глубокий"}. Модель старается сохранить голос автора, но правки стоит перечитать.` : `Editing: model ${provider.model}, ${s.editing} mode. The model tries to keep the author's voice; reread the edits.`)
+    if (sel.truncated)
+      notes.push(lang === "ru" ? `В книге первые ${sel.posts.length} из ${sel.matched} подходящих постов (самые ранние).` : `The book holds the first ${sel.posts.length} of ${sel.matched} matching posts (the earliest).`)
     const plan = await planChapters(sel.posts, s.structure, lang, provider)
     const images = new ImageFetcher({ blog: this.client.baseUrl, fetch: this.o.fetch ?? fetch })
     const book = await assemble({ channel, plan, trees, edits, language: lang, images: this.o.images === false ? null : images, title: this.o.title, author: this.o.author, now: (this.o.now ?? (() => new Date()))(), notes })
-    const dir = this.o.outDir
+    const final = this.o.outDir
     // The folder is replaced on every build; never wipe a folder this service did not write.
-    if (existsSync(dir) && readdirSync(dir).length && !existsSync(join(dir, "report.json"))) throw new SettingsError(`${dir} is not empty and holds no report.json: pick another --out`)
-    rmSync(dir, { recursive: true, force: true })
+    if (existsSync(final) && readdirSync(final).length && !existsSync(join(final, "report.json"))) throw new SettingsError(`${final} is not empty and holds no report.json: pick another --out`)
+    // Write into a sibling work folder; the previous book stays until this build has finished.
+    mkdirSync(dirname(final), { recursive: true })
+    const dir = mkdtempSync(join(dirname(final), `.${basename(final)}.building-`))
+    try {
+      const report = await this.write(dir, s, book, sel, est, lang, plan, edits, images, uploaded)
+      swapIn(dir, final)
+      return report
+    } catch (e) {
+      rmSync(dir, { recursive: true, force: true })
+      throw e
+    }
+  }
+
+  private async write(
+    dir: string,
+    s: BookSettings,
+    book: Book,
+    sel: Selection,
+    est: Estimate,
+    lang: string,
+    plan: Awaited<ReturnType<typeof planChapters>>,
+    edits: Map<string, EditOutcome>,
+    images: ImageFetcher,
+    uploaded: Book["coverRaster"],
+  ): Promise<BuildReport> {
     mkdirSync(join(dir, "images"), { recursive: true })
     for (const img of [...book.images, ...(book.avatar ? [book.avatar] : [])]) writeFileSync(join(dir, img.href), img.data)
     writeFileSync(join(dir, "cover.svg"), book.coverSvg)
     const notDone: string[] = []
     let cover: BuildReport["cover"] = "svg"
-    if (s.cover === "upload") {
-      const data = readFileSync(this.o.coverFile!)
-      const type = sniffImage(data)
-      if (type !== "image/jpeg" && type !== "image/png") throw new SettingsError("--cover-file must be a JPEG or PNG (checked by its first bytes)")
-      if (data.length > 10 * 1024 * 1024) throw new SettingsError("--cover-file is larger than 10 MB")
-      book.coverRaster = { data, mediaType: type, ext: type === "image/png" ? "png" : "jpg" }
+    if (uploaded) {
+      book.coverRaster = uploaded
       cover = "upload"
     } else if (this.o.chrome) {
       try {
@@ -261,4 +315,31 @@ export class BookService {
     writeFileSync(join(dir, "report.json"), `${JSON.stringify(report, null, 2)}\n`)
     return report
   }
+}
+
+/** Lines about the book's limits, for the console summary and report.json. */
+export function limitWarnings(sel: Selection): string[] {
+  const out: string[] = []
+  if (sel.truncated)
+    out.push(
+      `the book holds the first ${sel.posts.length} of ${sel.list_complete ? "" : "at least "}${sel.matched} matching posts (the earliest; limit ${sel.max_posts}, --max-posts): narrow the period or tags (scope.from, scope.to, scope.tags) or raise --max-posts`,
+    )
+  if (!sel.list_complete)
+    out.push(
+      `the post list stopped after ${sel.max_pages} pages (${sel.max_pages * sel.page_size} posts): posts beyond that were not looked at; narrow the period or tags, or raise --max-pages`,
+    )
+  return out
+}
+
+/** Puts a finished work folder in place of the previous book; the old one goes only after that. */
+function swapIn(work: string, final: string): void {
+  const old = existsSync(final) ? `${final}.previous-${process.pid}-${Date.now()}` : null
+  if (old) renameSync(final, old)
+  try {
+    renameSync(work, final)
+  } catch (e) {
+    if (old) renameSync(old, final)
+    throw e
+  }
+  if (old) rmSync(old, { recursive: true, force: true })
 }

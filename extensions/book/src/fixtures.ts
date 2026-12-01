@@ -132,7 +132,15 @@ export function fixtureBlogFetch(opts: FixtureOptions = {}): typeof fetch {
     if (url.pathname === "/cdn/m/1/p.png") return new Response(new Uint8Array(makePng(40, 24, [60, 120, 200])), { headers: { "content-type": "image/png" } })
     if (url.pathname === "/cdn/m/61/p.png") return new Response(new Uint8Array(makePng(24, 40, [90, 160, 90])), { headers: { "content-type": "image/png" } })
     if (url.pathname === "/api/v1/channel") return json(CHANNEL)
-    if (url.pathname === "/api/v1/posts") return json({ posts: [...posts()].reverse().map(item), nextPage: null, prevPage: null, totalPosts: posts().length })
+    if (url.pathname === "/api/v1/posts") {
+      // Pages like the real list: newest first, `page` from 0, `size` per page.
+      const all = [...posts()].reverse()
+      const size = Number(url.searchParams.get("size") ?? 50) || 50
+      const page = Number(url.searchParams.get("page") ?? 0) || 0
+      const slice = all.slice(page * size, (page + 1) * size)
+      const more = (page + 1) * size < all.length
+      return json({ posts: slice.map(item), nextPage: more ? page + 1 : null, prevPage: page > 0 ? page - 1 : null, totalPosts: all.length })
+    }
     const byTag = /^\/api\/v1\/posts\/by-tag\/([^/]+)$/.exec(url.pathname)
     if (byTag) {
       const list = posts().filter((d) => d.tags.some((t) => t.slug === decodeURIComponent(byTag[1]!)))

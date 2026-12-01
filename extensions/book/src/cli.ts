@@ -11,7 +11,8 @@
  *   demo                            the whole flow on a made-up blog, offline, its own state
  *
  * Common: --blog <channel|host|url>, --source api|fixture, --out <dir>, --title, --author,
- * --cover-file <jpg|png>, --no-images, --max-posts N.
+ * --cover-file <jpg|png>, --no-images, --max-posts N (default 400), --max-pages N (default 60).
+ * When a limit cuts the book, estimate and build print a "warning:" line saying "the first N of M".
  */
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
@@ -72,8 +73,12 @@ export interface Deps {
   now?: () => Date
 }
 
+function warn(r: { warnings: string[] }, print: Print): void {
+  for (const w of r.warnings) print(`warning: ${w}`)
+}
+
 function summary(r: BuildReport, dir: string, print: Print): void {
-  print(`book: ${r.posts} posts, ${r.chars} characters, about ${r.pages_a5} A5 pages, ${r.plan.chapters.length} chapters (${r.plan.method})`)
+  print(`book: ${r.posts}${r.truncated ? ` of ${r.matched} matching` : ""} posts, ${r.chars} characters, about ${r.pages_a5} A5 pages, ${r.plan.chapters.length} chapters (${r.plan.method})`)
   print(`left out: ads ${r.excluded.ads}, hidden ${r.excluded.violation}, forwarded ${r.excluded.forwarded}, outside the period ${r.excluded.out_of_period}, failed ${r.excluded.failed}`)
   print(`editing: ${r.editing} with ${r.provider}${r.demo && r.editing !== "as_is" ? " - demo, no model: only extra spaces removed" : ""}; ${JSON.stringify(r.edits)}`)
   for (const o of r.outputs) print(`  ${join(dir, o.file)}  ${Math.round(o.bytes / 1024)} KB${o.pages ? `, ${o.pages} pages` : ""}`)
@@ -81,6 +86,7 @@ function summary(r: BuildReport, dir: string, print: Print): void {
   if (r.epubcheck) print(`EPUBCheck: ${r.epubcheck.ran ? (r.epubcheck.ok ? "no errors" : "errors, see report.json") : r.epubcheck.output}`)
   for (const n of r.not_done) print(`not done: ${n}`)
   print(`report: ${join(dir, "report.json")}`)
+  warn(r, print)
 }
 
 export async function main(argv: string[], env: Env = process.env, print: Print = console.log, deps: Deps = {}): Promise<number> {
@@ -116,6 +122,7 @@ export async function main(argv: string[], env: Env = process.env, print: Print 
         chrome,
         epubcheckJar: env.SEOMEOW_BOOK_EPUBCHECK,
         maxPosts: num(a, "max-posts", Number(env.SEOMEOW_BOOK_MAX_POSTS ?? 400)),
+        maxPages: num(a, "max-pages", Number(env.SEOMEOW_BOOK_MAX_PAGES ?? 60)),
         maxChars: env.SEOMEOW_BOOK_MAX_CHARS ? Number(env.SEOMEOW_BOOK_MAX_CHARS) : undefined,
         images: flag(a, "no-images") !== "true",
         title: flag(a, "title"),
@@ -168,9 +175,12 @@ export async function main(argv: string[], env: Env = process.env, print: Print 
         installation.unset(a.pos[0])
         print(`${a.pos[0]} reset to default`)
         return 0
-      case "estimate":
-        json(await makeService().estimate())
+      case "estimate": {
+        const e = await makeService().estimate()
+        json(e)
+        warn(e, print)
         return 0
+      }
       case "build": {
         const report = await makeService().build({ confirm: flag(a, "confirm") === "true" })
         summary(report, outDir, print)

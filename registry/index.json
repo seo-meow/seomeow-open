@@ -488,8 +488,8 @@
         "site/assets/media/book.svg"
       ],
       "description": {
-        "ru": "Книга из постов канала за период или по тегам: главы по темам или по месяцам, редактура моделью по желанию (голос автора сохраняется), обложка из названия и аватара канала. EPUB для читалок, PDF A5 и PDF для типографии с вылетами 3 мм. Реклама в книгу не попадает. Бета: открытый сервис собирает книгу через публичный API; модель - по ключу, без ключа демо без редактуры. Кнопки в кабинете SeoMeow пока нет. Цена не решена.",
-        "en": "A book from the channel's posts for a period or by tags: chapters by topic or by month, optional AI editing (the author's voice stays), a cover from the channel's title and avatar. An EPUB for e-readers, an A5 PDF and a print PDF with 3 mm bleed. Ads never go in. Beta: an open service builds the book through the public API; the model needs a key, a demo without editing otherwise. No button in the SeoMeow dashboard yet. Pricing not decided."
+        "ru": "Книга из постов канала за период или по тегам: главы по темам или по месяцам, редактура моделью по желанию (модель старается сохранить голос, правки перечитать), обложка из названия и аватара. EPUB, PDF A5 и PDF для типографии с вылетами 3 мм. Реклама не попадает; если постов больше 400, сервис пишет «первые N из M». Бета: открытый сервис собирает книгу через публичный API; модель - по ключу, без ключа демо без редактуры. Кнопки в кабинете SeoMeow пока нет. Цена не решена.",
+        "en": "A book from the channel's posts for a period or by tags: chapters by topic or by month, optional AI editing (the model tries to keep the voice; reread the edits), a cover from the title and avatar. EPUB, A5 PDF and a print PDF with 3 mm bleed. Ads never go in; over 400 posts, the service says 'the first N of M'. Beta: an open service builds the book through the public API; the model needs a key, a demo without editing otherwise. No button in the SeoMeow dashboard yet. Pricing not decided."
       },
       "author": {
         "name": "SeoMeow",
@@ -499,8 +499,28 @@
       "contributors": [
         "AleksandrPalchikov"
       ],
-      "version": "0.1.0",
+      "version": "0.1.1",
       "changelog": [
+        {
+          "version": "0.1.1",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Обрезка больше не молчит: если подходящих постов больше --max-posts (400), estimate и build пишут «первые N из M», то же в report.json и на странице «О книге»; предупреждение и при обрыве списка на --max-pages",
+              "Прошлая книга заменяется только после успешной сборки; своя обложка читается до любых изменений и может лежать в папке прошлой сборки",
+              "Тексты о редактуре без обещания сохранить голос автора: модель старается, правки нужно перечитать"
+            ],
+            "en": [
+              "No silent cut: with more matching posts than --max-posts (400), estimate and build say 'the first N of M', as do report.json and the about page; a warning also when the listing stops at --max-pages",
+              "The previous book is replaced only after a successful build; an uploaded cover is read before anything changes and may live in the previous build's folder",
+              "Editing texts no longer promise to keep the author's voice: the model tries, the edits need rereading"
+            ]
+          }
+        },
         {
           "version": "0.1.0",
           "date": "2026-12-01",
@@ -636,10 +656,10 @@
               {
                 "const": "deep",
                 "title": "Глубоко",
-                "description": "Плотнее текст и структура, голос автора сохраняется.",
+                "description": "Плотнее текст и структура. Модель старается сохранить голос автора, но может стереть разговорные слова и поменять смысл - правки нужно перечитать.",
                 "x-en": {
                   "title": "Deep",
-                  "description": "Tighter text and structure; the author's voice stays."
+                  "description": "Tighter text and structure. The model tries to keep the author's voice but may drop colloquial words or change the meaning, so the edits need rereading."
                 }
               }
             ]

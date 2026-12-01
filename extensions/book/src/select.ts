@@ -12,6 +12,10 @@
  * automatically, USER_ADS: marked by hand), TERMS_VIOLATION out, forwarded posts out when the post
  * carries a forward mark. The public API has no such mark today (backend task B1), so the count of
  * forwarded posts is reported as "not marked" rather than 0. Oldest first.
+ *
+ * Limits, never silent: at most `maxPosts` posts go into the book (the oldest ones; `matched` keeps
+ * the full count so the summary can say "the first N of M"), and a listing walks at most `maxPages`
+ * pages (`list_complete` is false when the API still had a next page).
  */
 import type { PostDetails, SeoMeowClient } from "@seomeow/sdk"
 
@@ -33,7 +37,15 @@ export interface Selection {
   /** true when the public API exposes no forward mark at all (so forwarded posts may slip in). */
   forward_mark_available: boolean
   candidates: number
+  /** Posts that passed every rule, before the `maxPosts` cut. */
+  matched: number
+  /** The cut applied: `posts` holds the oldest `max_posts` of `matched`. */
+  max_posts: number
   truncated: boolean
+  /** false when a listing stopped at `maxPages` while the API still had a next page. */
+  list_complete: boolean
+  max_pages: number
+  page_size: number
 }
 
 export interface SelectOptions {
@@ -43,6 +55,8 @@ export interface SelectOptions {
   concurrency?: number
   /** Most pages walked in a listing. Default 60. */
   maxPages?: number
+  /** Posts per listing page. Default 50. */
+  pageSize?: number
 }
 
 const dayStart = (d: string) => `${d}T00:00:00Z`
@@ -64,7 +78,12 @@ export function isForwarded(p: PostDetails): boolean | undefined {
   return undefined
 }
 
-async function listAll(walk: (page: number) => Promise<{ posts: { slug: string }[]; nextPage?: number | null }>, maxPages: number): Promise<string[]> {
+interface Listed {
+  slugs: string[]
+  complete: boolean
+}
+
+async function listAll(walk: (page: number) => Promise<{ posts: { slug: string }[]; nextPage?: number | null }>, maxPages: number): Promise<Listed> {
   const slugs: string[] = []
   let page: number | null | undefined = 0
   for (let i = 0; page !== null && page !== undefined && i < maxPages; i++) {
@@ -72,14 +91,19 @@ async function listAll(walk: (page: number) => Promise<{ posts: { slug: string }
     slugs.push(...res.posts.map((p) => p.slug))
     page = res.nextPage
   }
-  return slugs
+  return { slugs, complete: page === null || page === undefined }
 }
 
-async function candidates(client: SeoMeowClient, scope: BookScope, maxPages: number): Promise<{ slugs: string[]; via: Selection["via"] }> {
+async function candidates(client: SeoMeowClient, scope: BookScope, maxPages: number, size: number): Promise<{ slugs: string[]; via: Selection["via"]; complete: boolean }> {
   if (scope.tags?.length) {
     const all: string[] = []
-    for (const tag of scope.tags) all.push(...(await listAll((page) => client.listPostsByTag(tag, { page, size: 50 }), maxPages)))
-    return { slugs: [...new Set(all)], via: "tags" }
+    let complete = true
+    for (const tag of scope.tags) {
+      const l = await listAll((page) => client.listPostsByTag(tag, { page, size }), maxPages)
+      all.push(...l.slugs)
+      complete &&= l.complete
+    }
+    return { slugs: [...new Set(all)], via: "tags", complete }
   }
   if (scope.from || scope.to) {
     const createdAt =
@@ -92,17 +116,18 @@ async function candidates(client: SeoMeowClient, scope: BookScope, maxPages: num
       const slugs: string[] = []
       let page: number | null | undefined = 0
       for (let i = 0; page !== null && page !== undefined && i < maxPages; i++) {
-        const res = await client.searchPosts({ filter: { createdAt }, page, size: 50 })
+        const res = await client.searchPosts({ filter: { createdAt }, page, size })
         slugs.push(...res.page.map((r) => r.slug))
         page = res.next
       }
-      return { slugs: [...new Set(slugs)], via: "search" }
+      return { slugs: [...new Set(slugs)], via: "search", complete: page === null || page === undefined }
     } catch {
-      const slugs = await listAll((page) => client.listPosts({ page, size: 50 }), maxPages)
-      return { slugs: [...new Set(slugs)], via: "list-after-search-error" }
+      const l = await listAll((page) => client.listPosts({ page, size }), maxPages)
+      return { slugs: [...new Set(l.slugs)], via: "list-after-search-error", complete: l.complete }
     }
   }
-  return { slugs: [...new Set(await listAll((page) => client.listPosts({ page, size: 50 }), maxPages))], via: "list" }
+  const l = await listAll((page) => client.listPosts({ page, size }), maxPages)
+  return { slugs: [...new Set(l.slugs)], via: "list", complete: l.complete }
 }
 
 async function mapLimit<T, R>(items: T[], limit: number, fn: (t: T) => Promise<R>): Promise<R[]> {
@@ -121,7 +146,9 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (t: T) => Promise<R
 
 export async function selectPosts(client: SeoMeowClient, scope: BookScope, opts: SelectOptions = {}): Promise<Selection> {
   const maxPosts = opts.maxPosts ?? 400
-  const { slugs, via } = await candidates(client, scope, opts.maxPages ?? 60)
+  const maxPages = opts.maxPages ?? 60
+  const pageSize = opts.pageSize ?? 50
+  const { slugs, via, complete } = await candidates(client, scope, maxPages, pageSize)
   const excluded: Excluded = { ads: [], violation: [], forwarded: [], out_of_period: [], failed: [] }
   const fetched = await mapLimit(slugs, opts.concurrency ?? 4, async (slug) => {
     try {
@@ -158,5 +185,17 @@ export async function selectPosts(client: SeoMeowClient, scope: BookScope, opts:
   }
   kept.sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt) || a.slug.localeCompare(b.slug))
   const truncated = kept.length > maxPosts
-  return { posts: truncated ? kept.slice(0, maxPosts) : kept, excluded, via, forward_mark_available: markSeen, candidates: slugs.length, truncated }
+  return {
+    posts: truncated ? kept.slice(0, maxPosts) : kept,
+    excluded,
+    via,
+    forward_mark_available: markSeen,
+    candidates: slugs.length,
+    matched: kept.length,
+    max_posts: maxPosts,
+    truncated,
+    list_complete: complete,
+    max_pages: maxPages,
+    page_size: pageSize,
+  }
 }

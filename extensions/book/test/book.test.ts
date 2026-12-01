@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
@@ -14,7 +14,7 @@ import { FIXTURE_BLOG, fixtureBlogFetch, fixtureGetWithBody, fixturePosts, makeP
 import { findChrome, pdfPages } from "../src/print.js"
 import { anthropicProvider, chooseProvider, ConfigError, mockProvider, openaiProvider, type Provider, ProviderError } from "../src/providers.js"
 import { isForwarded, selectPosts } from "../src/select.js"
-import { BookService, ConfirmationNeeded, ExtensionOffError } from "../src/service.js"
+import { BookService, ConfirmationNeeded, ExtensionOffError, limitWarnings } from "../src/service.js"
 import { defaults, fileStore, Installation, memoryStore, SettingsError } from "../src/state.js"
 import { checkEpub, runEpubcheck, wellFormed } from "../src/validate.js"
 import { contentToXhtml, escapeXml, safeHref } from "../src/xhtml.js"
@@ -505,4 +505,71 @@ describe.skipIf(!process.env.SEOMEOW_BOOK_EPUBCHECK)("EPUBCheck", () => {
     expect(r.output).toContain("No errors or warnings detected")
     expect(r.ok).toBe(true)
   }, 120_000)
+})
+
+describe("limits are never silent", () => {
+  it("a cut book says so: the first N of M in the build summary, the estimate, report.json and the book", async () => {
+    const env = { SEOMEOW_BOOK_DATA: dir, SEOMEOW_BOOK_OUT: join(dir, "o") }
+    expect(await main(["enable", "--source", "fixture"], env, () => {})).toBe(0)
+    expect(await main(["set", "formats", "epub", "--source", "fixture"], env, () => {})).toBe(0)
+    const est: string[] = []
+    expect(await main(["estimate", "--source", "fixture", "--max-posts", "2"], env, (l) => est.push(l), { chrome: null })).toBe(0)
+    expect(est.join("\n")).toContain("warning: the book holds the first 2 of 4 matching posts (the earliest; limit 2, --max-posts): narrow the period or tags")
+    const out: string[] = []
+    expect(await main(["build", "--source", "fixture", "--max-posts", "2"], env, (l) => out.push(l), { chrome: null, now: NOW })).toBe(0)
+    expect(out[0]).toMatch(/^book: 2 of 4 matching posts/)
+    expect(out.at(-1)).toContain("warning: the book holds the first 2 of 4 matching posts")
+    const reportPath = out.find((l) => l.startsWith("report: "))!.slice("report: ".length)
+    const report = JSON.parse(readFileSync(reportPath, "utf8")) as { truncated: boolean; matched: number; posts: number; warnings: string[] }
+    expect(report).toMatchObject({ truncated: true, matched: 4, posts: 2 })
+    expect(report.warnings[0]).toContain("first 2 of 4")
+    const book = readZip(readFileSync(reportPath.replace(/report\.json$/, "book.epub")))
+      .map((e) => e.data.toString("utf8"))
+      .join("\n")
+    expect(book).toContain("В книге первые 2 из 4 подходящих постов (самые ранние).")
+  })
+
+  it("a book with every matching post has no warning", async () => {
+    const r = await setup({ settings: { formats: "epub" } }).svc.build()
+    expect(r).toMatchObject({ truncated: false, matched: 4, list_complete: true, warnings: [] })
+  })
+
+  it("a listing stopped at its page limit says so", async () => {
+    const client = createClient({ channel: FIXTURE_BLOG, fetch: fixtureBlogFetch(), getWithBody: fixtureGetWithBody() })
+    const full = await selectPosts(client, {}, { pageSize: 2, maxPages: 10 })
+    expect(full).toMatchObject({ candidates: 7, list_complete: true })
+    const cut = await selectPosts(client, {}, { pageSize: 2, maxPages: 1, maxPosts: 1 })
+    expect(cut).toMatchObject({ candidates: 2, list_complete: false, truncated: true })
+    const w = limitWarnings(cut)
+    expect(w[0]).toContain("of at least")
+    expect(w[1]).toBe("the post list stopped after 1 pages (2 posts): posts beyond that were not looked at; narrow the period or tags, or raise --max-pages")
+  })
+})
+
+describe("the previous book is kept until a new one is finished", () => {
+  it("reads a cover kept in the previous build's folder, and replaces the folder only after success", async () => {
+    await setup({ settings: { formats: "epub" } }).svc.build()
+    const cover = join(dir, "out", "cover-fixed.png")
+    writeFileSync(cover, makePng(30, 40, [9, 9, 9]))
+    rmSync(join(dir, "state.json"))
+    const r = await setup({ settings: { cover: "upload", formats: "epub" }, coverFile: cover }).svc.build()
+    expect(r.cover).toBe("upload")
+    expect(readZip(readFileSync(join(dir, "out", "book.epub"))).find((e) => e.name === "OEBPS/images/cover.png")?.data.equals(makePng(30, 40, [9, 9, 9]))).toBe(true)
+    expect(readdirSync(dir).filter((f) => f.includes(".building-") || f.includes(".previous-"))).toEqual([])
+  })
+
+  it("a build that fails (missing cover, broken network) leaves the previous book untouched", async () => {
+    await setup({ settings: { formats: "epub" } }).svc.build()
+    const before = readFileSync(join(dir, "out", "book.epub"))
+    rmSync(join(dir, "state.json"))
+    await expect(setup({ settings: { cover: "upload", formats: "epub" }, coverFile: join(dir, "gone.png") }).svc.build()).rejects.toThrow(/--cover-file .*ENOENT/)
+    rmSync(join(dir, "state.json"))
+    const down = (async () => {
+      throw new TypeError("fetch failed: network is down")
+    }) as unknown as typeof fetch
+    await expect(setup({ settings: { formats: "epub" }, fetch: down }).svc.build()).rejects.toThrow(/network is down/)
+    expect(readFileSync(join(dir, "out", "book.epub")).equals(before)).toBe(true)
+    expect(existsSync(join(dir, "out", "report.json"))).toBe(true)
+    expect(readdirSync(dir).filter((f) => f.includes(".building-"))).toEqual([])
+  })
 })
