@@ -1,6 +1,6 @@
 {
   "name": "@seomeow/ext-avatar",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "The avatar extension as a separate service: saves a SeoMeow channel's posts through the public API (ads and hidden posts left out), answers questions over them with local BM25 search and links to the source posts (a pluggable model phrases the answer and every source and quote is checked; without a key, the most relevant posts), and builds a self-analysis report: themes, tone, evolution by month, what resonates (views from Telegram's public preview) and post ideas. Runs locally and privately; also exposed as MCP tools.",
   "license": "Apache-2.0",

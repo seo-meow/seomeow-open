@@ -35,6 +35,7 @@ npm run demo                                   # the whole flow offline with no 
 
 npm run enable                                 # off by default
 npm run index -- --blog <channel>.seomeow.com  # save the posts (.data/<channel>/corpus.json, mode 0600)
+                                               # and remember the blog: the commands below use it
 npm run ask -- "how do I promote a blog"       # the best posts with links; with a key, an answer in words
 npm run report -- --views telegram             # -> out/<channel>/report.html, .md, .json
 npm run serve                                  # http://127.0.0.1:8790
@@ -46,6 +47,15 @@ A model (optional): `OPENAI_API_KEY` (or `OPENAI_BASE_URL` for any compatible en
 LM Studio / Ollama on 127.0.0.1 needs no key; set `SEOMEOW_AVATAR_MODEL` for anything but
 api.openai.com) or `ANTHROPIC_API_KEY` (`npm install @anthropic-ai/sdk` here once). The question
 and the text of the posts found (up to 8 x 3000 characters) go to that provider. See `.env.example`.
+
+Settings and keys: the environment, or `.env` in this folder (copy `.env.example`; the command line
+reads it, the real environment wins, `.env` is git-ignored; `npm run status` lists the names it took
+from it, never the values).
+
+Which blog: `index --blog X` saves X in `.data/state.json` and every later command uses it;
+`--blog` on another command applies to that command only; `SEOMEOW_AVATAR_BLOG` counts only while
+no blog is saved. There is no default blog: before the first `index --blog`, `ask`, `report` and
+`serve` stop with exit 2 and fetch nothing. Reports are written with mode 0600, like the posts.
 
 Exit codes: 0 ok, 1 error, 2 configuration or usage, 3 the extension is off, 4 a value this version
 does not build (`visibility public_on_blog`).
@@ -61,7 +71,8 @@ The made-up blog, its Telegram preview and a scripted model are in `src/fixtures
 ## Limits (beta)
 
 - Search by words, not meaning: synonyms and paraphrases are missed; the crude stem sometimes joins
-  unrelated words. Next: an evaluation set and optional embeddings (contributor tasks 1-2).
+  unrelated words ("станция" meets "станцевал"; a question about nuclear power can bring a post
+  about "установить контакт"). Next: an evaluation set and optional embeddings (contributor tasks 1-2).
 - Recurring words in the report are rough for reflective channels; the author's tags are the
   stronger signal. Next: phrases and a real stemmer (task 3).
 - Views come from Telegram's public preview (its markup, not an API; public channels only).

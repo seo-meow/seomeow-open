@@ -12,8 +12,21 @@ author:
   url: https://seomeow.com
 # Contributors: add your GitHub login here with your first PR to this extension.
 contributors: [AleksandrPalchikov]
-version: 0.1.0
+version: 0.1.1
 changelog:
+  - version: 0.1.1
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Блог запоминается: index --blog сохраняет адрес, ask, report, serve и status берут его; блога по умолчанию нет, без index --blog команды останавливаются и ничего не скачивают"
+        - "Файл .env в папке сервиса читается (переменные окружения главнее); status показывает, какие имена взяты из него"
+        - "Файлы разбора с правами 0600, как посты; недоступный провайдер модели назван прямо"
+      en:
+        - "The blog is remembered: index --blog saves it and ask, report, serve and status use it; there is no default blog, so without index --blog the commands stop and download nothing"
+        - "The .env file in the service folder is read (the environment wins); status lists the names taken from it"
+        - "Report files with mode 0600, like the posts; an unreachable model provider is named plainly"
   - version: 0.1.0
     date: 2026-12-01
     by: [AleksandrPalchikov]

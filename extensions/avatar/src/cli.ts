@@ -13,6 +13,10 @@
  *   demo                            the whole flow on a made-up blog, offline, its own state
  *
  * Common: --blog <channel|host|url>, --source api|fixture, --json, --max-posts N (500), --max-pages N (40).
+ * The blog: `index --blog X` saves X in the state file and every later command uses it; --blog on
+ * another command applies to that command only; SEOMEOW_AVATAR_BLOG is used only while none is saved.
+ * There is no default blog: without one, the commands that need it stop with exit 2.
+ * extensions/avatar/.env is read (the real environment wins over it).
  */
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
@@ -21,8 +25,9 @@ import { channelSubdomain } from "@seomeow/sdk"
 
 import type { AskResult } from "./answer.js"
 import { FIXTURE_BLOG, fixtureBlogFetch } from "./fixtures.js"
+import { withDotEnv } from "./env.js"
 import { checkBlogUrl, resilientFetch } from "./net.js"
-import { chooseProvider, ConfigError, type Provider } from "./providers.js"
+import { chooseProvider, ConfigError, mockProvider, type Provider, ProviderError } from "./providers.js"
 import type { Report } from "./report.js"
 import { defaultReportPath, startServer } from "./server.js"
 import { AvatarService, BlogError, ExtensionOffError, NotBuiltError } from "./service.js"
@@ -64,7 +69,41 @@ function num(a: Args, k: string, d: number): number {
   return n
 }
 
+const EXAMPLE_BLOG = "themistervo.seomeow.com"
+
+const BLOG_FROM = {
+  flag: "--blog, this command only",
+  saved: "saved by npm run index",
+  env: "SEOMEOW_AVATAR_BLOG",
+  fixture: "made-up blog, offline",
+} as const
+
+export interface ChosenBlog {
+  blog: string
+  from: "flag" | "saved" | "env" | "fixture"
+  note?: string
+}
+
+/**
+ * --blog wins for one command; otherwise the blog `index` saved; otherwise SEOMEOW_AVATAR_BLOG.
+ * Null when none is set: the caller refuses instead of guessing a channel.
+ */
+export function chooseBlog(flag: string | undefined, saved: string | undefined, fromEnv: string | undefined): ChosenBlog | null {
+  const envBlog = fromEnv?.trim() ? checkBlogUrl(fromEnv.trim()) : undefined
+  saved = saved ? checkBlogUrl(saved) : undefined
+  if (flag !== undefined) {
+    if (flag === "true" || !flag.trim()) throw new SettingsError("--blog needs a value: a channel username, blog host or blog URL")
+    const b = checkBlogUrl(flag.trim())
+    return { blog: b, from: "flag", ...(saved && saved !== b ? { note: `--blog ${b} is used for this command; the saved blog stays ${saved} (npm run index -- --blog ${b} switches it)` } : {}) }
+  }
+  if (saved) return { blog: saved, from: "saved", ...(envBlog && envBlog !== saved ? { note: `SEOMEOW_AVATAR_BLOG=${envBlog} differs from the blog saved by index (${saved}); using ${saved}. To switch: npm run index -- --blog ${envBlog}` } : {}) }
+  if (envBlog) return { blog: envBlog, from: "env" }
+  return null
+}
+
 export interface Deps {
+  /** A .env file to read (the command line passes extensions/avatar/.env; tests pass their own or none). */
+  envFile?: string
   provider?: Provider
   fetch?: typeof fetch
   installation?: Installation
@@ -100,43 +139,55 @@ export function printReport(r: Report, files: { json: string; md: string; html: 
   print(`       ${files.json}`)
 }
 
-export async function main(argv: string[], env: Env = process.env, print: Print = console.log, deps: Deps = {}): Promise<number> {
+export async function main(argv: string[], baseEnv: Env = process.env, print: Print = console.log, deps: Deps = {}): Promise<number> {
   const a = parseArgs(argv)
   try {
+    const dot = deps.envFile ? withDotEnv(baseEnv, deps.envFile) : { env: baseEnv, file: null, added: [] as string[] }
+    const env = dot.env
     const demo = a.cmd === "demo"
+    const asJson = a.flags.json === "true"
     const source = a.flags.source ?? env.SEOMEOW_AVATAR_SOURCE ?? (demo ? "fixture" : "api")
     if (source !== "api" && source !== "fixture") throw new SettingsError("--source: api or fixture")
     if (source === "fixture" && a.flags.blog) throw new SettingsError("--source fixture uses the made-up blog demo-avatar.seomeow.com; drop --blog")
-    const blog = source === "fixture" ? FIXTURE_BLOG : checkBlogUrl(a.flags.blog ?? env.SEOMEOW_AVATAR_BLOG ?? "https://alexandr-palchikov.seomeow.com")
-    const fetchImpl = deps.fetch ?? (source === "fixture" ? fixtureBlogFetch() : resilientFetch())
     const dataRoot = env.SEOMEOW_AVATAR_DATA ?? join(HERE, ".data")
     const outRoot = env.SEOMEOW_AVATAR_OUT ?? join(HERE, "out")
     const installation = deps.installation ?? (demo ? new Installation(memoryStore()) : new Installation(fileStore(env.SEOMEOW_AVATAR_STATE ?? join(dataRoot, "state.json"))))
-    const sub = (() => {
+    // The blog: --blog for this command, else the one `index` saved, else SEOMEOW_AVATAR_BLOG.
+    // There is no built-in default, so the posts never silently come from somebody else's channel.
+    const chosen = source === "fixture" ? { blog: FIXTURE_BLOG, from: "fixture" as const } : chooseBlog(a.flags.blog, installation.blog, env.SEOMEOW_AVATAR_BLOG)
+    const blog = chosen?.blog
+    if (chosen?.note && !asJson) print(`note: ${chosen.note}`)
+    const needBlog = (): string => {
+      if (blog) return blog
+      throw new SettingsError(`no blog set up. Run once: npm run index -- --blog <channel|host|url> (for example ${EXAMPLE_BLOG}); the next commands use it`)
+    }
+    const fetchImpl = deps.fetch ?? (source === "fixture" ? fixtureBlogFetch() : resilientFetch())
+    const keyOf = (b: string): string => {
+      if (demo || source === "fixture") return "demo"
       try {
-        return channelSubdomain(new URL(blog).hostname.split(".")[0]!)
+        return channelSubdomain(new URL(b).hostname.split(".")[0]!)
       } catch {
         return "channel"
       }
-    })()
-    const key = demo || source === "fixture" ? "demo" : sub
-    const outDir = a.flags.out ?? join(outRoot, key)
+    }
+    const outDirOf = (b: string) => a.flags.out ?? join(outRoot, keyOf(b))
     let provider: Provider | undefined = deps.provider
-    const service = () => {
-      provider ??= chooseProvider(env)
+    // readOnly: status only reads the saved posts, so a broken provider setting does not hide them.
+    const service = (readOnly = false) => {
+      const b = needBlog()
+      if (!readOnly) provider ??= chooseProvider(env)
       return new AvatarService({
-        blog,
+        blog: b,
         installation,
-        provider,
-        dataDir: join(dataRoot, key),
-        outDir,
+        provider: provider ?? mockProvider(),
+        dataDir: join(dataRoot, keyOf(b)),
+        outDir: outDirOf(b),
         fetch: fetchImpl,
         maxPosts: num(a, "max-posts", Number(env.SEOMEOW_AVATAR_MAX_POSTS ?? 500)),
         maxPages: num(a, "max-pages", Number(env.SEOMEOW_AVATAR_MAX_PAGES ?? 40)),
         now: deps.now,
       })
     }
-    const asJson = a.flags.json === "true"
 
     switch (a.cmd) {
       case "status": {
@@ -147,18 +198,21 @@ export async function main(argv: string[], env: Env = process.env, print: Print 
         } catch (e) {
           p = `not usable: ${(e as Error).message}`
         }
-        const saved = service().savedCorpus()
+        const saved = blog ? service(true).savedCorpus() : null
         print(`avatar: ${installation.enabled ? "on" : "off (default)"}`)
-        print(`blog: ${blog}`)
+        print(`blog: ${chosen ? `${chosen.blog} (${BLOG_FROM[chosen.from]})` : "not set: npm run index -- --blog <channel|host|url>"}`)
         print(`settings: ${JSON.stringify(installation.raw())}`)
         print(`provider: ${p}`)
-        print(`saved posts: ${saved ? `${saved.posts.length} (collected ${saved.collected_at})` : "none yet (npm run index)"}`)
-        print(`reports: ${outDir}`)
+        print(`env file: ${dot.file ? `${dot.file} (${dot.added.length ? `used: ${dot.added.join(", ")}` : "nothing new in it"})` : deps.envFile ? `none at ${deps.envFile} (copy .env.example to .env to set keys there)` : "not read"}`)
+        if (blog) {
+          print(`saved posts: ${saved ? `${saved.posts.length} (collected ${saved.collected_at})` : "none yet (npm run index)"}`)
+          print(`reports: ${outDirOf(blog)}`)
+        }
         return 0
       }
       case "enable":
         installation.enable()
-        print("avatar is on with the saved settings. Next: npm run index, then npm run ask -- \"<question>\" or npm run report")
+        print(`avatar is on with the saved settings. Next: ${installation.blog ? "npm run index" : "npm run index -- --blog <channel|host|url>"}, then npm run ask -- "<question>" or npm run report`)
         return 0
       case "disable":
         installation.disable()
@@ -185,8 +239,12 @@ export async function main(argv: string[], env: Env = process.env, print: Print 
         return 0
       case "index": {
         const c = await service().refresh()
+        if (source === "api" && blog) installation.setBlog(blog)
         if (asJson) print(JSON.stringify({ posts: c.posts.length, listed: c.listed, excluded: { ads: c.excluded.ads.length, violation: c.excluded.violation.length, failed: c.excluded.failed.length }, truncated: c.truncated }, null, 2))
-        else print(`saved ${c.posts.length} posts of ${c.listed} listed (left out: ads ${c.excluded.ads.length}, hidden ${c.excluded.violation.length}, failed ${c.excluded.failed.length})${c.truncated ? `; warning: only the latest ${c.max_posts}` : ""}`)
+        else {
+          print(`saved ${c.posts.length} posts of ${c.listed} listed (left out: ads ${c.excluded.ads.length}, hidden ${c.excluded.violation.length}, failed ${c.excluded.failed.length})${c.truncated ? `; warning: only the latest ${c.max_posts}` : ""}`)
+          if (source === "api") print(`blog saved: ${blog}; ask, report and serve use it until the next npm run index -- --blog <another>`)
+        }
         return 0
       }
       case "ask": {
@@ -209,7 +267,7 @@ export async function main(argv: string[], env: Env = process.env, print: Print 
         const port = num(a, "port", Number(env.SEOMEOW_AVATAR_PORT ?? 8790))
         const s = service()
         if (!installation.enabled) print("warning: avatar is off; the page opens but answers 403 until npm run enable")
-        const server = await startServer(s, { blog, port, reportPath: defaultReportPath(outDir) })
+        const server = await startServer(s, { blog: needBlog(), port, reportPath: defaultReportPath(outDirOf(needBlog())) })
         print(`avatar chat: http://127.0.0.1:${port} (only this computer; Ctrl+C stops it)`)
         if (deps.onServe) {
           await deps.onServe(server)
@@ -251,6 +309,10 @@ export async function main(argv: string[], env: Env = process.env, print: Print 
       print(`error: ${e.message}`)
       return 2
     }
+    if (e instanceof ProviderError) {
+      print(`model provider error: ${e.message}. The posts are saved; fix the provider settings, or unset the model key and OPENAI_BASE_URL (in the environment and in .env) to get the list of the most relevant posts`)
+      return 1
+    }
     if (e instanceof BlogError) {
       print(`blog error: ${e.message}`)
       return 1
@@ -261,7 +323,7 @@ export async function main(argv: string[], env: Env = process.env, print: Print 
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  main(process.argv.slice(2)).then((code) => {
+  main(process.argv.slice(2), process.env, console.log, { envFile: join(HERE, ".env") }).then((code) => {
     if (code !== 0 || process.argv[2] !== "serve") process.exit(code)
   })
 }

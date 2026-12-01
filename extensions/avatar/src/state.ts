@@ -29,6 +29,8 @@ export interface StoredState {
   enabled: boolean
   settings: Record<string, unknown>
   enabled_at?: string
+  /** The blog `index` saved last; every other command uses it, so the posts never come from another channel. */
+  blog?: string
 }
 
 export class SettingsError extends Error {}
@@ -85,7 +87,12 @@ export function fileStore(path: string): StateStore {
     read() {
       try {
         const data = JSON.parse(readFileSync(path, "utf8")) as Partial<StoredState>
-        return { enabled: data.enabled === true, settings: data.settings && typeof data.settings === "object" ? data.settings : {}, ...(data.enabled_at ? { enabled_at: data.enabled_at } : {}) }
+        return {
+          enabled: data.enabled === true,
+          settings: data.settings && typeof data.settings === "object" ? data.settings : {},
+          ...(data.enabled_at ? { enabled_at: data.enabled_at } : {}),
+          ...(typeof data.blog === "string" && data.blog ? { blog: data.blog } : {}),
+        }
       } catch {
         return empty()
       }
@@ -108,6 +115,16 @@ export class Installation {
 
   get enabled(): boolean {
     return this.store.read().enabled
+  }
+
+  /** The blog saved by `index`, or undefined when none was set up yet. */
+  get blog(): string | undefined {
+    return this.store.read().blog
+  }
+
+  setBlog(blog: string): void {
+    const s = this.store.read()
+    if (s.blog !== blog) this.store.write({ ...s, blog })
   }
 
   raw(): Record<string, unknown> {

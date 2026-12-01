@@ -7,7 +7,7 @@
  * Off: nothing is fetched, answered or built (ExtensionOffError); the settings and the saved posts
  * stay, so turning it back on works at once with the same settings.
  */
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 import { createClient, type GetWithBody } from "@seomeow/sdk"
@@ -19,6 +19,11 @@ import type { Bm25Index } from "./rank.js"
 import { buildReport, renderHtml, renderMarkdown, type Report, type ReportKind } from "./report.js"
 import { type AvatarSettings, type Installation, SettingsError } from "./state.js"
 import { telegramViews } from "./views.js"
+
+function writePrivate(path: string, text: string): void {
+  writeFileSync(path, text, { mode: 0o600 })
+  chmodSync(path, 0o600)
+}
 
 export class ExtensionOffError extends Error {
   constructor() {
@@ -86,7 +91,7 @@ export class AvatarService {
     } catch (e) {
       throw new BlogError(`${this.o.blog}: ${(e as Error).message}`)
     }
-    mkdirSync(this.o.dataDir, { recursive: true })
+    mkdirSync(this.o.dataDir, { recursive: true, mode: 0o700 })
     const tmp = `${this.corpusPath}.tmp`
     writeFileSync(tmp, `${JSON.stringify(corpus)}\n`, { mode: 0o600 })
     renameSync(tmp, this.corpusPath)
@@ -139,11 +144,12 @@ export class AvatarService {
     }
     const report = await buildReport(corpus, { kinds, views, provider: opts.withModel ? this.o.provider : undefined, now: this.o.now })
     report.notes.push(...warnings)
-    mkdirSync(this.o.outDir, { recursive: true })
+    mkdirSync(this.o.outDir, { recursive: true, mode: 0o700 })
     const files = { json: join(this.o.outDir, "report.json"), md: join(this.o.outDir, "report.md"), html: join(this.o.outDir, "report.html") }
-    writeFileSync(files.json, `${JSON.stringify(report, null, 2)}\n`)
-    writeFileSync(files.md, renderMarkdown(report))
-    writeFileSync(files.html, renderHtml(report))
+    // Private like the saved posts: readable by the owner only (0600), also when a file existed before.
+    writePrivate(files.json, `${JSON.stringify(report, null, 2)}\n`)
+    writePrivate(files.md, renderMarkdown(report))
+    writePrivate(files.html, renderHtml(report))
     return { report, files }
   }
 }

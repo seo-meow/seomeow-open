@@ -814,7 +814,7 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(html).not.toContain("вашем")
     const manifest = registry.extensions.find((e) => e.id === "avatar")!
     expect(manifest.status).toBe("beta")
-    expect(manifest.version).toBe("0.1.0")
+    expect(manifest.version).toBe("0.1.1")
     expect(manifest.changelog?.[0]?.by).toEqual(["AleksandrPalchikov"])
     expect(manifest.contributors).toEqual(["AleksandrPalchikov"])
     expect(manifest.description.ru).toContain("Бета: открытый сервис")

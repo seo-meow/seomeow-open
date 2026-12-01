@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs"
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
@@ -6,7 +6,8 @@ import { createClient } from "@seomeow/sdk"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
 import { ask, indexFor, systemPrompt } from "../src/answer.js"
-import { main } from "../src/cli.js"
+import { chooseBlog, main } from "../src/cli.js"
+import { parseDotEnv, withDotEnv } from "../src/env.js"
 import { collectCorpus, type Corpus, telegramPostId } from "../src/corpus.js"
 import { FIXTURE_BLOG, FIXTURE_TG, fixtureBlogFetch, fixtureTelegramFetch, scriptedProvider } from "../src/fixtures.js"
 import { chooseProvider, mockProvider, type Provider, ProviderError } from "../src/providers.js"
@@ -309,6 +310,13 @@ describe("report", () => {
     expect(readFileSync(files.html, "utf8")).toContain("Разбор канала")
     expect(report.notes.join(" ")).toMatch(/views not read: t.me answered HTTP 503/)
     expect(report.resonance).toMatchObject({ available: false })
+    // private like corpus.json and state.json, also when a 0644 file was there before
+    for (const f of Object.values(files)) expect(statSync(f).mode & 0o777).toBe(0o600)
+    expect(statSync(join(dir, "out")).mode & 0o777).toBe(0o700)
+    const { chmodSync } = await import("node:fs")
+    chmodSync(files.html, 0o644)
+    await service.report({ views: "none" })
+    expect(statSync(files.html).mode & 0o777).toBe(0o600)
   })
 })
 
@@ -373,6 +381,14 @@ describe("command line", () => {
     expect(await run(["nope"])).toMatchObject({ code: 2 })
   })
 
+  it("a model provider that cannot be reached is named plainly, exit 1", async () => {
+    const down: Provider = { id: "openai", model: "local-model", demo: false, complete: async () => Promise.reject(new ProviderError("127.0.0.1:1234: fetch failed")) }
+    await run(["enable"])
+    const r = await run(["ask", "как", "продвигать", "блог"], { provider: down })
+    expect(r.code).toBe(1)
+    expect(r.out).toMatch(/model provider error: 127\.0\.0\.1:1234: fetch failed\. The posts are saved/)
+  })
+
   it("demo runs the whole flow offline with its own state", async () => {
     const d = await run(["demo"])
     expect(d.code).toBe(0)
@@ -380,6 +396,136 @@ describe("command line", () => {
     expect(d.out).toMatch(/mode: no-match/)
     expect(d.out).toMatch(/idea 1 \(rules\)/)
     expect((await run(["status"])).out).toMatch(/avatar: off/)
+  })
+})
+
+describe("the blog is remembered between commands, never guessed", () => {
+  // Two real-looking blogs served by the made-up one; `hosts` records which blog each request went to.
+  const twoBlogs = (hosts: string[]): typeof fetch => {
+    const inner = fixtureBlogFetch()
+    return (async (input: RequestInfo | URL) => {
+      const u = new URL(typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url)
+      hosts.push(u.host)
+      if (u.host !== "t.me") u.host = "demo-avatar.seomeow.com"
+      return inner(u.toString())
+    }) as typeof fetch
+  }
+  const env = (extra: Record<string, string> = {}) => ({ SEOMEOW_AVATAR_DATA: join(dir, "d"), SEOMEOW_AVATAR_OUT: join(dir, "o"), ...extra })
+  const run = async (argv: string[], hosts: string[], o: { env?: Record<string, string>; envFile?: string } = {}) => {
+    const out: string[] = []
+    const code = await main(argv, env(o.env), (s) => out.push(s), { fetch: twoBlogs(hosts), envFile: o.envFile })
+    return { code, out: out.join("\n") }
+  }
+
+  it("without a blog the commands that need one stop with exit 2 and send no request; status says how to set it", async () => {
+    const hosts: string[] = []
+    expect((await run(["enable"], hosts)).code).toBe(0)
+    for (const cmd of [["ask", "блог"], ["report"], ["index"], ["forget"]]) {
+      const r = await run(cmd, hosts)
+      expect(r.code).toBe(2)
+      expect(r.out).toMatch(/no blog set up\. Run once: npm run index -- --blog/)
+    }
+    const st = await run(["status"], hosts)
+    expect(st.code).toBe(0)
+    expect(st.out).toMatch(/blog: not set: npm run index -- --blog/)
+    expect(hosts).toEqual([])
+    expect(st.out).not.toMatch(/alexandr-palchikov/)
+  })
+
+  it("index --blog X saves X in state.json; ask, report and status without --blog use X", async () => {
+    const hosts: string[] = []
+    await run(["enable"], hosts)
+    const idx = await run(["index", "--blog", "x-blog.seomeow.com"], hosts)
+    expect(idx.code).toBe(0)
+    expect(idx.out).toMatch(/blog saved: https:\/\/x-blog\.seomeow\.com/)
+    expect(JSON.parse(readFileSync(join(dir, "d", "state.json"), "utf8")).blog).toBe("https://x-blog.seomeow.com")
+    hosts.length = 0
+    const a = await run(["ask", "как", "продвигать", "блог"], hosts)
+    expect(a.code).toBe(0)
+    expect(a.out).toMatch(/mode: retrieval/)
+    expect(hosts).toEqual([]) // answered from the saved posts of X, nothing fetched from anywhere else
+    expect((await run(["status"], hosts)).out).toMatch(/blog: https:\/\/x-blog\.seomeow\.com \(saved by npm run index\)/)
+    expect((await run(["report"], hosts)).code).toBe(0)
+    expect(hosts.every((h) => h === "x-blog.seomeow.com" || h === "t.me")).toBe(true)
+    // forget, then ask: the posts are fetched again from X, the saved blog
+    await run(["forget"], hosts)
+    hosts.length = 0
+    expect((await run(["ask", "кофе"], hosts)).code).toBe(0)
+    expect(hosts.length).toBeGreaterThan(0)
+    expect(new Set(hosts)).toEqual(new Set(["x-blog.seomeow.com"]))
+  })
+
+  it("--blog on another command is for that command only; index --blog Y switches; off and on keep the blog, reset drops it", async () => {
+    const hosts: string[] = []
+    await run(["enable"], hosts)
+    await run(["index", "--blog", "x-blog.seomeow.com"], hosts)
+    hosts.length = 0
+    const once = await run(["ask", "кофе", "--blog", "y-blog.seomeow.com"], hosts)
+    expect(once.code).toBe(0)
+    expect(once.out).toMatch(/note: --blog https:\/\/y-blog\.seomeow\.com is used for this command; the saved blog stays https:\/\/x-blog\.seomeow\.com/)
+    expect(new Set(hosts)).toEqual(new Set(["y-blog.seomeow.com"]))
+    expect((await run(["status"], hosts)).out).toMatch(/blog: https:\/\/x-blog/)
+    await run(["index", "--blog", "y-blog.seomeow.com"], hosts)
+    expect((await run(["status"], hosts)).out).toMatch(/blog: https:\/\/y-blog\.seomeow\.com \(saved/)
+    await run(["disable"], hosts)
+    expect(await run(["ask", "кофе"], hosts)).toMatchObject({ code: 3 })
+    await run(["enable"], hosts)
+    expect((await run(["status"], hosts)).out).toMatch(/blog: https:\/\/y-blog/)
+    await run(["reset"], hosts)
+    expect((await run(["status"], hosts)).out).toMatch(/blog: not set/)
+  })
+
+  it("a failed index does not save the blog; --blog without a value is a usage error", async () => {
+    const hosts: string[] = []
+    await run(["enable"], hosts)
+    const bad = await run(["index", "--blog", "http://not-https.example"], hosts)
+    expect(bad.code).toBe(1)
+    expect((await run(["status"], hosts)).out).toMatch(/blog: not set/)
+    expect(await run(["ask", "x", "--blog"], hosts)).toMatchObject({ code: 2 })
+  })
+
+  it("SEOMEOW_AVATAR_BLOG is used while nothing is saved; once index saved another blog, the saved one wins with a note", async () => {
+    const hosts: string[] = []
+    await run(["enable"], hosts)
+    expect((await run(["status"], hosts, { env: { SEOMEOW_AVATAR_BLOG: "x-blog.seomeow.com" } })).out).toMatch(/blog: https:\/\/x-blog\.seomeow\.com \(SEOMEOW_AVATAR_BLOG\)/)
+    await run(["index", "--blog", "y-blog.seomeow.com"], hosts)
+    const st = await run(["status"], hosts, { env: { SEOMEOW_AVATAR_BLOG: "x-blog.seomeow.com" } })
+    expect(st.out).toMatch(/note: SEOMEOW_AVATAR_BLOG=https:\/\/x-blog\.seomeow\.com differs from the blog saved by index \(https:\/\/y-blog\.seomeow\.com\)/)
+    expect(st.out).toMatch(/blog: https:\/\/y-blog/)
+    expect(chooseBlog(undefined, undefined, "")).toBeNull()
+    expect(chooseBlog(undefined, undefined, "   ")).toBeNull()
+  })
+})
+
+describe(".env next to the service", () => {
+  it("parses KEY=VALUE, comments, export and quotes", () => {
+    expect(parseDotEnv("# c\nA=1\nexport B = two \nC=\"x # y\"\nD='q'\nE=v # tail\nbad line\nF=")).toEqual({ A: "1", B: "two", C: "x # y", D: "q", E: "v", F: "" })
+  })
+
+  it("is read by the command line: the blog and the provider come from it, the real environment wins, an empty value is unset, values are not printed", async () => {
+    const file = join(dir, ".env")
+    writeFileSync(file, "SEOMEOW_AVATAR_BLOG=x-blog.seomeow.com\nSEOMEOW_AVATAR_PROVIDER=nope\nOPENAI_API_KEY=sk-secret-value\nSEOMEOW_AVATAR_MAX_POSTS=\n")
+    const out: string[] = []
+    const code = await main(["status"], { SEOMEOW_AVATAR_DATA: join(dir, "d") }, (s) => out.push(s), { envFile: file })
+    expect(code).toBe(0)
+    const text = out.join("\n")
+    expect(text).toMatch(/blog: https:\/\/x-blog\.seomeow\.com \(SEOMEOW_AVATAR_BLOG\)/)
+    expect(text).toMatch(/provider: not usable: unknown SEOMEOW_AVATAR_PROVIDER "nope"/) // the file's provider was read
+    expect(text).toMatch(/env file: .*\.env \(used: SEOMEOW_AVATAR_BLOG, SEOMEOW_AVATAR_PROVIDER, OPENAI_API_KEY\)/)
+    expect(text).not.toContain("sk-secret-value")
+    const real = withDotEnv({ SEOMEOW_AVATAR_BLOG: "y-blog.seomeow.com" }, file)
+    expect(real.env.SEOMEOW_AVATAR_BLOG).toBe("y-blog.seomeow.com")
+    expect(real.env.SEOMEOW_AVATAR_MAX_POSTS).toBeUndefined()
+    expect(withDotEnv({}, join(dir, "missing.env"))).toMatchObject({ file: null, added: [] })
+  })
+
+  it("a key in .env switches the service out of demo mode", async () => {
+    const file = join(dir, ".env")
+    writeFileSync(file, "OPENAI_BASE_URL=http://127.0.0.1:1/v1\nSEOMEOW_AVATAR_MODEL=local-model\n")
+    const out: string[] = []
+    await main(["status"], { SEOMEOW_AVATAR_DATA: join(dir, "d") }, (s) => out.push(s), { envFile: file })
+    expect(out.join("\n")).toMatch(/provider: openai \(local-model\)/)
+    expect(out.join("\n")).not.toMatch(/demo mode/)
   })
 })
 
