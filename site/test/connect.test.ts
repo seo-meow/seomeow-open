@@ -206,8 +206,8 @@ describe("the extension page", () => {
 
   it("auto-mode extensions say they are already on instead of «turn it on»", () => {
     const html = renderConnect(byId("indexnow"), "ru", "alpha")
-    expect(html).toContain("Проверь в кабинете")
-    expect(html).toContain("Уже включено само.")
+    expect(html).toContain("Настрой в кабинете")
+    expect(html).toContain("Включено на твоём блоге по умолчанию.")
     expect(html).toContain("data-connect-dashboard")
   })
 })
