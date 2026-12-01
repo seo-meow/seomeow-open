@@ -59,7 +59,7 @@ export function telegramEmbedSource(options: { fetch?: typeof fetch; timeoutMs?:
         let res: Response
         try {
           res = await fetchImpl(url, {
-            headers: { "user-agent": "seomeow-ext-comments/0.1 (+https://seomeow.com)", accept: "text/html" },
+            headers: { "user-agent": "seomeow-ext-comments/0.2 (+https://seomeow.com)", accept: "text/html" },
             signal: AbortSignal.timeout(timeoutMs),
             redirect: "follow",
           })
