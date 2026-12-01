@@ -1,0 +1,16 @@
+{
+  // Cloudflare Workers config for the block service. The "Deploy to Cloudflare" button reads it.
+  "name": "seomeow-blocks",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "vars": {
+    // The channel this service serves, e.g. Alexandr_Palchikov. Requests for other channels get 403.
+    "SEOMEOW_CHANNEL": "Alexandr_Palchikov",
+    // Optional: your custom blog domains (comma separated), allowed as fetch targets and frame parents.
+    "SEOMEOW_ALLOWED_HOSTS": "",
+    "SEOMEOW_FRAME_ANCESTORS": ""
+  }
+  // Optional lead storage: create a KV namespace and bind it as LEADS.
+  // "kv_namespaces": [{ "binding": "LEADS", "id": "<your KV namespace id>" }]
+}

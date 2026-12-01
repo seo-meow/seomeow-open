@@ -21,3 +21,7 @@ cpSync("../../templates/extension", "dist/template", {
   recursive: true,
   filter: (src) => !/(?:^|[\\/])(?:node_modules|\.DS_Store|\.env)$/.test(src),
 })
+cpSync("../../templates/block-starter", "dist/template-block", {
+  recursive: true,
+  filter: (src) => !/(?:^|[\\/])(?:node_modules|\.DS_Store|\.env|\.data|public|\.wrangler|\.vercel|\.gitignore)$/.test(src),
+})

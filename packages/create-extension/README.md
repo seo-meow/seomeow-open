@@ -17,6 +17,7 @@ npm run send-test-event -- 42-test   # во втором терминале, о�
 | `[directory]` | куда создать (по умолчанию `./<id>`) |
 | `--name <text>` | название в каталоге |
 | `--kind service\|widget` | тип расширения (по умолчанию `service`) |
+| `--template block` | стартовый проект блоков для страниц блога: `npm run dev` показывает настоящий публичный блог с блоками в изолированных iframe, развёртывание на Cloudflare Workers или Vercel ([Блок на блоге за минуту](../../templates/block-starter/README.md)) |
 | `--from <id>` | начать с расширения из каталога: копия его манифеста, `forked_from: <id>`, id по умолчанию `my-<id>`, автор из `git config user.name` |
 | `--author`, `--author-url` | автор |
 | `--github <login>` | логин GitHub: аватар и ссылка в каталоге |

@@ -7,6 +7,7 @@ import { validateManifestText } from "../../../registry/src/index.js"
 import { type CliIo, main } from "../src/cli.js"
 
 const TEMPLATE = join(import.meta.dirname, "..", "..", "..", "templates", "extension")
+const BLOCK_TEMPLATE = join(import.meta.dirname, "..", "..", "..", "templates", "block-starter")
 
 function io(cwd: string) {
   const out: string[] = []
@@ -21,12 +22,41 @@ function io(cwd: string) {
       return 0
     },
     templateDir: TEMPLATE,
+    blockTemplateDir: BLOCK_TEMPLATE,
     gitConfig: (key) => (key === "user.name" ? "Ivan Petrov" : undefined),
   }
   return { value, out, err, runs }
 }
 
 describe("create-seomeow-extension", () => {
+  it("--template block creates the blog-block starter: widget manifest, no deps, npm test only", () => {
+    const cwd = mkdtempSync(join(tmpdir(), "seomeow-create-"))
+    const t = io(cwd)
+    expect(main(["my-blocks", "--template", "block", "--github", "ivan-p"], t.value)).toBe(0)
+    const dir = join(cwd, "my-blocks")
+    const manifest = readFileSync(join(dir, "extension.yaml"), "utf8")
+    expect(validateManifestText(manifest).errors).toEqual([])
+    const doc = parseDocument(manifest)
+    expect(doc.get("id")).toBe("my-blocks")
+    expect(doc.get("kind")).toBe("widget")
+    expect(existsSync(join(dir, "src", "blocks", "subscribe.js"))).toBe(true)
+    expect(existsSync(join(dir, ".stackblitzrc"))).toBe(true)
+    expect(existsSync(join(dir, ".gitignore"))).toBe(true)
+    expect(existsSync(join(dir, ".env"))).toBe(false)
+    const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"))
+    expect(pkg.dependencies).toBeUndefined()
+    expect(pkg.scripts.dev).toBe("node bin/seomeow.js dev")
+    expect(readFileSync(join(dir, "src", "app.js"), "utf8")).toContain('"my-blocks"')
+    expect(t.runs).toEqual([`npm test @ ${dir}`])
+    expect(t.out.join("\n")).toContain("npm run dev")
+  })
+
+  it("--template rejects unknown values and --from", () => {
+    const cwd = mkdtempSync(join(tmpdir(), "seomeow-create-"))
+    expect(main(["x", "--template", "nope", "--no-install"], io(cwd).value)).toBe(2)
+    expect(main(["--from", "rss", "--template", "block", "--no-install"], io(cwd).value)).toBe(2)
+  })
+
   it("creates a ready project with zero config: valid manifest, .env with a secret, install + test", () => {
     const cwd = mkdtempSync(join(tmpdir(), "seomeow-create-"))
     const t = io(cwd)

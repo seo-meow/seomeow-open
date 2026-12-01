@@ -39,6 +39,7 @@
 | `packages/embed` | `<seomeow-feed>` widget (keep it under 15 KB gzip) |
 | `packages/create-extension` | `npx create-seomeow-extension <id>` |
 | `templates/extension` | extension template: manifest + Node webhook service |
+| `templates/block-starter` | blog-block starter, no dependencies: `npm run dev` = `seomeow dev` (real public blog + blocks in sandboxed frames from another origin, hot reload, `--fixtures` offline), Cloudflare Worker + Vercel function, StackBlitz-ready; links in `site/src/quickstart.ts` (`STARTER_REF` is the only place with the branch) |
 | `site/` | marketplace showcase (plain TS + CSS, esbuild); icons in `site/assets/icons`, previews in `site/assets/media`; repository docs listed in `site/src/docs.ts` are built into `site/dist/docs/<slug>.html` |
 | `docs/` | embed and MCP docs; `docs/oss/START-HERE.md` = contributor guide; `docs/extensions/README.md` = index of all extensions; `docs/extensions/<id>.md` = one doc per catalog extension; `docs/design-system.md` = design tokens and UI rules (values in `site/tokens.css`) |
 

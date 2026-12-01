@@ -11,6 +11,12 @@ function findTemplateDir(): string {
   return candidates.find((dir) => existsSync(join(dir, "extension.yaml"))) ?? candidates[0]!
 }
 
+/** dist/template-block in the published package; templates/block-starter when run from the repo. */
+function findBlockTemplateDir(): string | undefined {
+  const candidates = [join(here, "template-block"), join(here, "..", "..", "..", "templates", "block-starter")]
+  return candidates.find((dir) => existsSync(join(dir, "extension.yaml")) && existsSync(join(dir, "src", "app.js")))
+}
+
 /** Before @seomeow/sdk is on npm, link the SDK of this repository when we run from one. */
 function findLocalSdk(): string | undefined {
   const sdk = join(here, "..", "..", "sdk")
@@ -23,5 +29,6 @@ process.exitCode = main(process.argv.slice(2), {
   error: (line) => console.error(line),
   run: defaultRun,
   templateDir: findTemplateDir(),
+  blockTemplateDir: findBlockTemplateDir(),
   sdkDependency: findLocalSdk(),
 })

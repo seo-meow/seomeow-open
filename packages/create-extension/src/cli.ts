@@ -14,6 +14,9 @@ export const USAGE = `Usage: npx create-seomeow-extension <id> [directory] [opti
   [directory]      where to create it (default: ./<id>)
 
 Options:
+  --template <name>    service (default): webhook service on Node
+                       block: blog blocks with a live preview on a real SeoMeow blog
+                       (npm run dev), deployable to Cloudflare Workers or Vercel
   --from <id>          start from a catalog extension (e.g. rss): copies its manifest,
                        sets forked_from, default id my-<id>
   --name <text>        display name (default: the id)
@@ -32,6 +35,8 @@ export interface CliIo {
   /** Runs a command in a directory; returns the exit code. Injected so tests never run npm. */
   run: (command: string, args: string[], cwd: string) => number
   templateDir: string
+  /** templates/block-starter (or dist/template-block in the published package). */
+  blockTemplateDir?: string
   sdkDependency?: string
   /** Catalog for --from. Default: registry/index.json bundled at build time. */
   registry?: RegistryIndex
@@ -61,6 +66,7 @@ export function main(argv: string[], io: CliIo): number {
         author: { type: "string" },
         github: { type: "string" },
         from: { type: "string" },
+        template: { type: "string" },
         "author-url": { type: "string" },
         install: { type: "boolean", default: true },
         "no-install": { type: "boolean", default: false },
@@ -96,7 +102,21 @@ export function main(argv: string[], io: CliIo): number {
     io.error(`--github must be a GitHub login, got "${values.github}"`)
     return 2
   }
-  const kind = values.kind ?? "service"
+  const template = values.template ?? "service"
+  if (template !== "service" && template !== "block") {
+    io.error(`--template must be service or block, got "${template}"`)
+    return 2
+  }
+  const block = template === "block"
+  if (block && from) {
+    io.error("--template block starts a new project; it cannot be combined with --from")
+    return 2
+  }
+  if (block && !io.blockTemplateDir) {
+    io.error("The block template is not available in this build.")
+    return 1
+  }
+  const kind = block ? "widget" : (values.kind ?? "service")
   if (kind !== "service" && kind !== "widget") {
     io.error(`--kind must be service or widget, got "${kind}"`)
     return 2
@@ -108,13 +128,13 @@ export function main(argv: string[], io: CliIo): number {
       directory,
       id,
       name: values.name ?? (from ? forkDefaults(from).name : id),
-      kind: values.kind === undefined && from ? undefined : kind,
+      kind: !block && values.kind === undefined && from ? undefined : kind,
       authorName: values.author ?? (from ? (io.gitConfig ?? defaultGitConfig)("user.name") : undefined),
       authorUrl: values["author-url"],
       authorGithub: values.github,
       from,
-      templateDir: io.templateDir,
-      sdkDependency: io.sdkDependency,
+      templateDir: block ? io.blockTemplateDir! : io.templateDir,
+      sdkDependency: block ? undefined : io.sdkDependency,
     })
   } catch (error) {
     io.error(`Could not create the extension: ${(error as Error).message}`)
@@ -139,7 +159,14 @@ export function main(argv: string[], io: CliIo): number {
   }
 
   const install = values.install && !values["no-install"]
-  if (install) {
+  if (install && block) {
+    // The block starter has no dependencies: tests run right away.
+    if (io.run("npm", ["test"], directory) !== 0) {
+      io.error("Tests failed. See the output above.")
+      return 1
+    }
+    io.log("[ok] npm test")
+  } else if (install) {
     if (io.run("npm", ["install", "--no-audit", "--no-fund"], directory) !== 0) {
       io.error("npm install failed. Fix the error above, then run npm install && npm test in the project.")
       return 1
@@ -152,6 +179,24 @@ export function main(argv: string[], io: CliIo): number {
   }
 
   const rel = positionals[1] ?? id
+  if (block) {
+    io.log(
+      [
+        "",
+        "Next:",
+        `  cd ${rel}`,
+        "  npm run dev                                # a real SeoMeow blog with your blocks: http://localhost:4300",
+        "  npm run dev -- --channel <username>        # any public SeoMeow channel",
+        "  npm run dev:offline                        # no network: made-up demo channel",
+        "",
+        "Blocks live in src/blocks/*.js: save a file and the preview reloads it.",
+        "Deploy: npm run deploy:cloudflare, or import the folder in Vercel. See README.md.",
+        `To list it in the catalog: open a PR with registry/extensions/${id}/extension.yaml`,
+        "to https://github.com/seo-meow/seomeow-open (commits with git commit -s).",
+      ].join("\n"),
+    )
+    return 0
+  }
   const share = from
     ? [
         "",

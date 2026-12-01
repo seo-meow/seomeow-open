@@ -35,7 +35,7 @@ export interface ScaffoldResult {
 }
 
 const TEMPLATE_ID = "my-extension"
-const SKIP = new Set(["node_modules", "dist", ".DS_Store"])
+const SKIP = new Set(["node_modules", "dist", ".DS_Store", ".data", ".wrangler", ".vercel"])
 const TEXT_FILES = /\.(?:js|mjs|ts|json|md|ya?ml|txt|example)$|^\.gitignore$/
 
 export class ScaffoldError extends Error {}

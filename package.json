@@ -17,14 +17,15 @@
   "scripts": {
     "build": "npm run build --workspaces --if-present",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run && npm run test:template",
+    "test": "vitest run && npm run test:template && npm run test:starter",
     "test:live": "SEOMEOW_LIVE=1 vitest run",
     "registry:validate": "tsx --conditions=source registry/scripts/validate.ts",
     "registry:build": "tsx --conditions=source registry/scripts/build.ts",
     "site:build": "npm run registry:build --silent && tsx --conditions=source site/scripts/build.ts",
     "check:emoji": "tsx scripts/check-emoji.ts",
     "mcp:smoke": "node packages/mcp/scripts/live-smoke.mjs",
-    "test:template": "npm run build -w @seomeow/sdk --silent && node --test templates/extension/test/*.test.js"
+    "test:template": "npm run build -w @seomeow/sdk --silent && node --test templates/extension/test/*.test.js",
+    "test:starter": "npm test --prefix templates/block-starter"
   },
   "devDependencies": {
     "@types/node": "^20.19.0",
