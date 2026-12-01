@@ -118,7 +118,7 @@ test("dev server in single-origin mode: one port, srcdoc-ready blocks, same sand
     const doc = await block.text()
     assert.match(doc, /<head>\n<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;|<head>\n<meta http-equiv="Content-Security-Policy" content="default-src 'none'/)
     assert.doesNotMatch(doc.match(/<meta http-equiv[^>]+>/)[0], /frame-ancestors|sandbox/)
-    for (const tag of doc.match(/<(script|style)[^>]*>/g) ?? []) assert.ok(tag.includes(`nonce="${n}"`), tag)
+    for (const tag of doc.match(/<(script|style)[^>]*>/gi) ?? []) assert.ok(tag.includes(`nonce="${n}"`), tag)
     assert.match(doc, /1\s284/)
     // Form relay target: the same block address, a POST with an urlencoded body.
     const bad = await fetch(`http://127.0.0.1:${port}/__blocks/block/lead-form?channel=demo&slot=post-bottom&frame=${n}`, {

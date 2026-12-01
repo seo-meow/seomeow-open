@@ -15,6 +15,7 @@ import {
   isSafeSandbox,
   makeFrameNonce,
   resizeScript,
+  scriptString,
 } from "../src/lib/frame-contract.js"
 
 test("frame sandbox keeps scripts away from the page origin", () => {
@@ -147,4 +148,10 @@ test("the resize script posts only the height and the frame nonce", () => {
   // Opened directly, without a nonce, the document reports nothing.
   assert.equal(resizeScript(""), "")
   assert.equal(resizeScript("</script><script>alert(1)//"), "")
+})
+
+test("scriptString: a value can never close the inline script", () => {
+  assert.equal(scriptString("abc"), '"abc"')
+  assert.equal(scriptString("</script><b>&"), '"\\u003c/script\\u003e\\u003cb\\u003e\\u0026"')
+  assert.equal(eval(scriptString("a\u2028b</script>")), "a\u2028b</script>")
 })

@@ -138,11 +138,19 @@ export function frameAttributes({ src, title, slot, minHeight = 0, nonce }) {
 }
 
 /**
+ * A JS string literal that is safe inside an inline <script>: JSON plus escaped <, >, &, U+2028 and
+ * U+2029, so no value can close the script element or break the line.
+ */
+export function scriptString(value) {
+  return JSON.stringify(String(value)).replace(/[<>&\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`)
+}
+
+/**
  * The script a block document runs to report its height. targetOrigin is "*" on purpose: the
  * frame has an opaque origin and does not know the page; the message carries only a number and
  * the frame's own nonce. Without a valid nonce (address opened directly) it sends nothing.
  */
 export function resizeScript(nonce) {
   if (!isFrameNonce(nonce)) return ""
-  return `(function(){var n=${JSON.stringify(nonce)},last=-1;function send(){var h=Math.ceil(document.documentElement.getBoundingClientRect().height);if(h!==last){last=h;parent.postMessage({type:${JSON.stringify(RESIZE_MESSAGE)},height:h,nonce:n},"*")}}if(typeof ResizeObserver==="function"){new ResizeObserver(send).observe(document.documentElement)}addEventListener("load",send);send()})();`
+  return `(function(){var n=${scriptString(nonce)},last=-1;function send(){var h=Math.ceil(document.documentElement.getBoundingClientRect().height);if(h!==last){last=h;parent.postMessage({type:${scriptString(RESIZE_MESSAGE)},height:h,nonce:n},"*")}}if(typeof ResizeObserver==="function"){new ResizeObserver(send).observe(document.documentElement)}addEventListener("load",send);send()})();`
 }

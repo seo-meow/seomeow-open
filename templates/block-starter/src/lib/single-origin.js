@@ -19,7 +19,7 @@
  *
  * The same file runs in Node (dev server, tests) and in the browser (dev/host.js).
  */
-import { isFrameNonce } from "./frame-contract.js"
+import { isFrameNonce, scriptString } from "./frame-contract.js"
 
 export const SUBMIT_MESSAGE = "seomeow:submit"
 
@@ -46,7 +46,7 @@ export function detectSingleOrigin({ flag = false, env = {}, versions = {} } = {
  */
 export function submitRelayScript(nonce) {
   if (!isFrameNonce(nonce)) return ""
-  return `(function(){var n=${JSON.stringify(nonce)};document.addEventListener("submit",function(e){var f=e.target;if(e.defaultPrevented||!f||f.tagName!=="FORM")return;e.preventDefault();var d;try{d=new FormData(f,e.submitter||null)}catch(x){d=new FormData(f)}var b=new URLSearchParams(d).toString();parent.postMessage({type:${JSON.stringify(SUBMIT_MESSAGE)},body:b,nonce:n},"*")})})();`
+  return `(function(){var n=${scriptString(nonce)};document.addEventListener("submit",function(e){var f=e.target;if(e.defaultPrevented||!f||f.tagName!=="FORM")return;e.preventDefault();var d;try{d=new FormData(f,e.submitter||null)}catch(x){d=new FormData(f)}var b=new URLSearchParams(d).toString();parent.postMessage({type:${scriptString(SUBMIT_MESSAGE)},body:b,nonce:n},"*")})})();`
 }
 
 /**
