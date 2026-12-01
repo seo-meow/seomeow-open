@@ -76,8 +76,8 @@
         "site/assets/media/audio2text.svg"
       ],
       "description": {
-        "ru": "Расшифровка аудио и видео из постов канала в текст, чтобы их содержание было доступно поиску и ИИ-ассистентам.",
-        "en": "Transcribes audio and video from channel posts into text, making their content available to search and AI assistants."
+        "ru": "Расшифровка голосовых, кружков, аудио и видео из постов канала в текст под постом в блоге: запись можно прочитать без звука, а поисковики и ИИ-ассистенты видят её содержание. В разработке: кода пока нет, открыт план сборки. Сегодня от голосового в блоге остаётся только подпись, от видео - подпись и кадр-превью. Цена не решена.",
+        "en": "Transcribes voice messages, round videos, audio and video from channel posts into text under the post on the blog: a recording can be read without sound, and search engines and AI assistants see what it says. In development: no code yet, the build plan is open. Today a voice message leaves only its caption on the blog, a video its caption and a preview frame. Pricing is not decided."
       },
       "author": {
         "name": "SeoMeow",
@@ -88,7 +88,8 @@
       "kind": "builtin",
       "categories": [
         "content",
-        "geo"
+        "geo",
+        "seo"
       ],
       "sources": [
         "telegram"
@@ -96,6 +97,114 @@
       "scopes": [
         "posts:read"
       ],
+      "settings": {
+        "type": "object",
+        "properties": {
+          "media_kinds": {
+            "type": "array",
+            "title": "Что расшифровывать",
+            "description": "Только записи в постах с подписью: голосовое или кружок без текста сегодня не становится постом в блоге.",
+            "x-en": {
+              "title": "What to transcribe",
+              "description": "Only recordings in posts with a caption: a voice message or round video without text does not become a blog post today."
+            },
+            "default": [
+              "voice",
+              "video_note"
+            ],
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "oneOf": [
+                {
+                  "const": "voice",
+                  "title": "Голосовые",
+                  "x-en": {
+                    "title": "Voice messages"
+                  }
+                },
+                {
+                  "const": "video_note",
+                  "title": "Кружки",
+                  "x-en": {
+                    "title": "Round videos"
+                  }
+                },
+                {
+                  "const": "audio",
+                  "title": "Аудиофайлы",
+                  "description": "Подкасты и записи эфиров. У музыки расшифровка бесполезна.",
+                  "x-en": {
+                    "title": "Audio files",
+                    "description": "Podcasts and recorded streams. A transcript of music is of no use."
+                  }
+                },
+                {
+                  "const": "video",
+                  "title": "Видео",
+                  "description": "Видео, загруженные в Telegram. Ссылки на YouTube расшифровывает расширение youtube-transcript.",
+                  "x-en": {
+                    "title": "Videos",
+                    "description": "Videos uploaded to Telegram. YouTube links are transcribed by the youtube-transcript extension."
+                  }
+                }
+              ]
+            }
+          },
+          "max_duration_minutes": {
+            "type": "integer",
+            "title": "Самая длинная запись, минут",
+            "description": "Записи длиннее не расшифровываются: от длины зависит цена.",
+            "x-en": {
+              "title": "Longest recording, minutes",
+              "description": "Longer recordings are not transcribed: the price depends on the length."
+            },
+            "minimum": 1,
+            "maximum": 60,
+            "default": 10
+          },
+          "display": {
+            "type": "string",
+            "title": "Как показывать в блоге",
+            "x-en": {
+              "title": "How the blog shows it"
+            },
+            "default": "collapsed",
+            "oneOf": [
+              {
+                "const": "collapsed",
+                "title": "Свёрнуто под постом",
+                "description": "Текст есть в HTML страницы, читатель раскрывает его нажатием.",
+                "x-en": {
+                  "title": "Collapsed under the post",
+                  "description": "The text is in the page HTML; the reader opens it with a click."
+                }
+              },
+              {
+                "const": "expanded",
+                "title": "Развёрнуто",
+                "description": "Текст сразу виден под постом.",
+                "x-en": {
+                  "title": "Expanded",
+                  "description": "The text is shown under the post right away."
+                }
+              }
+            ]
+          },
+          "transcribe_archive": {
+            "type": "boolean",
+            "title": "Расшифровать уже опубликованные посты",
+            "description": "Запускается только после подтверждения в кабинете: там видно, сколько записей и минут уйдёт в расшифровку.",
+            "x-en": {
+              "title": "Transcribe already published posts",
+              "description": "Starts only after a confirmation in the dashboard, which shows how many recordings and minutes it takes."
+            },
+            "default": false
+          }
+        }
+      },
+      "homepage": "https://seomeow.com",
       "status": "planned"
     },
     {

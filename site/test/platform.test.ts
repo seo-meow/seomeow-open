@@ -313,7 +313,10 @@ describe("forks (P0.6)", () => {
     const avatar = registry.extensions.find((e) => e.id === "avatar")!
     expect(devPrompt("ru", "claude", "customize", "my-avatar", avatar)).toContain("/docs/extension-avatar.html")
     const audio2text = registry.extensions.find((e) => e.id === "audio2text")!
-    expect(devPrompt("ru", "claude", "customize", "my-audio2text", audio2text)).not.toContain("/docs/extension-")
+    expect(devPrompt("ru", "claude", "customize", "my-audio2text", audio2text)).toContain("/docs/extension-audio2text.html")
+    // Every catalog extension has a doc now; an extension without one (a community fork) gets no doc link.
+    const undocumented = { ...audio2text, id: "community-audio2text" }
+    expect(devPrompt("ru", "claude", "customize", "my-fork", undocumented)).not.toContain("/docs/extension-")
   })
 })
 
@@ -322,7 +325,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   const files = readdirSync(docsDir).filter((f) => f.endsWith(".md"))
 
   it("every extension doc is built into the site and belongs to a catalog extension", () => {
-    expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "insights.md", "is-ai-ready.md", "max-export.md", "rss.md", "youtube-transcript.md", "sitemap.md", "llms-txt.md", "ads-erid.md", "comments.md", "site-sync.md", "custom-domain.md", "translate.md", "book.md", "avatar.md"]))
+    expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "insights.md", "is-ai-ready.md", "max-export.md", "rss.md", "youtube-transcript.md", "sitemap.md", "llms-txt.md", "ads-erid.md", "comments.md", "site-sync.md", "custom-domain.md", "translate.md", "book.md", "avatar.md", "audio2text.md"]))
     for (const file of files) {
       const id = file.replace(/\.md$/, "")
       expect(registry.extensions.some((e) => e.id === id), id).toBe(true)
@@ -340,14 +343,18 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   })
 
   it("the extension page links its doc (developer block and next to 'Customize'); others do not", () => {
-    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt", "insights", "max-export", "is-ai-ready", "sitemap", "llms-txt", "ads-erid", "comments", "site-sync", "custom-domain", "translate", "book", "avatar"]) {
+    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt", "insights", "max-export", "is-ai-ready", "sitemap", "llms-txt", "ads-erid", "comments", "site-sync", "custom-domain", "translate", "book", "avatar", "audio2text"]) {
       for (const lang of LANGS) {
         const html = renderDetail(registry, id, lang)
         expect(html).toContain(`<a class="btn" href="docs/extension-${id}.html" data-ext-doc>`)
         expect(html).toContain(`<a href="docs/extension-${id}.html">docs/extensions/${id}.md</a>`)
       }
     }
-    expect(renderDetail(registry, "audio2text", "ru")).not.toContain("data-ext-doc")
+    // Every catalog extension has its doc; an extension without one (a community fork) gets no doc button.
+    for (const ext of registry.extensions) expect(files, ext.id).toContain(`${ext.id}.md`)
+    const fork = { ...registry.extensions.find((e) => e.id === "audio2text")!, id: "community-audio2text" }
+    const withFork = { ...registry, extensions: [...registry.extensions, fork] }
+    expect(renderDetail(withFork, "community-audio2text", "ru")).not.toContain("data-ext-doc")
   })
 
   it("comments doc: planned with no code, a full build spec, Comment inside BlogPosting, no trace when off", () => {
@@ -495,6 +502,37 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
     expect(text).not.toMatch(/[\u2014\u2013]/)
   })
 
+  it("audio2text doc: planned with no code, what exists today by the real code, the measured blog behaviour, no trace when off", () => {
+    const text = readFileSync(join(docsDir, "audio2text.md"), "utf8")
+    expect(text).toContain("Статус: planned")
+    expect(text).toContain("Кода расширения нет ни в одном репозитории")
+    for (const part of ["## Модель данных", "## API и события", "## Объём и цена", "## Состояния интерфейса", "## Приёмочные тесты", "## Безопасность", "### Приёмка безопасности (до `beta`)", "## Риски и открытые вопросы", "### Декомпозиция для команды", "## Задачи для контрибьюторов"]) {
+      expect(text, part).toContain(part)
+    }
+    // What exists today, named by the real code of the private repositories.
+    for (const today of ["youtube-transcript-api", "TgMessageProcessor", "MessageKind.hasPreview", "VideoNote", "posts_resources", "PostResourceYoutubeVideoTranscriptService", "ai_job_claims", "OffChannels", "notifyEdited", "getVisibleResources", "TranscriptDetails.tsx", "lib/extensions/render/audio2text.ts", "THIN_POST_MIN_CHARS", "noindexReason", "PostItem.summary", "can_use_ranges", "groupForChannel", "simpleSettingsFields"]) expect(text, today).toContain(today)
+    // The prod check of 01.12.2026: voice posts are noindex, the CDN serves the file, a round video without a caption is no post.
+    expect(text).toContain("`/cdn/m/192` голосового - `200`, `audio/ogg`")
+    expect(text).toContain("192 (3:23, подпись 33 знака) и 199 (1:00), `themistervo` 1516 (3:26) - `noindex, follow`")
+    expect(text).toContain("кружок 186 (0:18, без подписи) - поста в блоге нет")
+    expect(text).toContain("Итого 7 записей в 36 сообщениях, 11 минут 35 секунд")
+    // Honest limits: no engine, a stub would be a fake, the file address is built by code.
+    expect(text).toContain("Заглушка вместо движка прошла бы тесты, но на блоге ничего бы не появилось: это была бы подделка")
+    expect(text).toContain("Ссылки из текста поста не используются никогда")
+    expect(text).toContain("Следа при выключении нет")
+    expect(text).toContain("байт в байт")
+    // The noindex rule: page and sitemap get the same input.
+    expect(text).toContain("transcriptHead")
+    // Team tasks V1-V7 and contributor tasks 1-7.
+    expect(text).toContain("| V7 |")
+    expect(text).not.toContain("| V8 |")
+    expect(text).toContain("7. **Английская версия этого документа.**")
+    for (const id of ["| S1 |", "| S2 |", "| S3 |", "| S4 |", "| B3 |", "| B4 |", "| L5 |"]) expect(text, id).toContain(id)
+    expect(text).toContain("независимое ревью безопасности другим исполнителем")
+    expect(text).toContain("тест фиксирует это поведение")
+    expect(text).not.toMatch(/[\u2014\u2013]/)
+  })
+
   it("youtube-transcript doc: off leaves the AI description alone, the state read has its own transaction, both renderings listed", () => {
     const text = readFileSync(join(docsDir, "youtube-transcript.md"), "utf8")
     // backend#37 1daf023: readiness for the AI description no longer reads the switch (no AI wave over old posts)
@@ -545,8 +583,9 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(ru).toContain("сохраню его, пока расширение не вышло")
     expect(ru).toContain("/docs/extension-comments.html")
     expect(ru.split("\n").length).toBeLessThanOrEqual(MAX_PROMPT_LINES)
-    // Other planned extensions have no doc yet: they fall back to the catalog page.
-    expect(setupPrompt("ru", "claude", registry.extensions.find((e) => e.id === "audio2text")!)).toContain("/#/ext/audio2text")
+    // A planned extension without a doc (a community fork) falls back to the catalog page.
+    const fork = { ...registry.extensions.find((e) => e.id === "audio2text")!, id: "community-audio2text" }
+    expect(setupPrompt("ru", "claude", fork)).toContain("/#/ext/community-audio2text")
   })
 
   it("site-sync: the prompt shows the open API works today, asks for the page address and the domain check, starts with keep", () => {
@@ -683,6 +722,64 @@ describe("set up with your AI chat (P0.5)", () => {
     const svg = readFileSync(join(import.meta.dirname, "..", "assets", "media", "avatar.svg"), "utf8")
     expect(svg).toContain(">Источники<")
     expect(svg).toContain('<rect x="30" y="22" width="290" height="228"')
+  })
+
+  it("audio2text: the prompt finds short posts, explains noindex and captions, and says it cannot be turned on yet", () => {
+    const ext = registry.extensions.find((e) => e.id === "audio2text")!
+    for (const lang of LANGS) {
+      const p = setupPrompt(lang, "claude", ext, "Alexandr_Palchikov")
+      expect(p.split("\n").length).toBeLessThanOrEqual(MAX_PROMPT_LINES)
+      expect(p).toContain("list_posts")
+      expect(p).toContain("noindex")
+      expect(p).toContain("/cdn/m/")
+      expect(p).toContain("draft_extension_settings")
+      expect(p).toContain("/docs/extension-audio2text.html")
+      expect(p).not.toMatch(/[\u2014\u2013]/)
+    }
+    const ru = setupPrompt("ru", "claude", ext, "Alexandr_Palchikov")
+    expect(ru).toContain("включить его пока нельзя")
+    expect(ru).toContain("меньше 150 букв и цифр")
+    expect(ru).toContain("голосовое или кружок без подписи вообще не становится постом")
+    expect(ru).toContain("движок распознавания и цена ещё не выбраны")
+  })
+
+  it("audio2text page: «Скоро» with no code, honest steps and status; manifest is planned with safe defaults", () => {
+    const html = renderDetail(registry, "audio2text", "ru")
+    expect(html).toContain("Скоро: в разработке, кода пока нет")
+    expect(html).toContain("Пока расширение не вышло, включить его нельзя")
+    expect(html).toContain("Сегодня от голосового в блоге остаётся только подпись")
+    expect(html).toContain("planned: кода расширения нет ни в одном репозитории")
+    expect(html).toContain("сервис transcript берёт только готовые субтитры YouTube")
+    expect(html).toContain("Движок и провайдер не выбраны")
+    expect(html).toContain("это задачи 2-3 для контрибьюторов")
+    expect(html).not.toContain("Расширение в разработке. Когда оно заработает")
+    expect(html).not.toContain("вашем")
+    const manifest = registry.extensions.find((e) => e.id === "audio2text")!
+    expect(manifest.status).toBe("planned")
+    expect(manifest.description.ru).toContain("В разработке: кода пока нет")
+    expect(manifest.description.ru).toContain("Сегодня от голосового в блоге остаётся только подпись")
+    expect(manifest.description.ru).toContain("Цена не решена")
+    expect(manifest.contributors).toEqual([])
+    expect(manifest.scopes).toEqual(["posts:read"])
+    expect(manifest.events ?? []).toEqual([])
+    expect(manifest.pricing).toBeUndefined()
+    const props = (manifest.settings?.properties ?? {}) as Record<string, { default?: unknown; minItems?: number; minimum?: number; maximum?: number; description?: string; items?: { oneOf?: { const: string; description?: string }[] } }>
+    expect(props.media_kinds?.default).toEqual(["voice", "video_note"])
+    expect(props.media_kinds?.minItems).toBe(1)
+    expect(props.media_kinds?.description).toContain("голосовое или кружок без текста сегодня не становится постом")
+    expect(props.media_kinds?.items?.oneOf?.find((o) => o.const === "video")?.description).toContain("youtube-transcript")
+    expect(props.max_duration_minutes?.default).toBe(10)
+    expect(props.max_duration_minutes?.maximum).toBe(60)
+    expect(props.display?.default).toBe("collapsed")
+    expect(props.transcribe_archive?.default).toBe(false)
+    expect(props.transcribe_archive?.description).toContain("только после подтверждения")
+    expect(JSON.stringify(manifest)).not.toMatch(/[\u2014\u2013]/)
+    // The picture shows the plan (a transcript block under the post, no player: the blog has none) and stays inside its 270px frame.
+    const svg = readFileSync(join(import.meta.dirname, "..", "assets", "media", "audio2text.svg"), "utf8")
+    expect(svg).toContain(">Расшифровка голосового · 3:23<")
+    expect(svg).toContain(">Сделана автоматически, возможны ошибки<")
+    expect(svg).toContain('<rect x="40" y="22" width="400" height="228"')
+    expect(svg).not.toContain("Текст из аудио")
   })
 
   it("translate: the prompt counts the archive, asks for the languages and the glossary, and says there is no /en/ yet", () => {

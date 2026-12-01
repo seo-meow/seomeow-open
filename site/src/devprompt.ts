@@ -200,6 +200,16 @@ function plannedSetupPrompt(ru: boolean, tool: AgentTool, args: string, ext: Ext
             : "Ask what the book is for: a gift for readers, a lead magnet or a print run; the formats and the cover depend on it. Suggest the «Бережно» (light) editing: the author's voice stays.",
         ]
       : []),
+    ...(ext.id === "audio2text"
+      ? [
+          ru
+            ? "Вызови list_posts (size 30) для канала и найди короткие посты: у поста с голосовым или видео в блоге есть только подпись. Объясни, что пост, где меньше 150 букв и цифр, блог закрывает от поисковиков (noindex), а голосовое или кружок без подписи вообще не становится постом. Если у тебя есть доступ к сети, проверь заголовки https://<канал>.seomeow.com/cdn/m/<номер> (номер - число в начале slug): audio/ogg - голосовое, video/mp4 - видео."
+            : "Call list_posts (size 30) for the channel and find the short posts: a post with a voice message or video has only its caption on the blog. Explain that the blog hides a post with under 150 letters and digits from search engines (noindex), and a voice message or round video without a caption does not become a post at all. If you have network access, check the headers of https://<channel>.seomeow.com/cdn/m/<number> (the number at the start of the slug): audio/ogg is a voice message, video/mp4 a video.",
+          ru
+            ? "Спроси, сколько голосовых, кружков и видео я публикую в месяц и какой они длины, и посоветуй до запуска добавлять к ним подпись в 1-2 строки, о чём запись. Скажи, что движок распознавания и цена ещё не выбраны."
+            : "Ask how many voice messages, round videos and videos I post a month and how long they are, and suggest adding a 1-2 line caption about the recording until launch. Say that the speech recognition engine and the price are not chosen yet.",
+        ]
+      : []),
     ...(ext.id === "avatar"
       ? [
           ru

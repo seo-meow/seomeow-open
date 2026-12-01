@@ -721,7 +721,80 @@ export const GUIDES: Record<string, Guide> = {
       },
     ],
   },
-  audio2text: { nameEn: "Audio and video to text", mode: "soon", steps: [SOON_STEP] },
+  audio2text: {
+    nameEn: "Audio and video to text",
+    mode: "soon",
+    modeLabel: {
+      ru: "Скоро: в разработке, кода пока нет. План сборки открыт для контрибьюторов",
+      en: "Coming soon: in development, no code yet. The build plan is open to contributors",
+    },
+    steps: [
+      {
+        ru: "Пока расширение не вышло, включить его нельзя: в кабинете оно в разделе «Скоро». Сегодня от голосового в блоге остаётся только подпись, от видео - подпись и кадр-превью, а голосовое или кружок без подписи не становится постом.",
+        en: "Until the extension launches it cannot be turned on: the dashboard lists it under «Скоро» (coming soon). Today a voice message leaves only its caption on the blog, a video its caption and a preview frame, and a voice message or round video without a caption does not become a post.",
+      },
+      {
+        ru: "Подготовиться можно уже сейчас: добавляй к голосовым и кружкам подпись в 1-2 строки, о чём запись. Тогда пост появится в блоге, а после запуска расшифровка встанет под ним.",
+        en: "You can get ready today: add a 1-2 line caption to voice messages and round videos saying what the recording is about. Then the post appears on the blog, and after launch the transcript goes under it.",
+      },
+      {
+        ru: "Когда расширение выйдет: отмечаешь в кабинете, что расшифровывать (голосовые, кружки, аудио, видео), новые записи расшифровываются сами, архив - после подтверждения, где видно, сколько записей и минут уйдёт в работу. Под постом появится блок «Расшифровка» с пометкой «сделана автоматически, возможны ошибки».",
+        en: "Once it launches: tick in the dashboard what to transcribe (voice, round videos, audio, video), new recordings get transcribed on their own, and the archive after a confirmation that shows how many recordings and minutes it takes. A «Расшифровка» (transcript) block appears under the post, marked as made automatically and possibly with errors.",
+      },
+    ],
+    widget: "settings-preview",
+    devNotes: [
+      {
+        label: { ru: "Статус", en: "Status" },
+        text: {
+          ru: "planned: кода расширения нет ни в одном репозитории. Речь не распознаёт ни один сервис SeoMeow: сервис transcript берёт только готовые субтитры YouTube. Backend не знает id audio2text, рендерер блога пустой. План сборки с моделью данных, API, состояниями, приёмочными тестами и задачами - в docs/extensions/audio2text.md.",
+          en: "planned: no extension code in any repository. No SeoMeow service recognises speech: the transcript service only fetches ready YouTube captions. The backend does not know the id audio2text, and the blog renderer is empty. The build plan with the data model, API, states, acceptance tests and tasks is in docs/extensions/audio2text.md.",
+        },
+      },
+      {
+        label: { ru: "Что уже готово", en: "What is ready" },
+        text: {
+          ru: "Краулер SeoMeow различает голосовые, кружки, аудио и видео и передаёт их длину и тип файла. CDN блога отдаёт сам файл по номеру сообщения (/cdn/m/<номер>: голосовое - audio/ogg, видео - video/mp4). В backend есть таблица ресурсов поста и очередь расшифровок YouTube с выключением по каналу, в блоге - серверный блок расшифровки <details>, текст которого есть в HTML.",
+          en: "The SeoMeow crawler tells voice messages, round videos, audio and video apart and passes on their length and file type. The blog CDN serves the file itself by message number (/cdn/m/<number>: a voice message is audio/ogg, a video video/mp4). The backend has the post resources table and the YouTube transcript queue with a per-channel switch, and the blog has the server-rendered <details> transcript block whose text is in the HTML.",
+        },
+      },
+      {
+        label: { ru: "Как будет устроено", en: "How it will work" },
+        text: {
+          ru: "Backend при разборе сообщения записывает голосовое, кружок, аудио или видео в ресурсы поста (длина, тип, номер сообщения). Задача берёт записи включивших каналов, отбрасывает слишком длинные до скачивания, берёт файл у CDN по номеру сообщения (не по ссылке из поста) и отдаёт его движку распознавания речи. Текст отдаётся в ресурсах поста и выводится под постом. Движок и провайдер не выбраны.",
+          en: "When the backend parses a message it records the voice message, round video, audio or video among the post's resources (length, type, message number). A job takes the recordings of channels that turned the extension on, drops too long ones before downloading, gets the file from the CDN by message number (never by a link from the post) and hands it to a speech recognition engine. The text is returned with the post's resources and shown under the post. The engine and provider are not chosen.",
+        },
+      },
+      {
+        label: { ru: "Поиск и ИИ", en: "Search and AI" },
+        text: {
+          ru: "Сегодня пост с голосовым и короткой подписью блог закрывает от поисковиков (noindex: меньше 150 букв и цифр), его нет в карте сайта и в llms.txt; проверено 01.12.2026 на трёх таких постах двух блогов. Расшифровка должна считаться текстом поста в том же правиле, иначе она не поможет. ИИ-ассистенты получат её через MCP get_post.",
+          en: "Today the blog hides a post with a voice message and a short caption from search engines (noindex: under 150 letters and digits), and it is not in the sitemap or llms.txt; checked on 01.12.2026 on three such posts of two blogs. The transcript must count as post text in that same rule, or it will not help. AI assistants will get it through MCP get_post.",
+        },
+      },
+      {
+        label: { ru: "Приватность", en: "Privacy" },
+        text: {
+          ru: "Запись уходит движку распознавания: провайдер и его условия о хранении будут названы до запуска. В записи могут звучать другие люди, поэтому расширение будет включать только владелец канала, а расшифровку отдельного поста можно будет скрыть. Выключение уберёт расшифровки из блога сразу, не удаляя их.",
+          en: "The recording goes to the speech recognition engine: the provider and its storage terms will be named before launch. Other people may speak in a recording, so only the channel owner will turn the extension on, and a single post's transcript can be hidden. Turning it off will remove transcripts from the blog at once without deleting them.",
+        },
+      },
+      {
+        label: { ru: "Объём", en: "Volume" },
+        text: {
+          ru: "Замер 01.12.2026 по открытым лентам двух каналов: в 36 последних сообщениях 7 записей (3 голосовых, 1 кружок, 3 видео) общей длиной 11 минут 35 секунд, самая длинная 3:26. Цена минуты зависит от движка и не посчитана; поэтому есть предел длины и архив только после подтверждения.",
+          en: "Measured on 01.12.2026 on the public feeds of two channels: the latest 36 messages hold 7 recordings (3 voice messages, 1 round video, 3 videos) of 11 minutes 35 seconds in total, the longest 3:26. The price per minute depends on the engine and is not computed, hence the length limit and the archive only after a confirmation.",
+        },
+      },
+      {
+        label: { ru: "Чем отличается", en: "How it differs" },
+        text: {
+          ru: "youtube-transcript берёт готовые субтитры YouTube по ссылке в посте и речь не распознаёт; audio2text распознаёт речь в файлах, загруженных в Telegram. Своя версия (скрипт на открытом SDK) уже сегодня может скачать запись поста через CDN блога и расшифровать её своим движком: это задачи 2-3 для контрибьюторов.",
+          en: "youtube-transcript takes ready YouTube captions from a link in the post and recognises no speech; audio2text recognises speech in files uploaded to Telegram. Your own version (a script on the open SDK) can already download a post's recording through the blog CDN and transcribe it with its own engine: those are contributor tasks 2-3.",
+        },
+      },
+    ],
+  },
   "site-sync": {
     nameEn: "Content to your own website",
     mode: "soon",
