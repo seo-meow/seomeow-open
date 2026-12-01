@@ -19,9 +19,29 @@ English summary: the fastest path is the block starter: open it in StackBlitz (n
 | 45-55 | впиши свой канал в полосе сверху | твой блог с твоим блоком |
 | 55-60 | [Cloudflare Workers](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fseo-meow%2Fseomeow-open%2Ftree%2Ffeat%2Fphase-0%2Ftemplates%2Fblock-starter) или [Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fseo-meow%2Fseomeow-open%2Ftree%2Ffeat%2Fphase-0%2Ftemplates%2Fblock-starter&project-name=seomeow-blocks&env=SEOMEOW_CHANNEL&envDescription=Telegram%20username%20of%20your%20channel) | свой сервис блоков одной кнопкой; впиши свой канал в `SEOMEOW_CHANNEL`, без него сервис отвечает `503` |
 
-Проверено в StackBlitz 01.12.2026 (Chrome 158 headless, чистый профиль): три блока во фреймах, отправка формы, перезагрузка блока после сохранения. Первое открытие дважды зависло на «Cloning repo from GitHub», после обновления страницы превью с блоками открылось примерно за 10 секунд. Обычный Chrome, Safari и Firefox с StackBlitz не проверялись.
+Проверено в StackBlitz 01.12.2026: в режиме одного происхождения (так StackBlitz запускает стартер теперь) три блока рисуются во фреймах (браузер Orca на Chromium); отправка формы через мост песочницы проверена локально с `--single-origin`. Раньше, в варианте с двумя портами, в Chrome 158 headless проверялись три блока, отправка формы и перезагрузка блока после сохранения. Первое открытие может зависнуть на «Cloning repo from GitHub»: обнови страницу, превью с блоками открывается примерно за 10 секунд. Обычный Chrome, Safari и Firefox с StackBlitz не проверялись.
 
 Тот же путь локально, без зависимостей: `cd templates/block-starter && npm run dev` (живой блог на `http://localhost:4300`), `npm run dev:offline` без сети. Блок всегда в изолированном iframe с другого домена: он не видит ни кабинет, ни читателей, ни другие каналы. На блоге канала блоки появятся, когда команда SeoMeow включит слоты ([RFC 0002](../rfc/0002-developer-mode-and-runtime.md)). Всё о стартовом проекте: [Блок на блоге за минуту](../../templates/block-starter/README.md).
+
+## С ИИ за 2 минуты
+
+ИИ-ассистент сразу знает контракт блока и правила безопасности: они лежат в стартере в [AGENTS.md](../../templates/block-starter/AGENTS.md) (его читают bolt.new, Codex и Cursor), `CLAUDE.md` (Claude Code), `.cursor/rules/seomeow-block.mdc` (Cursor) и `.bolt/prompt`. Время - цель, а не замер.
+
+| Путь | Что сделать | Что получится |
+|---|---|---|
+| bolt.new в браузере | [Открыть с ИИ в bolt.new](https://bolt.new/~/github.com/seo-meow/seomeow-open/tree/feat/phase-0/templates/block-starter) (или в [StackBlitz](https://stackblitz.com/github/seo-meow/seomeow-open/tree/feat/phase-0/templates/block-starter?file=src%2Fblocks%2Fsubscribe.js) кнопка «Open in bolt.new» слева), войти в bolt.new, вставить запрос в чат | bolt.new правит `src/blocks/` и показывает превью с блоками |
+| Cursor или Claude Code локально | `git clone https://github.com/seo-meow/seomeow-open.git`, открыть папку `templates/block-starter`, `npm run dev`, написать запрос агенту | агент пишет блок по `AGENTS.md`, превью на `http://localhost:4300` перезагружается само |
+| ChatGPT или Claude в чате | на витрине «Создать расширение» нажать «Скопировать промпт для ИИ-чата», вставить в чат вместе с запросом | готовый файл блока: вставь его в `src/blocks/` и добавь в `src/blocks/index.js` |
+
+Готовые запросы есть в самой песочнице: кнопка «Попросить ИИ» в полосе сверху. Например:
+
+```text
+Сделай блок "Лучшие посты месяца" для боковой колонки (sidebar): до 5 постов канала за последние 30 дней со ссылками, добавь его в src/blocks/index.js.
+```
+
+Что получится: новый файл `src/blocks/<id>.js` на `defineBlock`, строка в `src/blocks/index.js`, блок в слоте `sidebar` (отметь его в «Блоки в слотах»). Проверка: `npm test` и «Показать слоты». В публичном API нет числа просмотров, поэтому «лучшие» - это свежие или по тегу; ИИ знает это из `AGENTS.md`.
+
+bolt.new открывает папку стартера по ссылке без входа (проверено 01.12.2026); чат и запуск в bolt.new идут под твоим аккаунтом bolt.new.
 
 ## Что сегодня есть и чего ещё нет
 

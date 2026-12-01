@@ -1,6 +1,7 @@
 /**
  * The first screen of "Создать расширение" and "Доработать под себя": the block starter in one
- * click (StackBlitz), one-click deploy (Cloudflare Workers, Vercel) and the AI prompt.
+ * click (StackBlitz, or bolt.new with an AI chat), one-click deploy (Cloudflare Workers, Vercel)
+ * and the AI prompt.
  * The starter lives in templates/block-starter; its README carries the same three links
  * (site/test/quickstart.test.ts keeps them in sync).
  */
@@ -13,6 +14,12 @@ export const STARTER_PATH = "templates/block-starter"
 export const STARTER_TREE_URL = `https://github.com/${STARTER_REPO}/tree/${STARTER_REF}/${STARTER_PATH}`
 /** Opens the starter in StackBlitz (WebContainers): npm run dev starts by itself (.stackblitzrc). */
 export const STACKBLITZ_URL = `https://stackblitz.com/github/${STARTER_REPO}/tree/${STARTER_REF}/${STARTER_PATH}?file=src%2Fblocks%2Fsubscribe.js`
+/**
+ * Opens the same folder in bolt.new (WebContainers plus an AI chat). bolt.new imports a GitHub
+ * subfolder of a branch by this address without sign-in; the chat itself needs a bolt.new account.
+ * The AI reads AGENTS.md of the starter (bolt.new picks up agents.md by itself).
+ */
+export const BOLT_URL = `https://bolt.new/~/github.com/${STARTER_REPO}/tree/${STARTER_REF}/${STARTER_PATH}`
 export const CLOUDFLARE_DEPLOY_URL = `https://deploy.workers.cloudflare.com/?url=${encodeURIComponent(STARTER_TREE_URL)}`
 export const VERCEL_DEPLOY_URL =
   `https://vercel.com/new/clone?repository-url=${encodeURIComponent(STARTER_TREE_URL)}` +
@@ -22,6 +29,7 @@ const ICON = {
   play: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>`,
   cloud: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`,
   copy: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
+  sparkles: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>`,
   shield: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>`,
 }
 
@@ -32,6 +40,8 @@ const TEXT = {
     lead: "Открой стартовый проект в браузере: слева код блока, справа живая страница публичного блога. Сохраняешь файл, блок обновляется.",
     open: "Открыть в браузере за 10 секунд",
     openSub: "StackBlitz, ничего ставить не нужно",
+    ai: "Открыть с ИИ (bolt.new)",
+    aiSub: "Тот же проект и чат с ИИ, который уже знает контракт блока; для чата нужен вход в bolt.new",
     deploy: "Развернуть",
     deploySub: "Свой сервис блоков одной кнопкой",
     prompt: "Скопировать промпт для ИИ-чата",
@@ -53,6 +63,8 @@ const TEXT = {
     lead: "Open the starter in your browser: block code on the left, a live public blog page on the right. Save the file and the block updates.",
     open: "Open in the browser in 10 seconds",
     openSub: "StackBlitz, nothing to install",
+    ai: "Open with AI (bolt.new)",
+    aiSub: "The same project plus an AI chat that already knows the block contract; the chat needs a bolt.new account",
     deploy: "Deploy",
     deploySub: "Your own block service in one click",
     prompt: "Copy the prompt for an AI chat",
@@ -122,6 +134,9 @@ export function renderQuickstart(lang: Lang, rfcHref: string): string {
   <div class="qs-actions">
     <a class="qs-action qs-action-main" href="${e(STACKBLITZ_URL)}" target="_blank" rel="noopener" data-qs="stackblitz">
       <span class="qs-icon">${ICON.play}</span><span class="qs-text"><strong>${e(t.open)}</strong><span>${e(t.openSub)}</span></span>
+    </a>
+    <a class="qs-action" href="${e(BOLT_URL)}" target="_blank" rel="noopener" data-qs="bolt">
+      <span class="qs-icon">${ICON.sparkles}</span><span class="qs-text"><strong>${e(t.ai)}</strong><span>${e(t.aiSub)}</span></span>
     </a>
     <div class="qs-action qs-deploy">
       <span class="qs-icon">${ICON.cloud}</span><span class="qs-text"><strong>${e(t.deploy)}</strong><span>${e(t.deploySub)}</span></span>

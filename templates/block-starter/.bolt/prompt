@@ -1,0 +1,10 @@
+This is a SeoMeow blog block starter (plain Node, no dependencies, no framework). Follow AGENTS.md in the project root: it has the block contract, the public api, the slots and the security rules.
+
+In short:
+- A block is one file in src/blocks/ made with defineBlock({ id, title: { ru, en }, slots, minHeight, load({ api }), render({ data, slot, lang }) }) and listed in src/blocks/index.js.
+- Slots: site-header (max 120 px), post-bottom, sidebar, site-footer.
+- render returns html`...` from src/lib/html.js; links with safeHref() and target="_blank" rel="noopener", images with safeSrc().
+- Data only from the public api (api.channel(), api.posts(n), api.post(slug), api.postsByTag(tag, n), api.tags(), api.postUrl(slug), api.asset(path)).
+- No external scripts, styles or fonts, no access to the parent page, no secrets in code, no emoji.
+- Do not edit src/lib/frame-contract.js, src/lib/headers.js, src/lib/safe-fetch.js, src/lib/single-origin.js, src/app.js, dev/host.js.
+- Do not add npm dependencies. Run with npm run dev; check with npm test.

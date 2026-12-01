@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest"
 import type { RegistryIndex } from "@seomeow/sdk"
 import { INDEX_FILE } from "../../registry/scripts/paths.js"
 import {
+  BOLT_URL,
   CLOUDFLARE_DEPLOY_URL,
   LOCAL_COMMAND,
   STACKBLITZ_URL,
@@ -31,13 +32,14 @@ describe("quickstart links", () => {
   it("all three links come from one branch constant", () => {
     expect(STARTER_TREE_URL).toBe(`https://github.com/seo-meow/seomeow-open/tree/${STARTER_REF}/templates/block-starter`)
     expect(STACKBLITZ_URL).toBe(`https://stackblitz.com/github/seo-meow/seomeow-open/tree/${STARTER_REF}/templates/block-starter?file=src%2Fblocks%2Fsubscribe.js`)
+    expect(BOLT_URL).toBe(`https://bolt.new/~/github.com/seo-meow/seomeow-open/tree/${STARTER_REF}/templates/block-starter`)
     expect(CLOUDFLARE_DEPLOY_URL).toBe(`https://deploy.workers.cloudflare.com/?url=${encodeURIComponent(STARTER_TREE_URL)}`)
     expect(new URL(VERCEL_DEPLOY_URL).searchParams.get("repository-url")).toBe(STARTER_TREE_URL)
     expect(new URL(VERCEL_DEPLOY_URL).searchParams.get("env")).toBe("SEOMEOW_CHANNEL")
     // No other file of the site builds a starter link with the branch: switching to main is one edit.
     const spelled = walk(join(REPO, "site", "src")).filter((f) => {
       const text = readFileSync(f, "utf8")
-      return text.includes(`${STARTER_REF}/templates/block-starter`) || text.includes("stackblitz.com") || text.includes("deploy.workers.cloudflare.com") || text.includes("vercel.com/new")
+      return text.includes(`${STARTER_REF}/templates/block-starter`) || text.includes("stackblitz.com") || text.includes("bolt.new/~") || text.includes("deploy.workers.cloudflare.com") || text.includes("vercel.com/new")
     })
     expect(spelled.map((f) => relative(REPO, f))).toEqual(["site/src/quickstart.ts"])
   })
@@ -47,6 +49,7 @@ describe("quickstart links", () => {
     const start = readFileSync(join(REPO, "docs", "oss", "START-HERE.md"), "utf8")
     for (const doc of [readme, start]) {
       expect(doc).toContain(STACKBLITZ_URL)
+      expect(doc).toContain(BOLT_URL)
       expect(doc).toContain(CLOUDFLARE_DEPLOY_URL)
       expect(doc).toContain(VERCEL_DEPLOY_URL)
     }
@@ -57,7 +60,7 @@ describe("quickstart block on the build page and in the developer modal", () => 
   it("shows the three actions with safe external links", () => {
     for (const lang of ["ru", "en"] as const) {
       const html = renderQuickstart(lang, "docs/rfc-0002.html")
-      for (const href of [STACKBLITZ_URL, CLOUDFLARE_DEPLOY_URL, VERCEL_DEPLOY_URL]) {
+      for (const href of [STACKBLITZ_URL, BOLT_URL, CLOUDFLARE_DEPLOY_URL, VERCEL_DEPLOY_URL]) {
         const escaped = href.replaceAll("&", "&amp;")
         expect(html).toContain(`href="${escaped}" target="_blank" rel="noopener"`)
       }
@@ -69,6 +72,10 @@ describe("quickstart block on the build page and in the developer modal", () => 
     }
     expect(renderQuickstart("ru", "x")).toContain("Открыть в браузере за 10 секунд")
     expect(renderQuickstart("ru", "x")).toContain("Скопировать промпт для ИИ-чата")
+    expect(renderQuickstart("ru", "x")).toContain("Открыть с ИИ (bolt.new)")
+    const ru = renderQuickstart("ru", "x")
+    expect(ru.indexOf('data-qs="bolt"')).toBeGreaterThan(ru.indexOf('data-qs="stackblitz"'))
+    expect(ru.indexOf('data-qs="bolt"')).toBeLessThan(ru.indexOf('data-qs="cloudflare"'))
     expect(renderQuickstart("en", "x")).toContain("Open in the browser in 10 seconds")
   })
 
@@ -112,8 +119,22 @@ describe("block starter is standalone (StackBlitz, Cloudflare, Vercel)", () => {
     expect(pkg.type).toBe("module")
     expect(pkg.scripts.dev).toBe("node bin/seomeow.js dev")
     expect(pkg.scripts.start).toBe(pkg.scripts.dev)
-    const rc = JSON.parse(readFileSync(join(STARTER, ".stackblitzrc"), "utf8")) as { startCommand: string }
+    const rc = JSON.parse(readFileSync(join(STARTER, ".stackblitzrc"), "utf8")) as { startCommand: string; env: Record<string, string> }
     expect(rc.startCommand).toBe("npm run dev")
+    // StackBlitz: one origin for the preview and the blocks (frames as sandboxed srcdoc).
+    expect(rc.env.SEOMEOW_DEV_SINGLE_ORIGIN).toBe("1")
+  })
+
+  it("ships instructions for AI assistants: AGENTS.md, CLAUDE.md, .bolt/prompt, Cursor rule", () => {
+    const agents = readFileSync(join(STARTER, "AGENTS.md"), "utf8")
+    for (const word of ["defineBlock", "site-header", "post-bottom", "sidebar", "site-footer", "api.channel()", "npm run dev", "allow-same-origin", "No secrets"]) {
+      expect(agents).toContain(word)
+    }
+    expect(readFileSync(join(STARTER, "CLAUDE.md"), "utf8")).toContain("AGENTS.md")
+    expect(readFileSync(join(STARTER, ".bolt", "prompt"), "utf8")).toContain("AGENTS.md")
+    const cursor = readFileSync(join(STARTER, ".cursor", "rules", "seomeow-block.mdc"), "utf8")
+    expect(cursor.startsWith("---\ndescription:")).toBe(true)
+    expect(cursor).toContain("AGENTS.md")
   })
 
   it("imports nothing outside its own folder and no npm packages", () => {
