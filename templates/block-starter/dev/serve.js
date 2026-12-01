@@ -81,6 +81,7 @@ export async function sendWebResponse(res, response) {
 const ASSETS = {
   "/__dev/host.js": [join(HERE, "host.js"), "text/javascript; charset=utf-8"],
   "/__dev/frame-contract.js": [join(PKG, "src", "lib", "frame-contract.js"), "text/javascript; charset=utf-8"],
+  "/__dev/frame-mode.js": [join(HERE, "frame-mode.js"), "text/javascript; charset=utf-8"],
   "/__dev/preview.css": [join(HERE, "preview.css"), "text/css; charset=utf-8"],
 }
 
@@ -110,6 +111,21 @@ function previewHeaders(type) {
 }
 
 /**
+ * Runs a public API read once more when the first try times out or the network drops: one slow
+ * answer should not leave the developer with an error page. Other errors are not retried.
+ */
+export async function withRetry(fn, retries = 1) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fn()
+    } catch (error) {
+      const transient = error?.name === "SafeFetchError" && (error.code === "timeout" || error.code === "network")
+      if (!transient || attempt >= retries) throw error
+    }
+  }
+}
+
+/**
  * @param {{ projectDir?: string, port?: number, blockPort?: number, channel?: string, post?: string,
  *           fixtures?: boolean, quiet?: boolean, fetch?: typeof fetch, host?: string }} [options]
  */
@@ -129,6 +145,7 @@ export async function startDev(options = {}) {
   const app = appModule.createApp({ blocks, env, dev: true, fixtures, store, fetch: fetchImpl, cache })
   const page = pageId()
   const defaultChannel = options.fixtures ? "demo" : options.channel || DEMO_CHANNEL
+  const allowHosts = String(env.SEOMEOW_ALLOWED_HOSTS ?? "").split(",").map((h) => h.trim()).filter(Boolean)
   const clients = new Set()
 
   async function preview(url) {
@@ -144,11 +161,14 @@ export async function startDev(options = {}) {
     let post = null
     let error = null
     try {
-      origin = channelOrigin(channelInput, String(env.SEOMEOW_ALLOWED_HOSTS ?? "").split(",").filter(Boolean))
-      const api = createApi(origin, { fetch: fetchImpl, fixtures, cache })
-      ;[channel, posts] = await Promise.all([api.channel(), api.posts(20).then((p) => p?.posts ?? [])])
-      const slug = params.get("post") || options.post || posts[0]?.slug
-      if (slug) post = await api.post(slug)
+      origin = channelOrigin(channelInput, allowHosts)
+      // The same allow list as the block service, so a custom domain works in both.
+      const api = createApi(origin, { fetch: fetchImpl, fixtures, cache, allowHosts })
+      ;({ channel, posts, post } = await withRetry(async () => {
+        const [c, p] = await Promise.all([api.channel(), api.posts(20).then((r) => r?.posts ?? [])])
+        const slug = params.get("post") || options.post || p[0]?.slug
+        return { channel: c, posts: p, post: slug ? await api.post(slug) : null }
+      }))
     } catch (e) {
       error = e instanceof Error ? e.message : String(e)
     }
@@ -173,6 +193,7 @@ export async function startDev(options = {}) {
       hostPort: port,
       blockPort,
       query,
+      retryHref: `/${url.search}`,
     })
   }
 

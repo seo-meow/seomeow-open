@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { originalRequest } from "../api/handler.js"
 import { demoFixtures } from "../fixtures/demo.js"
-import { MAX_FORM_BYTES, createApp } from "../src/app.js"
+import { MAX_FORM_BYTES, NOT_CONFIGURED_MESSAGE, createApp } from "../src/app.js"
 import { BLOCKS } from "../src/blocks/index.js"
 import { validateLead } from "../src/blocks/lead-form.js"
 import { defineBlock } from "../src/lib/block.js"
@@ -13,7 +13,7 @@ import { memoryLeadStore } from "../src/lib/stores.js"
 import worker from "../src/worker.js"
 
 const POST = "6-kak-kanal-nakhodyat-ii-assistenty"
-const app = (over = {}) => createApp({ fixtures: demoFixtures(), env: {}, ...over })
+const app = (over = {}) => createApp({ fixtures: demoFixtures(), env: { SEOMEOW_CHANNEL: "demo" }, ...over })
 const get = (a, path) => a.handle(new Request(`https://blocks.example${path}`))
 const form = (a, path, body, headers = {}) =>
   a.handle(new Request(`https://blocks.example${path}`, { method: "POST", body, headers: { "content-type": "application/x-www-form-urlencoded", ...headers } }))
@@ -123,7 +123,7 @@ test("a failing block gives an empty document in production and the reason in de
 test("RFC 0002 block contract: GET /block?slot=", async () => {
   const res = await get(app(), "/block?slot=post-bottom&channel=demo")
   assert.deepEqual(await res.json(), { mode: "frame", min_height: 96, frame_url: "https://blocks.example/block/subscribe" })
-  const chosen = await get(app({ env: { SEOMEOW_BLOCK: "related" } }), "/block?slot=post-bottom&channel=demo")
+  const chosen = await get(app({ env: { SEOMEOW_CHANNEL: "demo", SEOMEOW_BLOCK: "related" } }), "/block?slot=post-bottom&channel=demo")
   assert.equal((await chosen.json()).frame_url, "https://blocks.example/block/related")
   assert.equal((await get(app(), "/block?slot=head")).status, 400)
 })
@@ -212,4 +212,30 @@ test("Cloudflare: the Worker answers health and uses the KV store when bound", a
   assert.equal(puts.length, 1)
   assert.match(puts[0].k, /^lead:demo\.seomeow\.com:/)
   assert.equal(puts[0].o.expirationTtl, 90 * 24 * 3600)
+})
+
+test("a deployed service without SEOMEOW_CHANNEL serves no channel: 503 with a hint, health still up", async () => {
+  for (const env of [{}, { SEOMEOW_CHANNEL: "" }, { SEOMEOW_CHANNEL: " , " }]) {
+    const a = createApp({ fixtures: demoFixtures(), env })
+    for (const path of ["/block/subscribe?channel=demo", "/block/subscribe", "/block?slot=post-bottom&channel=demo", "/"]) {
+      const res = await get(a, path)
+      assert.equal(res.status, 503, `${JSON.stringify(env)} ${path}`)
+      assert.equal(await res.text(), NOT_CONFIGURED_MESSAGE)
+    }
+    const post = await form(a, "/block/lead-form?channel=demo", "name=a")
+    assert.equal(post.status, 503)
+    assert.equal((await get(a, "/health")).status, 200)
+  }
+  // The shipped wrangler.jsonc carries no one's channel.
+  const { readFileSync } = await import("node:fs")
+  const wrangler = readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8")
+  assert.match(wrangler, /"SEOMEOW_CHANNEL":\s*""/)
+})
+
+test("SEOMEOW_CHANNEL=* is an explicit choice to answer any *.seomeow.com channel, still no other hosts", async () => {
+  const a = app({ env: { SEOMEOW_CHANNEL: "*" } })
+  assert.equal((await get(a, "/block/subscribe?channel=demo")).status, 200)
+  assert.equal((await get(a, "/block/subscribe?channel=https://evil.example")).status, 400)
+  // dev keeps answering any channel without configuration
+  assert.equal((await get(createApp({ fixtures: demoFixtures(), env: {}, dev: true }), "/block/subscribe?channel=demo")).status, 200)
 })

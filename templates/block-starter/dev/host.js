@@ -4,6 +4,7 @@
  * when the dev server restarts after a save. It never sends anything into a frame.
  */
 import { acceptResize, clampHeight, isSafeSandbox } from "/__dev/frame-contract.js"
+import { blockOrigin as originFor, devFrameSandbox } from "/__dev/frame-mode.js"
 
 const root = document.documentElement
 const hostPort = root.dataset.hostPort
@@ -11,22 +12,23 @@ const blockPort = root.dataset.blockPort
 
 /** The block origin: another port (another origin) of the same dev server. */
 export function blockOrigin(loc = location) {
-  const { protocol, hostname } = loc
-  // StackBlitz / WebContainers: every port has its own host name with --<port>-- in it.
-  if (hostname.includes(`--${hostPort}--`)) return `${protocol}//${hostname.replace(`--${hostPort}--`, `--${blockPort}--`)}`
-  // Locally the other loopback name makes the frame cross-site, not only cross-origin.
-  const other = hostname === "localhost" ? "127.0.0.1" : hostname === "127.0.0.1" ? "localhost" : hostname
-  return `${protocol}//${other.includes(":") ? `[${other}]` : other}:${blockPort}`
+  return originFor(loc, hostPort, blockPort)
 }
 
 const frames = [...document.querySelectorAll("iframe[data-block-path]")]
 const origin = blockOrigin()
 
+// The sandbox the server rendered, checked once before any frame loads.
+const baseSandbox = new Map(frames.map((f) => [f, f.getAttribute("sandbox") ?? ""]))
+
 function load(frame, bust) {
-  if (!isSafeSandbox(frame.getAttribute("sandbox") ?? "")) {
+  const base = baseSandbox.get(frame) ?? ""
+  if (!isSafeSandbox(base)) {
     frame.replaceWith(Object.assign(document.createElement("p"), { textContent: "unsafe sandbox flags: frame not loaded" }))
     return
   }
+  // StackBlitz only: see dev/frame-mode.js. The block document stays opaque (CSP sandbox).
+  frame.setAttribute("sandbox", devFrameSandbox({ base, pageLocation: location, hostPort, blockOrigin: origin }))
   const url = new URL(frame.dataset.blockPath, origin)
   if (bust) url.searchParams.set("_v", String(bust))
   frame.src = url.toString()

@@ -18,6 +18,16 @@ import { ChannelError, DEMO_CHANNEL, channelOrigin, createApi } from "./lib/seom
 import { SafeFetchError } from "./lib/safe-fetch.js"
 
 export const MAX_FORM_BYTES = 8 * 1024
+
+export const NOT_CONFIGURED_MESSAGE =
+  "SEOMEOW_CHANNEL is not set: put your channel username (for example my_channel) into SEOMEOW_CHANNEL in wrangler.jsonc, the Cloudflare dashboard or the Vercel project settings, then redeploy"
+
+class NotConfiguredError extends Error {
+  constructor() {
+    super(NOT_CONFIGURED_MESSAGE)
+    this.name = "NotConfiguredError"
+  }
+}
 const RATE_WINDOW_MS = 60_000
 const RATE_MAX = 5
 
@@ -84,15 +94,20 @@ export function createApp(options = {}) {
   const dev = Boolean(options.dev)
   const cache = options.cache ?? new Map()
   const allowHosts = list(env.SEOMEOW_ALLOWED_HOSTS)
-  const allowedChannels = list(env.SEOMEOW_CHANNELS ?? env.SEOMEOW_CHANNEL)
+  const configured = list(env.SEOMEOW_CHANNELS ?? env.SEOMEOW_CHANNEL)
+  // "*" is an explicit choice to answer for any *.seomeow.com channel (public data only).
+  const anyChannel = configured.includes("*")
+  const allowedChannels = configured.filter((c) => c !== "*")
   const defaultChannel = allowedChannels[0] ?? DEMO_CHANNEL
   const ancestors = frameAncestors({ dev, extra: list(env.SEOMEOW_FRAME_ANCESTORS) })
   const hits = new Map()
 
   function resolveChannel(params) {
+    // In production a deployed service answers only for the channels it was set up for. Without
+    // SEOMEOW_CHANNEL it answers for none: a fresh deploy never serves someone else's channel.
+    if (!dev && !anyChannel && allowedChannels.length === 0) throw new NotConfiguredError()
     const origin = channelOrigin(params.get("channel") || defaultChannel, allowHosts)
-    // In production a deployed service answers only for the channels it was set up for.
-    if (!dev && allowedChannels.length && !allowedChannels.some((c) => channelOrigin(c, allowHosts) === origin)) {
+    if (!dev && !anyChannel && !allowedChannels.some((c) => channelOrigin(c, allowHosts) === origin)) {
       throw new ChannelError("this service is not set up for that channel")
     }
     return origin
@@ -202,10 +217,12 @@ export function createApp(options = {}) {
         return text(405, "method not allowed")
       }
       if (path === "/") {
+        if (!dev && !anyChannel && allowedChannels.length === 0) return text(503, NOT_CONFIGURED_MESSAGE)
         return text(200, [`SeoMeow block service. Blocks: ${blocks.map((b) => `/block/${b.id}`).join(", ")}`, "Manifest: /.well-known/seomeow-extension.yaml"].join("\n"))
       }
       return text(404, "not found")
     } catch (error) {
+      if (error instanceof NotConfiguredError) return text(503, error.message)
       if (error instanceof ChannelError) return text(error.message.includes("not set up") ? 403 : 400, error.message)
       if (error instanceof SafeFetchError) return text(502, `upstream blocked: ${error.message}`)
       return text(500, dev ? String(error?.stack ?? error) : "internal error")

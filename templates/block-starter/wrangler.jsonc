@@ -5,8 +5,10 @@
   "compatibility_date": "2026-11-01",
   "observability": { "enabled": true },
   "vars": {
-    // The channel this service serves, e.g. Alexandr_Palchikov. Requests for other channels get 403.
-    "SEOMEOW_CHANNEL": "Alexandr_Palchikov",
+    // Your channel's Telegram username (several: comma separated). Required: until it is set the
+    // service answers 503 "SEOMEOW_CHANNEL is not set" and serves no channel; other channels get 403.
+    // "*" answers for any *.seomeow.com channel (public data only).
+    "SEOMEOW_CHANNEL": "",
     // Optional: your custom blog domains (comma separated), allowed as fetch targets and frame parents.
     "SEOMEOW_ALLOWED_HOSTS": "",
     "SEOMEOW_FRAME_ANCESTORS": ""

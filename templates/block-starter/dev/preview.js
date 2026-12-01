@@ -39,6 +39,7 @@ const T = {
     subs: (n) => `${n.toLocaleString("ru-RU")} ${plural(n, "подписчик", "подписчика", "подписчиков")}`,
     limit: `На странице больше ${MAX_FRAMES_PER_PAGE} фреймов: лишние убраны, на блоге будет так же.`,
     error: "Не удалось загрузить блог",
+    retry: "Повторить",
     noPost: "У канала нет постов.",
   },
   en: {
@@ -67,6 +68,7 @@ const T = {
     subs: (n) => `${n.toLocaleString("en-US")} subscribers`,
     limit: `More than ${MAX_FRAMES_PER_PAGE} frames on the page: the extra ones are dropped, as on the blog.`,
     error: "Could not load the blog",
+    retry: "Try again",
     noPost: "The channel has no posts.",
   },
 }
@@ -163,7 +165,7 @@ export function renderPreview(ctx) {
     ${post.nextPost ? `<a class="next" href="?${esc(new URLSearchParams({ ...ctx.query, post: post.nextPost.slug }).toString())}"><span class="muted">${t.next}</span>${esc(post.nextPost.title || post.nextPost.slug)}</a>` : ""}
   </nav>
 </article>`
-    : `<article class="post"><p class="muted">${ctx.error ? `${t.error}: ${esc(ctx.error)}` : t.noPost}</p></article>`
+    : `<article class="post"><p class="muted">${ctx.error ? `${t.error}: ${esc(ctx.error)} <a class="retry" href="${esc(ctx.retryHref || "/")}">${t.retry}</a>` : t.noPost}</p></article>`
 
   return `<!doctype html>
 <html lang="${ctx.lang}"${themeAttr} data-host-port="${ctx.hostPort}" data-block-port="${ctx.blockPort}" class="${ctx.outline ? "outline" : ""}">

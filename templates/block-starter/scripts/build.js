@@ -13,7 +13,7 @@ import { BLOCKS } from "../src/blocks/index.js"
 import { isSafeSandbox } from "../src/lib/frame-contract.js"
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..")
-const app = createApp({ fixtures: demoFixtures(), env: {} })
+const app = createApp({ fixtures: demoFixtures(), env: { SEOMEOW_CHANNEL: "demo" } })
 let failures = 0
 
 for (const block of BLOCKS) {
