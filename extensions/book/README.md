@@ -20,8 +20,9 @@ needed. Full doc (Russian): [docs/extensions/book.md](../../docs/extensions/book
 
 ## Run it
 
-The `seomeow-open` repository is private until the first release (see docs/oss/START-HERE.md); the
-SeoMeow team gives access. Node 20+, from the repository root after `npm install`:
+The repository is public; until PR #1 is merged the service lives on the `feat/phase-0` branch:
+`git clone https://github.com/seo-meow/seomeow-open && cd seomeow-open && git checkout feat/phase-0`.
+Node 20+, from the repository root after `npm install`:
 
 ```bash
 cd extensions/book

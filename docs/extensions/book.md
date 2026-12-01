@@ -16,7 +16,7 @@
 
 ## Что работает сегодня
 
-Доступ: репозиторий `seomeow-open` закрыт до первого релиза (см. [START-HERE](../oss/START-HERE.md)), доступ даёт команда SeoMeow. Человек без доступа сегодня сервис не запустит; когда репозиторий откроют, команды ниже заработают без изменений.
+Где взять: репозиторий `seo-meow/seomeow-open` публичный (см. [START-HERE](../oss/START-HERE.md)), но сервис пока в ветке `feat/phase-0` (PR #1 на ревью команды), а не в `main`: `git clone https://github.com/seo-meow/seomeow-open && cd seomeow-open && git checkout feat/phase-0 && npm install`. После слияния PR #1 ветку выбирать не нужно.
 
 Node 20 или новее, из корня репозитория после `npm install`:
 
