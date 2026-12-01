@@ -63,7 +63,7 @@
 - Site links to docs go to the built pages (`docHref()` in `site/src/docs.ts`), never to `github.com/.../blob/main`: the repository is private until release. GitHub links appear only with `SITE_SHOW_GITHUB_LINKS=1`; `site/test/platform.test.ts` checks every internal link of the built site.
 - Keep diffs small; new behaviour comes with a test.
 - Secrets never go into the repo; `.env` is ignored.
-- Releases: a tag `vX.Y.Z` on `main` publishes the npm packages and the showcase image (`RELEASE.md`). Never publish or push images by hand.
+- Releases: a tag `vX.Y.Z` on `main` publishes the npm packages and the showcase image (`RELEASE.md`). Never publish or push images by hand; the only exception is the one-time npm name bootstrap the owner runs (`scripts/release/bootstrap-first-publish.mjs`, RELEASE.md).
 
 ## Public API in one line
 

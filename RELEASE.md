@@ -1,19 +1,62 @@
 # Выпуск SeoMeow Open: npm-пакеты и витрина
 
-> **Что:** чеклист для команды: какие ключи добавить один раз, как выпустить версию, как проверить и как откатить.
-> **Дата:** 2026-11-30. Конвейер: `.github/workflows/release.yml`.
+> **Что:** чеклист для команды: что настроить один раз, как выпустить версию, как проверить и как откатить.
+> **Дата:** 2026-12-01. Конвейер: `.github/workflows/release.yml`.
 > **Главное:**
 > - Один тег `vX.Y.Z` на коммите из `main` выпускает всё: 4 пакета в npm (`@seomeow/sdk`, `@seomeow/embed`, `@seomeow/mcp`, `create-seomeow-extension`) и образ витрины `hb.alesharik.com/seomeow/seomeow-open:X.Y.Z` + `latest`.
-> - Нужны три секрета репозитория: `NPM_TOKEN`, `DOCKER_USERNAME`, `DOCKER_PASSWORD`. Без `NPM_TOKEN` npm-шаг идёт вхолостую и пишет об этом предупреждение, ничего не публикует.
-> - Публикация в npm с provenance работает только из публичного репозитория. Пока репозиторий приватный, тег выпустит только образ, а npm-шаг остановится с понятной ошибкой. Сделать репозиторий публичным решает Алекс.
+> - npm публикует через trusted publishing (OIDC), без npm-токена в секретах. Один раз нужно создать пакеты заглушкой (`scripts/release/bootstrap-first-publish.mjs`) и на каждом пакете добавить Trusted Publisher. После этого первый тег нужно поставить в течение 2 дней.
+> - Секреты репозитория: только `DOCKER_USERNAME` и `DOCKER_PASSWORD`. `NPM_TOKEN` больше не нужен.
+> - Пока репозиторий приватный, пакеты публикуются без provenance (npm даёт её только публичным репозиториям), summary запуска об этом предупреждает. Сделать репозиторий публичным решает Алекс.
 
-## 1. Один раз: ключи
+## 1. Один раз: npm (владелец, по порядку)
+
+Почему так: npm объявил, что токены с обходом 2FA примерно с января 2027 смогут только stage-публикацию, без прямой публикации (github.blog/changelog/2026-07-08-npm-install-time-security-and-gat-bypass2fa-deprecation). Поэтому инструкции про granular token с **Bypass two-factor authentication** здесь больше нет: релиз идёт через trusted publishing (docs.npmjs.com/trusted-publishers). Trusted Publisher можно добавить только существующему пакету, отсюда разовая заглушка.
+
+1. **2FA на npm.** https://www.npmjs.com → аватар → Account → Two-Factor Authentication → включить (приложение-аутентификатор или ключ безопасности). Аккаунт должен быть Owner в организации `seomeow` (уже создана). Второго сопровождающего пригласить в Members с ролью Owner, чтобы доступ не зависел от одного человека.
+2. **Заглушки (один раз, локально, Node 20+).** На свежем `main`:
+
+   ```bash
+   npm login                                                  # тот самый аккаунт с 2FA
+   node scripts/release/bootstrap-first-publish.mjs           # проверка: все 4 имени "free", ничего не публикует
+   node scripts/release/bootstrap-first-publish.mjs --yes     # публикация, npm спросит код 2FA на каждый пакет
+   ```
+
+   Скрипт публикует в каждый пакет версию `0.0.0-bootstrap.0` с dist-tag `bootstrap` и `--access public`: только `package.json` и README, без кода, `bin` и install-скриптов. Не первую версию релиза специально: версия, опубликованная руками, была бы без provenance, а тег пропустил бы её как «уже есть в npm», и Trusted Publisher не получил бы свою первую публикацию. Без `--yes` скрипт ничего не публикует; с `--yes` отказывается, если нет `npm login` или 2FA выключена. Если имя занято чужим аккаунтом, скрипт останавливается до любой публикации: другое имя самим не выбирать, написать Алексу. Повторный запуск пропускает уже созданные вами пакеты. npm может поставить `latest` на заглушку, пока других версий нет: первый релиз передвинет его сам.
+3. **Окружение GitHub `npm-publish`.** Задача `npm` при запуске по тегу работает в окружении `npm-publish` (pull request и запуск без тега идут вхолостую и без окружения). Settings → Environments → New environment → `npm-publish`:
+   - Deployment branches and tags → Selected branches and tags → Add rule → Tag → `v*`;
+   - Required reviewers (по желанию админа): второй сопровождающий; тогда каждая публикация ждёт его подтверждения в Actions.
+
+   Ограничение GitHub: на бесплатном плане правила окружений (теги, ревьюеры) настраиваются только в публичном репозитории. Пока репозиторий приватный, задача ссылается на окружение без правил; включить их сразу после публикации репозитория.
+4. **Trusted Publisher на каждом из 4 пакетов.** Ссылки печатает скрипт из шага 2:
+   - https://www.npmjs.com/package/@seomeow/sdk/access
+   - https://www.npmjs.com/package/@seomeow/embed/access
+   - https://www.npmjs.com/package/@seomeow/mcp/access
+   - https://www.npmjs.com/package/create-seomeow-extension/access
+
+   На странице: Trusted Publisher → Select your publisher → **GitHub Actions**, поля (регистр важен):
+
+   | Поле | Значение |
+   |---|---|
+   | Organization or user | `seo-meow` |
+   | Repository | `seomeow-open` |
+   | Workflow filename | `release.yml` (только имя файла, без `.github/workflows/`) |
+   | Environment name | `npm-publish` |
+   | Allowed actions | отметить **npm publish** (stage publish разрешён всегда; новые конфигурации без этой галочки умеют только stage, и релиз упадёт) |
+
+5. **В течение 2 дней после шага 4: тег.** Новая конфигурация Trusted Publisher должна сделать первую успешную публикацию за 2 дня, иначе истекает: останется только удалить её и создать заново. Поэтому шаг 4 делать, когда PR уже в `main` и тег можно поставить в тот же день (раздел 2). В summary задачи `npm` должны быть строки «published» по всем четырём пакетам.
+6. **После первого релиза.** На каждом пакете Settings → Publishing access → **Require two-factor authentication and disallow tokens** (OIDC продолжит работать). Если раньше заводили секрет `NPM_TOKEN` или npm-токен для релиза: удалить секрет и отозвать токен (Access Tokens → Delete).
+
+Если тег упал на публикации: summary и лог показывают, у какого пакета и что проверить. Частые причины: опечатка в полях Trusted Publisher, не отмечено «npm publish», пакет не создан заглушкой. Исправить и нажать Actions → запуск → **Re-run failed jobs**, пока не прошли 2 дня. Уже опубликованные версии при повторе пропускаются.
+
+`NPM_TOKEN` как запасной путь: если секрет всё же задан, задача передаёт его npm, но npm сначала пробует OIDC и берёт токен, только если OIDC не сработал. В summary тогда предупреждение про срок отключения таких токенов. Заводить его не нужно.
+
+## 1.1. Один раз: остальные секреты и переменные
 
 | Секрет | Где | Значение |
 |---|---|---|
-| `NPM_TOKEN` | репозиторий `seo-meow/seomeow-open` → Settings → Secrets and variables → Actions → New repository secret | npm-токен из шага 1.2 |
-| `DOCKER_USERNAME` | там же | тот же логин Harbor, что в секретах `seo-meow/blogs` и `seo-meow/sitemapper` (робот с правом push в проект `seomeow`) |
+| `DOCKER_USERNAME` | репозиторий `seo-meow/seomeow-open` → Settings → Secrets and variables → Actions → New repository secret | тот же логин Harbor, что в секретах `seo-meow/blogs` и `seo-meow/sitemapper` (робот с правом push в проект `seomeow`) |
 | `DOCKER_PASSWORD` | там же | пароль или токен этого робота |
+| `NPM_TOKEN` | не нужен | npm публикует через trusted publishing (раздел 1) |
 
 В `blogs` и `sitemapper` эти секреты заведены на уровне репозитория, поэтому здесь их тоже нужно добавить в репозиторий. Если удобнее, можно сделать их секретами организации и открыть доступ этому репозиторию: имена те же, менять workflow не нужно.
 
@@ -23,34 +66,14 @@
 - `SITE_SHOW_GITHUB_LINKS=1`: показать ссылки «Открыть на GitHub» и ссылку на репозиторий в шапке. Ставить только после того, как репозиторий станет публичным: до этого посетители получат 404. Документация в любом случае собрана в саму витрину (`/docs/<slug>.html`).
 - `SITE_FEEDBACK_API_BASE`: адрес backend, куда форма «Обратная связь и идеи» отправляет `POST /api/v1/extensions/{id}/feedback` (модуль `extension-feedback`, backend#39, флаг `SEOMEOW_EXTENSION_FEEDBACK_ENABLED`). Пока не задан, форма проверяет поля и пишет, что приём откроется после запуска.
 
-### 1.1. Организация `@seomeow` в npm
+## 1.2. Защита релиза (настройки GitHub, один раз)
 
-1. Войти на https://www.npmjs.com (аккаунт с включённой 2FA).
-2. Аватар → **Add Organization** → имя `seomeow` → бесплатный план (публичные пакеты без ограничений).
-3. В организации → **Members** → пригласить второго сопровождающего с ролью Owner, чтобы доступ не зависел от одного человека.
-4. Если имя `seomeow` занято, не выбирать другое самим: написать Алексу, понадобится переименовать пакеты.
-
-Имя `create-seomeow-extension` (без scope) на 30.11 свободно; оно займётся первой публикацией.
-
-### 1.2. Токен npm
-
-1. Аватар → **Access Tokens** → **Generate New Token** (granular access token).
-2. Name: `seomeow-open-release`.
-3. Включить **Bypass two-factor authentication**: при 2FA на аккаунте без этой галочки публикация из CI упадёт с `EOTP`.
-4. Packages and scopes → Permissions: **Read and write (publish and stage)** → **All Packages**. «All Packages» нужен для первой публикации: `create-seomeow-extension` ещё не существует, и выбрать его в списке нельзя. После первого релиза токен можно перевыпустить только на `@seomeow` и `create-seomeow-extension`.
-5. Organizations: No access (публиковать это право не нужно).
-6. Expiration: срок, который вы готовы отслеживать; поставьте напоминание перевыпустить токен до истечения.
-7. Скопировать токен в секрет `NPM_TOKEN`.
-
-## 1.3. Защита релиза (настройки GitHub и npm, один раз)
-
-Сам workflow этого не обеспечит: файл workflow берётся из коммита, на который указывает тег, поэтому проверку «тег на `main`» может убрать тот, кто ставит тег. Любой, у кого есть право записи в репозиторий, может поставить тег `v*` на свою ветку и получить секреты. Сейчас право записи есть только у трёх администраторов; до того как добавлять других участников, настройте:
+Сам workflow этого не обеспечит: файл workflow берётся из коммита, на который указывает тег, поэтому проверку «тег на `main`» может убрать тот, кто ставит тег. Любой, у кого есть право записи в репозиторий, может поставить тег `v*` на свою ветку. Сейчас право записи есть только у трёх администраторов; до того как добавлять других участников, настройте:
 
 1. **Правило для тегов.** Settings → Rules → Rulesets → New tag ruleset: цель `v*`, запретить создание, изменение и удаление всем, кроме сопровождающих релиза. На бесплатном плане правила доступны только публичным репозиториям: включить сразу после публикации репозитория.
-2. **Окружение `release`.** Settings → Environments → `release`: Required reviewers (второй сопровождающий), Deployment branches and tags → только теги `v*`. Секреты `NPM_TOKEN`, `DOCKER_USERNAME`, `DOCKER_PASSWORD` перенести из секретов репозитория в секреты окружения и добавить задачам `npm` и `image` строку `environment: ${{ needs.check.outputs.tagged == 'true' && 'release' || '' }}`. После этого запуск по pull request и тег без подтверждения секретов не видят.
-3. **npm без долгоживущего токена.** После первого релиза включить Trusted Publishing для каждого из четырёх пакетов (npmjs.com → пакет → Settings → Trusted Publisher: `seo-meow/seomeow-open`, workflow `release.yml`, окружение `release`) и удалить `NPM_TOKEN`. Токен из шага 1.2 с правом «All Packages» и обходом 2FA нужен только для первой публикации: перевыпустить его узким или удалить сразу после неё.
-4. **Actions.** Settings → Actions → General: «Require approval for all external contributors», права `GITHUB_TOKEN` по умолчанию только на чтение (уже так). Действия в workflow закреплены по SHA; обновлять их осознанно (Dependabot для `github-actions`).
-5. **Ветка `main`.** Защита ветки: только через pull request с ревью, без force-push.
+2. **Окружения.** `npm-publish` для npm описано в разделе 1, шаг 3; Trusted Publisher с `Environment name: npm-publish` принимает публикацию только из этого окружения. Для образа так же можно завести окружение `release` (теги `v*`, ревьюер), перенести в него `DOCKER_USERNAME` и `DOCKER_PASSWORD` и добавить задаче `image` строку `environment: ${{ needs.check.outputs.tagged == 'true' && 'release' || '' }}`.
+3. **Actions.** Settings → Actions → General: «Require approval for all external contributors», права `GITHUB_TOKEN` по умолчанию только на чтение (уже так). Действия в workflow закреплены по SHA; обновлять их осознанно (Dependabot для `github-actions`).
+4. **Ветка `main`.** Защита ветки: только через pull request с ревью, без force-push.
 
 ## 2. Выпуск версии
 
@@ -64,7 +87,7 @@
    ```
 
    Или в GitHub: Releases → Draft a new release → Choose a tag → `v0.1.0` → Target `main` → Publish release.
-3. Actions → **Release** → три задачи: `check` (типы, эмодзи, реестр, сборка, тесты), `npm`, `image`. Итог каждой задачи виден в Summary запуска.
+3. Actions → **Release** → три задачи: `check` (типы, эмодзи, реестр, сборка, тесты), `npm`, `image`. Итог каждой задачи виден в Summary запуска. Если у окружения `npm-publish` есть ревьюеры, задача `npm` ждёт подтверждения (Review deployments).
 
 Правила:
 - Версия берётся из тега: `v0.2.0` → пакеты `0.2.0`. Файлы в репозитории можно не менять, скрипт `scripts/release/version.mjs` проставит версию при сборке.
@@ -81,7 +104,8 @@ npm view @seomeow/sdk version
 npm view @seomeow/embed version
 npm view @seomeow/mcp version
 npm view create-seomeow-extension version
-npm view @seomeow/sdk@0.1.0 dist.attestations.provenance   # есть provenance
+npm view @seomeow/sdk@0.1.0 dist.attestations.provenance   # есть provenance (только из публичного репозитория)
+npm view @seomeow/sdk dist-tags                              # latest = версия релиза, bootstrap = 0.0.0-bootstrap.0
 curl -fsSI https://cdn.jsdelivr.net/npm/@seomeow/embed@0.1.0/dist/seomeow-embed.js | head -1
 npx -y create-seomeow-extension@0.1.0 --help
 ```

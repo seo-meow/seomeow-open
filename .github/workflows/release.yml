@@ -2,14 +2,16 @@ name: Release
 
 # A tag v<major>.<minor>.<patch> releases everything from the tagged commit (it must be on main):
 #   npm    @seomeow/sdk, @seomeow/embed, @seomeow/mcp, create-seomeow-extension at the tag version,
-#          with provenance; versions already on npm are skipped; no NPM_TOKEN = dry run with a warning
+#          through npm trusted publishing (OIDC, no long-lived token), with provenance while the
+#          repository is public; versions already on npm are skipped
 #   image  the marketplace showcase -> hb.alesharik.com/seomeow/seomeow-open:<version> and :latest
 # A pull request that touches the release path runs the same jobs as a dry run: nothing is
 # published or pushed. Checklist for the team: RELEASE.md.
 #
-# Supply chain: every action is pinned to a commit (the tag in the comment is what it was), the
-# npm token reaches only the publish step of a tag run, and no workflow expression is pasted into a shell
-# script. Who may push a v* tag is a repository setting: see "Защита релиза" in RELEASE.md.
+# Supply chain: every action is pinned to a commit (the tag in the comment is what it was), npm
+# authenticates with a short-lived OIDC token that only the npm job of a tag run can use (environment
+# npm-publish), and no workflow expression is pasted into a shell script. Who may push a v* tag is a
+# repository setting: see "Защита релиза" in RELEASE.md.
 on:
   push:
     tags: ['v*']
@@ -84,19 +86,28 @@ jobs:
 
   npm:
     needs: check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest # trusted publishing works only on GitHub-hosted runners
+    # A tag run publishes from the environment npm-publish: its protection rules (required reviewers,
+    # tags v* only) apply, and the npm Trusted Publisher can require this environment name.
+    # A pull request or an untagged run is a dry run without an environment, so it never waits for approval.
+    environment: ${{ needs.check.outputs.tagged == 'true' && 'npm-publish' || '' }}
     permissions:
       contents: read
-      id-token: write # npm provenance
+      id-token: write # OIDC: npm trusted publishing and provenance
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+      # Trusted publishing needs Node >= 22.14 and npm >= 11.5.1; .nvmrc (20) stays for the other jobs.
+      # No dependency cache in the publishing job (npm docs: never use caching in release builds).
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version-file: .nvmrc
-          cache: npm
+          node-version: 22
           registry-url: https://registry.npmjs.org
+      - name: npm with trusted publishing
+        run: |
+          npm install -g npm@11.21.2
+          echo "node $(node --version), npm $(npm --version)"
       - name: Install
         run: npm ci
       - name: Set the release version
@@ -110,7 +121,8 @@ jobs:
         run: node scripts/release/embed-integrity.mjs | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Publish
         env:
-          # Only a tag run gets the token; a pull request dry run never sees it.
+          # OIDC is the way in; NPM_TOKEN is only an optional fallback for a tag run, if the secret is set.
+          # A pull request dry run never sees it.
           NODE_AUTH_TOKEN: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && secrets.NPM_TOKEN || '' }}
           RELEASE_DRY_RUN: ${{ needs.check.outputs.tagged != 'true' }}
           REPO_PRIVATE: ${{ github.event.repository.private }}
