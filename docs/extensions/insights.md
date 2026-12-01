@@ -95,7 +95,7 @@ flowchart LR
 | `settings` | три поля, см. ниже | частота отчёта, подсказки, шаги |
 | `status` | `beta` | код готов и проверен тестами, на ревью и за флагами |
 | `author` | SeoMeow (`seo-meow`) | встроенное расширение |
-| `contributors` | AleksandrPalchikov | только команда SeoMeow, по коммитам в blogs#62, #61, #63, post-bot#34, backend#37 |
+| `contributors` | AleksandrPalchikov | по коммитам в blogs#62, #61, #63, post-bot#34, backend#37; внешних коммитов там нет |
 
 ### Настройки (`settings`)
 

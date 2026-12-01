@@ -84,7 +84,7 @@ flowchart LR
 | `settings` | нет | настраивать нечего, только включить или выключить |
 | `status` | `stable` | работает в продакшене |
 | `author` | SeoMeow (`seo-meow`) | встроенное расширение |
-| `contributors` | alesharik, AlexanderAbramovPav, AleksandrPalchikov | только команда SeoMeow, по числу коммитов в `seo-meow/indexnow` |
+| `contributors` | alesharik, AlexanderAbramovPav, ArmoredGull, AleksandrPalchikov | все, у кого есть коммиты в `seo-meow/indexnow`, по их числу; ArmoredGull - внешний разработчик (2 коммита, апрель 2025); логины и источники в `registry/contributors.json` |
 
 ### Настройки (`settings`)
 

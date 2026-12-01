@@ -1190,6 +1190,7 @@
       "contributors": [
         "alesharik",
         "AlexanderAbramovPav",
+        "ArmoredGull",
         "AleksandrPalchikov"
       ],
       "version": "0.4.0",
@@ -1296,7 +1297,8 @@
           "version": "0.1.0",
           "date": "2025-04-09",
           "by": [
-            "alesharik"
+            "alesharik",
+            "ArmoredGull"
           ],
           "changes": {
             "ru": [
@@ -1731,6 +1733,7 @@
         "url": "https://seomeow.com"
       },
       "contributors": [
+        "P40b0s",
         "AleksandrPalchikov",
         "alesharik",
         "AlexanderAbramovPav"
@@ -1761,6 +1764,7 @@
           "version": "0.1.0",
           "date": "2025-10-31",
           "by": [
+            "P40b0s",
             "alesharik"
           ],
           "changes": {

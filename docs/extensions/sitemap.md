@@ -84,7 +84,7 @@ flowchart LR
 | `settings` | нет | настраивать нечего |
 | `status` | `stable` | работает в продакшене |
 | `author` | SeoMeow (`seo-meow`) | встроенное расширение |
-| `contributors` | alesharik, AlexanderAbramovPav | только команда SeoMeow: `seo-meow/sitemapper` и карты в `blogs` |
+| `contributors` | alesharik, AlexanderAbramovPav | по коммитам в `seo-meow/sitemapper` и картах в `blogs`; внешних коммитов там нет |
 
 «Основа» - не поле манифеста, а список в конфигурации backend (`seomeow.extensions.core`) и такой же список в витрине (`CORE_IDS` в `site/src/guides.ts`) и кабинете (`CORE_IDS` в `lib/extensions/core.ts` blogs). Сторонняя версия основой не бывает.
 

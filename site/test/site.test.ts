@@ -150,8 +150,10 @@ describe("registry → site", () => {
     expect(dev).toContain("/api/v1/extensions")
     expect(dev).toContain("отвечают 404")
     expect(dev).toContain("JSON Feed 1.1")
+    // Authors: P40b0s wrote most of seo-meow/rss (outside developer, registry/contributors.json).
     expect(ru).toContain("github.com/alesharik")
-    expect(ru).not.toContain("github.com/P40b0s")
+    expect(ru).toContain("github.com/P40b0s")
+    expect(ru).toContain('src="https://github.com/P40b0s.png?size=80"')
     expect(ru).toMatch(/data-feedback-form data-ext="rss"/)
     expect(ru).toMatch(/<input id="fb-telegram" name="telegram" required/)
     const en = renderDetail(registry, "rss", "en")
@@ -187,7 +189,9 @@ describe("registry → site", () => {
     expect(dev).toContain("Сколько и когда проиндексировать, решает поисковик")
     expect(ru).toContain("github.com/alesharik")
     expect(ru).toContain("github.com/AleksandrPalchikov")
-    expect(ru).not.toContain("github.com/ArmoredGull")
+    // ArmoredGull: two commits in seo-meow/indexnow, April 2025 (registry/contributors.json).
+    expect(ru).toContain("github.com/ArmoredGull")
+    expect(ru).toContain('src="https://github.com/ArmoredGull.png?size=80"')
     expect(ru).toMatch(/data-feedback-form data-ext="indexnow"/)
     expect(ru).toMatch(/<input id="fb-telegram" name="telegram" required/)
     const en = renderDetail(registry, "indexnow", "en")

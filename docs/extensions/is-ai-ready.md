@@ -98,7 +98,7 @@ contributors: [AlexanderAbramovPav, alesharik, AleksandrPalchikov]
 
 - `scopes: [channel:read]` - карточке нужен только адрес блога канала. Сама проверка API SeoMeow не вызывает и читает открытые страницы, как любой поисковик.
 - `events` - нет. `settings` - нет: в карточке переключатель, адрес и кнопка.
-- `contributors` - логины команды по числу коммитов в is-ai-ready (с веткой PR #55).
+- `contributors` - логины по числу коммитов в is-ai-ready (с веткой PR #55). Коммиты шаблона, из которого репозиторий импортирован в seo-meow, и боты не считаются (`registry/contributors.json`).
 - `status: beta` - до ревью и запуска флагов. `stable` - после первого прогона из кабинета.
 
 ## Включение, выключение, повторное включение

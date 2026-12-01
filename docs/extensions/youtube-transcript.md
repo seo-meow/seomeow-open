@@ -92,7 +92,7 @@ flowchart LR
 | `settings` | нет | настраивать нечего, только включить или выключить |
 | `status` | `stable` | работает в продакшене |
 | `author` | SeoMeow (`seo-meow`) | встроенное расширение |
-| `contributors` | alesharik, AlexanderAbramovPav, AleksandrPalchikov | только команда SeoMeow, по числу коммитов в `seo-meow/transcript` и модули backend |
+| `contributors` | alesharik, AlexanderAbramovPav, AleksandrPalchikov | по числу коммитов в `seo-meow/transcript` и модулях backend; внешних коммитов там нет |
 
 ### Настройки (`settings`)
 

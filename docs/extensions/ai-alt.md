@@ -91,7 +91,7 @@ flowchart LR
 | `settings` | нет | настраивать нечего, только включить или выключить |
 | `status` | `beta` | готовые описания показываются, новые не создаются; выключение на ревью |
 | `author` | SeoMeow (`seo-meow`) | встроенное расширение |
-| `contributors` | alesharik, AleksandrPalchikov | только команда SeoMeow, по числу коммитов в `modules/post/resource-image-ai-alt` и backend#37 |
+| `contributors` | alesharik, AleksandrPalchikov | по числу коммитов в `modules/post/resource-image-ai-alt` и backend#37; внешних коммитов там нет |
 
 ### Настройки (`settings`)
 

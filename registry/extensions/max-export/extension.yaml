@@ -11,7 +11,7 @@ author:
   github: seo-meow
   url: https://seomeow.com
 # Contributors: GitHub logins by number of commits to seo-meow/tg-to-max-bot (with the branch of
-# seo-meow/tg-to-max-bot#2), as of 2026-12-01. Team logins only.
+# seo-meow/tg-to-max-bot#2), as of 2026-12-01; all of them are team members. Rule: registry/contributors.json.
 contributors: [alesharik, AleksandrPalchikov]
 # Update history: Dates and authors: seo-meow/tg-to-max-bot commits and tags (0.1.0 on 2026-03-30), tg-to-max-bot PR #2 (in review), seomeow-open PR #1.
 version: 0.2.0

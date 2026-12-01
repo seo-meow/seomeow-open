@@ -11,9 +11,10 @@ author:
   github: seo-meow
   url: https://seomeow.com
 # Contributors: GitHub logins by number of commits to seo-meow/is-ai-ready (with the branch of
-# seo-meow/is-ai-ready#55), as of 2026-12-01. Team logins only.
+# seo-meow/is-ai-ready#55), as of 2026-12-01. Commits inherited from the template the
+# repository was imported from (before 2025-11-22) and bots do not count; rule: registry/contributors.json.
 contributors: [AlexanderAbramovPav, alesharik, AleksandrPalchikov]
-# Update history: Dates and authors: seo-meow/is-ai-ready commits (team commits from 2025-11-22) and PRs #40, #46 (open #55), seomeow-open PR #1. by lists team logins only.
+# Update history: Dates and authors: seo-meow/is-ai-ready commits (team commits from 2025-11-22) and PRs #40, #46 (open #55), seomeow-open PR #1.
 version: 0.4.0
 changelog:
   - version: 0.4.0

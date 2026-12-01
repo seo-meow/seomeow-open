@@ -96,7 +96,7 @@ flowchart LR
 | `settings` | нет | настраивать нечего |
 | `status` | `stable` | работает в продакшене |
 | `author` | SeoMeow (`seo-meow`) | встроенное расширение |
-| `contributors` | AlexanderAbramovPav | только команда SeoMeow, по коммитам в `app/llms.txt` |
+| `contributors` | AlexanderAbramovPav | по коммитам в `app/llms.txt`; внешних коммитов там нет |
 
 «Основа» - не поле манифеста, а список в конфигурации backend (`seomeow.extensions.core`), в витрине (`CORE_IDS` в `site/src/guides.ts`) и в кабинете (`CORE_IDS` в `lib/extensions/core.ts` blogs).
 

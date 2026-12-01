@@ -12,7 +12,7 @@ author:
   url: https://seomeow.com
 # Contributors: SeoMeow team logins by number of commits to seo-meow/transcript and seo-meow/backend
 # modules/post/resource*, modules/transcript, including backend PR #37 (per-channel switch), as of
-# 2026-11-30. Only team members are listed.
+# 2026-11-30. All of them are team members (checked 2026-12-01); rule: registry/contributors.json.
 contributors: [alesharik, AlexanderAbramovPav, AleksandrPalchikov]
 # Update history: Dates and authors: seo-meow/transcript commits and tags (1.0.0 on 2026-01-04), seo-meow/backend modules/transcript and PR #44, seomeow-open PR #1.
 version: 0.2.0

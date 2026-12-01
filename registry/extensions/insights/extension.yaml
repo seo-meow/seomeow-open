@@ -12,7 +12,7 @@ author:
   url: https://seomeow.com
 # Contributors: SeoMeow team logins by number of commits to seo-meow/blogs PR #62, #61, #63,
 # seo-meow/post-bot PR #34 and seo-meow/backend PR #37 (insights default-on), as of 2026-11-30.
-# Only team members are listed.
+# All of them are team members (checked 2026-12-01); rule: registry/contributors.json.
 contributors: [AleksandrPalchikov]
 # Update history: Dates and authors: seomeow-open PR #1, seo-meow/blogs PRs #61, #62, seo-meow/post-bot PR #34 (in review).
 version: 0.1.0

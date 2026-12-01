@@ -10,10 +10,11 @@ author:
   name: SeoMeow
   github: seo-meow
   url: https://seomeow.com
-# Contributors: SeoMeow team logins by number of commits to seo-meow/indexnow, including PR #22
-# (per-channel switch), as of 2026-11-30. Only team members are listed.
-contributors: [alesharik, AlexanderAbramovPav, AleksandrPalchikov]
-# Update history: Dates and authors: seo-meow/indexnow commits and PRs #2, #11, #19 (open #22), seomeow-open PR #1. by lists team logins only.
+# Contributors: everyone with commits in seo-meow/indexnow, most commits first, including PR #22
+# (per-channel switch), as of 2026-12-01: alesharik 37, AlexanderAbramovPav 17, ArmoredGull 2
+# (April 2025), AleksandrPalchikov 2. Allowed logins and their sources: registry/contributors.json.
+contributors: [alesharik, AlexanderAbramovPav, ArmoredGull, AleksandrPalchikov]
+# Update history: Dates and authors: seo-meow/indexnow commits and PRs #2, #11, #19 (open #22), seomeow-open PR #1.
 version: 0.4.0
 changelog:
   - version: 0.4.0
@@ -74,7 +75,7 @@ changelog:
         - "New and changed posts are sent over IndexNow: Yandex, Bing and the other members of the protocol"
   - version: 0.1.0
     date: 2025-04-09
-    by: [alesharik]
+    by: [alesharik, ArmoredGull]
     changes:
       ru:
         - "Появилось в продукте: Google получает обновлённую карту сайта блога (дата по истории коммитов сервиса индексации)"

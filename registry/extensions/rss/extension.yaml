@@ -10,10 +10,11 @@ author:
   name: SeoMeow
   github: seo-meow
   url: https://seomeow.com
-# Contributors: SeoMeow team members only (decision 2026-11-30), ordered by commits to seo-meow/rss
-# including the open PR #8 (2026-11-30: AleksandrPalchikov 6, alesharik 3, AlexanderAbramovPav 1).
-contributors: [AleksandrPalchikov, alesharik, AlexanderAbramovPav]
-# Update history: Dates and authors: seo-meow/rss commits (first 2025-10-27, tag v0.1.0-beta), rss PR #8 (in review), seomeow-open PR #1. by lists team logins only (decision 2026-11-30).
+# Contributors: everyone with commits in seo-meow/rss, most commits first, including the open PR #8
+# (2026-12-01: P40b0s 21, AleksandrPalchikov 6, alesharik 3, AlexanderAbramovPav 1). Allowed logins
+# and their sources: registry/contributors.json (decision 2026-12-01).
+contributors: [P40b0s, AleksandrPalchikov, alesharik, AlexanderAbramovPav]
+# Update history: Dates and authors: seo-meow/rss commits (first 2025-10-27, tag v0.1.0-beta), rss PR #8 (in review), seomeow-open PR #1.
 version: 0.2.0
 changelog:
   - version: 0.2.0
@@ -31,7 +32,7 @@ changelog:
         - "Feed links on the blog are behind a flag; the extension page in the catalog and a developer doc"
   - version: 0.1.0
     date: 2025-10-31
-    by: [alesharik]
+    by: [P40b0s, alesharik]
     changes:
       ru:
         - "Первая версия сервиса лент: RSS, Atom и JSON Feed из постов блога; в продукте не развёрнута"

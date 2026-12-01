@@ -4,7 +4,7 @@ import { join } from "node:path"
 import { EXTENSION_CATEGORIES, EXTENSION_KINDS, EXTENSION_SCOPES, EXTENSION_STATUSES, MANIFEST_FIELDS } from "@seomeow/sdk"
 import { describe, expect, it } from "vitest"
 import { buildIndex, loadRegistry, manifestSchema, validateManifest, validateManifestText } from "../src/index.js"
-import { EXTENSIONS_DIR, INDEX_FILE } from "../scripts/paths.js"
+import { CONTRIBUTORS_FILE, EXTENSIONS_DIR, INDEX_FILE } from "../scripts/paths.js"
 
 const valid = {
   id: "my-ext",
@@ -143,6 +143,55 @@ describe("registry", () => {
       expect(Array.isArray(e.contributors), e.id).toBe(true)
       if (e.status !== "planned") expect(e.contributors?.length, `${e.id} has code, so it has contributors`).toBeGreaterThan(0)
     }
+  })
+
+  it("shows only people with real commits in seo-meow repositories: every contributors and by login is in registry/contributors.json, no bots", () => {
+    // Decision 2026-12-01: outside developers are shown when they contributed through SeoMeow's own
+    // repositories (this one and the extension's service in seo-meow); authors of third-party open
+    // source projects the code or a template came from are not, and neither are bots.
+    type Source = { repo: string; commits: number; checked: string; extensions?: string[]; note?: string }
+    type Person = { login: string; team: boolean; sources: Source[] }
+    const allowed = (JSON.parse(readFileSync(CONTRIBUTORS_FILE, "utf8")) as { contributors: Person[] }).contributors
+    const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/
+    const BOT = /\[bot\]$|^(?:dependabot|dependabot-preview|github-actions|actions-user|renovate|renovate-bot|web-flow|claude|copilot|codecov|snyk-bot|greenkeeper)$/i
+    const problems: string[] = []
+    const byLogin = new Map<string, Person>()
+    for (const p of allowed) {
+      if (!LOGIN.test(p.login)) problems.push(`contributors.json: "${p.login}" is not a GitHub login`)
+      if (BOT.test(p.login)) problems.push(`contributors.json: "${p.login}" is a bot`)
+      if (byLogin.has(p.login.toLowerCase())) problems.push(`contributors.json: "${p.login}" is listed twice`)
+      byLogin.set(p.login.toLowerCase(), p)
+      if (typeof p.team !== "boolean") problems.push(`contributors.json: ${p.login} has no team flag`)
+      if (!p.sources?.length) problems.push(`contributors.json: ${p.login} has no source`)
+      for (const s of p.sources ?? []) {
+        if (!/^seo-meow\/[A-Za-z0-9._-]+$/.test(s.repo)) problems.push(`contributors.json: ${p.login} source ${s.repo} is not a seo-meow repository`)
+        if (!Number.isInteger(s.commits) || s.commits < 1) problems.push(`contributors.json: ${p.login} ${s.repo} commits ${s.commits}`)
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(s.checked) || Number.isNaN(Date.parse(`${s.checked}T00:00:00Z`))) problems.push(`contributors.json: ${p.login} ${s.repo} checked "${s.checked}"`)
+        if (!p.team && !s.extensions?.length) problems.push(`contributors.json: outside developer ${p.login} ${s.repo} names no extension`)
+      }
+    }
+    const ids = new Set(extensions.map((e) => e.id))
+    for (const p of allowed) for (const s of p.sources ?? []) for (const id of s.extensions ?? []) if (!ids.has(id)) problems.push(`contributors.json: ${p.login} ${s.repo} names unknown extension ${id}`)
+    for (const e of extensions) {
+      const used = [...(e.contributors ?? []).map((l) => ["contributors", l] as const), ...(e.changelog ?? []).flatMap((c, i) => c.by.map((l) => [`changelog/${i}/by`, l] as const))]
+      for (const [where, login] of used) {
+        if (BOT.test(login)) problems.push(`${e.id}: ${where} lists the bot ${login}`)
+        const p = byLogin.get(login.toLowerCase())
+        if (!p) {
+          problems.push(`${e.id}: ${where} lists ${login}, who is not in registry/contributors.json`)
+          continue
+        }
+        if (p.login !== login) problems.push(`${e.id}: ${where} spells ${login}, contributors.json has ${p.login}`)
+        if (!p.team && !p.sources.some((s) => s.extensions?.includes(e.id))) problems.push(`${e.id}: ${where} lists outside developer ${login}, whose commits count for ${p.sources.flatMap((s) => s.extensions ?? []).join(", ")} only`)
+      }
+    }
+    expect(problems).toEqual([])
+    // The outside developers known on 2026-12-01 are credited where their commits are.
+    expect(extensions.find((e) => e.id === "rss")?.contributors).toContain("P40b0s")
+    expect(extensions.find((e) => e.id === "indexnow")?.contributors).toContain("ArmoredGull")
+    // The bot check catches what it should.
+    for (const bot of ["dependabot[bot]", "github-actions[bot]", "dependabot", "web-flow", "renovate"]) expect(BOT.test(bot), bot).toBe(true)
+    expect(BOT.test("alesharik")).toBe(false)
   })
 
   it("every extension with code has a version and an honest update history", () => {
