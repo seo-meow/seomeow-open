@@ -337,6 +337,19 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
     }
     expect(renderDetail(registry, "sitemap", "ru")).not.toContain("data-ext-doc")
   })
+
+  it("youtube-transcript doc: off leaves the AI description alone, the state read has its own transaction, both renderings listed", () => {
+    const text = readFileSync(join(docsDir, "youtube-transcript.md"), "utf8")
+    // backend#37 1daf023: readiness for the AI description no longer reads the switch (no AI wave over old posts)
+    expect(text).not.toContain("описание поста (ИИ) не ждёт")
+    expect(text).not.toContain("описание поста не ждёт")
+    expect(text).toContain("выключение не запускает генерацию заголовков, описаний и тегов у старых постов")
+    // isOn reads in REQUIRES_NEW, so a failed read does not make the caller's commit throw
+    expect(text).toContain("REQUIRES_NEW")
+    expect(text).toContain("UnexpectedRollbackException")
+    expect(text).toContain("TranscriptDetails.tsx")
+    expect(text).toContain("Выключено - то же, но `\"transcript\": null` и `\"content\": null`")
+  })
 })
 
 describe("set up with your AI chat (P0.5)", () => {
