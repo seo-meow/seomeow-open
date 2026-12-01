@@ -63,7 +63,7 @@ const SOON_STEP: Text = {
 export const GUIDES: Record<string, Guide> = {
   indexnow: {
     mode: "auto",
-    modeLabel: { ru: "Работает само для каждого блога, выключается в кабинете", en: "Works on its own for every blog, can be turned off in the dashboard" },
+    modeLabel: { ru: "Работает само для каждого блога; выключение в кабинете - скоро", en: "Works on its own for every blog; turning it off in the dashboard is coming soon" },
     steps: [
       CONNECT_CHANNEL,
       {
@@ -71,8 +71,8 @@ export const GUIDES: Record<string, Guide> = {
         en: "SeoMeow sends every new or updated post to Yandex, Bing and other engines via IndexNow on its own, and Google gets the updated sitemap. Nothing to do.",
       },
       {
-        ru: "Не хочешь, чтобы посты сами уходили в поисковики (например, блог тестовый)? Открой кабинет блога, раздел «Расширения», и выключи «IndexNow». Включить обратно можно там же.",
-        en: "Don't want posts to go to search engines on their own (say, a test blog)? Open your blog's dashboard, the “Extensions” section, and turn “IndexNow” off. Turn it back on in the same place.",
+        ru: "Не хочешь, чтобы посты сами уходили в поисковики (например, блог тестовый)? Открой кабинет блога, раздел «Расширения», и выключи «IndexNow». Включить обратно можно там же. Бета: переключатель заработает после запуска расширений в кабинете, а пока IndexNow работает для всех блогов.",
+        en: "Don't want posts to go to search engines on their own (say, a test blog)? Open your blog's dashboard, the “Extensions” section, and turn “IndexNow” off. Turn it back on in the same place. Beta: the switch starts working once extensions launch in the dashboard; until then IndexNow works for every blog.",
       },
     ],
     note: {
@@ -91,8 +91,8 @@ export const GUIDES: Record<string, Guide> = {
       {
         label: { ru: "Если выключено", en: "When it is off" },
         text: {
-          ru: "Сервис раз в минуту читает у backend список каналов, где расширение выключено, и пропускает их посты без запроса к поисковикам. По умолчанию расширение включено: канал, который ничего не сохранял, индексируется.",
-          en: "Once a minute the service reads from the backend the channels that turned the extension off and skips their posts without a request to any engine. On by default: a channel that never saved it is indexed.",
+          ru: "Бета, на ревью и за флагами: после запуска сервис будет раз в минуту читать у backend список каналов, где расширение выключено, и пропускать их посты без запроса к поисковикам. По умолчанию расширение включено: канал, который ничего не сохранял, индексируется. Сейчас выключить нельзя, посты всех каналов отправляются.",
+          en: "Beta, in review and behind flags: after launch the service will read from the backend once a minute the channels that turned the extension off and skip their posts without a request to any engine. On by default: a channel that never saved it is indexed. Today it cannot be turned off: every channel's posts are sent.",
         },
       },
       {

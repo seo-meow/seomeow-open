@@ -404,6 +404,9 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(ru).toContain('get_extension_setup (id "indexnow", channel "alpha.seomeow.com")')
     expect(ru).toContain("включено по умолчанию и настроек у него нет")
     expect(ru).toContain("https://alpha.seomeow.com/dashboard/extensions")
+    // Beta: the chat must not tell the author the switch works today.
+    expect(ru).toContain("это бета, выключение заработает после запуска расширений в кабинете, а пока IndexNow работает для всех блогов")
+    expect(ru).not.toMatch(/выключить «IndexNow» и как включить обратно/)
     expect(ru).toContain("задним числом ничего не отправляется")
     expect(ru).toContain("https://alpha.seomeow.com/sitemap.xml")
     expect(ru).not.toContain("draft_extension_settings")
@@ -411,6 +414,7 @@ describe("set up with your AI chat (P0.5)", () => {
     const en = setupPrompt("en", "cursor", indexnow)
     expect(en).toContain("https://<channel>.seomeow.com/sitemap.xml")
     expect(en).toContain("#/ext/indexnow")
+    expect(en).toContain("it is beta, turning it off starts working once extensions launch")
   })
 
   it("the modal shows what the chat will answer and the settings draft (or the steps)", () => {

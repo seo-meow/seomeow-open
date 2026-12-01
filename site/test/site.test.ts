@@ -161,7 +161,12 @@ describe("registry → site", () => {
 
   it("indexnow page: on by default, how to turn it off, what off means, honest developer block, team authors, feedback", () => {
     const ru = renderDetail(registry, "indexnow", "ru")
-    expect(ru).toContain("Работает само для каждого блога, выключается в кабинете")
+    // Turning it off is beta (backend#37, indexnow#22 in review, flags off): the page says so
+    // everywhere it mentions the switch, and never says it can be turned off today.
+    expect(ru).toContain("Работает само для каждого блога; выключение в кабинете - скоро")
+    expect(ru).not.toContain("выключается в кабинете")
+    expect(ru).toContain("Бета: переключатель заработает после запуска расширений в кабинете, а пока IndexNow работает для всех блогов.")
+    expect(ru).toContain("выключение в кабинете - скоро.")
     expect(ru).toContain("в Яндекс, Bing и другие поисковики по протоколу IndexNow")
     expect(ru).toContain("раздел «Расширения», и выключи «IndexNow»")
     expect(ru).toContain("задним числом не отправляются")
@@ -175,7 +180,10 @@ describe("registry → site", () => {
     expect(dev).toMatch(/<dt>События<\/dt><dd><span class="muted">нет<\/span><\/dd>/)
     expect(dev).toContain("событие post.changed из внутренней очереди")
     expect(dev).toContain("Публичный API не используется")
-    expect(dev).toContain("пропускает их посты без запроса к поисковикам")
+    expect(dev).toContain("Бета, на ревью и за флагами: после запуска сервис будет раз в минуту читать")
+    expect(dev).toContain("пропускать их посты без запроса к поисковикам")
+    expect(dev).toContain("Сейчас выключить нельзя, посты всех каналов отправляются.")
+    expect(dev).not.toMatch(/Сервис раз в минуту читает/)
     expect(dev).toContain("Сколько и когда проиндексировать, решает поисковик")
     expect(ru).toContain("github.com/alesharik")
     expect(ru).toContain("github.com/AleksandrPalchikov")
@@ -184,6 +192,9 @@ describe("registry → site", () => {
     expect(ru).toMatch(/<input id="fb-telegram" name="telegram" required/)
     const en = renderDetail(registry, "indexnow", "en")
     expect(en).toContain("turn “IndexNow” off")
+    expect(en).toContain("turning it off in the dashboard is coming soon")
+    expect(en).toContain("Beta: the switch starts working once extensions launch in the dashboard")
+    expect(en).not.toContain("can be turned off in the dashboard")
     expect(en).toContain("are not sent afterwards")
   })
 

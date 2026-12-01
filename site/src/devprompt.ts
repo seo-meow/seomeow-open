@@ -195,8 +195,8 @@ function rssSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel: str
 
 /**
  * "Set up with your AI chat" for indexnow: on by default, so the chat explains what it does,
- * whether to keep it, where to turn it off and back on, what off means for search, and how to
- * check the blog's sitemap.
+ * whether to keep it, where the switch will be (beta: turning it off works only after the
+ * dashboard's extensions launch), what off means for search, and how to check the blog's sitemap.
  */
 function indexnowSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel: string, blog: string, dashboard: string, name: string): string {
   const head = ru
@@ -209,8 +209,8 @@ function indexnowSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel
       ? "Скажи, что оно включено по умолчанию и настроек у него нет. Спроси, нужно ли моему блогу быть в поиске; выключать стоит, только если блог тестовый или закрытый."
       : "Say it is on by default and has no settings. Ask whether my blog should be in search; turning it off makes sense only for a test or private blog.",
     ru
-      ? `Скажи, где в кабинете (${dashboard}) выключить «IndexNow» и как включить обратно.`
-      : `Tell me where in the dashboard (${dashboard}) to turn "IndexNow" off and how to turn it back on.`,
+      ? `Скажи, где в кабинете (${dashboard}) будет переключатель «IndexNow». Предупреди: это бета, выключение заработает после запуска расширений в кабинете, а пока IndexNow работает для всех блогов.`
+      : `Tell me where in the dashboard (${dashboard}) the "IndexNow" switch will be. Warn me: it is beta, turning it off starts working once extensions launch in the dashboard; until then IndexNow works for every blog.`,
     ru
       ? "Объясни, что значит выключение: карта сайта работает, новые посты найдутся позже, задним числом ничего не отправляется, уже отправленное остаётся у поисковиков."
       : "Explain what off means: the sitemap keeps working, new posts are found later, nothing is sent afterwards, what was sent stays with the engines.",
