@@ -302,6 +302,8 @@ describe("forks (P0.6)", () => {
     }
     const comments = registry.extensions.find((e) => e.id === "comments")!
     expect(devPrompt("ru", "claude", "customize", "my-comments", comments)).toContain("/docs/extension-comments.html")
+    const siteSync = registry.extensions.find((e) => e.id === "site-sync")!
+    expect(devPrompt("ru", "claude", "customize", "my-site-sync", siteSync)).toContain("/docs/extension-site-sync.html")
     const book = registry.extensions.find((e) => e.id === "book")!
     expect(devPrompt("ru", "claude", "customize", "my-book", book)).not.toContain("/docs/extension-")
   })
@@ -312,7 +314,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   const files = readdirSync(docsDir).filter((f) => f.endsWith(".md"))
 
   it("every extension doc is built into the site and belongs to a catalog extension", () => {
-    expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "insights.md", "is-ai-ready.md", "max-export.md", "rss.md", "youtube-transcript.md", "sitemap.md", "llms-txt.md", "ads-erid.md", "comments.md"]))
+    expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "insights.md", "is-ai-ready.md", "max-export.md", "rss.md", "youtube-transcript.md", "sitemap.md", "llms-txt.md", "ads-erid.md", "comments.md", "site-sync.md"]))
     for (const file of files) {
       const id = file.replace(/\.md$/, "")
       expect(registry.extensions.some((e) => e.id === id), id).toBe(true)
@@ -330,7 +332,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   })
 
   it("the extension page links its doc (developer block and next to 'Customize'); others do not", () => {
-    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt", "insights", "max-export", "is-ai-ready", "sitemap", "llms-txt", "ads-erid", "comments"]) {
+    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt", "insights", "max-export", "is-ai-ready", "sitemap", "llms-txt", "ads-erid", "comments", "site-sync"]) {
       for (const lang of LANGS) {
         const html = renderDetail(registry, id, lang)
         expect(html).toContain(`<a class="btn" href="docs/extension-${id}.html" data-ext-doc>`)
@@ -357,6 +359,27 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
     expect(text).toContain("кнопка «Обсудить в Telegram» под каждым постом ведёт на пост в канале")
     // Personal data is an open team decision, not something the doc settles.
     expect(text).toContain("Без ответа статус `beta` не ставится")
+  })
+
+  it("site-sync doc: planned with no code, what works today, keep by default, ownership before canonical, no trace when off", () => {
+    const text = readFileSync(join(docsDir, "site-sync.md"), "utf8")
+    expect(text).toContain("Статус: planned")
+    expect(text).toContain("Кода расширения нет ни в одном репозитории")
+    for (const part of ["## Модель данных", "## API и события", "## Правила индексации", "## Подтверждение домена", "## Состояния интерфейса", "## Приёмочные тесты", "## Риски и открытые вопросы", "### Декомпозиция для команды"]) {
+      expect(text, part).toContain(part)
+    }
+    // What works today is named with the real endpoints and SDK calls.
+    for (const today of ["/api/v1/posts/{slug}", "listPosts", "getPost", "verifyWebhookSignature"]) expect(text).toContain(today)
+    // keep is the default; canonical and redirect only after the domain check and a 200 from the post page.
+    expect(text).toContain("По умолчанию режим `keep`")
+    expect(text).toContain("_seomeow-verify.")
+    expect(text).toContain("seomeow-site-verification")
+    // IndexNow cannot submit another host's URLs without its key file; Tilda has no page API.
+    expect(text).toContain("IndexNow SeoMeow не может отправлять адреса чужого домена")
+    expect(text).toContain("у Tilda нет API для создания страниц")
+    // SSRF rules for the URLs the owner types in.
+    for (const net of ["169.254.169.254", "fc00::/7", "DNS rebinding"]) expect(text).toContain(net)
+    expect(text).toContain("Следа на блоге при выключении нет")
   })
 
   it("youtube-transcript doc: off leaves the AI description alone, the state read has its own transaction, both renderings listed", () => {
@@ -411,6 +434,41 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(ru.split("\n").length).toBeLessThanOrEqual(MAX_PROMPT_LINES)
     // Other planned extensions have no doc yet: they fall back to the catalog page.
     expect(setupPrompt("ru", "claude", registry.extensions.find((e) => e.id === "book")!)).toContain("/#/ext/book")
+  })
+
+  it("site-sync: the prompt shows the open API works today, asks for the page address and the domain check, starts with keep", () => {
+    const siteSync = registry.extensions.find((e) => e.id === "site-sync")!
+    for (const lang of LANGS) {
+      const p = setupPrompt(lang, "claude", siteSync, "Alexandr_Palchikov")
+      expect(p.split("\n").length).toBeLessThanOrEqual(MAX_PROMPT_LINES)
+      expect(p).toContain("list_posts")
+      expect(p).toContain("get_post")
+      expect(p).toContain("/api/v1/posts/{slug}")
+      expect(p).toContain("keep")
+      expect(p).toContain("/docs/extension-site-sync.html")
+      expect(p).not.toMatch(/[—–]/)
+    }
+    expect(setupPrompt("ru", "claude", siteSync, "Alexandr_Palchikov")).toContain("TXT-запись в DNS или мета-тег")
+  })
+
+  it("site-sync page: «Скоро» with no code, what works today, keep by default, no Tilda and no IndexNow on the owner's domain", () => {
+    const html = renderDetail(registry, "site-sync", "ru")
+    expect(html).toContain("Скоро: в разработке, кода пока нет")
+    expect(html).toContain("Пока расширение не вышло, включить его нельзя")
+    expect(html).toContain("planned: кода расширения нет ни в одном репозитории")
+    expect(html).toContain("Что работает сегодня")
+    expect(html).not.toContain("вашем сайте")
+    const manifest = registry.extensions.find((e) => e.id === "site-sync")!
+    expect(manifest.status).toBe("planned")
+    expect(manifest.description.ru).toContain("В разработке: кода пока нет")
+    expect(manifest.description.ru).not.toContain("Tilda")
+    const props = (manifest.settings?.properties ?? {}) as Record<string, { default?: unknown; description?: string; oneOf?: { const: string; description?: string }[] }>
+    expect(props.seomeow_indexing?.default).toBe("keep")
+    expect(props.webhook_url).toBeDefined()
+    const redirect = props.seomeow_indexing?.oneOf?.find((o) => o.const === "redirect_to_site")
+    expect(redirect?.description).not.toContain("IndexNow пингует домен владельца")
+    expect(JSON.stringify(manifest)).not.toMatch(/[—–]/)
+    expect(renderDetail(registry, "site-sync", "en")).toContain("Coming soon: in development, no code yet")
   })
 
   it("comments page: «Скоро» with no code, honest steps, the status and the plan in the developer block", () => {

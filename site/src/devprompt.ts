@@ -160,6 +160,16 @@ function plannedSetupPrompt(ru: boolean, tool: AgentTool, args: string, ext: Ext
             : "Ask whether a discussion group is linked to the channel, and if not, explain how: Telegram, channel settings, “Discussion”. Add that the “Обсудить в Telegram” button under posts is already on the blog.",
         ]
       : []),
+    ...(ext.id === "site-sync"
+      ? [
+          ru
+            ? `Покажи, что мой сайт может забирать посты уже сейчас: вызови list_posts и get_post для канала и объясни, как сервер сайта делает то же через открытый API (https://<канал>.seomeow.com/api/v1/posts и /api/v1/posts/{slug}) без расширения.`
+            : `Show that my site can pull posts already: call list_posts and get_post for the channel and explain how the site's server does the same through the open API (https://<channel>.seomeow.com/api/v1/posts and /api/v1/posts/{slug}) without the extension.`,
+          ru
+            ? "Спроси, какой адрес будет у страницы поста на моём сайте, и могу ли я добавить TXT-запись в DNS или мета-тег на главную. Объясни, что canonical и редирект включатся только после подтверждения домена, и посоветуй начать с keep."
+            : "Ask what address a post page will have on my site and whether I can add a DNS TXT record or a meta tag to the home page. Explain that canonical and redirect turn on only after the domain check, and suggest starting with keep.",
+        ]
+      : []),
     ...(settings
       ? [
           ru ? "Спроси, чего я хочу добиться, и предложи значения настроек на день запуска." : "Ask what I want to achieve and propose setting values for launch day.",

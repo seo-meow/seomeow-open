@@ -1032,8 +1032,8 @@
         "site/assets/media/site-sync.svg"
       ],
       "description": {
-        "ru": "Каждый новый пост сам попадает на сайт владельца канала: отдельной страницей, а не виджетом. WordPress, Tilda, Next.js или любой сайт через вебхук или API. Владелец решает, остаётся ли страница на SeoMeow в поиске или единственным домом контента в поиске становится его сайт.",
-        "en": "Every new post goes to the owner's website on its own, as a full page rather than a widget. WordPress, Tilda, Next.js or any site via a webhook or API. The owner decides whether the SeoMeow page stays in search or the owner's site becomes the only indexed home of the content."
+        "ru": "Каждый новый пост целиком попадает на сайт владельца канала отдельной страницей: вебхуком с полным постом (WordPress через плагин, Next.js, любой сайт со своим сервером). Страница SeoMeow остаётся в поиске или главной становится страница сайта: canonical и редирект - только после подтверждения владения доменом. В разработке: кода пока нет, открыт план сборки. Уже сейчас сервер сайта может сам забирать посты целиком через открытый API SeoMeow.",
+        "en": "Every new post goes to the channel owner's website in full, as a page of its own: a webhook with the whole post (WordPress through a plugin, Next.js, any site with a server). The SeoMeow page stays in search or the site's page becomes the main one: canonical and redirect only after the domain ownership check. In development: no code yet, the build plan is open. Already today a site's server can pull whole posts itself through the open SeoMeow API."
       },
       "author": {
         "name": "SeoMeow",
@@ -1075,13 +1075,26 @@
               "https://example.com"
             ]
           },
+          "webhook_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "Адрес вебхука",
+            "description": "Куда SeoMeow отправит пост при доставке «Вебхук» или «WordPress». Только https.",
+            "x-en": {
+              "title": "Webhook address",
+              "description": "Where SeoMeow sends the post for the Webhook or WordPress delivery. https only."
+            },
+            "examples": [
+              "https://example.com/api/seomeow"
+            ]
+          },
           "post_url_pattern": {
             "type": "string",
             "title": "Адрес страницы поста",
-            "description": "{slug} заменится на адрес поста.",
+            "description": "{slug} заменится на адрес поста. Нужен для canonical и редиректа, если сайт не вернул адрес страницы в ответе на вебхук.",
             "x-en": {
               "title": "Post page address",
-              "description": "{slug} is replaced with the post's slug."
+              "description": "{slug} is replaced with the post's slug. Needed for canonical and redirect when the site does not return the page address in its webhook response."
             },
             "examples": [
               "https://example.com/blog/{slug}"
@@ -1098,37 +1111,37 @@
               {
                 "const": "webhook",
                 "title": "Вебхук",
-                "description": "SeoMeow отправляет пост на адрес сайта при публикации.",
+                "description": "SeoMeow отправляет полный пост на адрес вебхука при публикации и правке, с подписью HMAC.",
                 "x-en": {
                   "title": "Webhook",
-                  "description": "SeoMeow sends the post to the site's endpoint when it is published."
+                  "description": "SeoMeow sends the full post to the webhook address when it is published or edited, signed with HMAC."
                 }
               },
               {
                 "const": "wordpress",
                 "title": "WordPress",
-                "description": "Через плагин или REST API WordPress.",
+                "description": "Плагин WordPress принимает тот же вебхук и создаёт запись. SeoMeow не хранит пароли от сайта.",
                 "x-en": {
                   "title": "WordPress",
-                  "description": "Through a plugin or the WordPress REST API."
+                  "description": "A WordPress plugin receives the same webhook and creates the post. SeoMeow stores no site passwords."
                 }
               },
               {
                 "const": "api_pull",
                 "title": "Забирать по API",
-                "description": "Сайт сам запрашивает новые посты.",
+                "description": "Сервер сайта сам запрашивает посты через открытый API. Работает уже сейчас, без расширения.",
                 "x-en": {
                   "title": "Pull via API",
-                  "description": "The site requests new posts itself."
+                  "description": "The site's server requests posts itself through the open API. Works today, without the extension."
                 }
               },
               {
                 "const": "rss_pull",
                 "title": "Забирать из RSS",
-                "description": "Для конструкторов, которые умеют импорт RSS.",
+                "description": "Для сайтов, которые умеют импорт RSS. Нужно включённое расширение rss.",
                 "x-en": {
                   "title": "Pull from RSS",
-                  "description": "For site builders that can import RSS."
+                  "description": "For sites that can import RSS. Needs the rss extension turned on."
                 }
               }
             ]
@@ -1165,7 +1178,7 @@
             "x-en": {
               "title": "Where to index"
             },
-            "default": "canonical_to_site",
+            "default": "keep",
             "oneOf": [
               {
                 "const": "keep",
@@ -1179,19 +1192,19 @@
               {
                 "const": "canonical_to_site",
                 "title": "Сайт владельца основной",
-                "description": "Страница на SeoMeow остаётся для читателей, но rel=canonical ведёт на сайт владельца; она уходит из sitemap, llms.txt и IndexNow SeoMeow.",
+                "description": "Страница на SeoMeow остаётся для читателей, rel=canonical ведёт на страницу сайта владельца, пост уходит из sitemap, llms.txt и IndexNow SeoMeow. Только после подтверждения владения и когда страница поста на сайте отвечает 200.",
                 "x-en": {
                   "title": "The owner's site is the main one",
-                  "description": "The SeoMeow page stays for readers, but rel=canonical points to the owner's site; it leaves SeoMeow's sitemap, llms.txt and IndexNow."
+                  "description": "The SeoMeow page stays for readers, rel=canonical points to the page on the owner's site, and the post leaves SeoMeow's sitemap, llms.txt and IndexNow. Only after the ownership check and once the post's page on the site answers 200."
                 }
               },
               {
                 "const": "redirect_to_site",
                 "title": "Только сайт владельца",
-                "description": "Адреса постов на SeoMeow отдают 301 на страницы сайта владельца, на SeoMeow — noindex, IndexNow пингует домен владельца.",
+                "description": "Адреса постов на SeoMeow отдают 301 на страницы сайта владельца (после тех же проверок), главная и списки SeoMeow - noindex, посты уходят из sitemap, llms.txt и IndexNow SeoMeow. Адреса своего сайта в IndexNow отправляет сам сайт.",
                 "x-en": {
                   "title": "Only the owner's site",
-                  "description": "SeoMeow post URLs return 301 to the owner's pages, SeoMeow is noindex, IndexNow pings the owner's domain."
+                  "description": "SeoMeow post URLs return 301 to the owner's pages (after the same checks), SeoMeow's home and lists are noindex, and posts leave SeoMeow's sitemap, llms.txt and IndexNow. The site submits its own URLs to IndexNow itself."
                 }
               }
             ]
@@ -1199,10 +1212,10 @@
           "ownership_verification": {
             "type": "string",
             "title": "Подтверждение владения сайтом",
-            "description": "Нужно до canonical или редиректа — чтобы никто не перенаправил чужой контент на свой сайт.",
+            "description": "Нужно до canonical или редиректа, чтобы никто не перенаправил чужой контент на свой сайт: TXT-запись _seomeow-verify.<домен> или мета-тег на главной странице сайта с кодом из кабинета.",
             "x-en": {
               "title": "Site ownership check",
-              "description": "Required before canonical or redirect, so nobody can point someone else's content to their site."
+              "description": "Required before canonical or redirect, so nobody can point someone else's content to their site: a TXT record at _seomeow-verify.<domain> or a meta tag on the site's home page with the code from the dashboard."
             },
             "oneOf": [
               {
