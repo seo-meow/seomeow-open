@@ -1,5 +1,5 @@
 import type { ExtensionManifest } from "@seomeow/sdk"
-import { MAX_BOT_URL } from "./config.js"
+import { IS_AI_READY_URL, MAX_BOT_URL } from "./config.js"
 import type { Lang } from "./i18n.js"
 
 /**
@@ -461,16 +461,64 @@ export const GUIDES: Record<string, Guide> = {
     ],
   },
   "is-ai-ready": {
-    mode: "soon",
-    modeLabel: { ru: "Скоро в личном кабинете", en: "Coming to your dashboard" },
+    nameEn: "Is AI Ready",
+    mode: "dashboard",
+    modeLabel: {
+      ru: "Проверка работает уже сейчас по ссылке; кнопка с адресом блога в кабинете - бета, скоро",
+      en: "The audit works today by link; the dashboard button with the blog's address is beta, coming soon",
+    },
     steps: [
+      CONNECT_CHANNEL,
       {
-        ru: "Сейчас аудит запускается отдельно от блога.",
-        en: "Right now the audit runs separately from the blog.",
+        ru: "Открой кабинет блога, раздел «Расширения», карточку «Is AI Ready» и включи расширение. В карточке появятся адрес блога и кнопка «Проверить блог».",
+        en: "Open your blog's dashboard, the “Extensions” section, the “Is AI Ready” card, and turn the extension on. The card shows the blog's address and the “Проверить блог” (check the blog) button.",
       },
       {
-        ru: "Проверка по адресу твоего блога в один клик — в работе. Когда она будет готова, результат появится в личном кабинете.",
-        en: "A one-click check of your blog's address is in progress. When it is ready, the result appears in your dashboard.",
+        ru: "Нажми «Проверить блог»: проверка откроется в новой вкладке. Если поле адреса пустое, вставь адрес блога из карточки (кнопка «Скопировать адрес»).",
+        en: "Press “Проверить блог”: the audit opens in a new tab. If the address field is empty, paste the blog's address from the card (the “Скопировать адрес” button copies it).",
+      },
+      {
+        ru: "Нажми «Анализировать». Примерно через минуту будет отчёт: общая оценка и по каждому пункту - что в порядке и что поправить.",
+        en: "Press “Анализировать” (analyze). In about a minute you get the report: an overall score and, for each item, what is fine and what to fix.",
+      },
+      {
+        ru: "Бета: кнопка в кабинете появится после запуска расширений. А пока проверь блог сам: открой проверку кнопкой ниже и введи адрес <канал>.seomeow.com.",
+        en: "Beta: the dashboard button appears once extensions launch. Until then, check the blog yourself: open the audit with the button below and enter <channel>.seomeow.com.",
+      },
+    ],
+    note: {
+      ru: "Проверяется главная страница блога и файлы robots.txt, sitemap.xml и llms.txt на его адресе. У блогов SeoMeow они уже есть. Оценка - это проверка признаков страницы, а не место в поиске или в ответах ИИ. Выключение убирает кнопку из кабинета, на блоге ничего не меняется: читателям расширение ничего не показывает.",
+      en: "The audit checks the blog's main page and the robots.txt, sitemap.xml and llms.txt files at its address. SeoMeow blogs already have them. The score checks signals on the page, not a position in search or in AI answers. Turning it off removes the button from the dashboard and changes nothing on the blog: the extension shows readers nothing.",
+    },
+    action: { label: { ru: "Открыть проверку", en: "Open the audit" }, href: IS_AI_READY_URL },
+    devNotes: [
+      {
+        label: { ru: "Данные", en: "Data" },
+        text: {
+          ru: "Отдельное приложение SeoMeow (Next.js, репозиторий is-ai-ready, адрес seomeow.com/is-ai-ready). API SeoMeow оно не вызывает: читает открытые страницы блога, как любой поисковик (Firecrawl для страницы, прямые запросы к robots.txt, sitemap.xml, llms.txt), и даёт ИИ-разбор текста. У себя сохраняет проверенный адрес и оценку. Кабинет только строит ссылку ?url=<адрес блога>.",
+          en: "A separate SeoMeow app (Next.js, repository is-ai-ready, served at seomeow.com/is-ai-ready). It does not call the SeoMeow API: it reads the blog's public pages as any crawler does (Firecrawl for the page, direct requests for robots.txt, sitemap.xml, llms.txt) and adds an AI review of the text. It stores the checked address and the score. The dashboard only builds the link ?url=<blog address>.",
+        },
+      },
+      {
+        label: { ru: "Если выключено", en: "When it is off" },
+        text: {
+          ru: "Бета, на ревью и за флагами: в кабинете нет ни адреса, ни кнопки, ни ссылки на проверку. На блоге ничего не меняется. Сама проверка остаётся открытой страницей, как и раньше. Настроек нет, включение снова просто возвращает кнопку. Расширение включается вручную, по умолчанию выключено.",
+          en: "Beta, in review and behind flags: the dashboard shows no address, no button and no link to the audit. Nothing changes on the blog. The audit itself stays a public page, as before. No settings: turning it on again simply brings the button back. The extension is opt-in, off by default.",
+        },
+      },
+      {
+        label: { ru: "Безопасность", en: "Security" },
+        text: {
+          ru: "Ссылка из кабинета только заполняет поле: анализ запускается, когда человек сам нажмёт кнопку, поэтому ссылка не тратит лимиты. Проверка принимает только https, перед запросами проверяет адрес (никаких внутренних сетей) и ограничивает число проверок с одного адреса.",
+          en: "The dashboard link only fills the field: the analysis starts when the person presses the button, so a link spends no limits. The audit accepts https only, checks the address before any request (no internal networks) and limits checks per address.",
+        },
+      },
+      {
+        label: { ru: "Поиск и ИИ", en: "Search and AI" },
+        text: {
+          ru: "Сама проверка ничего на блоге не меняет. Она показывает, что поправить в заголовках, описании и разметке, чтобы поисковикам и ИИ-ассистентам было проще понять страницу. Часть пунктов (robots.txt, sitemap, llms.txt) у блогов SeoMeow закрыта ядром.",
+          en: "The audit changes nothing on the blog. It shows what to fix in headings, description and markup so search engines and AI assistants understand the page more easily. Some items (robots.txt, sitemap, llms.txt) are covered by the SeoMeow core for every blog.",
+        },
       },
     ],
   },

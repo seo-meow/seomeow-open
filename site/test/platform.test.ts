@@ -310,7 +310,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   const files = readdirSync(docsDir).filter((f) => f.endsWith(".md"))
 
   it("every extension doc is built into the site and belongs to a catalog extension", () => {
-    expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "insights.md", "max-export.md", "rss.md", "youtube-transcript.md"]))
+    expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "insights.md", "is-ai-ready.md", "max-export.md", "rss.md", "youtube-transcript.md"]))
     for (const file of files) {
       const id = file.replace(/\.md$/, "")
       expect(registry.extensions.some((e) => e.id === id), id).toBe(true)
@@ -328,7 +328,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   })
 
   it("the extension page links its doc (developer block and next to 'Customize'); others do not", () => {
-    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt", "insights", "max-export"]) {
+    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt", "insights", "max-export", "is-ai-ready"]) {
       for (const lang of LANGS) {
         const html = renderDetail(registry, id, lang)
         expect(html).toContain(`<a class="btn" href="docs/extension-${id}.html" data-ext-doc>`)
@@ -544,6 +544,40 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(doc).toContain("`max-crosspost`")
     expect(doc).toContain("create-seomeow-extension my-max-export --from max-export")
     expect(doc).not.toMatch(/гарантир|в топ/)
+  })
+
+  it("is-ai-ready: the prompt names the card and its button, the audit link with the blog until then, no ranking promise, off only removes the button", () => {
+    const ext = registry.extensions.find((e) => e.id === "is-ai-ready")!
+    const ru = setupPrompt("ru", "claude", ext, "alpha.seomeow.com")
+    expect(ru.split("\n").length).toBeLessThanOrEqual(12)
+    expect(ru).toContain('get_extension_setup (id "is-ai-ready", channel "alpha.seomeow.com")')
+    expect(ru).toContain("https://alpha.seomeow.com/dashboard/extensions")
+    expect(ru).toContain("«Проверить блог»")
+    expect(ru).toContain("открой https://seomeow.com/is-ai-ready и введи адрес https://alpha.seomeow.com")
+    expect(ru).toContain("что SeoMeow уже делает сам (robots.txt, sitemap, llms.txt)")
+    expect(ru).toContain("Не обещай место в поиске или в ответах ИИ")
+    expect(ru).toContain("выключение убирает только кнопку из кабинета")
+    expect(ru).toContain("не запускай проверку за меня")
+    expect(ru).not.toContain("draft_extension_settings")
+    expect(ru).not.toMatch(/[—–]/)
+    const en = setupPrompt("en", "cursor", ext)
+    expect(en).toContain("#/ext/is-ai-ready")
+    expect(en).toContain("https://<channel>.seomeow.com")
+    expect(en).toContain("Promise no position in search")
+  })
+
+  it("is-ai-ready doc: honest beta with the live run, the prefill flag, no spend by link, the limits, the code map", () => {
+    const doc = readFileSync(resolve(dirname(INDEX_FILE), "..", "docs", "extensions", "is-ai-ready.md"), "utf8")
+    expect(doc).toContain("Статус: beta")
+    expect(doc).toContain("оценку 99 из 100")
+    expect(doc).toContain("AI_READY_URL_PREFILL")
+    expect(doc).toContain("Сквозного прогона «кабинет -> проверка» не было")
+    expect(doc).toContain("Ссылка не тратит деньги")
+    expect(doc).toContain("общий потолок 25 в час и 100 в сутки")
+    expect(doc).toContain("utils/urlPrefill.ts")
+    expect(doc).toContain("tests/isAiReadyExtension.test.ts")
+    expect(doc).toContain("create-seomeow-extension my-is-ai-ready --from is-ai-ready")
+    expect(doc).not.toMatch(/гарантир|в топ(?!»)/)
   })
 
   it("the modal shows what the chat will answer and the settings draft (or the steps)", () => {

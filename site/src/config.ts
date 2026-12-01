@@ -18,6 +18,13 @@ export const DEFAULT_SITE_URL = "https://extensions.seomeow.com"
  */
 export const MAX_BOT_URL: string | null = null
 
+/**
+ * The AI-search readiness audit (repo seo-meow/is-ai-ready, basePath /is-ai-ready on the main site).
+ * Public and working today; the extension is-ai-ready opens it from the blog dashboard with
+ * ?url=<blog origin> (the field is filled only with AI_READY_URL_PREFILL=true there, is-ai-ready#55).
+ */
+export const IS_AI_READY_URL = "https://seomeow.com/is-ai-ready"
+
 declare const __SITE_URL__: string | undefined
 
 /** The marketplace address this build is for (SITE_URL at build time), used in prompts. */

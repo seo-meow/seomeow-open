@@ -874,8 +874,8 @@
         "site/assets/media/is-ai-ready.svg"
       ],
       "description": {
-        "ru": "Аудит сайта на готовность к ИИ-поиску — что видят ИИ-ассистенты на страницах и что поправить. Сейчас запускается отдельно, проверка по домену канала — в работе.",
-        "en": "Audits a website for AI-search readiness, showing what AI assistants see on its pages and what to fix. Runs standalone today; checking by the channel's domain is in progress."
+        "ru": "Проверка готовности блога к ИИ-поиску - что видят ИИ-ассистенты и поисковики на главной странице блога (заголовки, описание, разметка, читаемость, robots.txt, sitemap, llms.txt) и что поправить. Запуск из кабинета блога кнопкой «Проверить блог», отчёт открывается в инструменте SeoMeow.",
+        "en": "Checks how ready the blog is for AI search - what AI assistants and search engines see on the blog's main page (headings, description, markup, readability, robots.txt, sitemap, llms.txt) and what to fix. Started from the blog dashboard with \"Проверить блог\" (check the blog); the report opens in the SeoMeow tool."
       },
       "author": {
         "name": "SeoMeow",
@@ -884,7 +884,8 @@
       },
       "contributors": [
         "AlexanderAbramovPav",
-        "alesharik"
+        "alesharik",
+        "AleksandrPalchikov"
       ],
       "kind": "builtin",
       "categories": [

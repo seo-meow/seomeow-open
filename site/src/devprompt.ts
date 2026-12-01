@@ -1,6 +1,6 @@
 import { channelBaseUrl, type ExtensionManifest } from "@seomeow/sdk"
 import { displayName } from "./guides.js"
-import { DASHBOARD_EXTENSIONS_PATH, PUBLIC_SITE_URL } from "./config.js"
+import { DASHBOARD_EXTENSIONS_PATH, IS_AI_READY_URL, PUBLIC_SITE_URL } from "./config.js"
 import { extensionDoc } from "./docs.js"
 import { type Lang, REPO_URL } from "./i18n.js"
 
@@ -114,6 +114,7 @@ export function setupPrompt(lang: Lang, tool: AgentTool, ext: ExtensionManifest,
   if (ext.id === "ai-alt") return aiAltSetupPrompt(ru, tool, args, ch, dashboard, name)
   if (ext.id === "insights") return insightsSetupPrompt(ru, tool, args, ch, dashboard, name)
   if (ext.id === "max-export") return maxExportSetupPrompt(ru, tool, args, ch, dashboard, name)
+  if (ext.id === "is-ai-ready") return isAiReadySetupPrompt(ru, tool, args, ch, blog, dashboard, name)
   const steps = [
     ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
     ru ? `Вызови get_extension_setup (${args}) и перескажи шаги простыми словами.` : `Call get_extension_setup (${args}) and explain the steps in plain words.`,
@@ -359,5 +360,39 @@ function maxExportSetupPrompt(ru: boolean, tool: AgentTool, args: string, channe
   const fallback = ru
     ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/max-export`
     : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/max-export`
+  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
+}
+
+/**
+ * "Set up with your AI chat" for is-ai-ready: no settings, the audit runs in a separate SeoMeow
+ * tool. The chat says where the card and its button are (beta: until then, the audit by its own
+ * link with the blog's address), explains the report in plain words, separates what the owner can
+ * fix from what the SeoMeow core already does, promises no ranking, and says that off only removes
+ * the button.
+ */
+function isAiReadySetupPrompt(ru: boolean, tool: AgentTool, args: string, channel: string, blog: string, dashboard: string, name: string): string {
+  const head = ru
+    ? `Помоги проверить, готов ли мой блог SeoMeow к ИИ-поиску: расширение «${name}» (is-ai-ready), канал ${channel || "(спроси у меня)"}.`
+    : `Help me check whether my SeoMeow blog is ready for AI search: the extension "${name}" (is-ai-ready), channel ${channel || "(ask me)"}.`
+  const steps = [
+    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
+    ru ? `Вызови get_extension_setup (${args}) и перескажи шаги простыми словами.` : `Call get_extension_setup (${args}) and explain the steps in plain words.`,
+    ru
+      ? `Скажи, где в кабинете (${dashboard}) карточка «${name}»: включить расширение и нажать «Проверить блог». Предупреди: это бета, пока кнопки нет - открой ${IS_AI_READY_URL} и введи адрес ${blog}.`
+      : `Tell me where in the dashboard (${dashboard}) the "${name}" card is: turn the extension on and press "Проверить блог" (check the blog). Warn me: it is beta, until the button is there open ${IS_AI_READY_URL} and enter ${blog}.`,
+    ru
+      ? "Когда я пришлю отчёт или его пункты, объясни простыми словами, что поправить в постах и описании канала, а что SeoMeow уже делает сам (robots.txt, sitemap, llms.txt)."
+      : "When I send the report or its items, explain in plain words what to fix in the posts and the channel description, and what SeoMeow already does on its own (robots.txt, sitemap, llms.txt).",
+    ru
+      ? "Не обещай место в поиске или в ответах ИИ: оценка - это проверка признаков страницы."
+      : "Promise no position in search or in AI answers: the score checks signals on the page.",
+    ru
+      ? "Объясни, что выключение убирает только кнопку из кабинета, на блоге ничего не меняется."
+      : "Explain that turning it off only removes the button from the dashboard, nothing changes on the blog.",
+    ru ? "Сам ничего не меняй и не запускай проверку за меня: MCP пока только читает." : "Change nothing yourself and do not run the audit for me: MCP is read-only for now.",
+  ]
+  const fallback = ru
+    ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/is-ai-ready`
+    : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/is-ai-ready`
   return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
 }

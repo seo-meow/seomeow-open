@@ -27,6 +27,7 @@ export const DOCS: readonly DocEntry[] = [
   { slug: "extension-ai-alt", source: "docs/extensions/ai-alt.md", title: { ru: "Расширение ai-alt", en: "Extension: ai-alt" }, lang: "ru" },
   { slug: "extension-insights", source: "docs/extensions/insights.md", title: { ru: "Расширение insights", en: "Extension: insights" }, lang: "ru" },
   { slug: "extension-max-export", source: "docs/extensions/max-export.md", title: { ru: "Расширение max-export", en: "Extension: max-export" }, lang: "ru" },
+  { slug: "extension-is-ai-ready", source: "docs/extensions/is-ai-ready.md", title: { ru: "Расширение is-ai-ready", en: "Extension: is-ai-ready" }, lang: "ru" },
   { slug: "create-extension", source: "packages/create-extension/README.md", title: { ru: "create-seomeow-extension", en: "create-seomeow-extension" }, lang: "ru" },
   { slug: "agents", source: "AGENTS.md", title: { ru: "AGENTS.md", en: "AGENTS.md" }, lang: "en" },
   { slug: "contributing", source: "CONTRIBUTING.md", title: { ru: "Участие в проекте", en: "Contributing" }, lang: "ru" },
@@ -52,6 +53,7 @@ export type DocSlug =
   | "extension-ai-alt"
   | "extension-insights"
   | "extension-max-export"
+  | "extension-is-ai-ready"
   | "create-extension"
   | "agents"
   | "contributing"
