@@ -795,8 +795,8 @@ export const GUIDES: Record<string, Guide> = {
         en: "Until the extension launches it cannot be turned on and no book can be built: the dashboard lists it under «Скоро» (coming soon).",
       },
       {
-        ru: "Чтобы подготовиться, реши, для чего книга (подарок читателям, лид-магнит, тираж в типографии) и из каких постов: за период, по тегам или все. Отметь посты, которые точно не нужны: рекламу и пересланное из других каналов расширение уберёт само.",
-        en: "To get ready, decide what the book is for (a gift for readers, a lead magnet, a print run) and which posts go in: a period, tags or all. Note the posts you surely do not want: ads and posts forwarded from other channels are left out by the extension itself.",
+        ru: "Чтобы подготовиться, реши, для чего книга (подарок читателям, лид-магнит, тираж в типографии) и из каких постов: за период, по тегам или все. Отметь посты, которые точно не нужны: рекламу расширение уберёт само, пересланное из других каналов - когда у поста есть признак пересылки; у старых постов он может не определиться, такие посты проверь сам.",
+        en: "To get ready, decide what the book is for (a gift for readers, a lead magnet, a print run) and which posts go in: a period, tags or all. Note the posts you surely do not want: the extension leaves out ads itself, and posts forwarded from other channels when the post carries a forward mark; older posts may have none, so check those yourself.",
       },
       {
         ru: "Когда расширение выйдет: выбираешь посты, порядок глав (по темам или по времени), редактуру и форматы, смотришь план глав и правишь его, потом получаешь файлы: PDF для чтения, EPUB для читалок и PDF для типографии. Ничего не публикуется само: файлы видишь только ты.",
@@ -836,8 +836,8 @@ export const GUIDES: Record<string, Guide> = {
       {
         label: { ru: "Чем отличается", en: "How it differs" },
         text: {
-          ru: "Своя версия (внешний сервис через открытый API) уже сегодня может собрать EPUB из постов как есть, без редактуры: это задачи 1-3 для контрибьюторов. Встроенное добавит главы по темам, редактуру голосом автора, обложку, PDF и хранение файлов в кабинете.",
-          en: "Your own version (an outside service on the open API) can already build an as-is EPUB from the posts, without editing: those are contributor tasks 1-3. The built-in adds topic chapters, editing in the author's voice, a cover, PDFs and file storage in the dashboard.",
+          ru: "Своя версия (внешний сервис через открытый API) уже сегодня может собрать EPUB из постов как есть, без редактуры: это задачи 1-4 для контрибьюторов (задача 4 - сам пример сборки). Встроенное добавит главы по темам, редактуру голосом автора, обложку, PDF и хранение файлов в кабинете.",
+          en: "Your own version (an outside service on the open API) can already build an as-is EPUB from the posts, without editing: those are contributor tasks 1-4 (task 4 is the build example itself). The built-in adds topic chapters, editing in the author's voice, a cover, PDFs and file storage in the dashboard.",
         },
       },
     ],

@@ -448,6 +448,11 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
     expect(text).toContain("Вёрстка без сети")
     // The measured volume and its arithmetic.
     expect(text).toContain("122 x 1568 = 191 тысяча")
+    // The summary counts the team tasks of the decomposition table (B1-B7).
+    expect(text).toContain("Сборка встроенного - 7 задач команды")
+    expect(text).toContain("| B7 |")
+    expect(text).not.toContain("| B8 |")
+    expect(text).toContain("До B1 отбор пересланные не исключает")
     expect(text).toContain("Следа при выключении нет")
     expect(text).toContain("mermaid")
     expect(text).not.toMatch(/[\u2014\u2013]/)
@@ -553,6 +558,8 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(ru).toContain("включить его пока нельзя")
     expect(ru).toContain("сегодня собрать книгу нельзя")
     expect(ru).toContain("для чего книга")
+    expect(ru).toContain("пересланные исключаются, когда у поста есть признак пересылки (у старых постов он может не определиться)")
+    expect(ru).not.toContain("рекламные и пересланные посты в неё не попадут")
   })
 
   it("book page: «Скоро» with no code, honest steps and status; manifest says ads and forwards stay out, formats never empty", () => {
@@ -574,7 +581,14 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(props.formats?.default).toEqual(["pdf", "epub"])
     expect(props.formats?.minItems).toBe(1)
     expect(props.language?.pattern).toBe("^(source|[a-z]{2})$")
-    expect(props.scope?.description).toContain("пересланные")
+    // Forwards are left out only when the post carries a forward mark; older posts may have none (doc, risk 5).
+    expect(props.scope?.description).toContain("Пересланные из других каналов исключаются, когда у поста есть признак пересылки")
+    expect(props.scope?.description).toContain("у старых постов он может не определиться")
+    expect(props.scope?.description).not.toContain("и пересланные из других каналов в книгу не попадают")
+    expect(html).toContain("пересланное из других каналов - когда у поста есть признак пересылки")
+    expect(html).not.toContain("рекламу и пересланное из других каналов расширение уберёт само")
+    // EPUB «как есть» is contributor tasks 1-4, as in the doc.
+    expect(html).toContain("это задачи 1-4 для контрибьюторов")
     expect(JSON.stringify(manifest)).not.toMatch(/[\u2014\u2013]/)
   })
 

@@ -299,10 +299,10 @@
           "scope": {
             "type": "object",
             "title": "Какие посты",
-            "description": "Пусто: все посты канала. Посты, которые SeoMeow отметил как рекламу, и пересланные из других каналов в книгу не попадают.",
+            "description": "Пусто: все посты канала. Посты, которые SeoMeow отметил как рекламу, в книгу не попадают. Пересланные из других каналов исключаются, когда у поста есть признак пересылки; у старых постов он может не определиться.",
             "x-en": {
               "title": "Which posts",
-              "description": "Empty: all of the channel's posts. Posts SeoMeow marked as ads and posts forwarded from other channels never go into the book."
+              "description": "Empty: all of the channel's posts. Posts SeoMeow marked as ads never go into the book. Posts forwarded from other channels are left out when the post carries a forward mark; older posts may have none."
             },
             "properties": {
               "from": {

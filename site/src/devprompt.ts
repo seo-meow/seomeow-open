@@ -193,8 +193,8 @@ function plannedSetupPrompt(ru: boolean, tool: AgentTool, args: string, ext: Ext
     ...(ext.id === "book"
       ? [
           ru
-            ? "Вызови list_posts и list_tags для канала: назови, сколько постов в архиве (totalPosts), покажи теги, для 2-3 интересных мне тегов узнай число постов через list_posts с tag и предложи период или теги для первой книги. Объясни, что сегодня собрать книгу нельзя, а рекламные и пересланные посты в неё не попадут."
-            : "Call list_posts and list_tags for the channel: name how many posts the archive has (totalPosts), show the tags, get the post count for 2-3 tags I care about through list_posts with tag, and suggest a period or tags for the first book. Explain that no book can be built today, and that ad and forwarded posts will not go into it.",
+            ? "Вызови list_posts и list_tags для канала: назови, сколько постов в архиве (totalPosts), покажи теги, для 2-3 интересных мне тегов узнай число постов через list_posts с tag и предложи период или теги для первой книги. Объясни, что сегодня собрать книгу нельзя; рекламные посты в неё не попадут, а пересланные исключаются, когда у поста есть признак пересылки (у старых постов он может не определиться)."
+            : "Call list_posts and list_tags for the channel: name how many posts the archive has (totalPosts), show the tags, get the post count for 2-3 tags I care about through list_posts with tag, and suggest a period or tags for the first book. Explain that no book can be built today; ad posts will not go into it, and forwarded posts are left out when the post carries a forward mark (older posts may have none).",
           ru
             ? "Спроси, для чего книга: подарок читателям, лид-магнит или тираж в типографии; от этого зависят форматы и обложка. Посоветуй редактуру «Бережно»: голос автора сохраняется."
             : "Ask what the book is for: a gift for readers, a lead magnet or a print run; the formats and the cover depend on it. Suggest the «Бережно» (light) editing: the author's voice stays.",
