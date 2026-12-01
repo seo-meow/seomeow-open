@@ -53,6 +53,7 @@
 ## Rules
 
 - Honest status: `planned` until it works, `beta` while known limits exist. Do not invent install counts, prices or dates.
+- Every change in an extension's behaviour raises its `version` (semver: patch for a fix, minor for a new or changed feature, major for a breaking change) and adds a `changelog` entry on top: `version` equal to the new `version`, `date`, `by` (real GitHub logins of the people who made it), `pr` (the pull request) and short `changes` in `ru` and `en`, neutral, for the channel author. Write history only from facts (commits, merged PRs, tags); `registry/test/registry.test.ts` checks that every extension with code has a version, a non-empty history, newest first.
 - No emoji anywhere in this repository (code, docs, manifests, commit messages): `npm run check:emoji`, also in CI.
 - This repository is public. Do not describe how the private core is protected (how internal APIs are secured, network layout, server IPs, internal hostnames, secrets handling on servers) and never commit real tokens, customer data or personal contacts. Say "the core's internal API is not exposed" and stop there.
 - Every catalog extension has `docs/extensions/<id>.md` (Russian, summary block, Mermaid diagram, the sections `site/test/platform.test.ts` lists) and a row in `docs/extensions/README.md`; a new doc is also listed in `site/src/docs.ts`.

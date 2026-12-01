@@ -14,6 +14,38 @@ author:
 # modules/post/resource-image-ai-alt, including backend PR #37 (per-channel switch), as of
 # 2026-11-30. Only team members are listed.
 contributors: [alesharik, AleksandrPalchikov]
+# Update history: Dates and authors: seo-meow/backend modules/post/resource-image-ai-alt commits (first 2025-08-06), seomeow-open PR #1.
+version: 0.3.0
+changelog:
+  - version: 0.3.0
+    date: 2026-11-30
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Статус бета: пауза в создании новых описаний указана прямо"
+        - "Включено по умолчанию; выключение по каналу написано и на ревью (бета): после выключения описания на сайте не показываются"
+        - "Страница расширения на витрине и документ для разработчиков"
+      en:
+        - "Beta status: the pause in writing new descriptions is stated plainly"
+        - "On by default; turning it off per channel is written and in review (beta): once off, the descriptions are not shown on the site"
+        - "The extension page in the catalog and a developer doc"
+  - version: 0.2.0
+    date: 2026-01-04
+    by: [alesharik]
+    changes:
+      ru:
+        - "Создание новых описаний поставлено на паузу; готовые описания остаются в блоге"
+      en:
+        - "Writing new descriptions is paused; existing descriptions stay on the blog"
+  - version: 0.1.0
+    date: 2025-08-06
+    by: [alesharik]
+    changes:
+      ru:
+        - "Появилось в продукте: ИИ пишет описание (alt) картинок в постах с учётом текста поста и канала (дата по первому коммиту)"
+      en:
+        - "Arrived in the product: AI writes the alt text of post images using the post and channel text (date of the first commit)"
 kind: builtin
 categories: [seo, content]
 sources: [telegram]

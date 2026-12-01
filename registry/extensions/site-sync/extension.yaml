@@ -12,6 +12,33 @@ author:
   url: https://seomeow.com
 # Contributors: add your GitHub login here with your first PR to this extension.
 contributors: [AleksandrPalchikov]
+# Update history: Dates and authors: seomeow-open extensions/site-sync commits, PR #1.
+version: 0.1.1
+changelog:
+  - version: 0.1.1
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Исправления по итогам независимого ревью кода: проверка адреса блога, пределы размера тела запроса, слаги «.» и «..» отклоняются"
+        - "Проверено вживую с Next.js и Express"
+      en:
+        - "Fixes from an independent code review: the blog address check, request body limits, \".\" and \"..\" slugs refused"
+        - "Checked live with Next.js and Express"
+  - version: 0.1.0
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Первая версия (бета): каждый новый или изменённый пост целиком уходит на сайт владельца подписанным вебхуком"
+        - "Готовые приёмники: плагин WordPress, Next.js, Express и любой сервер на Node; проверка владения доменом"
+        - "В кабинете SeoMeow переключателя пока нет; страница расширения на витрине и документ для разработчиков"
+      en:
+        - "First version (beta): every new or changed post goes to the owner's site in full as a signed webhook"
+        - "Ready receivers: a WordPress plugin, Next.js, Express and any Node server; domain ownership check"
+        - "No switch in the SeoMeow dashboard yet; the extension page in the catalog and a developer doc"
 kind: builtin
 categories: [seo, content]
 sources: [telegram]

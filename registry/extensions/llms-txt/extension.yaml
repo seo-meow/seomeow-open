@@ -12,6 +12,39 @@ author:
   url: https://seomeow.com
 # Contributors: GitHub logins by number of commits to seo-meow/blogs app/llms.txt, as of 2026-11-30.
 contributors: [AlexanderAbramovPav]
+# Update history: Dates and authors: seo-meow/blogs app/llms.txt commits (first 2025-11-16), blogs PRs #14-#32, seomeow-open PR #1.
+version: 0.3.0
+changelog:
+  - version: 0.3.0
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "В каталоге расширений метка «Основа, всегда включено»: выключить нельзя ни в кабинете, ни через API расширений (на ревью, за флагом)"
+        - "Страница расширения на витрине и документ для разработчиков"
+      en:
+        - "In the extension catalog it carries the Core, always on label: it cannot be turned off in the dashboard or through the extensions API (in review, behind a flag)"
+        - "The extension page in the catalog and a developer doc"
+  - version: 0.2.0
+    date: 2026-11-09
+    by: [AlexanderAbramovPav]
+    pr: https://github.com/seo-meow/blogs/pull/32
+    changes:
+      ru:
+        - "Посты, закрытые от поиска (короткие, реклама, розыгрыши, анонсы чужих статей), в llms.txt не попадают"
+        - "Ручная настройка индексации поста учитывается и в llms.txt; у несуществующего блога файл отвечает 404"
+      en:
+        - "Posts closed to search (short ones, ads, giveaways, announcements of other sites' articles) stay out of llms.txt"
+        - "A post's manual index setting applies to llms.txt too; an unknown blog answers 404"
+  - version: 0.1.0
+    date: 2025-11-16
+    by: [AlexanderAbramovPav]
+    changes:
+      ru:
+        - "Появилось в продукте: файл /llms.txt на адресе блога с описанием канала и списком постов (дата по первому коммиту)"
+      en:
+        - "Arrived in the product: /llms.txt at the blog address with the channel description and a list of posts (date of the first commit)"
 # Core: on for every blog, cannot be turned off (backend seomeow.extensions.core; 409 on disable).
 # Served by seo-meow/blogs (app/llms.txt); docs/extensions/llms-txt.md.
 kind: builtin

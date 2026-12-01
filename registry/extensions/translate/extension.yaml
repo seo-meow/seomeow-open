@@ -12,6 +12,22 @@ author:
   url: https://seomeow.com
 # Contributors: add your GitHub login here with your first PR to this extension.
 contributors: [AleksandrPalchikov]
+# Update history: Dates and authors: seomeow-open extensions/translate commits, PR #1.
+version: 0.1.0
+changelog:
+  - version: 0.1.0
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Первая версия (бета): открытый сервис переводит посты через публичный API, с адаптацией и списком терминов, которые не переводятся"
+        - "Страницы на каждом языке с hreflang, картой сайта и llms.txt"
+        - "Модель подключается по ключу, без ключа демо-режим; в самом блоге адресов /en/ пока нет"
+      en:
+        - "First version (beta): the open service translates posts through the public API, with adaptation and a list of terms that stay untranslated"
+        - "Pages per language with hreflang, a sitemap and llms.txt"
+        - "The model is plugged in with a key, a demo without one; the blog itself has no /en/ addresses yet"
 kind: builtin
 categories: [content, geo, seo]
 sources: [telegram]

@@ -94,6 +94,7 @@ async function onEvent(event) {
 - `endpoints.webhook_url` — публичный HTTPS-адрес вашего `/webhooks/seomeow`;
 - `repo`, `license`, `homepage`;
 - `status`: `planned`, пока сервис не запущен; потом `beta`, потом `stable`.
+- `version` и `changelog` — с выхода из `planned`: каждое изменение поведения поднимает `version` (semver) и добавляет сверху запись с датой, логинами GitHub в `by`, ссылкой на PR в `pr` и изменениями на `ru` и `en`. Пример — в комментарии в `extension.yaml`.
 
 Проверка: MCP-тул `validate_manifest` или в репозитории seomeow-open `npm run registry:validate`.
 

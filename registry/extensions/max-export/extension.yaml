@@ -13,6 +13,30 @@ author:
 # Contributors: GitHub logins by number of commits to seo-meow/tg-to-max-bot (with the branch of
 # seo-meow/tg-to-max-bot#2), as of 2026-12-01. Team logins only.
 contributors: [alesharik, AleksandrPalchikov]
+# Update history: Dates and authors: seo-meow/tg-to-max-bot commits and tags (0.1.0 on 2026-03-30), tg-to-max-bot PR #2 (in review), seomeow-open PR #1.
+version: 0.2.0
+changelog:
+  - version: 0.2.0
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Запуск из кабинета блога кнопкой «Открыть бота в MAX» (на ревью, за флагом)"
+        - "Перенос только в свой канал MAX: чужой канал бот отклоняет; переключатель проверяется ещё раз перед стартом"
+        - "Страница расширения на витрине и документ для разработчиков"
+      en:
+        - "Started from the blog dashboard with the Open the bot in MAX button (in review, behind a flag)"
+        - "Export only into the owner's own MAX channel: the bot refuses someone else's; the switch is checked again before the start"
+        - "The extension page in the catalog and a developer doc"
+  - version: 0.1.0
+    date: 2026-03-30
+    by: [alesharik]
+    changes:
+      ru:
+        - "Первая версия бота: разовый перенос истории Telegram-канала в канал MAX (дата по первому релизу бота)"
+      en:
+        - "First version of the bot: a one-time move of a Telegram channel's history into a MAX channel (date of the bot's first release)"
 kind: builtin
 categories: [crossposting]
 sources: [telegram, max]

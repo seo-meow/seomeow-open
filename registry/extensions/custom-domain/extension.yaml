@@ -12,6 +12,22 @@ author:
   url: https://seomeow.com
 # Contributors: add your GitHub login here with your first PR to this extension.
 contributors: [AleksandrPalchikov]
+# Update history: Dates and authors: seomeow-open extensions/custom-domain commits, PR #1.
+version: 0.1.0
+changelog:
+  - version: 0.1.0
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Первая версия (бета): открытый сервис проверяет DNS домена (CNAME на адрес блога), сертификат только для проверенного домена"
+        - "Готовые конфигурации Caddy, Traefik и nginx, проверены вживую"
+        - "На краю сети SeoMeow пока не включено, canonical пока на поддомене; страница расширения на витрине и документ для разработчиков"
+      en:
+        - "First version (beta): the open service checks the domain's DNS (a CNAME to the blog address), a certificate only for a checked domain"
+        - "Ready Caddy, Traefik and nginx configs, checked live"
+        - "Not on at the SeoMeow edge yet, canonical stays on the subdomain; the extension page in the catalog and a developer doc"
 kind: builtin
 categories: [seo]
 sources: [telegram]

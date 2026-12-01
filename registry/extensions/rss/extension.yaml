@@ -13,6 +13,30 @@ author:
 # Contributors: SeoMeow team members only (decision 2026-11-30), ordered by commits to seo-meow/rss
 # including the open PR #8 (2026-11-30: AleksandrPalchikov 6, alesharik 3, AlexanderAbramovPav 1).
 contributors: [AleksandrPalchikov, alesharik, AlexanderAbramovPav]
+# Update history: Dates and authors: seo-meow/rss commits (first 2025-10-27, tag v0.1.0-beta), rss PR #8 (in review), seomeow-open PR #1. by lists team logins only (decision 2026-11-30).
+version: 0.2.0
+changelog:
+  - version: 0.2.0
+    date: 2026-11-30
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Ленты RSS, Atom и JSON Feed проходят валидатор W3C и работают с текущим API блога (на ревью, не развёрнуто)"
+        - "Настройки: сколько постов в ленте, полный текст или начало со ссылкой на блог"
+        - "Ссылки на ленты в блоге за флагом; страница расширения на витрине и документ для разработчиков"
+      en:
+        - "RSS, Atom and JSON Feed pass the W3C validator and work with the current blog API (in review, not deployed)"
+        - "Settings: how many posts in the feed, full text or the start with a link to the blog"
+        - "Feed links on the blog are behind a flag; the extension page in the catalog and a developer doc"
+  - version: 0.1.0
+    date: 2025-10-31
+    by: [alesharik]
+    changes:
+      ru:
+        - "Первая версия сервиса лент: RSS, Atom и JSON Feed из постов блога; в продукте не развёрнута"
+      en:
+        - "First version of the feed service: RSS, Atom and JSON Feed from the blog's posts; not deployed in the product"
 kind: builtin
 categories: [content, seo]
 sources: [telegram]

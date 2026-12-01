@@ -12,6 +12,22 @@ author:
   url: https://seomeow.com
 # Contributors: GitHub logins by number of commits to seo-meow/seomeow-open packages/embed, as of 2026-11-30.
 contributors: [AleksandrPalchikov]
+# Update history: Dates and authors: seomeow-open packages/embed commits (first 2026-11-30), PR #1.
+version: 0.1.0
+changelog:
+  - version: 0.1.0
+    date: 2026-11-30
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Первая версия (бета): виджет <seomeow-feed> с лентой последних постов канала для любого сайта, посты ведут на страницы блога"
+        - "Если автор выключил расширение, на месте ленты надпись «выключено автором»"
+        - "Пакет в npm пока не опубликован; включение по каналу и страница с кодом в кабинете на ревью"
+      en:
+        - "First version (beta): the <seomeow-feed> widget with the channel's latest posts for any site; posts link to the blog pages"
+        - "When the author turns the extension off, the widget says it is turned off by the author"
+        - "The npm package is not published yet; the per-channel switch and the code page in the dashboard are in review"
 kind: builtin
 categories: [embed, seo]
 sources: [telegram]

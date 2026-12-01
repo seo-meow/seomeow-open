@@ -14,6 +14,22 @@ author:
 # seo-meow/post-bot PR #34 and seo-meow/backend PR #37 (insights default-on), as of 2026-11-30.
 # Only team members are listed.
 contributors: [AleksandrPalchikov]
+# Update history: Dates and authors: seomeow-open PR #1, seo-meow/blogs PRs #61, #62, seo-meow/post-bot PR #34 (in review).
+version: 0.1.0
+changelog:
+  - version: 0.1.0
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Первая версия (бета): отчёт о росте блога в бота раз в два месяца или раз в месяц и подсказки рядом с цифрами в аналитике кабинета"
+        - "Код написан и покрыт тестами, на ревью; отчёт пока никому не отправлялся, подсказки выключены флагом"
+        - "Страница расширения на витрине и документ для разработчиков"
+      en:
+        - "First version (beta): a report on the blog's growth in the bot every two months or every month, and hints next to the numbers in the dashboard analytics"
+        - "The code is written and tested, in review; no report has been sent yet, hints are behind a flag"
+        - "The extension page in the catalog and a developer doc"
 kind: builtin
 categories: [analytics, content]
 sources: [telegram]

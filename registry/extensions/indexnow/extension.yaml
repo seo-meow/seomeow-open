@@ -13,6 +13,73 @@ author:
 # Contributors: SeoMeow team logins by number of commits to seo-meow/indexnow, including PR #22
 # (per-channel switch), as of 2026-11-30. Only team members are listed.
 contributors: [alesharik, AlexanderAbramovPav, AleksandrPalchikov]
+# Update history: Dates and authors: seo-meow/indexnow commits and PRs #2, #11, #19 (open #22), seomeow-open PR #1. by lists team logins only.
+version: 0.4.0
+changelog:
+  - version: 0.4.0
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Включено для каждого блога по умолчанию; выключение по каналу написано и на ревью (бета): посты выключенного канала в поисковики не уходят"
+        - "Страница расширения на витрине и документ для разработчиков"
+      en:
+        - "On for every blog by default; turning it off per channel is written and in review (beta): posts of a channel that turned it off are not sent"
+        - "The extension page in the catalog and a developer doc"
+  - version: 0.3.1
+    date: 2026-11-30
+    by: [AlexanderAbramovPav]
+    pr: https://github.com/seo-meow/indexnow/pull/19
+    changes:
+      ru:
+        - "Каждый запрос к поисковикам и к Google ограничен 30 секундами: зависший ответ больше не задерживает отправку"
+      en:
+        - "Every request to the search engines and to Google has a 30 s limit: a hanging answer no longer holds up sending"
+  - version: 0.3.0
+    date: 2026-11-22
+    by: [AlexanderAbramovPav]
+    pr: https://github.com/seo-meow/indexnow/pull/11
+    changes:
+      ru:
+        - "Исправлена отправка в Naver и Amazon; Internet Archive отключён, потому что его API недоступен"
+        - "Отключённый поисковик пропускается без лишних запросов"
+      en:
+        - "Sending to Naver and Amazon fixed; Internet Archive switched off because its API is unreachable"
+        - "A switched-off engine is skipped without extra requests"
+  - version: 0.2.2
+    date: 2026-10-28
+    by: [AlexanderAbramovPav]
+    pr: https://github.com/seo-meow/indexnow/pull/2
+    changes:
+      ru:
+        - "Окончательный отказ поисковика (403, 422) больше не повторяется, а записывается предупреждением"
+      en:
+        - "A final refusal from an engine (403, 422) is no longer retried and is logged as a warning"
+  - version: 0.2.1
+    date: 2025-12-13
+    by: [alesharik]
+    changes:
+      ru:
+        - "Повторные попытки при сбоях сети и при ответе 429 Too Many Requests"
+      en:
+        - "Retries on network failures and on 429 Too Many Requests"
+  - version: 0.2.0
+    date: 2025-07-26
+    by: [alesharik]
+    changes:
+      ru:
+        - "Новые и изменённые посты отправляются по протоколу IndexNow: Яндекс, Bing и другие участники протокола"
+      en:
+        - "New and changed posts are sent over IndexNow: Yandex, Bing and the other members of the protocol"
+  - version: 0.1.0
+    date: 2025-04-09
+    by: [alesharik]
+    changes:
+      ru:
+        - "Появилось в продукте: Google получает обновлённую карту сайта блога (дата по истории коммитов сервиса индексации)"
+      en:
+        - "Arrived in the product: Google gets the blog's updated sitemap (date from the commit history of the indexing service)"
 kind: builtin
 categories: [seo]
 sources: [telegram]

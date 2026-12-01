@@ -21,6 +21,42 @@
       "contributors": [
         "alesharik"
       ],
+      "version": "0.2.0",
+      "changelog": [
+        {
+          "version": "0.2.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "В каталоге расширений метка «Основа, всегда включено»: выключить нельзя ни в кабинете, ни через API расширений (на ревью, за флагом)",
+              "Страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "In the extension catalog it carries the Core, always on label: it cannot be turned off in the dashboard or through the extensions API (in review, behind a flag)",
+              "The extension page in the catalog and a developer doc"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2025-10-19",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Появилось в продукте: пост с рекламной маркировкой erid не публикуется в блоге, в Telegram он остаётся (дата по первому коммиту)"
+            ],
+            "en": [
+              "Arrived in the product: a post with an erid ad label is not published on the blog and stays in Telegram (date of the first commit)"
+            ]
+          }
+        }
+      ],
       "kind": "builtin",
       "categories": [
         "content"
@@ -53,6 +89,59 @@
       "contributors": [
         "alesharik",
         "AleksandrPalchikov"
+      ],
+      "version": "0.3.0",
+      "changelog": [
+        {
+          "version": "0.3.0",
+          "date": "2026-11-30",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Статус бета: пауза в создании новых описаний указана прямо",
+              "Включено по умолчанию; выключение по каналу написано и на ревью (бета): после выключения описания на сайте не показываются",
+              "Страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "Beta status: the pause in writing new descriptions is stated plainly",
+              "On by default; turning it off per channel is written and in review (beta): once off, the descriptions are not shown on the site",
+              "The extension page in the catalog and a developer doc"
+            ]
+          }
+        },
+        {
+          "version": "0.2.0",
+          "date": "2026-01-04",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Создание новых описаний поставлено на паузу; готовые описания остаются в блоге"
+            ],
+            "en": [
+              "Writing new descriptions is paused; existing descriptions stay on the blog"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2025-08-06",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Появилось в продукте: ИИ пишет описание (alt) картинок в постах с учётом текста поста и канала (дата по первому коммиту)"
+            ],
+            "en": [
+              "Arrived in the product: AI writes the alt text of post images using the post and channel text (date of the first commit)"
+            ]
+          }
+        }
       ],
       "kind": "builtin",
       "categories": [
@@ -877,6 +966,29 @@
       "contributors": [
         "AleksandrPalchikov"
       ],
+      "version": "0.1.0",
+      "changelog": [
+        {
+          "version": "0.1.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Первая версия (бета): открытый сервис проверяет DNS домена (CNAME на адрес блога), сертификат только для проверенного домена",
+              "Готовые конфигурации Caddy, Traefik и nginx, проверены вживую",
+              "На краю сети SeoMeow пока не включено, canonical пока на поддомене; страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "First version (beta): the open service checks the domain's DNS (a CNAME to the blog address), a certificate only for a checked domain",
+              "Ready Caddy, Traefik and nginx configs, checked live",
+              "Not on at the SeoMeow edge yet, canonical stays on the subdomain; the extension page in the catalog and a developer doc"
+            ]
+          }
+        }
+      ],
       "kind": "builtin",
       "categories": [
         "seo"
@@ -929,6 +1041,29 @@
       },
       "contributors": [
         "AleksandrPalchikov"
+      ],
+      "version": "0.1.0",
+      "changelog": [
+        {
+          "version": "0.1.0",
+          "date": "2026-11-30",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Первая версия (бета): виджет <seomeow-feed> с лентой последних постов канала для любого сайта, посты ведут на страницы блога",
+              "Если автор выключил расширение, на месте ленты надпись «выключено автором»",
+              "Пакет в npm пока не опубликован; включение по каналу и страница с кодом в кабинете на ревью"
+            ],
+            "en": [
+              "First version (beta): the <seomeow-feed> widget with the channel's latest posts for any site; posts link to the blog pages",
+              "When the author turns the extension off, the widget says it is turned off by the author",
+              "The npm package is not published yet; the per-channel switch and the code page in the dashboard are in review"
+            ]
+          }
+        }
       ],
       "kind": "builtin",
       "categories": [
@@ -1037,6 +1172,122 @@
         "AlexanderAbramovPav",
         "AleksandrPalchikov"
       ],
+      "version": "0.4.0",
+      "changelog": [
+        {
+          "version": "0.4.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Включено для каждого блога по умолчанию; выключение по каналу написано и на ревью (бета): посты выключенного канала в поисковики не уходят",
+              "Страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "On for every blog by default; turning it off per channel is written and in review (beta): posts of a channel that turned it off are not sent",
+              "The extension page in the catalog and a developer doc"
+            ]
+          }
+        },
+        {
+          "version": "0.3.1",
+          "date": "2026-11-30",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "pr": "https://github.com/seo-meow/indexnow/pull/19",
+          "changes": {
+            "ru": [
+              "Каждый запрос к поисковикам и к Google ограничен 30 секундами: зависший ответ больше не задерживает отправку"
+            ],
+            "en": [
+              "Every request to the search engines and to Google has a 30 s limit: a hanging answer no longer holds up sending"
+            ]
+          }
+        },
+        {
+          "version": "0.3.0",
+          "date": "2026-11-22",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "pr": "https://github.com/seo-meow/indexnow/pull/11",
+          "changes": {
+            "ru": [
+              "Исправлена отправка в Naver и Amazon; Internet Archive отключён, потому что его API недоступен",
+              "Отключённый поисковик пропускается без лишних запросов"
+            ],
+            "en": [
+              "Sending to Naver and Amazon fixed; Internet Archive switched off because its API is unreachable",
+              "A switched-off engine is skipped without extra requests"
+            ]
+          }
+        },
+        {
+          "version": "0.2.2",
+          "date": "2026-10-28",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "pr": "https://github.com/seo-meow/indexnow/pull/2",
+          "changes": {
+            "ru": [
+              "Окончательный отказ поисковика (403, 422) больше не повторяется, а записывается предупреждением"
+            ],
+            "en": [
+              "A final refusal from an engine (403, 422) is no longer retried and is logged as a warning"
+            ]
+          }
+        },
+        {
+          "version": "0.2.1",
+          "date": "2025-12-13",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Повторные попытки при сбоях сети и при ответе 429 Too Many Requests"
+            ],
+            "en": [
+              "Retries on network failures and on 429 Too Many Requests"
+            ]
+          }
+        },
+        {
+          "version": "0.2.0",
+          "date": "2025-07-26",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Новые и изменённые посты отправляются по протоколу IndexNow: Яндекс, Bing и другие участники протокола"
+            ],
+            "en": [
+              "New and changed posts are sent over IndexNow: Yandex, Bing and the other members of the protocol"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2025-04-09",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Появилось в продукте: Google получает обновлённую карту сайта блога (дата по истории коммитов сервиса индексации)"
+            ],
+            "en": [
+              "Arrived in the product: Google gets the blog's updated sitemap (date from the commit history of the indexing service)"
+            ]
+          }
+        }
+      ],
       "kind": "builtin",
       "categories": [
         "seo"
@@ -1068,6 +1319,29 @@
       },
       "contributors": [
         "AleksandrPalchikov"
+      ],
+      "version": "0.1.0",
+      "changelog": [
+        {
+          "version": "0.1.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Первая версия (бета): отчёт о росте блога в бота раз в два месяца или раз в месяц и подсказки рядом с цифрами в аналитике кабинета",
+              "Код написан и покрыт тестами, на ревью; отчёт пока никому не отправлялся, подсказки выключены флагом",
+              "Страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "First version (beta): a report on the blog's growth in the bot every two months or every month, and hints next to the numbers in the dashboard analytics",
+              "The code is written and tested, in review; no report has been sent yet, hints are behind a flag",
+              "The extension page in the catalog and a developer doc"
+            ]
+          }
+        }
       ],
       "kind": "builtin",
       "categories": [
@@ -1162,6 +1436,90 @@
         "alesharik",
         "AleksandrPalchikov"
       ],
+      "version": "0.4.0",
+      "changelog": [
+        {
+          "version": "0.4.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Запуск из кабинета блога кнопкой «Проверить блог» с адресом блога в поле (на ревью, за флагом)",
+              "Страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "Started from the blog dashboard with the Check the blog button and the blog address filled in (in review, behind a flag)",
+              "The extension page in the catalog and a developer doc"
+            ]
+          }
+        },
+        {
+          "version": "0.3.1",
+          "date": "2026-11-23",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "pr": "https://github.com/seo-meow/is-ai-ready/pull/46",
+          "changes": {
+            "ru": [
+              "Проверка открывает сайты с редиректом между адресом с www и без"
+            ],
+            "en": [
+              "The check opens sites that redirect between the www and bare address"
+            ]
+          }
+        },
+        {
+          "version": "0.3.0",
+          "date": "2026-11-15",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "pr": "https://github.com/seo-meow/is-ai-ready/pull/40",
+          "changes": {
+            "ru": [
+              "Разметка FAQPage и QAPage больше не даёт баллов: оценка структуры данных пересчитана"
+            ],
+            "en": [
+              "FAQPage and QAPage markup no longer earns points: the structured data score is rebalanced"
+            ]
+          }
+        },
+        {
+          "version": "0.2.0",
+          "date": "2026-08-07",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "changes": {
+            "ru": [
+              "ИИ-анализ снова работает: отчёт точнее и быстрее"
+            ],
+            "en": [
+              "The AI analysis works again: the report is more accurate and faster"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2025-11-22",
+          "by": [
+            "AlexanderAbramovPav",
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Появилось в продукте: проверка готовности сайта к ИИ-поиску на seomeow.com/is-ai-ready (дата по первому коммиту команды)"
+            ],
+            "en": [
+              "Arrived in the product: the AI search readiness check at seomeow.com/is-ai-ready (date of the team's first commit)"
+            ]
+          }
+        }
+      ],
       "kind": "builtin",
       "categories": [
         "geo",
@@ -1194,6 +1552,60 @@
       },
       "contributors": [
         "AlexanderAbramovPav"
+      ],
+      "version": "0.3.0",
+      "changelog": [
+        {
+          "version": "0.3.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "В каталоге расширений метка «Основа, всегда включено»: выключить нельзя ни в кабинете, ни через API расширений (на ревью, за флагом)",
+              "Страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "In the extension catalog it carries the Core, always on label: it cannot be turned off in the dashboard or through the extensions API (in review, behind a flag)",
+              "The extension page in the catalog and a developer doc"
+            ]
+          }
+        },
+        {
+          "version": "0.2.0",
+          "date": "2026-11-09",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "pr": "https://github.com/seo-meow/blogs/pull/32",
+          "changes": {
+            "ru": [
+              "Посты, закрытые от поиска (короткие, реклама, розыгрыши, анонсы чужих статей), в llms.txt не попадают",
+              "Ручная настройка индексации поста учитывается и в llms.txt; у несуществующего блога файл отвечает 404"
+            ],
+            "en": [
+              "Posts closed to search (short ones, ads, giveaways, announcements of other sites' articles) stay out of llms.txt",
+              "A post's manual index setting applies to llms.txt too; an unknown blog answers 404"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2025-11-16",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "changes": {
+            "ru": [
+              "Появилось в продукте: файл /llms.txt на адресе блога с описанием канала и списком постов (дата по первому коммиту)"
+            ],
+            "en": [
+              "Arrived in the product: /llms.txt at the blog address with the channel description and a list of posts (date of the first commit)"
+            ]
+          }
+        }
       ],
       "kind": "builtin",
       "categories": [
@@ -1230,6 +1642,44 @@
         "alesharik",
         "AleksandrPalchikov"
       ],
+      "version": "0.2.0",
+      "changelog": [
+        {
+          "version": "0.2.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Запуск из кабинета блога кнопкой «Открыть бота в MAX» (на ревью, за флагом)",
+              "Перенос только в свой канал MAX: чужой канал бот отклоняет; переключатель проверяется ещё раз перед стартом",
+              "Страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "Started from the blog dashboard with the Open the bot in MAX button (in review, behind a flag)",
+              "Export only into the owner's own MAX channel: the bot refuses someone else's; the switch is checked again before the start",
+              "The extension page in the catalog and a developer doc"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2026-03-30",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Первая версия бота: разовый перенос истории Telegram-канала в канал MAX (дата по первому релизу бота)"
+            ],
+            "en": [
+              "First version of the bot: a one-time move of a Telegram channel's history into a MAX channel (date of the bot's first release)"
+            ]
+          }
+        }
+      ],
       "kind": "builtin",
       "categories": [
         "crossposting"
@@ -1264,6 +1714,44 @@
         "AleksandrPalchikov",
         "alesharik",
         "AlexanderAbramovPav"
+      ],
+      "version": "0.2.0",
+      "changelog": [
+        {
+          "version": "0.2.0",
+          "date": "2026-11-30",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Ленты RSS, Atom и JSON Feed проходят валидатор W3C и работают с текущим API блога (на ревью, не развёрнуто)",
+              "Настройки: сколько постов в ленте, полный текст или начало со ссылкой на блог",
+              "Ссылки на ленты в блоге за флагом; страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "RSS, Atom and JSON Feed pass the W3C validator and work with the current blog API (in review, not deployed)",
+              "Settings: how many posts in the feed, full text or the start with a link to the blog",
+              "Feed links on the blog are behind a flag; the extension page in the catalog and a developer doc"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2025-10-31",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Первая версия сервиса лент: RSS, Atom и JSON Feed из постов блога; в продукте не развёрнута"
+            ],
+            "en": [
+              "First version of the feed service: RSS, Atom and JSON Feed from the blog's posts; not deployed in the product"
+            ]
+          }
+        }
       ],
       "kind": "builtin",
       "categories": [
@@ -1325,6 +1813,47 @@
       },
       "contributors": [
         "AleksandrPalchikov"
+      ],
+      "version": "0.1.1",
+      "changelog": [
+        {
+          "version": "0.1.1",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Исправления по итогам независимого ревью кода: проверка адреса блога, пределы размера тела запроса, слаги «.» и «..» отклоняются",
+              "Проверено вживую с Next.js и Express"
+            ],
+            "en": [
+              "Fixes from an independent code review: the blog address check, request body limits, \".\" and \"..\" slugs refused",
+              "Checked live with Next.js and Express"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Первая версия (бета): каждый новый или изменённый пост целиком уходит на сайт владельца подписанным вебхуком",
+              "Готовые приёмники: плагин WordPress, Next.js, Express и любой сервер на Node; проверка владения доменом",
+              "В кабинете SeoMeow переключателя пока нет; страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "First version (beta): every new or changed post goes to the owner's site in full as a signed webhook",
+              "Ready receivers: a WordPress plugin, Next.js, Express and any Node server; domain ownership check",
+              "No switch in the SeoMeow dashboard yet; the extension page in the catalog and a developer doc"
+            ]
+          }
+        }
       ],
       "kind": "builtin",
       "categories": [
@@ -1544,6 +2073,108 @@
         "alesharik",
         "AlexanderAbramovPav"
       ],
+      "version": "0.5.0",
+      "changelog": [
+        {
+          "version": "0.5.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "В каталоге расширений метка «Основа, всегда включено»: выключить нельзя ни в кабинете, ни через API расширений (на ревью, за флагом)",
+              "Страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "In the extension catalog it carries the Core, always on label: it cannot be turned off in the dashboard or through the extensions API (in review, behind a flag)",
+              "The extension page in the catalog and a developer doc"
+            ]
+          }
+        },
+        {
+          "version": "0.4.1",
+          "date": "2026-11-23",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "pr": "https://github.com/seo-meow/blogs/pull/47",
+          "changes": {
+            "ru": [
+              "Посты, закрытые от поиска (короткие, реклама, розыгрыши), и страница /privacy в карту не попадают",
+              "У блога без открытых постов в карте только главная страница"
+            ],
+            "en": [
+              "Posts closed to search (short ones, ads, giveaways) and the /privacy page stay out of the map",
+              "A blog with no open posts lists only its home page"
+            ]
+          }
+        },
+        {
+          "version": "0.4.0",
+          "date": "2026-11-05",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "pr": "https://github.com/seo-meow/blogs/pull/19",
+          "changes": {
+            "ru": [
+              "Две карты: sitemap.xml со свежими постами и разделами и sitemap-archive.xml со старыми постами, обе в robots.txt",
+              "Честная дата изменения у каждой страницы; подборки только с открытыми постами, без страниц пагинации; пустой карта не бывает"
+            ],
+            "en": [
+              "Two maps: sitemap.xml with recent posts and sections, sitemap-archive.xml with older posts, both in robots.txt",
+              "An honest last-modified date for every page; tags only with open posts, no pagination pages; the map is never empty"
+            ]
+          }
+        },
+        {
+          "version": "0.3.0",
+          "date": "2025-10-18",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Файл robots.txt со ссылкой на карту сайта и директивой Host"
+            ],
+            "en": [
+              "robots.txt with a link to the sitemap and the Host directive"
+            ]
+          }
+        },
+        {
+          "version": "0.2.0",
+          "date": "2025-07-26",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Карта обновляется при новом или изменённом посте, а изменение уходит в сервис индексации"
+            ],
+            "en": [
+              "The map updates on a new or changed post, and the change goes to the indexing service"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2025-03-16",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Появилось в продукте: карта сайта sitemap.xml для блога канала (дата по первому коммиту сервиса карт)"
+            ],
+            "en": [
+              "Arrived in the product: a sitemap.xml for the channel's blog (date of the first commit of the sitemap service)"
+            ]
+          }
+        }
+      ],
       "kind": "builtin",
       "categories": [
         "seo"
@@ -1575,6 +2206,29 @@
       },
       "contributors": [
         "AleksandrPalchikov"
+      ],
+      "version": "0.1.0",
+      "changelog": [
+        {
+          "version": "0.1.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Первая версия (бета): открытый сервис переводит посты через публичный API, с адаптацией и списком терминов, которые не переводятся",
+              "Страницы на каждом языке с hreflang, картой сайта и llms.txt",
+              "Модель подключается по ключу, без ключа демо-режим; в самом блоге адресов /en/ пока нет"
+            ],
+            "en": [
+              "First version (beta): the open service translates posts through the public API, with adaptation and a list of terms that stay untranslated",
+              "Pages per language with hreflang, a sitemap and llms.txt",
+              "The model is plugged in with a key, a demo without one; the blog itself has no /en/ addresses yet"
+            ]
+          }
+        }
       ],
       "kind": "builtin",
       "categories": [
@@ -1725,6 +2379,75 @@
         "alesharik",
         "AlexanderAbramovPav",
         "AleksandrPalchikov"
+      ],
+      "version": "0.2.0",
+      "changelog": [
+        {
+          "version": "0.2.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Включено для каждого блога по умолчанию; выключение по каналу написано и на ревью (бета): после выключения расшифровки на сайте не показываются",
+              "Платное расширение",
+              "Страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "On for every blog by default; turning it off per channel is written and in review (beta): once off, transcripts are not shown on the site",
+              "A paid extension",
+              "The extension page in the catalog and a developer doc"
+            ]
+          }
+        },
+        {
+          "version": "0.1.2",
+          "date": "2026-12-01",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "pr": "https://github.com/seo-meow/backend/pull/44",
+          "changes": {
+            "ru": [
+              "Временный сбой сервиса расшифровки повторяется, а не помечает видео ошибкой навсегда"
+            ],
+            "en": [
+              "A temporary failure of the transcript service is retried instead of failing the video for good"
+            ]
+          }
+        },
+        {
+          "version": "0.1.1",
+          "date": "2026-03-12",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Длинные расшифровки и недоступные для воспроизведения видео обрабатываются без сбоев"
+            ],
+            "en": [
+              "Long transcripts and unplayable videos are handled without failures"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2026-01-04",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Появилось в продукте: под видео YouTube из поста в блоге его расшифровка текстом (дата по первому релизу сервиса расшифровки)"
+            ],
+            "en": [
+              "Arrived in the product: a text transcript under a YouTube video from the post on the blog (date of the first release of the transcript service)"
+            ]
+          }
+        }
       ],
       "kind": "builtin",
       "categories": [

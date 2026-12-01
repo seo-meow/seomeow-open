@@ -145,6 +145,47 @@ describe("registry", () => {
     }
   })
 
+  it("every extension with code has a version and an honest update history", () => {
+    // TODO: avatar and audio2text are being built by another pipeline; until their manifests get a
+    // history they may leave planned without one. Remove them from this set once they have it.
+    const HISTORY_PENDING = new Set(["avatar", "audio2text"])
+    const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/
+    const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
+    const cmp = (a: string, b: string) => {
+      const pa = a.split(".").map(Number)
+      const pb = b.split(".").map(Number)
+      for (let i = 0; i < 3; i++) if (pa[i] !== pb[i]) return pa[i]! - pb[i]!
+      return 0
+    }
+    const problems: string[] = []
+    let checked = 0
+    for (const e of extensions) {
+      if (e.status === "planned") continue
+      const log = e.changelog ?? []
+      if (log.length === 0 && HISTORY_PENDING.has(e.id)) continue
+      checked++
+      if (!e.version || !SEMVER.test(e.version)) problems.push(`${e.id}: version "${e.version}" is missing or not semver`)
+      if (log.length === 0) {
+        problems.push(`${e.id}: changelog is empty`)
+        continue
+      }
+      if (log[0]!.version !== e.version) problems.push(`${e.id}: the newest changelog entry ${log[0]!.version} differs from version ${e.version}`)
+      log.forEach((entry, i) => {
+        if (!SEMVER.test(entry.version)) problems.push(`${e.id}: changelog/${i} version "${entry.version}" is not semver`)
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.date) || Number.isNaN(Date.parse(`${entry.date}T00:00:00Z`))) problems.push(`${e.id}: changelog/${i} date "${entry.date}"`)
+        if (entry.by.length === 0 || entry.by.some((login) => !LOGIN.test(login))) problems.push(`${e.id}: changelog/${i} by ${JSON.stringify(entry.by)}`)
+        if (entry.changes.ru.length === 0 || entry.changes.en.length === 0) problems.push(`${e.id}: changelog/${i} has no changes in ru or en`)
+        for (const text of [...entry.changes.ru, ...entry.changes.en]) if (/\u2014/.test(text)) problems.push(`${e.id}: changelog/${i} uses a long dash: ${text}`)
+        if (i === 0) return
+        const prev = log[i - 1]!
+        if (cmp(prev.version, entry.version) <= 0) problems.push(`${e.id}: changelog/${i} ${entry.version} is not older than ${prev.version}`)
+        if (prev.date < entry.date) problems.push(`${e.id}: changelog/${i} date ${entry.date} is newer than ${prev.date}`)
+      })
+    }
+    expect(problems).toEqual([])
+    expect(checked).toBeGreaterThanOrEqual(16)
+  })
+
   it("manifest texts address nobody: they show in the marketplace (ты) and in the dashboard (вы) alike", () => {
     const ADDRESS = /(?<!\p{L})(?:ты|тебя|тебе|тобой|твой|твоя|твоё|твое|твои|твоих|твоим|твоими|твоего|твоему|твоей|твою|вы|вас|вам|вами|ваш|ваша|ваше|ваши|ваших|вашим|вашими|вашего|вашему|вашей|вашу)(?!\p{L})/iu
     const IMPERATIVE = /(?<!\p{L})(?:выбери|выберите|запусти|запустите|поставь|поставьте|включи|включите|добавь|добавьте)(?!\p{L})/iu
@@ -162,7 +203,8 @@ describe("registry", () => {
     }
     const problems: string[] = []
     for (const e of extensions) {
-      const all = texts(e.settings, { ru: [e.description.ru], en: [e.description.en] })
+      const log = e.changelog ?? []
+      const all = texts(e.settings, { ru: [e.description.ru, ...log.flatMap((c) => c.changes.ru)], en: [e.description.en, ...log.flatMap((c) => c.changes.en)] })
       for (const text of all.ru) {
         if (ADDRESS.test(text)) problems.push(`${e.id} (ru, address): ${text}`)
         if (IMPERATIVE.test(text)) problems.push(`${e.id} (ru, imperative): ${text}`)

@@ -21,5 +21,17 @@ endpoints:
 homepage: https://example.com
 repo: https://github.com/your-org/my-extension
 license: Apache-2.0
+# Update history. When the extension leaves planned, set version and add the first changelog
+# entry. Every change in behaviour raises version (semver: patch for a fix, minor for a feature,
+# major for a breaking change) and adds a new entry on top, with version equal to `version`.
+# version: 0.1.0
+# changelog:
+#   - version: 0.1.0
+#     date: 2026-12-01
+#     by: [your-login]
+#     pr: https://github.com/seo-meow/seomeow-open/pull/123
+#     changes:
+#       ru: ["Первая версия: что умеет расширение"]
+#       en: ["First version: what the extension does"]
 # planned until the service is live; then beta, then stable.
 status: planned

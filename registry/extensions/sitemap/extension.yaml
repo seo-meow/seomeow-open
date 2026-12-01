@@ -12,6 +12,66 @@ author:
   url: https://seomeow.com
 # Contributors: GitHub logins by number of commits to seo-meow/sitemapper and seo-meow/blogs app/sitemap.xml, lib/sitemaps.ts, as of 2026-11-30.
 contributors: [alesharik, AlexanderAbramovPav]
+# Update history: Dates and authors: seo-meow/sitemapper commits (first commit 2025-03-16), seo-meow/blogs PRs #19, #47, seomeow-open PR #1.
+version: 0.5.0
+changelog:
+  - version: 0.5.0
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "В каталоге расширений метка «Основа, всегда включено»: выключить нельзя ни в кабинете, ни через API расширений (на ревью, за флагом)"
+        - "Страница расширения на витрине и документ для разработчиков"
+      en:
+        - "In the extension catalog it carries the Core, always on label: it cannot be turned off in the dashboard or through the extensions API (in review, behind a flag)"
+        - "The extension page in the catalog and a developer doc"
+  - version: 0.4.1
+    date: 2026-11-23
+    by: [AlexanderAbramovPav]
+    pr: https://github.com/seo-meow/blogs/pull/47
+    changes:
+      ru:
+        - "Посты, закрытые от поиска (короткие, реклама, розыгрыши), и страница /privacy в карту не попадают"
+        - "У блога без открытых постов в карте только главная страница"
+      en:
+        - "Posts closed to search (short ones, ads, giveaways) and the /privacy page stay out of the map"
+        - "A blog with no open posts lists only its home page"
+  - version: 0.4.0
+    date: 2026-11-05
+    by: [AlexanderAbramovPav]
+    pr: https://github.com/seo-meow/blogs/pull/19
+    changes:
+      ru:
+        - "Две карты: sitemap.xml со свежими постами и разделами и sitemap-archive.xml со старыми постами, обе в robots.txt"
+        - "Честная дата изменения у каждой страницы; подборки только с открытыми постами, без страниц пагинации; пустой карта не бывает"
+      en:
+        - "Two maps: sitemap.xml with recent posts and sections, sitemap-archive.xml with older posts, both in robots.txt"
+        - "An honest last-modified date for every page; tags only with open posts, no pagination pages; the map is never empty"
+  - version: 0.3.0
+    date: 2025-10-18
+    by: [alesharik]
+    changes:
+      ru:
+        - "Файл robots.txt со ссылкой на карту сайта и директивой Host"
+      en:
+        - "robots.txt with a link to the sitemap and the Host directive"
+  - version: 0.2.0
+    date: 2025-07-26
+    by: [alesharik]
+    changes:
+      ru:
+        - "Карта обновляется при новом или изменённом посте, а изменение уходит в сервис индексации"
+      en:
+        - "The map updates on a new or changed post, and the change goes to the indexing service"
+  - version: 0.1.0
+    date: 2025-03-16
+    by: [alesharik]
+    changes:
+      ru:
+        - "Появилось в продукте: карта сайта sitemap.xml для блога канала (дата по первому коммиту сервиса карт)"
+      en:
+        - "Arrived in the product: a sitemap.xml for the channel's blog (date of the first commit of the sitemap service)"
 # Core: on for every blog, cannot be turned off (backend seomeow.extensions.core; 409 on disable).
 # Served by seo-meow/blogs (app/sitemap.xml, app/sitemap-archive.xml, lib/sitemaps.ts); docs/extensions/sitemap.md.
 kind: builtin
