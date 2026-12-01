@@ -243,6 +243,8 @@ describe("update history", () => {
     expect(changelogBlock(comments, "en")).toContain("Update history")
     expect(changelogBlock(registry.extensions.find((e) => e.id === "book")!, "ru")).toBe("")
     expect(renderDetail(registry, "comments", "ru")).toContain('class="panel changelog"')
+    expect(renderDetail(registry, "comments", "ru")).toMatch(new RegExp(`<a class="pill pill-version" href="[^"]*comments" data-changelog-jump title="История обновлений">v${comments.version!.replace(/\./g, "\\.")}</a>`))
+    expect(renderDetail(registry, "book", "ru")).not.toContain("data-changelog-jump")
   })
 
   it("escapes changelog text and drops a PR link that is not https", () => {

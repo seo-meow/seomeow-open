@@ -69,6 +69,8 @@ function badges(ext: ExtensionManifest, lang: Lang, registry?: RegistryIndex): s
   const parts = [`<span class="pill status-${esc(ext.status)}">${esc(STATUS_NAMES[lang][ext.status])}</span>`]
   if (isCoreExtension(ext.id)) parts.push(`<span class="pill pill-core">${esc(t.coreLabel)}</span>`)
   if (ext.pricing) parts.push(`<span class="pill pill-paid">${esc(PRICING_NAMES[lang][ext.pricing])}</span>`)
+  // The version scrolls to the update history further down (a link to this page; the app scrolls, the hash route stays).
+  if (ext.version && ext.changelog?.length) parts.push(`<a class="pill pill-version" href="${extHref(ext.id)}" data-changelog-jump title="${esc(t.changelogTitle)}">v${esc(ext.version)}</a>`)
   parts.push(`<span class="by">${ext.kind === "builtin" ? `SeoMeow · ${esc(t.builtinLabel)}` : esc(ext.author.name)}</span>`)
   if (ext.forked_from) {
     const origin = registry?.extensions.find((e) => e.id === ext.forked_from)
@@ -596,8 +598,8 @@ export function changelogBlock(ext: ExtensionManifest, lang: Lang): string {
   if (log.length === 0) return ""
   const t = STRINGS[lang]
   const [latest, ...older] = log
-  return `<section class="panel changelog" aria-labelledby="changelog-title">
-  <h2 id="changelog-title">${esc(t.changelogTitle)}</h2>
+  return `<section class="panel changelog" id="changelog" aria-labelledby="changelog-title">
+  <h2 id="changelog-title" tabindex="-1">${esc(t.changelogTitle)}</h2>
   <ol class="releases" role="list">${changelogEntryHtml(latest!, lang, true)}</ol>
   ${older.length ? `<details class="releases-older"><summary>${esc(t.changelogOlder(older.length))}</summary><ol class="releases" role="list">${older.map((e) => changelogEntryHtml(e, lang, false)).join("")}</ol></details>` : ""}
 </section>`

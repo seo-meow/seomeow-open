@@ -572,6 +572,14 @@ export function mount(
   })
   document.addEventListener("click", (event) => {
     const target = event.target as HTMLElement
+    if (target.closest("[data-changelog-jump]")) {
+      event.preventDefault()
+      const section = document.getElementById("changelog")
+      // Focus first: focusing during a smooth scroll stops it halfway.
+      section?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true })
+      section?.scrollIntoView?.({ block: "start", behavior: matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
+      return
+    }
     if (target.closest("[data-connect-jump]")) {
       const section = document.getElementById("connect")
       section?.scrollIntoView?.({ block: "start", behavior: matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })

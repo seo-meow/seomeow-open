@@ -707,8 +707,8 @@ export const GUIDES: Record<string, Guide> = {
       },
     ],
     note: {
-      ru: "Виджет рисует Telegram: имена и аватары комментаторов он показывает так же, как в Telegram, настройки имён к нему не применяются. Режим «Список» показывает только отображаемое имя в выбранном виде, без username, id и аватаров. Ответить с сайта нельзя - для этого кнопка «Обсудить в Telegram».",
-      en: "Telegram draws the widget: it shows commenters' names and avatars as Telegram does, the name settings do not apply to it. The “List” view shows only the display name in the chosen form, without usernames, ids or avatars. Replying from the site is not possible: the “Обсудить в Telegram” button is for that.",
+      ru: "Виджет рисует Telegram: имена и аватары комментаторов он показывает так же, как в Telegram, настройки имён к нему не применяются. Режим «Список» показывает имя в выбранном виде и фото профиля из Telegram (копия у сервиса; выключается в настройках, при анонимных именах фото нет), без username и id. Ответить с сайта нельзя - для этого кнопка «Обсудить в Telegram».",
+      en: "Telegram draws the widget: it shows commenters' names and avatars as Telegram does, the name settings do not apply to it. The “List” view shows the name in the chosen form and the Telegram profile photo (a copy kept by the service; off in the settings, none with anonymous names), without usernames or ids. Replying from the site is not possible: the “Обсудить в Telegram” button is for that.",
     },
     widget: "settings-preview",
     devNotes: [
@@ -729,8 +729,8 @@ export const GUIDES: Record<string, Guide> = {
       {
         label: { ru: "Приватность", en: "Privacy" },
         text: {
-          ru: "Сервис (режим «Список») не читает и не хранит username, id, телефоны и аватары: в модели данных только отображаемое имя, текст и дата. Виджет Telegram (по умолчанию) рисует сам Telegram: в нём полные имена и аватары, настройки имён и скрытие комментариев к нему не применяются. Владелец скрывает любой комментарий с сайта (он остаётся в Telegram), выключение прекращает и чтение, и вывод. Публикация имён комментаторов в блоге SeoMeow требует решения команды по персональным данным до включения.",
-          en: "The service (the “List” view) neither reads nor stores usernames, ids, phone numbers or avatars: the data model has only the display name, text and date. The Telegram widget (the default) is drawn by Telegram: it shows full names and avatars, and the name settings and hidden comments do not apply to it. The owner hides any comment from the site (it stays in Telegram); turning it off stops both reading and output. Publishing commenters' names on the SeoMeow blog needs a team decision on personal data before it is turned on.",
+          ru: "Сервис (режим «Список») не читает и не хранит username, id и телефоны: в модели данных отображаемое имя, текст, дата и фото профиля (по умолчанию; копия у сервиса, ссылки Telegram на страницу не попадают). Виджет Telegram (по умолчанию) рисует сам Telegram: в нём полные имена и аватары, настройки имён и скрытие комментариев к нему не применяются. Владелец скрывает любой комментарий с сайта (он остаётся в Telegram), выключение прекращает и чтение, и вывод. Публикация имён комментаторов в блоге SeoMeow требует решения команды по персональным данным до включения.",
+          en: "The service (the “List” view) neither reads nor stores usernames, ids or phone numbers: the data model has the display name, text, date and profile photo (by default; a copy kept by the service, Telegram links never reach the page). The Telegram widget (the default) is drawn by Telegram: it shows full names and avatars, and the name settings and hidden comments do not apply to it. The owner hides any comment from the site (it stays in Telegram); turning it off stops both reading and output. Publishing commenters' names on the SeoMeow blog needs a team decision on personal data before it is turned on.",
         },
       },
     ],

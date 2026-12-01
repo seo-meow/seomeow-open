@@ -602,3 +602,6 @@ select.mini-input { font-family: var(--font-sans); }
 .releases-older > summary { cursor: pointer; min-height: var(--touch-target); display: flex; align-items: center; color: var(--color-link); font-weight: var(--weight-bold); font-size: var(--text-sm); }
 .releases-older > .releases { margin-top: var(--space-2); }
 @media (max-width: 480px) { .release-date, .release-pr { margin-left: 0; } }
+.pill-version { border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font-variant-numeric: tabular-nums; text-decoration: none; }
+.pill-version:hover { border-color: var(--color-border-strong); color: var(--color-link); }
+.changelog { scroll-margin-top: 80px; }
