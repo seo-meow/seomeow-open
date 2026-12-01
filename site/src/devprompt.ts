@@ -341,6 +341,8 @@ function setupBranch(ctx: SetupContext, core: boolean, planned: boolean): SetupB
       return maxExportSetupPrompt(ctx)
     case "is-ai-ready":
       return isAiReadySetupPrompt(ctx)
+    case "comments":
+      return commentsSetupPrompt(ctx)
   }
   return {
     goal: [descriptionGoal(ctx.ext, "ru"), descriptionGoal(ctx.ext, "en")],
@@ -358,8 +360,7 @@ function setupBranch(ctx: SetupContext, core: boolean, planned: boolean): SetupB
 
 /**
  * Planned: it cannot be turned on yet, so the chat says so plainly and helps prepare: settings as a
- * draft for launch day, plus what each extension needs before launch (a discussion group for
- * comments, the open API and the domain check for site-sync, DNS for custom-domain, languages for
+ * draft for launch day, plus what each extension needs before launch (the open API and the domain check for site-sync, DNS for custom-domain, languages for
  * translate, the archive for book, captions for audio2text, a first analysis for avatar).
  */
 function plannedSetupPrompt(ctx: SetupContext): SetupBranch {
@@ -371,12 +372,6 @@ function plannedSetupPrompt(ctx: SetupContext): SetupBranch {
     ],
   ]
   let mcp: Pair | undefined
-  if (ext.id === "comments") {
-    talk.push([
-      "Спроси, привязана ли к каналу группа обсуждений, и если нет, объясни, как привязать: Telegram, настройки канала, «Обсуждение». Добавь, что кнопка «Обсудить в Telegram» под постами уже есть в блоге.",
-      "Ask whether a discussion group is linked to the channel, and if not, explain how: Telegram, channel settings, “Discussion”. Add that the “Обсудить в Telegram” button under posts is already on the blog.",
-    ])
-  }
   if (ext.id === "site-sync") {
     talk.push(
       [
@@ -687,6 +682,35 @@ function maxExportSetupPrompt(ctx: SetupContext): SetupBranch {
     honesty: [
       "Ты ничего не меняешь на канале сам и никому не пишешь: включаю расширение и запускаю перенос я.",
       "You change nothing on the channel yourself and message no one: I turn the extension on and start the transfer.",
+    ],
+  }
+}
+
+/** comments (beta): the discussion group, the widget code for one's own site today, the blog after the team turns it on. */
+function commentsSetupPrompt(ctx: SetupContext): SetupBranch {
+  return {
+    goal: ["показать обсуждение поста из Telegram под этим постом на сайте", "show a post's Telegram discussion under that post on the site"],
+    talk: [
+      [
+        "Спроси, привязана ли к каналу группа обсуждений, и если нет, объясни, как привязать: Telegram, настройки канала, «Обсуждение». Без неё комментариев не будет, останется кнопка «Обсудить в Telegram».",
+        "Ask whether a discussion group is linked to the channel, and if not, explain how: Telegram, channel settings, “Discussion”. Without it there are no comments, only the “Обсудить в Telegram” button stays.",
+      ],
+      [
+        `Скажи прямо: это бета. В блоге ${ctx.blog} виджет под постами появится, когда команда SeoMeow включит расширение на своей стороне; до этого в кабинете (${ctx.dashboard}) у карточки нет переключателя.`,
+        `Say plainly: it is beta. On the blog ${ctx.blog} the widget under posts appears once the SeoMeow team turns the extension on on its side; until then the card in the dashboard (${ctx.dashboard}) has no switch.`,
+      ],
+      [
+        "Если у меня есть свой сайт, дай готовый код официального виджета Telegram для одного поста (номер поста - первое число в адресе поста блога) и скажи, куда его вставить.",
+        "If I have my own site, give me the ready code of the official Telegram widget for one post (the post number is the first number in the blog post address) and tell me where to put it.",
+      ],
+      [
+        "Объясни разницу: виджет рисует Telegram (имена и аватары как в Telegram), а «Список» кладёт комментарии в HTML страницы с разметкой для поисковиков и только отображаемыми именами - для него разработчик запускает сервис comments из открытого репозитория.",
+        "Explain the difference: Telegram draws the widget (names and avatars as in Telegram), while “List” puts the comments into the page HTML with markup for search engines and display names only - for that a developer runs the comments service from the open repository.",
+      ],
+    ],
+    honesty: [
+      "Ты ничего не меняешь на канале сам, не правишь сайт и никому не пишешь: код вставляю и расширение включаю я.",
+      "You change nothing on the channel yourself, edit no site and message no one: I paste the code and turn the extension on.",
     ],
   }
 }

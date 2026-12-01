@@ -2,9 +2,9 @@
 
 > **Что:** список всех 18 расширений каталога: что каждое делает, статус в каталоге, что из него работает сегодня, где живёт код, ссылка на документ и сколько в документе задач для контрибьюторов.
 > **Дата:** 2026-12-01.
-> **Главное:** в продакшене работают 5 расширений (sitemap, llms-txt, ads-erid, indexnow, youtube-transcript). У шести в статусе beta код написан и покрыт тестами, но лежит на ревью и выключен флагами. Семь запланированы: кода нет, в документе план сборки и приёмочные тесты. Ничего из новых частей ещё не смёржено и не выкатано. Начать работу: [С чего начать](../oss/START-HERE.md).
+> **Главное:** в продакшене работают 5 расширений (sitemap, llms-txt, ads-erid, indexnow, youtube-transcript). У семи в статусе beta код написан и покрыт тестами, но лежит на ревью и выключен флагами (comments, кроме того, запускается отдельным сервисом из этого репозитория). Шесть запланированы: кода нет, в документе план сборки и приёмочные тесты. Ничего из новых частей ещё не смёржено и не выкатано. Начать работу: [С чего начать](../oss/START-HERE.md).
 
-English summary: 18 extensions. 5 run in production today, 6 are beta (code written and tested, under review, behind flags that are off), 7 are planned (no code yet, each doc is a build spec). Every doc has "Задачи для контрибьюторов" with acceptance criteria.
+English summary: 18 extensions. 5 run in production today, 7 are beta (code written and tested, under review, behind flags that are off; comments also runs as a service from this repository), 6 are planned (no code yet, each doc is a build spec). Every doc has "Задачи для контрибьюторов" with acceptance criteria.
 
 ## Как читать таблицы
 
@@ -40,6 +40,7 @@ English summary: 18 extensions. 5 run in production today, 6 are beta (code writ
 | `insights` - Аналитика, подсказки и следующие шаги | отчёт о блоге в Telegram раз в 1-2 месяца и подсказки в аналитике | beta | код написан и покрыт тестами, отчёт никому не отправлялся, подсказки выключены | blogs, post-bot, backend (приватные) | [insights](insights.md) | 5 |
 | `max-export` - Экспорт в MAX | переносит историю Telegram-канала в канал MAX | beta | бот переноса существует отдельно; связь с кабинетом (ссылка владельца, переключатель) на ревью, ссылка на бота ещё не известна | tg-to-max-bot, backend, blogs (приватные) | [max-export](max-export.md) | 5 |
 | `is-ai-ready` - Is AI Ready | проверка готовности блога к ИИ-поиску с советами по каждому пункту | beta | сама проверка работает в продакшене на `seomeow.com/is-ai-ready`; карточка в кабинете и адрес по ссылке на ревью | is-ai-ready, blogs (приватные) | [is-ai-ready](is-ai-ready.md) | 5 |
+| `comments` - Комментарии на сайте | обсуждение поста из группы обсуждения канала под постом: виджет Telegram или список в HTML с разметкой `Comment` | beta | сервис `extensions/comments` работает на живых блогах без ключа (`npm run demo`, `npm run serve`); виджет в блоге за флагом ждёт ревью; в блогах не включено: нужно решение команды о данных комментаторов и `SEOMEOW_EXTENSIONS_AVAILABLE` | seomeow-open `extensions/comments`, blogs; дальше crawl-bot | [comments](comments.md) | 6 |
 
 ## Planned: кода нет, документ - план сборки
 
@@ -47,7 +48,6 @@ English summary: 18 extensions. 5 run in production today, 6 are beta (code writ
 
 | Расширение | Что будет делать | Статус | Что мешает сегодня | Код (план) | Документ | Задач |
 |---|---|---|---|---|---|---|
-| `comments` - Комментарии на сайте | ответы из группы обсуждения канала под постом в блоге, с разметкой `Comment` | planned | краулер не читает ответы, backend не хранит; нужно решение команды о данных комментаторов | crawl-bot, backend, blogs | [comments](comments.md) | 6 |
 | `site-sync` - Контент на свой сайт | посты на сайт автора через подписанный вебхук, canonical или 301 только после подтверждения домена | planned | исходящих вебхуков и подтверждения домена нет; сегодня пост можно забрать публичным API | backend, новый сервис доставки, blogs, indexnow | [site-sync](site-sync.md) | 8 |
 | `custom-domain` - Свой домен | блог на своём домене с сертификатом и 301 со старого адреса | planned | на краю сети нет маршрута и сертификата для чужого домена | backend, край сети, blogs | [custom-domain](custom-domain.md) | 8 |
 | `translate` - Перевод блога на другие языки | переводы постов с адресами `/<язык>/`, hreflang, картой сайта и llms.txt на каждый язык | planned, платное | переводы не хранятся, адресов `/en/` нет; цена и лимит не решены | backend, blogs, indexnow | [translate](translate.md) | 8 |

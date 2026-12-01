@@ -677,46 +677,55 @@ export const GUIDES: Record<string, Guide> = {
   },
   comments: {
     nameEn: "Comments on the blog",
-    mode: "soon",
+    mode: "manual",
     modeLabel: {
-      ru: "Скоро: в разработке, кода пока нет. План сборки открыт для контрибьюторов",
-      en: "Coming soon: in development, no code yet. The build plan is open to contributors",
+      ru: "Бета: виджет обсуждения и сервис comments работают; в блоге SeoMeow - после включения командой",
+      en: "Beta: the discussion widget and the comments service work; on the SeoMeow blog - once the team turns it on",
     },
     steps: [
+      CONNECT_CHANNEL,
       {
-        ru: "Пока расширение не вышло, включить его нельзя. Кнопка «Обсудить в Telegram» под каждым постом уже есть в любом блоге SeoMeow: она ведёт читателя к посту в канале.",
-        en: "Until the extension launches it cannot be turned on. The “Обсудить в Telegram” (discuss on Telegram) button under every post already exists on every SeoMeow blog: it takes the reader to the post in the channel.",
+        ru: "Привяжи к каналу группу обсуждений: Telegram, настройки канала, «Обсуждение». Комментарии берутся оттуда; без группы под постом остаётся только кнопка «Обсудить в Telegram».",
+        en: "Link a discussion group to your channel: Telegram, channel settings, “Discussion”. Comments come from there; without a group only the “Обсудить в Telegram” (discuss on Telegram) button stays under the post.",
       },
       {
-        ru: "Чтобы подготовиться, привяжи к каналу группу обсуждений: Telegram, настройки канала, «Обсуждение». Комментарии будут браться оттуда.",
-        en: "To get ready, link a discussion group to your channel: Telegram, channel settings, “Discussion”. Comments will come from there.",
+        ru: "Уже сейчас на своём сайте: вставь под пост официальный виджет Telegram - <script async src=\"https://telegram.org/js/telegram-widget.js?22\" data-telegram-discussion=\"<канал>/<номер поста>\" data-comments-limit=\"10\"></script>. Номер поста - первое число в адресе поста блога (у /post/205-... это 205).",
+        en: "On your own site already: put the official Telegram widget under the post - <script async src=\"https://telegram.org/js/telegram-widget.js?22\" data-telegram-discussion=\"<channel>/<post number>\" data-comments-limit=\"10\"></script>. The post number is the first number in the blog post address (205 for /post/205-...).",
       },
       {
-        ru: "Когда расширение выйдет: включаешь его в кабинете, выбираешь, как показывать имена и модерировать, и обсуждение каждого поста появляется под ним на странице блога.",
-        en: "Once it launches: turn it on in the dashboard, choose how names are shown and comments are moderated, and each post's discussion appears under it on the blog page.",
+        ru: "Нужны комментарии в самом HTML страницы, с разметкой для поисковиков и своими правилами имён? Разработчик запускает сервис comments из открытого репозитория (extensions/comments, ключ не нужен) - он отдаёт список и JSON-LD для каждого поста.",
+        en: "Want the comments in the page HTML itself, with markup for search engines and your own name rules? A developer runs the comments service from the open repository (extensions/comments, no key needed): it serves the list and JSON-LD for each post.",
+      },
+      {
+        ru: "В блоге SeoMeow виджет под каждым постом появится, когда команда SeoMeow включит расширение на своей стороне. Тогда в кабинете у карточки «Комментарии на сайте» будет переключатель; до этого она в разделе «Скоро».",
+        en: "On the SeoMeow blog the widget under every post appears once the SeoMeow team turns the extension on on its side. Then the “Комментарии на сайте” card in the dashboard gets a switch; until then it is under «Скоро» (coming soon).",
       },
     ],
+    note: {
+      ru: "Виджет рисует Telegram: имена и аватары комментаторов он показывает так же, как в Telegram, настройки имён к нему не применяются. Режим «Список» показывает только отображаемое имя в выбранном виде, без username, id и аватаров. Ответить с сайта нельзя - для этого кнопка «Обсудить в Telegram».",
+      en: "Telegram draws the widget: it shows commenters' names and avatars as Telegram does, the name settings do not apply to it. The “List” view shows only the display name in the chosen form, without usernames, ids or avatars. Replying from the site is not possible: the “Обсудить в Telegram” button is for that.",
+    },
     widget: "settings-preview",
     devNotes: [
       {
         label: { ru: "Статус", en: "Status" },
         text: {
-          ru: "planned: кода нет ни в одном репозитории. Краулер SeoMeow пока не читает ответы в группах обсуждений, backend их не хранит, блог не показывает. План сборки с моделью данных, API, состояниями и приёмочными тестами - в docs/extensions/comments.md.",
-          en: "planned: no code in any repository. The SeoMeow crawler does not read discussion-group replies yet, the backend does not store them and the blog does not show them. The build plan with the data model, API, states and acceptance tests is in docs/extensions/comments.md.",
+          ru: "beta. Работает: сервис extensions/comments в открытом репозитории (npm run demo, npm run serve; публичный API блога через @seomeow/sdk + публичная страница виджета обсуждения Telegram), рендерер слота post-bottom в блоге за флагом EXTENSIONS_RENDER (PR в blogs, ждёт ревью). Не включено нигде: backend не знает id comments, пока команда не добавит его в SEOMEOW_EXTENSIONS_AVAILABLE. Подробности и команды - docs/extensions/comments.md.",
+          en: "beta. Works: the extensions/comments service in the open repository (npm run demo, npm run serve; the blog's public API through @seomeow/sdk + Telegram's public discussion widget page), the blog's post-bottom slot renderer behind the EXTENSIONS_RENDER flag (a blogs PR awaiting review). Not on anywhere: the backend does not know the comments id until the team adds it to SEOMEOW_EXTENSIONS_AVAILABLE. Details and commands: docs/extensions/comments.md.",
         },
       },
       {
         label: { ru: "Источник данных", en: "Data source" },
         text: {
-          ru: "План: ответы на пост в привязанной группе обсуждений (MTProto messages.getReplies в crawl-bot), хранение в backend, серверный рендер в блоге. Разметка - Comment внутри BlogPosting поста; DiscussionForumPosting не подходит: Google прямо не допускает его для блогов с комментариями.",
-          en: "Plan: replies to the post in the linked discussion group (MTProto messages.getReplies in crawl-bot), stored in the backend, rendered on the server by the blog. Markup: Comment inside the post's BlogPosting; DiscussionForumPosting does not fit, Google explicitly excludes blogs with comments from it.",
+          ru: "Сегодня: страница t.me/<канал>/<пост>?embed=1&discussion=1 (её же грузит официальный виджет) - последние до 100 комментариев с текстом, без ключа. Это разметка Telegram, не API: удаления видны при следующем чтении, медиа и стикеры пропускаются, имя иногда приходит пустым (тогда «Читатель»). Следующий шаг - MTProto messages.getReplies в crawl-bot (задача C1). Разметка - Comment внутри BlogPosting поста, не DiscussionForumPosting: Google не допускает его для блогов с комментариями.",
+          en: "Today: the page t.me/<channel>/<post>?embed=1&discussion=1 (the one the official widget loads) - the latest up to 100 comments with text, no key. It is Telegram's markup, not an API: deletions show on the next read, media and stickers are skipped, a name sometimes comes empty (then “Reader”). Next step: MTProto messages.getReplies in crawl-bot (task C1). Markup: Comment inside the post's BlogPosting, not DiscussionForumPosting: Google excludes blogs with comments from it.",
         },
       },
       {
         label: { ru: "Приватность", en: "Privacy" },
         text: {
-          ru: "План: только по включению владельцем канала; публикуется отображаемое имя в выбранном виде (полное, только имя, «Читатель»), без аватаров, username и id Telegram; комментарий, удалённый в Telegram, пропадает с сайта при следующей сверке; выключение убирает всё с блога сразу. Публикация имён комментаторов на сайте требует решения команды по персональным данным до запуска.",
-          en: "Plan: only when the channel owner turns it on; the display name is published in the chosen form (full, first name only, “Reader”), with no avatars, usernames or Telegram ids; a comment deleted in Telegram disappears from the blog at the next sync; turning the extension off removes everything from the blog at once. Publishing commenters' names needs a team decision on personal data before launch.",
+          ru: "Сервис не читает и не хранит username, id, телефоны и аватары: в модели данных только отображаемое имя, текст и дата. Владелец скрывает любой комментарий с сайта (он остаётся в Telegram), выключение прекращает и чтение, и вывод. Публикация имён комментаторов в блоге SeoMeow требует решения команды по персональным данным до включения.",
+          en: "The service neither reads nor stores usernames, ids, phone numbers or avatars: the data model has only the display name, text and date. The owner hides any comment from the site (it stays in Telegram); turning it off stops both reading and output. Publishing commenters' names on the SeoMeow blog needs a team decision on personal data before it is turned on.",
         },
       },
     ],

@@ -1,0 +1,338 @@
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+
+import { loadRegistry, validateSettings } from "@seomeow/registry"
+import { afterEach, beforeEach, describe, expect, it } from "vitest"
+
+import { main } from "../src/cli.js"
+import { buildView, displayName } from "../src/moderate.js"
+import { htmlToText, parseDiscussionHtml } from "../src/parse.js"
+import { buildBlogPostingJsonLd, jsonLdScript, renderCommentsHtml, renderForSettings, renderTelegramWidget } from "../src/render.js"
+import { CommentsService, handle, telegramPostId } from "../src/service.js"
+import { DEFAULT_SETTINGS, resolveSettings } from "../src/settings.js"
+import { cachedSource, discussionEmbedUrl, fixtureSource, mtprotoSource, sourceFromEnv, telegramEmbedSource, type CommentsSource } from "../src/sources.js"
+import { fileStore, Installation, memoryStore } from "../src/state.js"
+import type { Thread } from "../src/types.js"
+
+const FIXTURES = join(import.meta.dirname, "fixtures")
+const fixture = (name: string) => readFileSync(join(FIXTURES, name), "utf8")
+const REPO = join(import.meta.dirname, "..", "..", "..")
+
+function demoThread(): Thread {
+  return parseDiscussionHtml(fixture("demo_channel_10.html"), { channel: "demo_channel", postId: 10, channelTitle: "Demo Channel" })
+}
+
+/** A fetch that answers the blog's public API from fixtures and t.me from the fixture HTML; it records every URL. */
+function fakeFetch(calls: string[], overrides: Record<string, () => Response> = {}): typeof fetch {
+  return (async (input: RequestInfo | URL) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url
+    calls.push(url)
+    for (const [prefix, make] of Object.entries(overrides)) if (url.startsWith(prefix)) return make()
+    const json = (name: string) => new Response(fixture(name), { status: 200, headers: { "content-type": "application/json" } })
+    const u = new URL(url)
+    if (u.host === "demo-channel.seomeow.com") {
+      if (u.pathname === "/api/v1/channel") return json("api-channel.json")
+      if (u.pathname === "/api/v1/posts") return json("api-posts.json")
+      const m = /^\/api\/v1\/posts\/(\d+)-/.exec(u.pathname)
+      if (m && existsSync(join(FIXTURES, `api-post-${m[1]}.json`))) return json(`api-post-${m[1]}.json`)
+      return new Response(JSON.stringify({ status: 404 }), { status: 404 })
+    }
+    if (u.host === "t.me") {
+      const [, channel, post] = u.pathname.split("/")
+      try {
+        return new Response(fixture(`${channel}_${post}.html`), { status: 200 })
+      } catch {
+        return new Response(fixture("no-discussion.html"), { status: 200 })
+      }
+    }
+    throw new Error(`unexpected request ${url}`)
+  }) as typeof fetch
+}
+
+function service(installation: Installation, calls: string[], overrides?: Record<string, () => Response>) {
+  const f = fakeFetch(calls, overrides)
+  return new CommentsService({ blog: "https://demo-channel.seomeow.com", installation, fetch: f, source: telegramEmbedSource({ fetch: f }) })
+}
+
+describe("parse: Telegram discussion widget page", () => {
+  it("reads id, reply, display name, text, date and edited mark; skips comments without text", () => {
+    const t = demoThread()
+    expect(t.status).toBe("ok")
+    expect(t.total).toBe(12)
+    expect(t.skippedNonText).toBe(1)
+    expect(t.comments.map((c) => c.id)).toEqual([101, 102, 103, 104, 105, 106, 108, 109])
+    const [first, second] = t.comments
+    expect(first).toMatchObject({ id: 101, replyTo: null, authorName: "Ivan Petrov", authorKind: "reader", date: "2026-11-30T10:00:00.000Z", edited: false })
+    expect(second).toMatchObject({ id: 102, replyTo: 101, authorKind: "channel", text: "Ivan, glad it helps.\n\nMore on this next week.", edited: true })
+    expect(t.comments.find((c) => c.id === 109)?.authorKind).toBe("channel")
+    expect(t.comments.find((c) => c.id === 108)).toMatchObject({ authorName: "Hacker <img>", text: "<script>alert(1)</script> is just text & stays text" })
+  })
+
+  it("keeps no username, profile link, avatar or peer id anywhere in the parsed data", () => {
+    const json = JSON.stringify(demoThread())
+    for (const leak of ["ivan_demo_user", "spam_bot_demo", "telesco.pe", "c1000000001", "data-peer"]) expect(json).not.toContain(leak)
+  })
+
+  it("tells a channel without a discussion group from a post without comments", () => {
+    expect(parseDiscussionHtml(fixture("no-discussion.html"), { channel: "x_chan", postId: 1 })).toMatchObject({ status: "no_discussion", comments: [] })
+    expect(parseDiscussionHtml(fixture("demo_channel_11.html"), { channel: "demo_channel", postId: 11 })).toMatchObject({ status: "empty", total: 0, comments: [] })
+  })
+
+  it("rejects a page that is not the discussion widget", () => {
+    expect(() => parseDiscussionHtml("<html><body>captcha</body></html>", { channel: "x_chan", postId: 1 })).toThrow(/not a Telegram discussion widget page/)
+  })
+
+  it("turns emoji images into their characters and collects links", () => {
+    const grin = String.fromCodePoint(0x1f601)
+    const r = htmlToText(`a<i class="emoji" style="x"><b>${grin}</b></i><br/><a href="https://e.com/?a=1&amp;b=2">link</a>`)
+    expect(r.text).toBe(`a${grin}\nlink`)
+    expect(r.links).toEqual(["https://e.com/?a=1&b=2"])
+  })
+})
+
+describe("moderation and privacy", () => {
+  it("default settings: first names, spam rules, short replies hidden, links hidden, author replies kept", () => {
+    const v = buildView(demoThread(), DEFAULT_SETTINGS)
+    expect(v.comments.map((c) => [c.id, c.name, c.parentId])).toEqual([
+      [101, "Ivan", null],
+      [102, "Demo Channel", 101],
+      [106, "Olga", null],
+      [108, "Hacker", null], // its parent 103 is hidden: shown as top level
+      [109, "Demo Channel", 106],
+    ])
+    expect(v.hidden).toEqual([
+      { id: 103, reason: "too_short" },
+      { id: 104, reason: "invite_link" },
+      { id: 105, reason: "repeated" },
+    ])
+    expect(v.comments.find((c) => c.id === 106)?.text).toBe("Source: [ссылка скрыта] worth reading")
+    expect(v.more).toBe(7)
+    expect(v.discussionUrl).toBe("https://t.me/demo_channel/10")
+    expect(v.comments[0]?.url).toBe("https://t.me/demo_channel/10?comment=101")
+  })
+
+  it("names: full, first word, anonymous", () => {
+    expect(displayName("Ivan Petrov", "full")).toBe("Ivan Petrov")
+    expect(displayName("Ivan Petrov", "first_name")).toBe("Ivan")
+    expect(displayName("Ivan Petrov", "anonymous")).toBe("Читатель")
+    expect(displayName("Ivan Petrov", "anonymous", "en")).toBe("Reader")
+    const v = buildView(demoThread(), { ...DEFAULT_SETTINGS, show_names: "anonymous" })
+    expect(v.comments.filter((c) => !c.isAuthor).every((c) => c.name === "Читатель")).toBe(true)
+  })
+
+  it("links kept with hide_links false; owner-hidden, manual approval and the limit", () => {
+    const t = demoThread()
+    expect(buildView(t, { ...DEFAULT_SETTINGS, hide_links: false }).comments.find((c) => c.id === 106)?.links).toEqual(["https://example.com/report?a=1&b=2"])
+    const hidden = buildView(t, DEFAULT_SETTINGS, { hidden: new Set([101]), approved: new Set() })
+    expect(hidden.hidden).toContainEqual({ id: 101, reason: "owner_hidden" })
+    expect(hidden.comments.find((c) => c.id === 102)?.parentId).toBeNull()
+    const manual = buildView(t, { ...DEFAULT_SETTINGS, moderation: "manual" }, { hidden: new Set(), approved: new Set([106]) })
+    expect(manual.comments.map((c) => c.id)).toEqual([106])
+    expect(buildView(t, { ...DEFAULT_SETTINGS, max_per_post: 2 }).comments.map((c) => c.id)).toEqual([101, 102])
+  })
+})
+
+describe("render", () => {
+  it("server-rendered list escapes names and text and marks links ugc nofollow", () => {
+    const html = renderCommentsHtml(buildView(demoThread(), { ...DEFAULT_SETTINGS, show_names: "full", hide_links: false }))
+    expect(html).toContain("Hacker &lt;img&gt;")
+    expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;")
+    expect(html).not.toContain("<script>")
+    expect(html).toContain('<a href="https://example.com/report?a=1&amp;b=2" rel="ugc nofollow noopener"')
+    expect(html).toContain("Обсуждение в Telegram")
+    expect(html).toContain("Ещё 7 в Telegram")
+    expect(html).toContain('href="https://t.me/demo_channel/10"')
+    expect(html).toContain('<span class="smc-badge">Автор</span>')
+    for (const leak of ["ivan_demo_user", "telesco.pe", "userpic"]) expect(html).not.toContain(leak)
+  })
+
+  it("official widget snippet, and nothing but the CTA without a discussion group", () => {
+    expect(renderTelegramWidget("demo_channel", 10, { limit: 5 })).toBe(
+      '<script async src="https://telegram.org/js/telegram-widget.js?22" data-telegram-discussion="demo_channel/10" data-comments-limit="5"></script>',
+    )
+    expect(() => renderTelegramWidget('x" onload="alert(1)', 10)).toThrow()
+    const none = buildView(parseDiscussionHtml(fixture("no-discussion.html"), { channel: "demo_channel", postId: 12 }), DEFAULT_SETTINGS)
+    expect(renderCommentsHtml(none)).toBe("")
+    expect(renderForSettings(none, DEFAULT_SETTINGS)).toContain("Обсудить в Telegram")
+    expect(renderForSettings(none, DEFAULT_SETTINGS)).not.toContain("telegram-widget.js")
+    const ok = buildView(demoThread(), DEFAULT_SETTINGS)
+    expect(renderForSettings(ok, DEFAULT_SETTINGS)).toContain('data-telegram-discussion="demo_channel/10" data-comments-limit="50"')
+    expect(renderForSettings(ok, { ...DEFAULT_SETTINGS, view: "list" })).toContain('class="smc-discussion"')
+  })
+
+  it("JSON-LD: Comment inside BlogPosting, replies nested, no DiscussionForumPosting, < escaped in the script", () => {
+    const view = buildView(demoThread(), DEFAULT_SETTINGS)
+    const ld = buildBlogPostingJsonLd({ url: "https://demo-channel.seomeow.com/post/10-x", headline: "X", channelName: "Demo Channel" }, view) as Record<string, any>
+    expect(ld["@type"]).toBe("BlogPosting")
+    expect(ld.commentCount).toBe(5)
+    expect(ld.discussionUrl).toBe("https://t.me/demo_channel/10")
+    expect(ld.comment.map((c: any) => c.author.name)).toEqual(["Ivan", "Olga", "Hacker"])
+    expect(ld.comment[0].comment[0]).toMatchObject({ "@type": "Comment", author: { "@type": "Organization", name: "Demo Channel" } })
+    expect(JSON.stringify(ld)).not.toContain("DiscussionForumPosting")
+    const script = jsonLdScript(ld)
+    expect(script).not.toMatch(/<\/script>.*<\/script>/s)
+    expect(script.match(/<script/g)).toHaveLength(1)
+  })
+})
+
+describe("installation: off by default, off leaves no trace, on again keeps settings", () => {
+  it("off by default; while off nothing is requested", async () => {
+    const installation = new Installation(memoryStore())
+    expect(installation.isEnabled()).toBe(false)
+    const calls: string[] = []
+    const s = service(installation, calls)
+    await expect(s.forPost("10-first-demo-post")).rejects.toThrow(/extension is off/)
+    const r = await handle(s, installation, new URL("http://x/api/comments/10-first-demo-post"))
+    expect(r.status).toBe(404)
+    expect(JSON.parse(r.body).error).toBe("extension-off")
+    expect((await handle(s, installation, new URL("http://x/embed/10-first-demo-post"))).status).toBe(404)
+    expect((await handle(s, installation, new URL("http://x/"))).status).toBe(404)
+    expect(calls).toEqual([])
+  })
+
+  it("disable keeps settings and hidden comments; enable restores them; reset deletes them", () => {
+    const dir = mkdtempSync(join(tmpdir(), "smc-"))
+    try {
+      const installation = new Installation(fileStore(join(dir, "state.json")))
+      installation.enable()
+      installation.set("show_names", "full")
+      installation.set("min_length", "3")
+      installation.hide(10, 101)
+      installation.disable()
+      const again = new Installation(fileStore(join(dir, "state.json")))
+      expect(again.isEnabled()).toBe(false)
+      again.enable()
+      expect(again.settings()).toMatchObject({ show_names: "full", min_length: 3 })
+      expect([...again.decisionsFor(10).hidden]).toEqual([101])
+      again.reset()
+      expect(again.isEnabled()).toBe(false)
+      expect(again.settings()).toEqual(DEFAULT_SETTINGS)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it("rejects invalid settings and ignores broken stored values", () => {
+    const installation = new Installation(memoryStore())
+    expect(() => installation.set("show_names", "nickname")).toThrow(/expected one of/)
+    expect(() => installation.set("max_per_post", "0")).toThrow(/from 1 to 500/)
+    expect(() => installation.set("user_ids", "1")).toThrow(/unknown setting/)
+    expect(resolveSettings({ view: "iframe", min_length: -1, hide_links: "false" })).toEqual({ ...DEFAULT_SETTINGS, hide_links: false })
+  })
+
+  it("settings match the manifest: same keys, same defaults, valid against its schema", () => {
+    const manifest = loadRegistry(join(REPO, "registry", "extensions")).extensions.find((e) => e.id === "comments")!
+    const props = manifest.settings!.properties as Record<string, { default?: unknown }>
+    expect(Object.keys(props).sort()).toEqual(Object.keys(DEFAULT_SETTINGS).sort())
+    for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) expect(props[key]?.default).toEqual(value)
+    expect(validateSettings(manifest.settings!, { ...DEFAULT_SETTINGS }).valid).toBe(true)
+  })
+})
+
+describe("service: blog public API + source", () => {
+  let installation: Installation
+  beforeEach(() => {
+    installation = new Installation(memoryStore())
+    installation.enable()
+  })
+
+  it("happy path: post -> Telegram id -> discussion -> HTML and JSON-LD, only public URLs requested", async () => {
+    const calls: string[] = []
+    installation.set("view", "list")
+    const r = await service(installation, calls).forPost("10-first-demo-post")
+    expect(r.postId).toBe(10)
+    expect(r.postUrl).toBe("https://demo-channel.seomeow.com/post/10-first-demo-post")
+    expect(r.view.comments).toHaveLength(5)
+    expect(r.html).toContain('class="smc-discussion"')
+    expect((r.jsonLd as any).headline).toBe("First demo post")
+    expect(calls.sort()).toEqual([
+      "https://demo-channel.seomeow.com/api/v1/channel",
+      "https://demo-channel.seomeow.com/api/v1/posts/10-first-demo-post",
+      "https://t.me/demo_channel/10?embed=1&discussion=1&comments_limit=50",
+    ])
+  })
+
+  it("HTTP routes: JSON, embed fragment, demo page, health", async () => {
+    const s = service(installation, [])
+    const api = await handle(s, installation, new URL("http://x/api/comments/10-first-demo-post"))
+    expect(api.status).toBe(200)
+    expect(JSON.parse(api.body).view.comments).toHaveLength(5)
+    const embed = await handle(s, installation, new URL("http://x/embed/10-first-demo-post"))
+    expect(embed.body).toContain("telegram-widget.js")
+    expect(embed.body).toContain('"@type":"BlogPosting"')
+    const page = await handle(s, installation, new URL("http://x/?posts=3"))
+    expect(page.status).toBe(200)
+    expect(page.body).toContain("First demo post")
+    expect(page.body).toContain("у канала нет группы обсуждений")
+    expect(JSON.parse((await handle(s, installation, new URL("http://x/health"))).body)).toMatchObject({ ok: true, enabled: true })
+    expect((await handle(s, installation, new URL("http://x/nope"))).status).toBe(404)
+  })
+
+  it("errors: unknown post 404, t.me down 502, a non-widget page 503, a slug without a Telegram id", async () => {
+    const missing = await handle(service(installation, []), installation, new URL("http://x/api/comments/99-missing"))
+    expect(missing.status).toBe(404)
+    const down = service(installation, [], { "https://t.me/": () => new Response("busy", { status: 500 }) })
+    const r = await handle(down, installation, new URL("http://x/api/comments/10-first-demo-post"))
+    expect([r.status, JSON.parse(r.body).error]).toEqual([502, "source-upstream"])
+    const odd = service(installation, [], { "https://t.me/": () => new Response("<html>captcha</html>", { status: 200 }) })
+    const r2 = await handle(odd, installation, new URL("http://x/api/comments/10-first-demo-post"))
+    expect([r2.status, JSON.parse(r2.body).error]).toEqual([503, "source-bad_response"])
+    expect(() => telegramPostId("about-me")).toThrow(/Telegram post id/)
+    expect(() => discussionEmbedUrl("../evil", 1, 5)).toThrow(/public channel username/)
+  })
+
+  it("no key / not configured: the mtproto source says what is missing; the default needs no key", async () => {
+    await expect(mtprotoSource({}).load({ channel: "demo_channel", postId: 10, limit: 5 })).rejects.toMatchObject({ code: "not_configured" })
+    await expect(mtprotoSource({ SEOMEOW_COMMENTS_CRAWL_BOT_URL: "http://crawl" }).load({ channel: "demo_channel", postId: 10, limit: 5 })).rejects.toMatchObject({ code: "not_implemented" })
+    expect(sourceFromEnv({}).name).toBe("telegram-embed")
+    expect(sourceFromEnv({ SEOMEOW_COMMENTS_SOURCE: "fixture" }).name).toBe("fixture")
+    expect(() => sourceFromEnv({ SEOMEOW_COMMENTS_SOURCE: "scraper" })).toThrow(/unknown SEOMEOW_COMMENTS_SOURCE/)
+    const s = new CommentsService({ blog: "https://demo-channel.seomeow.com", installation, fetch: fakeFetch([]), source: mtprotoSource({}) })
+    const r = await handle(s, installation, new URL("http://x/api/comments/10-first-demo-post"))
+    expect([r.status, JSON.parse(r.body).error]).toEqual([503, "source-not_configured"])
+  })
+
+  it("fixture source works offline; cache asks the source once per post within the TTL", async () => {
+    const t = await fixtureSource(FIXTURES).load({ channel: "demo_channel", postId: 10, limit: 50, channelTitle: "Demo Channel" })
+    expect(t.comments).toHaveLength(8)
+    let n = 0
+    const counting: CommentsSource = { name: "count", load: async (req) => (n++, fixtureSource(FIXTURES).load(req)) }
+    let clock = 0
+    const cached = cachedSource(counting, 1000, () => clock)
+    await cached.load({ channel: "demo_channel", postId: 10, limit: 5 })
+    await cached.load({ channel: "demo_channel", postId: 10, limit: 5 })
+    clock = 2000
+    await cached.load({ channel: "demo_channel", postId: 10, limit: 5 })
+    expect(n).toBe(2)
+  })
+})
+
+describe("cli", () => {
+  let dir: string
+  let env: Record<string, string>
+  afterEach(() => rmSync(dir, { recursive: true, force: true }))
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "smc-cli-"))
+    env = { SEOMEOW_COMMENTS_STATE: join(dir, "state.json"), SEOMEOW_COMMENTS_SOURCE: "fixture" }
+  })
+
+  it("status off by default, demo refuses while off, enable/set/disable/enable keeps the setting", async () => {
+    const out: string[] = []
+    const log = (s: string) => void out.push(s)
+    expect(await main(["status"], env, log)).toBe(0)
+    expect(JSON.parse(out.pop()!).enabled).toBe(false)
+    expect(await main(["demo", "--out", join(dir, "out")], env, log)).toBe(3)
+    expect(out.pop()).toMatch(/extension is off/)
+    expect(await main(["enable"], env, log)).toBe(0)
+    expect(await main(["set", "show_names", "anonymous"], env, log)).toBe(0)
+    expect(await main(["set", "show_names", "nick"], env, log)).toBe(1)
+    expect(await main(["hide", "10", "101"], env, log)).toBe(0)
+    expect(await main(["disable"], env, log)).toBe(0)
+    expect(await main(["enable"], env, log)).toBe(0)
+    expect(await main(["status"], env, log)).toBe(0)
+    const status = JSON.parse(out.pop()!)
+    expect(status.settings.show_names).toBe("anonymous")
+    expect(status.hidden).toEqual(["10:101"])
+  })
+})

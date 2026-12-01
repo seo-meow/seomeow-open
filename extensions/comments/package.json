@@ -1,0 +1,18 @@
+{
+  "name": "@seomeow/ext-comments",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The comments extension as a separate service: the Telegram discussion of a SeoMeow post under that post, as a server-rendered list with schema.org Comment markup, or as the official Telegram widget.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "cli": "tsx --conditions=source src/cli.ts",
+    "status": "tsx --conditions=source src/cli.ts status",
+    "enable": "tsx --conditions=source src/cli.ts enable",
+    "disable": "tsx --conditions=source src/cli.ts disable",
+    "demo": "tsx --conditions=source src/cli.ts demo",
+    "serve": "tsx --conditions=source src/cli.ts serve",
+    "test": "cd ../.. && vitest run extensions/comments"
+  }
+}

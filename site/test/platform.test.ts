@@ -403,23 +403,21 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
     }
   })
 
-  it("comments doc: planned with no code, a full build spec, Comment inside BlogPosting, no trace when off", () => {
+  it("comments doc: beta with what runs today, how to run it, the product spec, Comment inside BlogPosting, no trace when off", () => {
     const text = readFileSync(join(docsDir, "comments.md"), "utf8")
-    expect(text).toContain("Статус: planned")
-    expect(text).toContain("Кода нет ни в одном репозитории")
-    for (const part of ["## Модель данных", "## API и события", "## Правила вывода", "## Состояния интерфейса", "## Приёмочные тесты", "## Риски и открытые вопросы", "### Декомпозиция для команды"]) {
+    expect(text).toContain("Статус: beta")
+    expect(text).toContain("## Что работает сегодня")
+    for (const cmd of ["npm run enable", "npm run demo", "npm run serve", "npm run disable", "--source fixture"]) expect(text, cmd).toContain(cmd)
+    expect(text).toContain("Ни в одном блоге SeoMeow не включено")
+    for (const part of ["## Архитектура рабочего минимума", "## Статус по частям", "## Модель данных", "## API и события", "## Правила вывода", "## Приёмочные тесты", "## Риски и открытые вопросы", "### Декомпозиция для команды", "## Задачи для контрибьюторов"]) {
       expect(text, part).toContain(part)
     }
-    // The MTProto pieces the plan relies on (checked in the TL schema of the grammers fork crawl-bot uses).
     for (const tl of ["linked_chat_id", "messages.getReplies", "messageReplies"]) expect(text).toContain(tl)
-    // Google excludes blogs with comments from DiscussionForumPosting: the plan uses Comment in BlogPosting.
-    expect(text).toContain("`Comment` внутри уже существующего `BlogPosting`")
+    expect(text).toContain("schema.org `Comment` внутри `BlogPosting`")
     expect(text).not.toMatch(/"@type": "DiscussionForumPosting"/)
-    // Off leaves nothing on the blog; the discuss button is not part of the extension.
     expect(text).toContain("Следа на блоге при выключении нет")
-    expect(text).toContain("кнопка «Обсудить в Telegram» под каждым постом ведёт на пост в канале")
-    // Personal data is an open team decision, not something the doc settles.
-    expect(text).toContain("Без ответа статус `beta` не ставится")
+    // What was not seen is said plainly.
+    expect(text).toContain("Монтирование виджета в браузере на локальном `next dev` не увидели")
   })
 
   it("site-sync doc: planned with no code, what works today, keep by default, ownership before canonical, no trace when off", () => {
@@ -626,9 +624,11 @@ describe("set up with your AI chat (P0.5)", () => {
     const comments = registry.extensions.find((e) => e.id === "comments")!
     const ru = setupPrompt("ru", "claude", comments, "Alexandr_Palchikov")
     expect(ru).toContain("привязана ли к каналу группа обсуждений")
-    expect(ru).toContain("кнопка «Обсудить в Telegram» под постами уже есть в блоге")
-    expect(ru).toContain("сохраню их у себя, пока расширение не вышло")
-    expect(ru).toContain("/docs/extension-comments.html")
+    expect(ru).toContain("Скажи прямо: это бета")
+    expect(ru).toContain("когда команда SeoMeow включит расширение на своей стороне")
+    expect(ru).toContain("код официального виджета Telegram")
+    expect(ru).not.toContain("включить его пока нельзя")
+    expect(ru).not.toMatch(/[—–]/)
     expect(ru.split("\n").length).toBeLessThanOrEqual(SETUP_PROMPT_MAX_LINES)
     // A planned extension without a doc (a community fork) falls back to the catalog page.
     const fork = { ...registry.extensions.find((e) => e.id === "audio2text")!, id: "community-audio2text" }
@@ -908,21 +908,25 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(renderDetail(registry, "site-sync", "en")).toContain("Coming soon: in development, no code yet")
   })
 
-  it("comments page: «Скоро» with no code, honest steps, the status and the plan in the developer block", () => {
+  it("comments page: beta, real steps (group, widget code, open service, the blog after the team), status and privacy in the developer block", () => {
     const html = renderDetail(registry, "comments", "ru")
-    expect(html).toContain("Скоро: в разработке, кода пока нет")
-    expect(html).toContain("Пока расширение не вышло, включить его нельзя")
-    expect(html).toContain("planned: кода нет ни в одном репозитории")
+    expect(html).toContain("Бета: виджет обсуждения и сервис comments работают")
+    expect(html).toContain("Привяжи к каналу группу обсуждений")
+    expect(html).toContain("data-telegram-discussion=&quot;&lt;канал&gt;/&lt;номер поста&gt;&quot;")
+    expect(html).toContain("extensions/comments")
+    expect(html).toContain("когда команда SeoMeow включит расширение на своей стороне")
+    expect(html).toContain("SEOMEOW_EXTENSIONS_AVAILABLE")
     expect(html).toContain("Comment внутри BlogPosting")
-    // No present-tense claim that the crawler reads replies or that deleted comments disappear today.
+    // Nothing that is not there: no crawler reading replies today, no "coming soon" for what works.
     expect(html).not.toContain("их читает краулер SeoMeow")
-    expect(html).not.toContain("Комментарий, удалённый в Telegram, исчезает и с сайта")
+    expect(html).not.toContain("Скоро: в разработке, кода пока нет")
     const manifest = registry.extensions.find((e) => e.id === "comments")!
-    expect(manifest.status).toBe("planned")
+    expect(manifest.status).toBe("beta")
+    expect(manifest.contributors).toEqual(["AleksandrPalchikov"])
     expect(Object.keys(manifest.settings?.properties ?? {})).not.toContain("enabled")
-    expect(manifest.description.ru).toContain("В разработке: кода пока нет")
     expect(manifest.description.ru).not.toContain("DiscussionForumPosting")
-    expect(renderDetail(registry, "comments", "en")).toContain("Coming soon: in development, no code yet")
+    expect(manifest.description.ru).not.toMatch(/\b(ты|вы|твой|ваш)\b/i)
+    expect(renderDetail(registry, "comments", "en")).toContain("Beta: the discussion widget and the comments service work")
   })
 
   it("embed: the prompt sets the number of posts and the theme and walks through the site builder", () => {

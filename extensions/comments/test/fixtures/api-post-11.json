@@ -1,0 +1,17 @@
+{
+  "id": "p11",
+  "channelId": "00000000-0000-0000-0000-000000000001",
+  "slug": "11-second-demo-post",
+  "createdAt": "2026-11-30T09:00:00Z",
+  "lastModifiedAt": "2026-11-30T09:00:00Z",
+  "title": "Second demo post",
+  "content": {
+    "type": "Root",
+    "content": []
+  },
+  "isShort": false,
+  "isFeatured": false,
+  "readTime": 1,
+  "moderation": [],
+  "tags": []
+}

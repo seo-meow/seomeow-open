@@ -5,26 +5,44 @@ name: Комментарии на сайте
 icon: site/assets/icons/comments.svg
 media: [site/assets/media/comments.svg]
 description:
-  ru: "Обсуждение поста из Telegram (ответы в группе обсуждений канала) под этим постом в блоге: в HTML страницы, с разметкой schema.org Comment внутри BlogPosting, чтобы его видели читатели без Telegram, поисковики и ИИ-ассистенты. В разработке: кода пока нет, открыт план сборки. Кнопка «Обсудить в Telegram» под каждым постом уже есть у всех блогов и от расширения не зависит."
-  en: "The post's Telegram discussion (replies in the channel's linked discussion group) under that post on the blog: in the page HTML, with schema.org Comment markup inside BlogPosting, so readers without Telegram, search engines and AI assistants can see it. In development: no code yet, the build plan is open. The \"Обсудить в Telegram\" (discuss on Telegram) button under every post already exists on every blog and does not depend on the extension."
+  ru: "Обсуждение поста из Telegram (ответы в группе обсуждений канала) под этим постом на сайте: официальным виджетом Telegram или списком в HTML страницы с разметкой schema.org Comment внутри BlogPosting. Бета: сервис в открытом репозитории работает без ключа; в блогах SeoMeow включается после решения команды."
+  en: "The post's Telegram discussion (replies in the channel's linked discussion group) under that post on the site: as the official Telegram widget or as a list in the page HTML with schema.org Comment markup inside BlogPosting. Beta: the service in the open repository works without a key; on SeoMeow blogs it turns on after a team decision."
 author:
   name: SeoMeow
   github: seo-meow
   url: https://seomeow.com
-# Contributors: no code yet (planned, build plan in docs/extensions/comments.md). Add your GitHub
-# login here with your first PR to this extension.
-contributors: []
+# Contributors: GitHub logins by commits to seomeow-open extensions/comments, as of 2026-12-01.
+contributors: [AleksandrPalchikov]
 kind: builtin
 categories: [content, seo, geo]
 sources: [telegram]
 scopes: [posts:read, channel:read]
-# planned: nothing reads these settings yet. The switch is the installation's own `enabled`
-# (backend extension_installation), so there is no `enabled` setting here. Names are cut on the
-# backend before the public API answers: a hidden last name never reaches the blog.
-# Build plan: docs/extensions/comments.md.
+# Read by extensions/comments (settings.ts keeps the same keys and defaults, a test checks it) and
+# by the blog's renderer (view, max_per_post). The switch is the installation's own `enabled`
+# (backend extension_installation), so there is no `enabled` setting here. Names are cut before
+# output: a hidden last name never reaches the page. Doc: docs/extensions/comments.md.
 settings:
   type: object
   properties:
+    view:
+      type: string
+      title: Как показывать обсуждение
+      x-en:
+        title: How the discussion is shown
+      default: telegram_widget
+      oneOf:
+        - const: telegram_widget
+          title: Виджет Telegram
+          description: Официальный виджет обсуждения от Telegram. Имена и аватары показывает Telegram, настройки имён и модерации к нему не применяются.
+          x-en:
+            title: Telegram widget
+            description: The official Telegram discussion widget. Telegram shows the names and avatars; the name and moderation settings do not apply to it.
+        - const: list
+          title: Список в HTML страницы
+          description: Комментарии в самой странице, с разметкой для поисковиков и настройками имён, ссылок и модерации ниже.
+          x-en:
+            title: List in the page HTML
+            description: Comments in the page itself, with markup for search engines and the name, link and moderation settings below.
     show_names:
       type: string
       title: Имена комментаторов
@@ -96,5 +114,6 @@ settings:
       maximum: 500
       default: 50
 homepage: https://seomeow.com
-# planned: no code in any repository yet; the doc above is the build spec.
-status: planned
+# beta: extensions/comments runs against real blogs (public API + Telegram's public discussion
+# widget page); the blog renderer waits for review; the backend does not list the id yet.
+status: beta

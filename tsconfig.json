@@ -15,6 +15,8 @@
     "site/src/**/*.ts",
     "site/test/**/*.ts",
     "site/scripts/**/*.ts",
-    "scripts/**/*.ts"
+    "scripts/**/*.ts",
+    "extensions/*/src/**/*.ts",
+    "extensions/*/test/**/*.ts"
   ]
 }
