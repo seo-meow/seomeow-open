@@ -33,6 +33,7 @@ export const DOCS: readonly DocEntry[] = [
   { slug: "extension-ads-erid", source: "docs/extensions/ads-erid.md", title: { ru: "Расширение ads-erid", en: "Extension: ads-erid" }, lang: "ru" },
   { slug: "extension-comments", source: "docs/extensions/comments.md", title: { ru: "Расширение comments (план)", en: "Extension: comments (plan)" }, lang: "ru" },
   { slug: "extension-site-sync", source: "docs/extensions/site-sync.md", title: { ru: "Расширение site-sync (план)", en: "Extension: site-sync (plan)" }, lang: "ru" },
+  { slug: "extension-custom-domain", source: "docs/extensions/custom-domain.md", title: { ru: "Расширение custom-domain (план)", en: "Extension: custom-domain (plan)" }, lang: "ru" },
   { slug: "create-extension", source: "packages/create-extension/README.md", title: { ru: "create-seomeow-extension", en: "create-seomeow-extension" }, lang: "ru" },
   { slug: "agents", source: "AGENTS.md", title: { ru: "AGENTS.md", en: "AGENTS.md" }, lang: "en" },
   { slug: "contributing", source: "CONTRIBUTING.md", title: { ru: "Участие в проекте", en: "Contributing" }, lang: "ru" },
@@ -64,6 +65,7 @@ export type DocSlug =
   | "extension-ads-erid"
   | "extension-comments"
   | "extension-site-sync"
+  | "extension-custom-domain"
   | "create-extension"
   | "agents"
   | "contributing"

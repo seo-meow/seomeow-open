@@ -170,6 +170,16 @@ function plannedSetupPrompt(ru: boolean, tool: AgentTool, args: string, ext: Ext
             : "Ask what address a post page will have on my site and whether I can add a DNS TXT record or a meta tag to the home page. Explain that canonical and redirect turn on only after the domain check, and suggest starting with keep.",
         ]
       : []),
+    ...(ext.id === "custom-domain"
+      ? [
+          ru
+            ? "Вызови get_channel и назови текущий адрес блога (https://<канал>.seomeow.com): сегодня блог работает только там. Спроси, какой домен я хочу и есть ли у меня доступ к его DNS; посоветуй поддомен своего сайта (blog.example.com), а не корневой домен."
+            : "Call get_channel and name the blog's current address (https://<channel>.seomeow.com): today the blog works only there. Ask which domain I want and whether I can edit its DNS; suggest a subdomain of my site (blog.example.com) rather than the root domain.",
+          ru
+            ? "Объясни, что после запуска понадобится CNAME-запись с моего домена на <канал>.seomeow.com (в Cloudflare без проксирования), а сейчас в DNS ничего добавлять не нужно: пока расширения нет, домен откроет ошибку."
+            : "Explain that after launch I will need a CNAME record from my domain to <channel>.seomeow.com (in Cloudflare without proxying), and that nothing should be added to DNS now: until the extension exists the domain would open an error.",
+        ]
+      : []),
     ...(settings
       ? [
           ru ? "Спроси, чего я хочу добиться, и предложи значения настроек на день запуска." : "Ask what I want to achieve and propose setting values for launch day.",

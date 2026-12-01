@@ -304,6 +304,8 @@ describe("forks (P0.6)", () => {
     expect(devPrompt("ru", "claude", "customize", "my-comments", comments)).toContain("/docs/extension-comments.html")
     const siteSync = registry.extensions.find((e) => e.id === "site-sync")!
     expect(devPrompt("ru", "claude", "customize", "my-site-sync", siteSync)).toContain("/docs/extension-site-sync.html")
+    const customDomain = registry.extensions.find((e) => e.id === "custom-domain")!
+    expect(devPrompt("ru", "claude", "customize", "my-custom-domain", customDomain)).toContain("/docs/extension-custom-domain.html")
     const book = registry.extensions.find((e) => e.id === "book")!
     expect(devPrompt("ru", "claude", "customize", "my-book", book)).not.toContain("/docs/extension-")
   })
@@ -314,7 +316,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   const files = readdirSync(docsDir).filter((f) => f.endsWith(".md"))
 
   it("every extension doc is built into the site and belongs to a catalog extension", () => {
-    expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "insights.md", "is-ai-ready.md", "max-export.md", "rss.md", "youtube-transcript.md", "sitemap.md", "llms-txt.md", "ads-erid.md", "comments.md", "site-sync.md"]))
+    expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "insights.md", "is-ai-ready.md", "max-export.md", "rss.md", "youtube-transcript.md", "sitemap.md", "llms-txt.md", "ads-erid.md", "comments.md", "site-sync.md", "custom-domain.md"]))
     for (const file of files) {
       const id = file.replace(/\.md$/, "")
       expect(registry.extensions.some((e) => e.id === id), id).toBe(true)
@@ -332,7 +334,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   })
 
   it("the extension page links its doc (developer block and next to 'Customize'); others do not", () => {
-    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt", "insights", "max-export", "is-ai-ready", "sitemap", "llms-txt", "ads-erid", "comments", "site-sync"]) {
+    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt", "insights", "max-export", "is-ai-ready", "sitemap", "llms-txt", "ads-erid", "comments", "site-sync", "custom-domain"]) {
       for (const lang of LANGS) {
         const html = renderDetail(registry, id, lang)
         expect(html).toContain(`<a class="btn" href="docs/extension-${id}.html" data-ext-doc>`)
@@ -380,6 +382,28 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
     // SSRF rules for the URLs the owner types in.
     for (const net of ["169.254.169.254", "fc00::/7", "DNS rebinding"]) expect(text).toContain(net)
     expect(text).toContain("Следа на блоге при выключении нет")
+  })
+
+  it("custom-domain doc: planned with no code, dns archived, CNAME to the channel subdomain, certificates only for checked domains, no trace when off", () => {
+    const text = readFileSync(join(docsDir, "custom-domain.md"), "utf8")
+    expect(text).toContain("Статус: planned")
+    expect(text).toContain("Кода расширения нет ни в одном репозитории")
+    for (const part of ["## Модель данных", "## API и события", "## Проверка домена", "## TLS и край сети", "## Индексация и адреса", "## Состояния интерфейса", "## Приёмочные тесты", "## Риски и открытые вопросы", "### Декомпозиция для команды", "## Задачи для контрибьюторов"]) {
+      expect(text, part).toContain(part)
+    }
+    // The archived dns service is named, and the check does not live there.
+    expect(text).toContain("seo-meow/dns")
+    expect(text).toContain("в архиве")
+    // What exists today, named by the real code: host lookup, baseLink, the backend fix.
+    for (const today of ["findInfoByDomain", "ChannelInfoConverter", "baseLink", "60405ae", "TRAEFIK DEFAULT CERT"]) expect(text).toContain(today)
+    // The check binds the domain to this very channel; certificates only for checked domains.
+    expect(text).toContain("ровно на `<поддомен канала>.seomeow.com`")
+    expect(text).toContain("Сертификат выпускается только для домена со статусом `dns_ok` или `active`")
+    expect(text).toContain("RFC 1034")
+    // HSTS includeSubDomains must not reach the author's own domain.
+    expect(text).toContain("без `includeSubDomains`")
+    expect(text).toContain("Следа при выключении нет")
+    expect(text).toContain("mermaid")
   })
 
   it("youtube-transcript doc: off leaves the AI description alone, the state read has its own transaction, both renderings listed", () => {
@@ -449,6 +473,40 @@ describe("set up with your AI chat (P0.5)", () => {
       expect(p).not.toMatch(/[—–]/)
     }
     expect(setupPrompt("ru", "claude", siteSync, "Alexandr_Palchikov")).toContain("TXT-запись в DNS или мета-тег")
+  })
+
+  it("custom-domain: the prompt names today's subdomain, asks for the domain and DNS access, nothing to add to DNS yet", () => {
+    const customDomain = registry.extensions.find((e) => e.id === "custom-domain")!
+    for (const lang of LANGS) {
+      const p = setupPrompt(lang, "claude", customDomain, "Alexandr_Palchikov")
+      expect(p.split("\n").length).toBeLessThanOrEqual(MAX_PROMPT_LINES)
+      expect(p).toContain("get_channel")
+      expect(p).toContain("CNAME")
+      expect(p).toContain("draft_extension_settings")
+      expect(p).toContain("/docs/extension-custom-domain.html")
+      expect(p).not.toMatch(/[—–]/)
+    }
+    const ru = setupPrompt("ru", "claude", customDomain, "Alexandr_Palchikov")
+    expect(ru).toContain("сейчас в DNS ничего добавлять не нужно")
+    expect(ru).toContain("включить его пока нельзя")
+  })
+
+  it("custom-domain page: «Скоро» with no code, honest steps, the status and the plan, a domain setting", () => {
+    const html = renderDetail(registry, "custom-domain", "ru")
+    expect(html).toContain("Скоро: в разработке, кода пока нет")
+    expect(html).toContain("Пока расширение не вышло, включить его нельзя")
+    expect(html).toContain("planned: кода расширения нет ни в одном репозитории")
+    expect(html).toContain("seo-meow/dns (PowerDNS) в архиве")
+    expect(html).not.toContain("вашем")
+    const manifest = registry.extensions.find((e) => e.id === "custom-domain")!
+    expect(manifest.status).toBe("planned")
+    expect(manifest.description.ru).toContain("В разработке: кода пока нет")
+    expect(manifest.contributors).toEqual([])
+    const props = (manifest.settings?.properties ?? {}) as Record<string, { format?: string }>
+    expect(props.domain?.format).toBe("hostname")
+    expect(manifest.settings?.required).toEqual(["domain"])
+    expect(JSON.stringify(manifest)).not.toMatch(/[—–]/)
+    expect(renderDetail(registry, "custom-domain", "en")).toContain("Coming soon: in development, no code yet")
   })
 
   it("site-sync page: «Скоро» with no code, what works today, keep by default, no Tilda and no IndexNow on the owner's domain", () => {

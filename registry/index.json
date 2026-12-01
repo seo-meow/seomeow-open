@@ -606,8 +606,8 @@
         "site/assets/media/custom-domain.svg"
       ],
       "description": {
-        "ru": "Блог канала на своём домене вместо поддомена seomeow.com, с TLS-сертификатом и проверкой CNAME.",
-        "en": "The channel's blog on a custom domain instead of a seomeow.com subdomain, with a TLS certificate and CNAME verification."
+        "ru": "Блог канала открывается на своём домене (например blog.example.com) вместо поддомена seomeow.com: CNAME-запись на адрес блога, проверка DNS, сертификат TLS, старый адрес отдаёт постоянный редирект на новый. В разработке: кода пока нет, открыт план сборки. Сегодня блог работает только на поддомене <канал>.seomeow.com.",
+        "en": "The channel's blog opens on a domain of its own (for example blog.example.com) instead of a seomeow.com subdomain: a CNAME record to the blog's address, a DNS check, a TLS certificate, and a permanent redirect from the old address to the new one. In development: no code yet, the build plan is open. Today a blog works only on its <channel>.seomeow.com subdomain."
       },
       "author": {
         "name": "SeoMeow",
@@ -626,7 +626,28 @@
         "channel:read"
       ],
       "homepage": "https://seomeow.com",
-      "status": "planned"
+      "status": "planned",
+      "settings": {
+        "type": "object",
+        "required": [
+          "domain"
+        ],
+        "properties": {
+          "domain": {
+            "type": "string",
+            "format": "hostname",
+            "title": "Домен блога",
+            "description": "Без https:// и без пути. Лучше поддомен своего сайта (blog.example.com): на него ставится CNAME-запись. Корневой домен (example.com) - позже, через ALIAS или A-записи.",
+            "x-en": {
+              "title": "Blog domain",
+              "description": "No https:// and no path. A subdomain of the owner's site works best (blog.example.com): it takes a CNAME record. A root domain (example.com) comes later, through ALIAS or A records."
+            },
+            "examples": [
+              "blog.example.com"
+            ]
+          }
+        }
+      }
     },
     {
       "id": "embed",

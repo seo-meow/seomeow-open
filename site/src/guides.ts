@@ -618,7 +618,62 @@ export const GUIDES: Record<string, Guide> = {
   "custom-domain": {
     nameEn: "Custom domain",
     mode: "soon",
-    steps: [SOON_STEP],
+    modeLabel: {
+      ru: "Скоро: в разработке, кода пока нет. План сборки открыт для контрибьюторов",
+      en: "Coming soon: in development, no code yet. The build plan is open to contributors",
+    },
+    steps: [
+      {
+        ru: "Пока расширение не вышло, включить его нельзя: блог работает только на своём поддомене <канал>.seomeow.com. В DNS своего домена сейчас ничего не добавляй: без расширения домен откроет ошибку.",
+        en: "Until the extension launches it cannot be turned on: the blog works only on its <channel>.seomeow.com subdomain. Do not add anything to your domain's DNS now: without the extension the domain would open an error.",
+      },
+      {
+        ru: "Чтобы подготовиться, выбери адрес. Лучше поддомен своего сайта, например blog.example.com: на него ставится CNAME-запись. Проверь, что у тебя есть доступ к настройкам DNS этого домена (у регистратора, в Cloudflare или у хостинга).",
+        en: "To get ready, pick the address. A subdomain of your site works best, for example blog.example.com: it takes a CNAME record. Check that you can edit this domain's DNS (at the registrar, in Cloudflare or at your host).",
+      },
+      {
+        ru: "Когда расширение выйдет: вписываешь домен в кабинете, добавляешь CNAME-запись с него на <канал>.seomeow.com (в Cloudflare без оранжевого облака), SeoMeow проверяет DNS и выпускает сертификат. После этого блог открывается на твоём домене, а старый адрес сам переводит читателей и поисковики на новый.",
+        en: "Once it launches: enter the domain in the dashboard, add a CNAME record from it to <channel>.seomeow.com (in Cloudflare without the orange cloud), and SeoMeow checks DNS and issues a certificate. Then the blog opens on your domain and the old address sends readers and search engines to the new one on its own.",
+      },
+    ],
+    widget: "settings-preview",
+    devNotes: [
+      {
+        label: { ru: "Статус", en: "Status" },
+        text: {
+          ru: "planned: кода расширения нет ни в одном репозитории. Backend находит канал только по хосту <канал>.seomeow.com, сертификат один на *.seomeow.com, край сети отвечает 404 на любой другой хост. Сервис seo-meow/dns (PowerDNS) в архиве и чужие домены не проверял. План сборки с моделью данных, API, событиями, состояниями и приёмочными тестами - в docs/extensions/custom-domain.md.",
+          en: "planned: no extension code in any repository. The backend finds a channel only by its <channel>.seomeow.com host, there is one certificate for *.seomeow.com, and the edge answers 404 to any other host. The seo-meow/dns service (PowerDNS) is archived and never checked other domains. The build plan with the data model, API, events, states and acceptance tests is in docs/extensions/custom-domain.md.",
+        },
+      },
+      {
+        label: { ru: "Что уже готово", en: "What is ready" },
+        text: {
+          ru: "Блог строит все адреса (canonical, sitemap.xml, llms.txt, robots.txt, JSON-LD) от хоста запроса, файл ключа IndexNow отдаётся на любом хосте, а публичный API находит канал по заголовку X-Host. Поэтому, когда backend научится находить канал по своему домену, страницы блога заработают на нём почти без правок.",
+          en: "The blog builds every address (canonical, sitemap.xml, llms.txt, robots.txt, JSON-LD) from the request host, the IndexNow key file is served on any host, and the public API finds the channel by the X-Host header. So once the backend can find a channel by its own domain, the blog pages work there with few changes.",
+        },
+      },
+      {
+        label: { ru: "Проверка и TLS", en: "Check and TLS" },
+        text: {
+          ru: "План: CNAME с домена ровно на <канал>.seomeow.com доказывает, что владелец DNS выбрал именно этот канал. После проверки край сети выпускает сертификат Let's Encrypt по HTTP-01 только для проверенных доменов, backend проверяет домен по HTTPS и только тогда включает его. Корневой домен - вторым этапом: TXT-запись _seomeow-verify и ALIAS или A-записи.",
+          en: "Plan: a CNAME from the domain to exactly <channel>.seomeow.com proves the DNS owner chose this very channel. After the check the edge issues a Let's Encrypt certificate over HTTP-01 for checked domains only, the backend probes the domain over HTTPS and only then turns it on. A root domain comes second: a _seomeow-verify TXT record and ALIAS or A records.",
+        },
+      },
+      {
+        label: { ru: "Индексация", en: "Indexing" },
+        text: {
+          ru: "План: у активного домена поддомен отдаёт 301 на тот же путь нового домена (кроме кабинета и API), baseLink канала становится адресом домена, поэтому IndexNow, карты сайта, ссылки бота и внутренние ссылки постов переходят на него. Выключение возвращает всё на поддомен.",
+          en: "Plan: with an active domain the subdomain answers 301 to the same path on the new domain (except the dashboard and the API), and the channel's baseLink becomes the domain, so IndexNow, sitemaps, bot links and internal post links move to it. Turning it off moves everything back to the subdomain.",
+        },
+      },
+      {
+        label: { ru: "Чем отличается", en: "How it differs" },
+        text: {
+          ru: "embed - витрина-анонс на твоём сайте со ссылками на блог; site-sync - каждый пост целиком становится страницей твоего сайта; custom-domain - весь блог SeoMeow целиком на твоём домене.",
+          en: "embed is a teaser widget linking to the blog; site-sync makes each post a full page of your own site; custom-domain moves the whole SeoMeow blog to your domain.",
+        },
+      },
+    ],
   },
   comments: {
     nameEn: "Comments on the blog",
