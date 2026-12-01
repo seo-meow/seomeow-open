@@ -2,9 +2,9 @@
 
 > **Что:** список всех 18 расширений каталога: что каждое делает, статус в каталоге, что из него работает сегодня, где живёт код, ссылка на документ и сколько в документе задач для контрибьюторов.
 > **Дата:** 2026-12-01.
-> **Главное:** в продакшене работают 5 расширений (sitemap, llms-txt, ads-erid, indexnow, youtube-transcript). У двенадцати в статусе beta код написан и покрыт тестами, но лежит на ревью и выключен флагами (comments, site-sync, custom-domain, translate, book и avatar, кроме того, запускаются отдельными сервисами из этого репозитория). Одно запланировано: кода нет, в документе план сборки и приёмочные тесты. Статусы в каталоге: stable 5, beta 12, planned 1 (числа сверяет с манифестами тест `site/test/platform.test.ts`). Ничего из новых частей ещё не смёржено и не выкатано. Начать работу: [С чего начать](../oss/START-HERE.md).
+> **Главное:** в продакшене работают 5 расширений (sitemap, llms-txt, ads-erid, indexnow, youtube-transcript). У тринадцати в статусе beta код написан и покрыт тестами, но лежит на ревью и выключен флагами (comments, site-sync, custom-domain, translate, book, avatar и audio2text, кроме того, запускаются отдельными сервисами из этого репозитория). Запланированных без кода не осталось. Статусы в каталоге: stable 5, beta 13, planned 0 (числа сверяет с манифестами тест `site/test/platform.test.ts`). Ничего из новых частей ещё не смёржено и не выкатано. Начать работу: [С чего начать](../oss/START-HERE.md).
 
-English summary: 18 extensions. 5 run in production today, 12 are beta (code written and tested, under review, behind flags that are off; comments, site-sync, custom-domain, translate, book and avatar also run as services from this repository), 1 are planned (no code yet, its doc is a build spec). Every doc has "Задачи для контрибьюторов" with acceptance criteria.
+English summary: 18 extensions. 5 run in production today, 13 are beta (code written and tested, under review, behind flags that are off; comments, site-sync, custom-domain, translate, book, avatar and audio2text also run as services from this repository), 0 are planned. Every doc has "Задачи для контрибьюторов" with acceptance criteria.
 
 ## Как читать таблицы
 
@@ -53,7 +53,7 @@ English summary: 18 extensions. 5 run in production today, 12 are beta (code wri
 
 | Расширение | Что будет делать | Статус | Что мешает сегодня | Код (план) | Документ | Задач |
 |---|---|---|---|---|---|---|
-| `audio2text` - Аудио и видео в текст | расшифровка голосовых и видео канала в текст поста | planned | речь не распознаёт ни один сервис SeoMeow; движок и цена не решены | backend, движок распознавания, blogs | [audio2text](audio2text.md) | 7 |
+| `audio2text` - Аудио и видео в текст | расшифровка голосовых, кружков и видео канала в текст под постом: блок `<details>`, разметка `AudioObject` / `VideoObject` с `transcript` | beta | сервис `extensions/audio2text` работает (`npm run demo` без ключа, `npm run scan`, `npm run transcribe`): записи находит через публичный API и CDN блога, движок - локальный whisper.cpp или OpenAI-совместимый адрес, без движка демо; проверен на двух живых блогах (9 записей); в блоге блока нет (V4), хранения в backend нет (V1-V3), движок для продукта и цена не решены | seomeow-open `extensions/audio2text`; дальше backend, transcript, blogs | [audio2text](audio2text.md) | 8 |
 
 ## Добавить строку
 

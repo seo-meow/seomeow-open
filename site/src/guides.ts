@@ -737,23 +737,28 @@ export const GUIDES: Record<string, Guide> = {
   },
   audio2text: {
     nameEn: "Audio and video to text",
-    mode: "soon",
+    mode: "manual",
     modeLabel: {
-      ru: "Скоро: в разработке, кода пока нет. План сборки открыт для контрибьюторов",
-      en: "Coming soon: in development, no code yet. The build plan is open to contributors",
+      ru: "Бета: открытый сервис расшифровывает голосовые, кружки и видео канала и готовит блок под пост; в самом блоге - после шагов команды",
+      en: "Beta: an open service transcribes the channel's voice messages, round videos and videos and prepares the block for the post; on the blog itself - after the team's steps",
     },
     steps: [
+      CONNECT_CHANNEL,
       {
-        ru: "Пока расширение не вышло, включить его нельзя: в кабинете оно в разделе «Скоро». Сегодня от голосового в блоге остаётся только подпись, от видео - подпись и кадр-превью, а голосовое или кружок без подписи не становится постом.",
-        en: "Until the extension launches it cannot be turned on: the dashboard lists it under «Скоро» (coming soon). Today a voice message leaves only its caption on the blog, a video its caption and a preview frame, and a voice message or round video without a caption does not become a post.",
+        ru: "Посмотри, как это работает, без ключа и без сети: в открытом репозитории cd extensions/audio2text и npm run demo. Сервис пройдёт по выдуманному блогу, найдёт голосовое, кружок и видео и покажет блоки расшифровки в out/demo (вместо текста - заглушка с пометкой «Демо»).",
+        en: "See how it works with no key and no network: in the open repository, cd extensions/audio2text and npm run demo. The service walks a made-up blog, finds a voice message, a round video and a video and shows the transcript blocks in out/demo (a placeholder marked “Демо” instead of text).",
       },
       {
-        ru: "Подготовиться можно уже сейчас: добавляй к голосовым и кружкам подпись в 1-2 строки, о чём запись. Тогда пост появится в блоге, а после запуска расшифровка встанет под ним.",
-        en: "You can get ready today: add a 1-2 line caption to voice messages and round videos saying what the recording is about. Then the post appears on the blog, and after launch the transcript goes under it.",
+        ru: "Подключи движок распознавания. Без ключа: локальный whisper.cpp (на Mac - brew install whisper-cpp ffmpeg, модель ggml-large-v3-turbo.bin, путь к ней в SEOMEOW_AUDIO2TEXT_WHISPER_MODEL); запись не уходит с компьютера. По ключу: любой адрес, совместимый с OpenAI (OPENAI_API_KEY или OPENAI_BASE_URL). Без движка сервис работает в демо и ничего не выдаёт за расшифровку.",
+        en: "Plug in a speech engine. No key: local whisper.cpp (on a Mac, brew install whisper-cpp ffmpeg, the ggml-large-v3-turbo.bin model, its path in SEOMEOW_AUDIO2TEXT_WHISPER_MODEL); the recording never leaves the computer. With a key: any OpenAI-compatible address (OPENAI_API_KEY or OPENAI_BASE_URL). Without an engine the service runs as a demo and passes nothing off as a transcript.",
       },
       {
-        ru: "Когда расширение выйдет: отмечаешь в кабинете, что расшифровывать (голосовые, кружки, аудио, видео), новые записи расшифровываются сами, архив - после подтверждения, где видно, сколько записей и минут уйдёт в работу. Под постом появится блок «Расшифровка» с пометкой «сделана автоматически, возможны ошибки».",
-        en: "Once it launches: tick in the dashboard what to transcribe (voice, round videos, audio, video), new recordings get transcribed on their own, and the archive after a confirmation that shows how many recordings and minutes it takes. A «Расшифровка» (transcript) block appears under the post, marked as made automatically and possibly with errors.",
+        ru: "Расшифруй свой блог: npm run enable, npm run scan -- --blog <канал>.seomeow.com (какие посты с записями, ничего не скачивается), затем npm run cli -- set transcribe_archive true и npm run transcribe -- --blog <канал>.seomeow.com. Уже расшифрованное повторно не отправляется; с платным внешним движком архив уходит только с --confirm. Результат: out/<блог>/index.html - как блок выглядел бы под постом, blocks/ - готовый HTML с разметкой, resources/ - JSON для блога.",
+        en: "Transcribe your blog: npm run enable, npm run scan -- --blog <channel>.seomeow.com (which posts hold recordings, nothing is downloaded), then npm run cli -- set transcribe_archive true and npm run transcribe -- --blog <channel>.seomeow.com. Nothing is sent twice; with a paid remote engine the archive goes only with --confirm. Result: out/<blog>/index.html shows the block as it would sit under the post, blocks/ the ready HTML with markup, resources/ the JSON for the blog.",
+      },
+      {
+        ru: "Под постом в самом блоге блока пока нет: backend SeoMeow ещё не хранит расшифровки, а блог их не выводит. Это следующие шаги команды SeoMeow (задачи V1-V4 в документации расширения); до них расшифровки остаются у тебя.",
+        en: "The blog itself shows no block under the post yet: the SeoMeow backend does not store transcripts and the blog does not show them. Those are the SeoMeow team's next steps (tasks V1-V4 in the extension's doc); until then the transcripts stay with you.",
       },
     ],
     widget: "settings-preview",
@@ -761,50 +766,50 @@ export const GUIDES: Record<string, Guide> = {
       {
         label: { ru: "Статус", en: "Status" },
         text: {
-          ru: "planned: кода расширения нет ни в одном репозитории. Речь не распознаёт ни один сервис SeoMeow: сервис transcript берёт только готовые субтитры YouTube. Backend не знает id audio2text, рендерер блога пустой. План сборки с моделью данных, API, состояниями, приёмочными тестами и задачами - в docs/extensions/audio2text.md.",
-          en: "planned: no extension code in any repository. No SeoMeow service recognises speech: the transcript service only fetches ready YouTube captions. The backend does not know the id audio2text, and the blog renderer is empty. The build plan with the data model, API, states, acceptance tests and tasks is in docs/extensions/audio2text.md.",
+          ru: "beta. Работает: сервис extensions/audio2text в открытом репозитории (ветка feat/phase-0, PR #1) - находит записи в постах через публичный API и CDN блога, расшифровывает каждую один раз движком на выбор, пишет блок расшифровки (HTML), JSON-LD и JSON ресурса. Проверено 01.12.2026 на живых блогах: alexandr-palchikov - 7 записей (3 голосовых, 4 видео, 11 минут) локальным whisper.cpp; themistervo - 2 голосовых через совместимый с OpenAI адрес (whisper-server на 127.0.0.1). Не сделано: хранение в backend и блок в блоге (закрытые репозитории), не запускалось с облачным ключом OpenAI. Команды и устройство - docs/extensions/audio2text.md.",
+          en: "beta. Works: the extensions/audio2text service in the open repository (branch feat/phase-0, PR #1) - finds recordings in posts through the public API and the blog CDN, transcribes each once with an engine of choice, writes the transcript block (HTML), JSON-LD and the resource JSON. Run on 01.12.2026 on live blogs: alexandr-palchikov - 7 recordings (3 voice messages, 4 videos, 11 minutes) with local whisper.cpp; themistervo - 2 voice messages through an OpenAI-compatible address (whisper-server on 127.0.0.1). Not done: storage in the backend and the block on the blog (private repositories); not run with a cloud OpenAI key. Commands and design: docs/extensions/audio2text.md.",
         },
       },
       {
-        label: { ru: "Что уже готово", en: "What is ready" },
+        label: { ru: "Как находит записи", en: "How it finds recordings" },
         text: {
-          ru: "Краулер SeoMeow различает голосовые, кружки, аудио и видео и передаёт их длину и тип файла. CDN блога отдаёт сам файл по номеру сообщения (/cdn/m/<номер>: голосовое - audio/ogg, видео - video/mp4). В backend есть таблица ресурсов поста и очередь расшифровок YouTube с выключением по каналу, в блоге - серверный блок расшифровки <details>, текст которого есть в HTML.",
-          en: "The SeoMeow crawler tells voice messages, round videos, audio and video apart and passes on their length and file type. The blog CDN serves the file itself by message number (/cdn/m/<number>: a voice message is audio/ogg, a video video/mp4). The backend has the post resources table and the YouTube transcript queue with a per-channel switch, and the blog has the server-rendered <details> transcript block whose text is in the HTML.",
+          ru: "В открытом API нет признака «голосовое»: /api/v1/posts/{slug}/resources отдаёт номер сообщения как ImageResource. Сервис берёт эти номера и номер из начала slug и делает запрос одного байта к /cdn/m/<номер> на хосте блога: audio/ogg - голосовое, video/mp4 - видео (квадратное - кружок, по размеру кадра в файле), image/jpeg - не запись. Адрес файла сервис строит сам, ссылки из поста не использует, редиректы не принимает, размер ограничен до и во время скачивания.",
+          en: "The open API has no “voice message” mark: /api/v1/posts/{slug}/resources returns the message number as an ImageResource. The service takes those numbers and the number at the start of the slug and asks /cdn/m/<number> on the blog's host for one byte: audio/ogg is a voice message, video/mp4 a video (a square one is a round video, by the frame size in the file), image/jpeg not a recording. The service builds the file address itself, never uses links from the post, refuses redirects and limits the size before and during the download.",
         },
       },
       {
-        label: { ru: "Как будет устроено", en: "How it will work" },
+        label: { ru: "Движки", en: "Engines" },
         text: {
-          ru: "Backend при разборе сообщения записывает голосовое, кружок, аудио или видео в ресурсы поста (длина, тип, номер сообщения). Задача берёт записи включивших каналов, отбрасывает слишком длинные до скачивания, берёт файл у CDN по номеру сообщения (не по ссылке из поста) и отдаёт его движку распознавания речи. Текст отдаётся в ресурсах поста и выводится под постом. Движок и провайдер не выбраны.",
-          en: "When the backend parses a message it records the voice message, round video, audio or video among the post's resources (length, type, message number). A job takes the recordings of channels that turned the extension on, drops too long ones before downloading, gets the file from the CDN by message number (never by a link from the post) and hands it to a speech recognition engine. The text is returned with the post's resources and shown under the post. The engine and provider are not chosen.",
+          ru: "mock (без движка: заглушка с пометкой «Демо», без разметки для поисковиков), whispercpp (локальный whisper-cli и модель ggml, ffmpeg переводит запись в WAV 16 кГц; без ключа и без внешней сети), openai (любой POST /audio/transcriptions: OpenAI, Groq, свой faster-whisper или whisper-server). Выбор - SEOMEOW_AUDIO2TEXT_PROVIDER или по тому, какие переменные заданы. У своего whisper-server задай -l auto: без языка в запросе он по умолчанию переводит речь на английский (проверено).",
+          en: "mock (no engine: a placeholder marked “Демо”, no markup for search engines), whispercpp (local whisper-cli and a ggml model, ffmpeg turns the recording into 16 kHz WAV; no key, no outside network), openai (any POST /audio/transcriptions: OpenAI, Groq, your own faster-whisper or whisper-server). Choice: SEOMEOW_AUDIO2TEXT_PROVIDER or by which variables are set. Start your own whisper-server with -l auto: with no language in the request it translates speech into English by default (checked).",
         },
       },
       {
         label: { ru: "Поиск и ИИ", en: "Search and AI" },
         text: {
-          ru: "Сегодня пост с голосовым и короткой подписью блог закрывает от поисковиков (noindex: меньше 150 букв и цифр), его нет в карте сайта и в llms.txt; проверено 01.12.2026 на трёх таких постах двух блогов. Расшифровка должна считаться текстом поста в том же правиле, иначе она не поможет. ИИ-ассистенты получат её через MCP get_post.",
-          en: "Today the blog hides a post with a voice message and a short caption from search engines (noindex: under 150 letters and digits), and it is not in the sitemap or llms.txt; checked on 01.12.2026 on three such posts of two blogs. The transcript must count as post text in that same rule, or it will not help. AI assistants will get it through MCP get_post.",
+          ru: "Сегодня пост с голосовым и короткой подписью блог закрывает от поисковиков (noindex: меньше 150 букв и цифр). Сервис готовит текст и разметку AudioObject или VideoObject с transcript, привязанную к BlogPosting поста по адресу, но пользу для поиска это даст, только когда блог выведет текст на странице и посчитает его в правиле noindex (задача V4 команды).",
+          en: "Today the blog hides a post with a voice message and a short caption from search engines (noindex: under 150 letters and digits). The service prepares the text and AudioObject or VideoObject markup with transcript, tied to the post's BlogPosting by its address, but it helps search only once the blog shows the text on the page and counts it in the noindex rule (the team's task V4).",
         },
       },
       {
         label: { ru: "Приватность", en: "Privacy" },
         text: {
-          ru: "Запись уходит движку распознавания: провайдер и его условия о хранении будут названы до запуска. В записи могут звучать другие люди, поэтому расширение будет включать только владелец канала, а расшифровку отдельного поста можно будет скрыть. Выключение уберёт расшифровки из блога сразу, не удаляя их.",
-          en: "The recording goes to the speech recognition engine: the provider and its storage terms will be named before launch. Other people may speak in a recording, so only the channel owner will turn the extension on, and a single post's transcript can be hidden. Turning it off will remove transcripts from the blog at once without deleting them.",
+          ru: "Запись уходит только выбранному движку: с whisper.cpp или своим сервером на 127.0.0.1 она не покидает компьютер, с внешним API - уходит этому провайдеру, и архив тогда запускается только с --confirm. В записи могут звучать другие люди: расшифровку поста можно скрыть (npm run cli -- hide <slug>), она сохранится, но пропадёт из блока и разметки. Выключение убирает всё выведенное, тексты и настройки остаются.",
+          en: "The recording goes only to the chosen engine: with whisper.cpp or your own server on 127.0.0.1 it never leaves the computer; with a remote API it goes to that provider, and the archive then starts only with --confirm. Other people may speak in a recording: a post's transcript can be hidden (npm run cli -- hide <slug>), it is kept but leaves the block and the markup. Turning it off removes everything shown; texts and settings stay.",
         },
       },
       {
         label: { ru: "Объём", en: "Volume" },
         text: {
-          ru: "Замер 01.12.2026 по открытым лентам двух каналов: в 36 последних сообщениях 7 записей (3 голосовых, 1 кружок, 3 видео) общей длиной 11 минут 35 секунд, самая длинная 3:26. Цена минуты зависит от движка и не посчитана; поэтому есть предел длины и архив только после подтверждения.",
-          en: "Measured on 01.12.2026 on the public feeds of two channels: the latest 36 messages hold 7 recordings (3 voice messages, 1 round video, 3 videos) of 11 minutes 35 seconds in total, the longest 3:26. The price per minute depends on the engine and is not computed, hence the length limit and the archive only after a confirmation.",
+          ru: "Живой прогон 01.12.2026, 40 последних постов alexandr-palchikov: 8 записей, расшифрованы 7 общей длиной 10,96 минуты; одно видео (518 МБ) пропущено по пределу размера. Распознавание 3:23 голосового заняло 17,6 с (whisper.cpp 1.9.6, large-v3-turbo, Apple M3 Pro); весь прогон - 14 минут, почти всё время - первое скачивание больших видео с CDN. На 4-секундном видео без речи движок выдал «Thank you.»: такую расшифровку надо скрыть, отсечение записей без речи - задача для контрибьюторов. Цена минуты у внешнего API не посчитана.",
+          en: "Live run on 01.12.2026, the latest 40 posts of alexandr-palchikov: 8 recordings, 7 transcribed, 10.96 minutes in total; one video (518 MB) skipped by the size limit. Recognising a 3:23 voice message took 17.6 s (whisper.cpp 1.9.6, large-v3-turbo, Apple M3 Pro); the whole run took 14 minutes, nearly all of it the first download of large videos from the CDN. On a 4-second video with no speech the engine returned “Thank you.”: such a transcript has to be hidden; dropping recordings with no speech is a contributor task. The per-minute price of a remote API is not computed.",
         },
       },
       {
         label: { ru: "Чем отличается", en: "How it differs" },
         text: {
-          ru: "youtube-transcript берёт готовые субтитры YouTube по ссылке в посте и речь не распознаёт; audio2text распознаёт речь в файлах, загруженных в Telegram. Своя версия (скрипт на открытом SDK) уже сегодня может скачать запись поста через CDN блога и расшифровать её своим движком: это задачи 2-3 для контрибьюторов.",
-          en: "youtube-transcript takes ready YouTube captions from a link in the post and recognises no speech; audio2text recognises speech in files uploaded to Telegram. Your own version (a script on the open SDK) can already download a post's recording through the blog CDN and transcribe it with its own engine: those are contributor tasks 2-3.",
+          ru: "youtube-transcript берёт готовые субтитры YouTube по ссылке в посте и речь не распознаёт; audio2text распознаёт речь в файлах, загруженных в Telegram. Блок расшифровки устроен так же: серверный <details>, текст есть в HTML, свёрнут по умолчанию.",
+          en: "youtube-transcript takes ready YouTube captions from a link in the post and recognises no speech; audio2text recognises speech in files uploaded to Telegram. The transcript block works the same way: server-rendered <details>, the text is in the HTML, collapsed by default.",
         },
       },
     ],

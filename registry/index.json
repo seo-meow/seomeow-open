@@ -165,15 +165,40 @@
         "site/assets/media/audio2text.svg"
       ],
       "description": {
-        "ru": "Расшифровка голосовых, кружков, аудио и видео из постов канала в текст под постом в блоге: запись можно прочитать без звука, а поисковики и ИИ-ассистенты видят её содержание. В разработке: кода пока нет, открыт план сборки. Сегодня от голосового в блоге остаётся только подпись, от видео - подпись и кадр-превью. Цена не решена.",
-        "en": "Transcribes voice messages, round videos, audio and video from channel posts into text under the post on the blog: a recording can be read without sound, and search engines and AI assistants see what it says. In development: no code yet, the build plan is open. Today a voice message leaves only its caption on the blog, a video its caption and a preview frame. Pricing is not decided."
+        "ru": "Расшифровка голосовых, кружков, аудио и видео из постов канала в текст под постом: запись можно прочитать без звука, а поисковики и ИИ-ассистенты видят её содержание. Бета: открытый сервис находит записи через публичный API и CDN блога, расшифровывает их выбранным движком (локальный whisper.cpp без ключа или совместимый с OpenAI API по ключу; без движка демо) и готовит блок расшифровки и разметку для страницы поста. В самом блоге блока пока нет. Цена не решена.",
+        "en": "Voice messages, round videos, audio and video from channel posts as text under the post: readable without sound and visible to search engines and AI assistants. Beta: an open service finds recordings through the public API and the blog CDN, transcribes them with the chosen engine (local whisper.cpp, no key, or an OpenAI-compatible API; a demo without one) and prepares the transcript block and markup for the post page. The blog shows no block yet. Pricing not decided."
       },
       "author": {
         "name": "SeoMeow",
         "github": "seo-meow",
         "url": "https://seomeow.com"
       },
-      "contributors": [],
+      "contributors": [
+        "AleksandrPalchikov"
+      ],
+      "version": "0.1.0",
+      "changelog": [
+        {
+          "version": "0.1.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Первая версия (бета): открытый сервис находит голосовые, кружки и видео в постах через публичный API и CDN блога",
+              "Расшифровка движком на выбор: локальный whisper.cpp (запись не уходит с машины) или совместимый с OpenAI API; без движка демо",
+              "Блок расшифровки (HTML), разметка AudioObject и VideoObject с transcript и ресурс для блога; в самом блоге блока пока нет"
+            ],
+            "en": [
+              "First version (beta): the open service finds voice messages, round videos and videos in posts through the public API and the blog CDN",
+              "Transcription with an engine of choice: local whisper.cpp (the recording stays on the machine) or an OpenAI-compatible API; a demo without an engine",
+              "The transcript block (HTML), AudioObject and VideoObject markup with transcript, and a resource for the blog; the blog itself shows no block yet"
+            ]
+          }
+        }
+      ],
       "kind": "builtin",
       "categories": [
         "content",
@@ -284,17 +309,17 @@
           "transcribe_archive": {
             "type": "boolean",
             "title": "Расшифровать уже опубликованные посты",
-            "description": "Запускается только после подтверждения в кабинете: там видно, сколько записей и минут уйдёт в расшифровку.",
+            "description": "Посты, опубликованные до включения расширения. С платным внешним движком запускается только после подтверждения, где видно, сколько записей уйдёт в расшифровку (в открытом сервисе - флаг --confirm).",
             "x-en": {
               "title": "Transcribe already published posts",
-              "description": "Starts only after a confirmation in the dashboard, which shows how many recordings and minutes it takes."
+              "description": "Posts published before the extension was turned on. With a paid remote engine it starts only after a confirmation that shows how many recordings it takes (--confirm in the open service)."
             },
             "default": false
           }
         }
       },
       "homepage": "https://seomeow.com",
-      "status": "planned"
+      "status": "beta"
     },
     {
       "id": "avatar",

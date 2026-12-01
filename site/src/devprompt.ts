@@ -355,6 +355,8 @@ function setupBranch(ctx: SetupContext, core: boolean, planned: boolean): SetupB
       return bookSetupPrompt(ctx)
     case "avatar":
       return avatarSetupPrompt(ctx)
+    case "audio2text":
+      return audio2textSetupPrompt(ctx)
   }
   return {
     goal: [descriptionGoal(ctx.ext, "ru"), descriptionGoal(ctx.ext, "en")],
@@ -372,33 +374,16 @@ function setupBranch(ctx: SetupContext, core: boolean, planned: boolean): SetupB
 
 /**
  * Planned: it cannot be turned on yet, so the chat says so plainly and helps prepare: settings as a
- * draft for launch day, plus what each extension needs before launch (captions for audio2text).
+ * draft for launch day.
  */
 function plannedSetupPrompt(ctx: SetupContext): SetupBranch {
-  const { ext, dashboard, blog } = ctx
+  const { ext, dashboard } = ctx
   const talk: Pair[] = [
     [
       `Скажи прямо: расширение ещё в разработке, в кабинете (${dashboard}) оно в разделе «Скоро» без переключателя, включить его пока нельзя и проверить на блоге нечего.`,
       `Say plainly: the extension is still in development, the dashboard (${dashboard}) lists it under “Скоро” (coming soon) with no switch, it cannot be turned on yet and there is nothing to check on the blog.`,
     ],
   ]
-  let mcp: Pair | undefined
-  if (ext.id === "audio2text") {
-    talk.push(
-      [
-        "Объясни, что у поста с голосовым или видео в блоге есть только подпись: пост, где меньше 150 букв и цифр, блог закрывает от поисковиков (noindex), а голосовое или кружок без подписи вообще не становится постом.",
-        "Explain that a post with a voice message or video has only its caption on the blog: the blog hides a post with under 150 letters and digits from search engines (noindex), and a voice message or round video without a caption does not become a post at all.",
-      ],
-      [
-        "Спроси, сколько голосовых, кружков и видео я публикую в месяц и какой они длины, и посоветуй до запуска добавлять к ним подпись в 1-2 строки, о чём запись. Скажи, что движок распознавания и цена ещё не выбраны.",
-        "Ask how many voice messages, round videos and videos I post a month and how long they are, and suggest adding a 1-2 line caption about the recording until launch. Say that the speech recognition engine and the price are not chosen yet.",
-      ],
-    )
-    mcp = [
-      withBlog("С MCP найди короткие посты через list_posts (size 30); с доступом к сети проверь заголовки https://<канал>.seomeow.com/cdn/m/<номер> (номер - число в начале slug): audio/ogg - голосовое, video/mp4 - видео.", blog),
-      withBlog("With MCP, find the short posts with list_posts (size 30); with network access, check the headers of https://<channel>.seomeow.com/cdn/m/<number> (the number at the start of the slug): audio/ogg is a voice message, video/mp4 a video.", blog),
-    ]
-  }
   if (ctx.settings) {
     talk.push([
       "Спроси, чего я хочу добиться, и предложи значения настроек на день запуска: сохраню их у себя, пока расширение не вышло.",
@@ -408,7 +393,6 @@ function plannedSetupPrompt(ctx: SetupContext): SetupBranch {
   return {
     goal: [descriptionGoal(ext, "ru").replace(/^в разработке$/, "понять, что оно будет делать"), descriptionGoal(ext, "en").replace(/^in development$/, "understand what it will do")],
     talk,
-    mcp,
     honesty: ["Ты ничего не меняешь на канале сам: включить расширение пока нельзя никому.", "You change nothing on the channel yourself: nobody can turn the extension on yet."],
   }
 }
@@ -749,6 +733,40 @@ function avatarSetupPrompt(ctx: SetupContext): SetupBranch {
     finale: [
       "В конце скажи мне одним сообщением: какие команды запустить, где лежит report.html и как открыть страницу чата.",
       "At the end, tell me in one message: which commands to run, where report.html is and how to open the chat page.",
+    ],
+  }
+}
+
+/** audio2text (beta): the open service finds and transcribes the channel's recordings with an engine of choice (local, no key, or by key); the blog block after the team. */
+function audio2textSetupPrompt(ctx: SetupContext): SetupBranch {
+  const { blog } = ctx
+  return {
+    goal: ["расшифровать голосовые, кружки и видео моего канала в текст под постом", "transcribe my channel's voice messages, round videos and videos into text under the post"],
+    talk: [
+      [
+        "Спроси, сколько голосовых, кружков и видео я публикую и какой они длины; объясни, что пост с голосовым и короткой подписью блог сегодня закрывает от поисковиков (noindex: меньше 150 букв и цифр). Значения настроек проверь через draft_extension_settings.",
+        "Ask how many voice messages, round videos and videos I post and how long they are; explain that today the blog hides a post with a voice message and a short caption from search engines (noindex: under 150 letters and digits). Check the setting values with draft_extension_settings.",
+      ],
+      [
+        withBlog(`Проведи по сервису из открытого репозитория extensions/audio2text: npm run demo (без ключа и сети), затем npm run enable, npm run scan -- --blog <канал>.seomeow.com (ничего не скачивается), npm run cli -- set transcribe_archive true и npm run transcribe -- --blog <канал>.seomeow.com. Команды и устройство: ${SITE_DOC("extension-audio2text")}.`, blog),
+        withBlog(`Walk me through the service from the open repository extensions/audio2text: npm run demo (no key, no network), then npm run enable, npm run scan -- --blog <channel>.seomeow.com (nothing is downloaded), npm run cli -- set transcribe_archive true and npm run transcribe -- --blog <channel>.seomeow.com. Commands and design: ${SITE_DOC("extension-audio2text")}.`, blog),
+      ],
+      [
+        "Помоги выбрать движок: локальный whisper.cpp (brew install whisper-cpp ffmpeg, модель ggml-large-v3-turbo.bin в SEOMEOW_AUDIO2TEXT_WHISPER_MODEL) - без ключа, запись не уходит с компьютера; или адрес, совместимый с OpenAI (OPENAI_API_KEY или OPENAI_BASE_URL) - запись уходит этому провайдеру, архив только с --confirm. Без движка - демо с пометкой. Скажи прямо: это бета, в самом блоге блока под постом пока нет, результат - файлы в out/ у меня.",
+        "Help me choose an engine: local whisper.cpp (brew install whisper-cpp ffmpeg, the ggml-large-v3-turbo.bin model in SEOMEOW_AUDIO2TEXT_WHISPER_MODEL) - no key, the recording never leaves the computer; or an OpenAI-compatible address (OPENAI_API_KEY or OPENAI_BASE_URL) - the recording goes to that provider, the archive only with --confirm. No engine means a marked demo. Say plainly: it is beta, the blog itself shows no block under the post yet, the result is files in out/ on my side.",
+      ],
+    ],
+    mcp: [
+      withBlog("С MCP найди короткие посты через list_posts (size 30) - среди них обычно голосовые.", blog),
+      withBlog("With MCP, find the short posts with list_posts (size 30) - voice messages are usually among them.", blog),
+    ],
+    honesty: [
+      "Ты ничего не меняешь на канале сам, не отправляешь записи внешнему провайдеру без моего «да» и никому не пишешь.",
+      "You change nothing on the channel yourself, send no recordings to a remote provider without my yes and message no one.",
+    ],
+    finale: [
+      "В конце скажи мне одним сообщением: сколько записей нашёл scan, какой движок выбран и где лежит out/<блог>/index.html.",
+      "At the end, tell me in one message: how many recordings scan found, which engine is chosen and where out/<blog>/index.html is.",
     ],
   }
 }

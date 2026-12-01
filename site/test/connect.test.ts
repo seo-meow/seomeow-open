@@ -128,7 +128,10 @@ describe("the extension page", () => {
       }
     }
     expect(renderDetail(registry, "max-export", "ru")).toContain(">Подключить<")
-    expect(renderDetail(registry, "audio2text", "ru")).toContain(">Подготовиться<")
+    // audio2text was the last planned extension; a planned copy of it keeps the «Подготовиться» check.
+    const planned = { ...registry.extensions.find((e) => e.id === "audio2text")!, id: "planned-sample", status: "planned" as const }
+    expect(renderDetail({ ...registry, extensions: [...registry.extensions, planned] }, "planned-sample", "ru")).toContain(">Подготовиться<")
+    expect(renderDetail(registry, "audio2text", "ru")).toContain(">Подключить<")
     expect(renderDetail(registry, "comments", "ru")).toContain(">Подключить<")
     expect(renderDetail(registry, "sitemap", "ru")).toContain(">Уже работает<")
   })

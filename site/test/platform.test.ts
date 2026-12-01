@@ -241,10 +241,12 @@ describe("update history", () => {
     expect(html).toContain("<details class=\"releases-older\"><summary>Предыдущие версии (1)</summary>")
     expect(html.indexOf(`v${comments.version}`)).toBeLessThan(html.indexOf("v0.1.0"))
     expect(changelogBlock(comments, "en")).toContain("Update history")
-    expect(changelogBlock(registry.extensions.find((e) => e.id === "audio2text")!, "ru")).toBe("")
+    // Every catalog extension has a history now; one without (a community fork) shows no block.
+    const noHistory = { ...registry.extensions.find((e) => e.id === "audio2text")!, id: "community-no-history", version: undefined, changelog: undefined }
+    expect(changelogBlock(noHistory, "ru")).toBe("")
     expect(renderDetail(registry, "comments", "ru")).toContain('class="panel changelog"')
     expect(renderDetail(registry, "comments", "ru")).toMatch(new RegExp(`<a class="pill pill-version" href="[^"]*comments" data-changelog-jump title="История обновлений">v${comments.version!.replace(/\./g, "\\.")}</a>`))
-    expect(renderDetail(registry, "audio2text", "ru")).not.toContain("data-changelog-jump")
+    expect(renderDetail({ ...registry, extensions: [...registry.extensions, noHistory] }, "community-no-history", "ru")).not.toContain("data-changelog-jump")
   })
 
   it("escapes changelog text and drops a PR link that is not https", () => {
@@ -274,7 +276,8 @@ describe("authors and contributors (P0.4)", () => {
   })
 
   it("planned builtins without code invite the first contributor; community authors show their own name", () => {
-    expect(authorsBlock(registry.extensions.find((e) => e.id === "audio2text")!, "ru")).toContain("Пока никого")
+    // Every builtin has code and a contributor now; a builtin without one invites the first.
+    expect(authorsBlock({ ...registry.extensions.find((e) => e.id === "audio2text")!, contributors: [] }, "ru")).toContain("Пока никого")
     const html = authorsBlock(fork, "en")
     expect(html).toContain("Анна Иванова")
     expect(html).toContain("github.com/anna-dev")
@@ -598,34 +601,30 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
     expect(text).not.toMatch(/[—–]/)
   })
 
-  it("audio2text doc: planned with no code, what exists today by the real code, the measured blog behaviour, no trace when off", () => {
+  it("audio2text doc: beta with the open service, commands to run, the live run, findings, team steps and contributor tasks", () => {
     const text = readFileSync(join(docsDir, "audio2text.md"), "utf8")
-    expect(text).toContain("Статус: planned")
-    expect(text).toContain("Кода расширения нет ни в одном репозитории")
-    for (const part of ["## Модель данных", "## API и события", "## Объём и цена", "## Состояния интерфейса", "## Приёмочные тесты", "## Безопасность", "### Приёмка безопасности (до `beta`)", "## Риски и открытые вопросы", "### Декомпозиция для команды", "## Задачи для контрибьюторов"]) {
-      expect(text, part).toContain(part)
-    }
-    // What exists today, named by the real code of the private repositories.
-    for (const today of ["youtube-transcript-api", "TgMessageProcessor", "MessageKind.hasPreview", "VideoNote", "posts_resources", "PostResourceYoutubeVideoTranscriptService", "ai_job_claims", "OffChannels", "notifyEdited", "getVisibleResources", "TranscriptDetails.tsx", "lib/extensions/render/audio2text.ts", "THIN_POST_MIN_CHARS", "noindexReason", "PostItem.summary", "can_use_ranges", "groupForChannel", "simpleSettingsFields"]) expect(text, today).toContain(today)
-    // The prod check of 01.12.2026: voice posts are noindex, the CDN serves the file, a round video without a caption is no post.
-    expect(text).toContain("`/cdn/m/192` голосового - `200`, `audio/ogg`")
-    expect(text).toContain("192 (3:23, подпись 33 знака) и 199 (1:00), `themistervo` 1516 (3:26) - `noindex, follow`")
-    expect(text).toContain("кружок 186 (0:18, без подписи) - поста в блоге нет")
-    expect(text).toContain("Итого 7 записей в 36 сообщениях, 11 минут 35 секунд")
-    // Honest limits: no engine, a stub would be a fake, the file address is built by code.
-    expect(text).toContain("Заглушка вместо движка прошла бы тесты, но на блоге ничего бы не появилось: это была бы подделка")
-    expect(text).toContain("Ссылки из текста поста не используются никогда")
-    expect(text).toContain("Следа при выключении нет")
-    expect(text).toContain("байт в байт")
-    // The noindex rule: page and sitemap get the same input.
-    expect(text).toContain("transcriptHead")
-    // Team tasks V1-V7 and contributor tasks 1-7.
-    expect(text).toContain("| V7 |")
-    expect(text).not.toContain("| V8 |")
-    expect(text).toContain("7. **Английская версия этого документа.**")
-    for (const id of ["| S1 |", "| S2 |", "| S3 |", "| S4 |", "| B3 |", "| B4 |", "| L5 |"]) expect(text, id).toContain(id)
-    expect(text).toContain("независимое ревью безопасности другим исполнителем")
-    expect(text).toContain("тест фиксирует это поведение")
+    expect(text).toContain("## Статус: beta")
+    expect(text).toContain("## Что работает сегодня")
+    for (const cmd of ["npm run demo", "npm run enable", "npm run scan -- --blog", "npm run transcribe -- --blog", "set transcribe_archive true", "npm run disable", "npx vitest run extensions/audio2text"]) expect(text, cmd).toContain(cmd)
+    // Engines and where the recording goes.
+    for (const part of ["SEOMEOW_AUDIO2TEXT_WHISPER_MODEL", "OPENAI_BASE_URL", "OPENAI_API_KEY", "whisper-server", "-l auto", "не покидает компьютер"]) expect(text, part).toContain(part)
+    // How recordings are found through public surfaces only.
+    expect(text).toContain('`{"id":"192","type":"ImageResource"}`')
+    expect(text).toContain("`Range: bytes=0-0`")
+    // The live run and its findings.
+    expect(text).toContain("### Проверено вживую 01.12.2026")
+    expect(text).toContain("расшифровано 7 общей длиной 10,96 мин")
+    expect(text).toContain("«Good morning. ...»")
+    expect(text).toContain("«шиз» + «отеория»")
+    expect(text).toContain("«Thank you.»")
+    // Honest limits and owners.
+    expect(text).toContain("В самом блоге блока пока нет")
+    expect(text).toContain("облачный ключ OpenAI не проверялся")
+    for (const v of ["V1:", "V2:", "V3:", "V4:"]) expect(text, v).toContain(v)
+    expect(text).toContain("Абрамов, Арсеньев (ключ, инфра)")
+    expect(text).toContain("Независимого ревью безопасности этого сервиса не было")
+    expect(text).toContain("8. **Вставка на свой сайт.**")
+    expect(text).not.toContain("Кода расширения нет ни в одном репозитории")
     expect(text).not.toMatch(/[\u2014\u2013]/)
   })
 
@@ -665,7 +664,9 @@ describe("set up with your AI chat (P0.5)", () => {
   })
 
   it("a planned extension: the prompt says it cannot be turned on yet, prepares settings for launch day, never 'check it works'", () => {
-    for (const ext of registry.extensions.filter((e) => e.status === "planned")) {
+    // audio2text was the last planned extension; a planned copy of it stands in.
+    const plannedOnes = [...registry.extensions.filter((e) => e.status === "planned"), { ...registry.extensions.find((e) => e.id === "audio2text")!, id: "planned-sample", status: "planned" as const }]
+    for (const ext of plannedOnes) {
       for (const lang of LANGS) {
         const p = setupPrompt(lang, "claude", ext, "Alexandr_Palchikov")
         expect(p, ext.id).toContain(lang === "ru" ? "включить его пока нельзя" : "it cannot be turned on yet")
@@ -838,42 +839,52 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(svg).toContain('<rect x="30" y="22" width="290" height="228"')
   })
 
-  it("audio2text: the prompt finds short posts, explains noindex and captions, and says it cannot be turned on yet", () => {
+  it("audio2text: the prompt walks through the open service, the engine choice and says the blog has no block yet", () => {
     const ext = registry.extensions.find((e) => e.id === "audio2text")!
     for (const lang of LANGS) {
       const p = setupPrompt(lang, "claude", ext, "Alexandr_Palchikov")
       expect(p.split("\n").length).toBeLessThanOrEqual(SETUP_PROMPT_MAX_LINES)
+      expect(p).toContain("extensions/audio2text")
+      expect(p).toContain("npm run demo")
+      expect(p).toContain("npm run transcribe -- --blog")
+      expect(p).toContain("SEOMEOW_AUDIO2TEXT_WHISPER_MODEL")
+      expect(p).toContain("--confirm")
       expect(p).toContain("list_posts")
-      expect(p).toContain("noindex")
-      expect(p).toContain("/cdn/m/")
       expect(p).toContain("draft_extension_settings")
       expect(p).toContain("/docs/extension-audio2text.html")
       expect(p).not.toMatch(/[\u2014\u2013]/)
     }
     const ru = setupPrompt("ru", "claude", ext, "Alexandr_Palchikov")
-    expect(ru).toContain("включить его пока нельзя")
+    expect(ru).toContain("Скажи прямо: это бета")
+    expect(ru).toContain("в самом блоге блока под постом пока нет")
     expect(ru).toContain("меньше 150 букв и цифр")
-    expect(ru).toContain("голосовое или кружок без подписи вообще не становится постом")
-    expect(ru).toContain("движок распознавания и цена ещё не выбраны")
+    expect(ru).not.toContain("включить его пока нельзя")
   })
 
-  it("audio2text page: «Скоро» with no code, honest steps and status; manifest is planned with safe defaults", () => {
+  it("audio2text page: beta with honest steps (demo, engine, own blog, no block on the blog yet); manifest beta 0.1.0 with safe defaults", () => {
     const html = renderDetail(registry, "audio2text", "ru")
-    expect(html).toContain("Скоро: в разработке, кода пока нет")
-    expect(html).toContain("Пока расширение не вышло, включить его нельзя")
-    expect(html).toContain("Сегодня от голосового в блоге остаётся только подпись")
-    expect(html).toContain("planned: кода расширения нет ни в одном репозитории")
-    expect(html).toContain("сервис transcript берёт только готовые субтитры YouTube")
-    expect(html).toContain("Движок и провайдер не выбраны")
-    expect(html).toContain("это задачи 2-3 для контрибьюторов")
-    expect(html).not.toContain("Расширение в разработке. Когда оно заработает")
+    expect(html).toContain("Бета: открытый сервис расшифровывает голосовые, кружки и видео канала")
+    expect(html).toContain("npm run demo")
+    expect(html).toContain("SEOMEOW_AUDIO2TEXT_WHISPER_MODEL")
+    expect(html).toContain("npm run transcribe -- --blog &lt;канал&gt;.seomeow.com")
+    expect(html).toContain("Под постом в самом блоге блока пока нет")
+    expect(html).toContain("задачи V1-V4")
+    expect(html).toContain("beta. Работает: сервис extensions/audio2text")
+    expect(html).toContain("ImageResource")
+    expect(html).toContain("-l auto")
+    expect(html).toContain("«Thank you.»")
+    // No "coming soon" wording for what works.
+    for (const gone of ["Скоро: в разработке", "кода пока нет", "Пока расширение не вышло", "станут доступны", "Движок и провайдер не выбраны"]) expect(html, gone).not.toContain(gone)
     expect(html).not.toContain("вашем")
     const manifest = registry.extensions.find((e) => e.id === "audio2text")!
-    expect(manifest.status).toBe("planned")
-    expect(manifest.description.ru).toContain("В разработке: кода пока нет")
-    expect(manifest.description.ru).toContain("Сегодня от голосового в блоге остаётся только подпись")
+    expect(manifest.status).toBe("beta")
+    expect(manifest.version).toBe("0.1.0")
+    expect(manifest.changelog?.[0]?.by).toEqual(["AleksandrPalchikov"])
+    expect(manifest.description.ru).toContain("Бета: открытый сервис")
+    expect(manifest.description.ru).toContain("В самом блоге блока пока нет")
     expect(manifest.description.ru).toContain("Цена не решена")
-    expect(manifest.contributors).toEqual([])
+    expect(manifest.description.ru).not.toContain("кода пока нет")
+    expect(manifest.contributors).toEqual(["AleksandrPalchikov"])
     expect(manifest.scopes).toEqual(["posts:read"])
     expect(manifest.events ?? []).toEqual([])
     expect(manifest.pricing).toBeUndefined()
@@ -887,8 +898,9 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(props.display?.default).toBe("collapsed")
     expect(props.transcribe_archive?.default).toBe(false)
     expect(props.transcribe_archive?.description).toContain("только после подтверждения")
+    expect(props.transcribe_archive?.description).toContain("--confirm")
     expect(JSON.stringify(manifest)).not.toMatch(/[\u2014\u2013]/)
-    // The picture shows the plan (a transcript block under the post, no player: the blog has none) and stays inside its 270px frame.
+    // The picture shows the block the service writes (a transcript under the post, no player) and stays inside its 270px frame.
     const svg = readFileSync(join(import.meta.dirname, "..", "assets", "media", "audio2text.svg"), "utf8")
     expect(svg).toContain(">Расшифровка голосового · 3:23<")
     expect(svg).toContain(">Сделана автоматически, возможны ошибки<")

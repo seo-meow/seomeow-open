@@ -117,10 +117,10 @@ describe("MCP server", () => {
   it("list_extensions filters the catalog", async () => {
     const all = await callJson("list_extensions", {})
     expect(all.count).toBeGreaterThanOrEqual(12)
-    const planned = await callJson("list_extensions", { status: "planned" })
-    expect(planned.extensions.map((e: { id: string }) => e.id)).toEqual(
-      expect.arrayContaining(["audio2text"])
-    )
+    // The status filter: every beta answer is beta (audio2text, the last planned one, went beta on 01.12.2026).
+    const beta = await callJson("list_extensions", { status: "beta" })
+    expect(beta.extensions.map((e: { id: string }) => e.id)).toEqual(expect.arrayContaining(["audio2text", "rss"]))
+    expect(beta.extensions.every((e: { status: string }) => e.status === "beta")).toBe(true)
     const max = await callJson("list_extensions", { query: "max" })
     expect(max.extensions.map((e: { id: string }) => e.id)).toContain("max-export")
     const crossposting = await callJson("list_extensions", { category: "crossposting" })

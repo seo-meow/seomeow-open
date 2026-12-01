@@ -40,7 +40,7 @@ export const DOCS: readonly DocEntry[] = [
   { slug: "extension-translate", source: "docs/extensions/translate.md", title: { ru: "Расширение translate", en: "Extension: translate" }, lang: "ru" },
   { slug: "extension-book", source: "docs/extensions/book.md", title: { ru: "Расширение book (план)", en: "Extension: book (plan)" }, lang: "ru" },
   { slug: "extension-avatar", source: "docs/extensions/avatar.md", title: { ru: "Расширение avatar", en: "Extension: avatar" }, lang: "ru" },
-  { slug: "extension-audio2text", source: "docs/extensions/audio2text.md", title: { ru: "Расширение audio2text (план)", en: "Extension: audio2text (plan)" }, lang: "ru" },
+  { slug: "extension-audio2text", source: "docs/extensions/audio2text.md", title: { ru: "Расширение audio2text", en: "Extension: audio2text" }, lang: "ru" },
   { slug: "create-extension", source: "packages/create-extension/README.md", title: { ru: "create-seomeow-extension", en: "create-seomeow-extension" }, lang: "ru" },
   { slug: "rfc-0001", source: "docs/rfc/0001-extensions-repos-and-isolation.md", title: { ru: "RFC 0001: репозитории расширений и изоляция ядра", en: "RFC 0001: extension repos and core isolation" }, lang: "ru" },
   { slug: "rfc-0002", source: "docs/rfc/0002-developer-mode-and-runtime.md", title: { ru: "RFC 0002: режим разработчика и блоки на блоге", en: "RFC 0002: developer mode and blog blocks" }, lang: "ru" },
