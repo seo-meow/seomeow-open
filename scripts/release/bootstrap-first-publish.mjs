@@ -139,7 +139,7 @@ export function nextSteps(names) {
     "  Organization or user  " + tp.organization,
     "  Repository            " + tp.repository,
     "  Workflow filename     " + tp.workflow,
-    "  Environment name      " + tp.environment,
+    "  Environment name      (leave empty)",
     '  Allowed actions       tick "npm publish" (stage publish is always allowed)',
     "",
     "Then, within 2 days of adding the publishers, push a v* tag on main (RELEASE.md, section 2).",

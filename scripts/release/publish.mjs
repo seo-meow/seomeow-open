@@ -32,7 +32,7 @@ export const TRUSTED_PUBLISHER = {
   organization: "seo-meow",
   repository: "seomeow-open",
   workflow: "release.yml",
-  environment: "npm-publish",
+  environment: "", // left empty: no GitHub environment on the Free plan with a private repository
 }
 
 function npm(args) {
@@ -85,7 +85,7 @@ export function plan(env, versions) {
   if (!dryRun) {
     if (oidc) {
       notes.push(
-        `Trusted publishing (OIDC): ${TRUSTED_PUBLISHER.organization}/${TRUSTED_PUBLISHER.repository}, workflow ${TRUSTED_PUBLISHER.workflow}, environment ${TRUSTED_PUBLISHER.environment}.`,
+        `Trusted publishing (OIDC): ${TRUSTED_PUBLISHER.organization}/${TRUSTED_PUBLISHER.repository}, workflow ${TRUSTED_PUBLISHER.workflow}, no environment.`,
       )
       if (!atLeast(versions.npm, MIN_NPM)) errors.push(`npm ${versions.npm} is too old for trusted publishing: need ${MIN_NPM} or later.`)
       if (!atLeast(versions.node, MIN_NODE)) errors.push(`Node ${versions.node} is too old for trusted publishing: need ${MIN_NODE} or later.`)
@@ -119,7 +119,7 @@ export function publishArgs(dir, { version, dryRun, provenance = !dryRun }) {
 /** One line that tells the owner where to look when a real publish fails. */
 export function failureHint(name) {
   const tp = TRUSTED_PUBLISHER
-  return `Check the Trusted Publisher of ${name} on https://www.npmjs.com/package/${name}/access: organization ${tp.organization}, repository ${tp.repository}, workflow ${tp.workflow}, environment ${tp.environment}, "npm publish" allowed. A new configuration expires if it has no successful publish within 2 days.`
+  return `Check the Trusted Publisher of ${name} on https://www.npmjs.com/package/${name}/access: organization ${tp.organization}, repository ${tp.repository}, workflow ${tp.workflow}, environment name empty, "npm publish" allowed. A new configuration expires if it has no successful publish within 2 days.`
 }
 
 function summary(lines) {

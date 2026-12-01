@@ -9,8 +9,8 @@ name: Release
 # published or pushed. Checklist for the team: RELEASE.md.
 #
 # Supply chain: every action is pinned to a commit (the tag in the comment is what it was), npm
-# authenticates with a short-lived OIDC token that only the npm job of a tag run can use (environment
-# npm-publish), and no workflow expression is pasted into a shell script. Who may push a v* tag is a
+# authenticates with a short-lived OIDC token that only a real tag run uses for publishing, and no
+# workflow expression is pasted into a shell script. Who may push a v* tag is a
 # repository setting: see "Защита релиза" in RELEASE.md.
 on:
   push:
@@ -87,10 +87,8 @@ jobs:
   npm:
     needs: check
     runs-on: ubuntu-latest # trusted publishing works only on GitHub-hosted runners
-    # A tag run publishes from the environment npm-publish: its protection rules (required reviewers,
-    # tags v* only) apply, and the npm Trusted Publisher can require this environment name.
-    # A pull request or an untagged run is a dry run without an environment, so it never waits for approval.
-    environment: ${{ needs.check.outputs.tagged == 'true' && 'npm-publish' || '' }}
+    # No GitHub environment: the organization is on the Free plan and the repository is private, where
+    # environments are not available. Manual approval, if wanted, is npm staged publishing (RELEASE.md).
     permissions:
       contents: read
       id-token: write # OIDC: npm trusted publishing and provenance

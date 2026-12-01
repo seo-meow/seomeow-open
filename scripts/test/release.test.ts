@@ -136,7 +136,7 @@ describe("npm publish", () => {
   it("points a failed publish at the Trusted Publisher settings with the exact values", () => {
     const hint = failureHint("@seomeow/sdk")
     expect(hint).toContain("https://www.npmjs.com/package/@seomeow/sdk/access")
-    for (const value of ["seo-meow", "seomeow-open", "release.yml", "npm-publish"]) expect(hint).toContain(value)
+    for (const value of ["seo-meow", "seomeow-open", "release.yml", "environment name empty"]) expect(hint).toContain(value)
   })
 
   it("the release workflow matches what the Trusted Publisher expects", () => {
@@ -144,7 +144,7 @@ describe("npm publish", () => {
     const job = wf.slice(wf.indexOf("\n  npm:\n"), wf.indexOf("\n  image:\n"))
     expect(job).toMatch(/id-token: write/)
     expect(job).toMatch(/runs-on: ubuntu-latest/)
-    expect(job).toContain("'npm-publish'")
+    expect(job).not.toMatch(/^\s*environment:/m)
     expect(job).toMatch(/node-version: 22\b/)
     expect(job).toMatch(/npm install -g npm@11\.\d+\.\d+/)
     expect(job).not.toMatch(/cache: npm/)
@@ -255,7 +255,7 @@ describe("bootstrap of the first publish", async () => {
     expect(text).toMatch(/DRY RUN/)
     expect(text).toContain(settingsUrl("create-seomeow-extension"))
     expect(text).toContain("https://www.npmjs.com/package/@seomeow/sdk/access")
-    for (const value of ["seo-meow", "seomeow-open", "release.yml", "npm-publish", "2 days"]) expect(text).toContain(value)
+    for (const value of ["seo-meow", "seomeow-open", "release.yml", "Environment name      (leave empty)", "2 days"]) expect(text).toContain(value)
   })
 
   it("--yes publishes for real, without --dry-run", () => {
