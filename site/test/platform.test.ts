@@ -679,6 +679,10 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(props.analysis_reports?.default).toEqual(["themes", "tone", "evolution", "resonance", "ideas"])
     expect(props.persona_strictness?.oneOf?.find((o) => o.const === "close_to_author")?.description).toContain("Только для владельца канала")
     expect(JSON.stringify(manifest)).not.toMatch(/[\u2014\u2013]/)
+    // The picture shows what the plan promises (an answer with its source posts) and stays inside its 270px frame.
+    const svg = readFileSync(join(import.meta.dirname, "..", "assets", "media", "avatar.svg"), "utf8")
+    expect(svg).toContain(">Источники<")
+    expect(svg).toContain('<rect x="30" y="22" width="290" height="228"')
   })
 
   it("translate: the prompt counts the archive, asks for the languages and the glossary, and says there is no /en/ yet", () => {
