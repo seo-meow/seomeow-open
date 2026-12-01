@@ -4,8 +4,8 @@
  * its iframe; it is server-rendered HTML with the latest comments of the post.
  *
  * The parser reads only what the extension may publish: message id, the id it replies to,
- * display name, text, date, edited mark. Profile links, avatars and peer ids on the page are
- * read only to tell a reader from the channel and are then dropped.
+ * display name, text, date, edited mark and the link to the commenter's photo. Profile links and
+ * peer ids on the page are read only to tell a reader from the channel and are then dropped.
  *
  * The markup is Telegram's, not a public API: if Telegram changes it, `parseDiscussionHtml`
  * returns fewer comments, never wrong data (every field is matched by its own class). The tests
@@ -60,6 +60,7 @@ function parseMessage(block: string, channelTitle: string | undefined): RawComme
   const replyRaw = firstMatch(block, /class="tgme_widget_message_reply[^"]*js-reply_to"[^>]*data-reply-to="(\d+)"/)
   const date = firstMatch(block, /<time datetime="([^"]+)"/) ?? ""
   const edited = /<\/time><\/a>(?:&nbsp;|\s)*edited/.test(block)
+  const photo = decodeEntities(firstMatch(block, /class="tgme_widget_message_user_photo[^"]*"[^>]*>\s*<img src="([^"]+)"/) ?? "")
   // The author answers either as the channel (its exact title) or as the discussion group, whose
   // title usually contains the channel's ("Comments | <channel>"). A reader has a profile link
   // when they have a username; a chat speaking for itself has none.
@@ -75,6 +76,7 @@ function parseMessage(block: string, channelTitle: string | undefined): RawComme
     links,
     date: date ? new Date(date).toISOString() : "",
     edited,
+    ...(/^https:\/\//.test(photo) ? { photoUrl: photo } : {}),
   }
 }
 

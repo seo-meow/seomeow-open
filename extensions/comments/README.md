@@ -36,15 +36,15 @@ npm run demo -- --source fixture --posts 3          # 10 ok, 11 empty, 12 no_dis
 ```
 
 Settings: `view`,
-`show_names`, `min_length`, `hide_links`, `moderation`, `max_per_post` (same keys and defaults as
+`show_names`, `min_length`, `hide_links`, `moderation`, `max_per_post`, `show_avatars` (same keys and defaults as
 `registry/extensions/comments/extension.yaml`; a test keeps them in sync). Environment: `.env.example`.
 
 ## Privacy
 
 Two views, two different things on the page. `view: telegram_widget` (the default) is Telegram's own
 iframe: Telegram shows full names and avatars there, and the name settings and hidden comments do
-not apply to it. `view: list` is this service's HTML: the data model holds the commenter's display name, the text and the date. Usernames, profile
-links, avatars and Telegram ids are never read into it, so they cannot reach HTML, JSON or logs.
+not apply to it. `view: list` is this service's HTML: the data model holds the commenter's display name, the text, the date and, by default, their Telegram profile photo (owner's decision of 2026-12-01; `show_avatars: false` turns photos off, anonymous names never show one). The service downloads each photo once from Telegram's CDN, keeps it under the hash of its bytes and serves it at `/avatars/<hash>.<ext>` (set `SEOMEOW_COMMENTS_PUBLIC_URL` when pages are served elsewhere); Telegram's temporary photo links never reach HTML, JSON or JSON-LD. Usernames, profile
+links and Telegram ids are never read into it, so they cannot reach HTML, JSON or logs.
 The owner can hide any comment from the list (it stays in Telegram); its replies are hidden with it
 (`parent_hidden`). A reply to a comment hidden by a rule (too short, spam) stays, as a top-level comment.
 

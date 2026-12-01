@@ -12,6 +12,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 
 import { createClient, postUrl as blogPostUrl, SeoMeowError, type ChannelInfo, type SeoMeowClient } from "@seomeow/sdk"
 
+import { AvatarStore, attachAvatars } from "./avatars.js"
 import { buildView } from "./moderate.js"
 import { resilientFetch } from "./net.js"
 import {
@@ -62,16 +63,25 @@ export interface CommentsServiceOptions {
   installation: Installation
   fetch?: typeof fetch
   lang?: Lang
+  /** Where the commenters' photos are kept (one per service; tests pass their own). */
+  avatars?: AvatarStore
+  /**
+   * The public address of this service, for photo links (`<base>/avatars/<name>`). Empty: links
+   * relative to the site root, right when the page is served by this service (`/`, `/embed`).
+   */
+  publicUrl?: string
 }
 
 export class CommentsService {
   readonly client: SeoMeowClient
   private channelInfo?: Promise<ChannelInfo>
   private readonly lang: Lang
+  readonly avatars: AvatarStore
 
   constructor(private readonly options: CommentsServiceOptions) {
     this.client = createClient({ channel: options.blog, fetch: options.fetch ?? resilientFetch(), timeoutMs: 30_000 })
     this.lang = options.lang ?? "ru"
+    this.avatars = options.avatars ?? new AvatarStore({ fetch: options.fetch })
   }
 
   get source(): CommentsSource {
@@ -99,7 +109,8 @@ export class CommentsService {
       limit: Math.min(settings.max_per_post, 100),
       channelTitle: channel.name,
     })
-    const view = buildView(thread, settings, installation.decisionsFor(postId), this.lang)
+    const moderated = buildView(thread, settings, installation.decisionsFor(postId), this.lang)
+    const view = { ...moderated, comments: await attachAvatars(moderated.comments, this.avatars, this.options.publicUrl ?? "") }
     const url = blogPostUrl(channel.baseLink || this.client.baseUrl, post.slug)
     const title = post.title ?? post.slug
     return {
@@ -167,14 +178,16 @@ ${COMMENTS_CSS}
 </style></head><body>
 <header><h1>${escapeHtml(channel.name)}: обсуждения постов</h1>
 <p>Расширение comments (beta, локальный запуск). Блог: ${escapeHtml(channel.baseLink)}. Источник: ${escapeHtml(options.source)}.</p>
-<p>Список ниже - режим view: list: только отображаемые имена в выбранном виде, без username, id и аватаров. Официальный виджет под спойлером (view: telegram_widget, по умолчанию) рисует сам Telegram: там полные имена и аватары, настройки имён и скрытия к нему не применяются.</p></header>
+<p>Список ниже - режим view: list: отображаемые имена в выбранном виде и фото профиля (копия у сервиса), без username и id. Официальный виджет под спойлером (view: telegram_widget, по умолчанию) рисует сам Telegram: там полные имена и аватары, настройки имён и скрытия к нему не применяются.</p></header>
 ${sections.join("\n")}
 </body></html>
 `
 }
 
-function send(res: ServerResponse, status: number, type: string, body: string): void {
-  res.writeHead(status, { "content-type": `${type}; charset=utf-8`, "cache-control": "no-store", "x-content-type-options": "nosniff" })
+function send(res: ServerResponse, status: number, type: string, body: string | Uint8Array): void {
+  const contentType = typeof body === "string" ? `${type}; charset=utf-8` : type
+  // A photo's name is the hash of its bytes, so it never changes; everything else is live.
+  res.writeHead(status, { "content-type": contentType, "cache-control": typeof body !== "string" ? "public, max-age=31536000, immutable" : "no-store", "x-content-type-options": "nosniff" })
   res.end(body)
 }
 
@@ -206,10 +219,15 @@ function errorStatus(e: unknown): { status: number; code: string; message: strin
  *   GET /                      -> demo page with the latest posts
  * While the extension is off every route except /health answers 404 {"error":"extension-off"}.
  */
-export async function handle(service: CommentsService, installation: Installation, url: URL): Promise<{ status: number; type: string; body: string }> {
+export async function handle(service: CommentsService, installation: Installation, url: URL): Promise<{ status: number; type: string; body: string; photo?: Uint8Array }> {
   const json = (status: number, data: unknown) => ({ status, type: "application/json", body: JSON.stringify(data, null, 2) })
   try {
     if (url.pathname === "/health") return json(200, { ok: true, enabled: installation.isEnabled(), source: service.source.name })
+    const photo = /^\/avatars\/([^/]+)$/.exec(url.pathname)
+    if (photo) {
+      const stored = installation.isEnabled() ? service.avatars.get(photo[1]!) : undefined
+      return stored ? { status: 200, type: stored.type, body: "", photo: stored.body } : json(404, { error: "not-found" })
+    }
     const api = /^\/api\/comments\/([^/]+)$/.exec(url.pathname)
     const embed = /^\/embed\/([^/]+)$/.exec(url.pathname)
     // Off wins over a bad slug: while off every route but /health is the same 404.
@@ -237,7 +255,7 @@ export async function handle(service: CommentsService, installation: Installatio
 export function startServer(service: CommentsService, installation: Installation, port: number, host = "127.0.0.1"): Promise<Server> {
   const server = createServer((req: IncomingMessage, res: ServerResponse) => {
     if (req.method !== "GET") return send(res, 405, "application/json", JSON.stringify({ error: "method-not-allowed" }))
-    void handle(service, installation, new URL(req.url ?? "/", `http://${host}:${port}`)).then((r) => send(res, r.status, r.type, r.body))
+    void handle(service, installation, new URL(req.url ?? "/", `http://${host}:${port}`)).then((r) => send(res, r.status, r.type, r.photo ?? r.body))
   })
   return new Promise((resolve) => server.listen(port, host, () => resolve(server)))
 }

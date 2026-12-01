@@ -2,9 +2,11 @@
  * The data model of the comments extension. A thread is the discussion of one channel post: the
  * replies to it in the channel's linked discussion group, as a source read them.
  *
- * Privacy: a comment carries the commenter's display name and nothing else about them. No
- * Telegram user id, username, profile link, avatar or phone ever enters this model, so nothing
- * downstream (HTML, JSON, JSON-LD, logs) can leak them.
+ * Privacy: a comment carries the commenter's display name and, unless `show_avatars` is off or
+ * names are anonymous, their profile photo as Telegram shows it under the comment (owner's
+ * decision of 2026-12-01: photos make the discussion feel real). No Telegram user id, username,
+ * profile link or phone ever enters this model. The photo reaches the page only as a copy the
+ * service keeps (avatars.ts): Telegram's temporary photo link never reaches HTML, JSON or JSON-LD.
  */
 
 /** Who wrote a comment, as far as the source can tell. */
@@ -29,6 +31,8 @@ export interface RawComment {
   /** ISO 8601. */
   date: string
   edited: boolean
+  /** Telegram's (temporary) link to the commenter's photo, when the page shows one. Never output. */
+  photoUrl?: string
 }
 
 export type ThreadStatus =
@@ -68,6 +72,8 @@ export interface CommentsSettings {
   moderation: "auto_spam_filter" | "manual"
   /** At most this many comments under a post (list) or loaded by the widget. */
   max_per_post: number
+  /** list only: commenters' photos from Telegram (off with anonymous names). */
+  show_avatars: boolean
 }
 
 /** A comment after the settings and moderation: what a reader may see. */
@@ -84,6 +90,10 @@ export interface ShownComment {
   edited: boolean
   /** Link to the comment in Telegram. */
   url: string
+  /** The photo's address on this service (`/avatars/<sha256>.<ext>`), when there is one. */
+  avatar?: string
+  /** Internal: Telegram's photo link, set by moderation and replaced by `avatar` before output. */
+  photoSource?: string
 }
 
 export interface ThreadView {

@@ -634,6 +634,7 @@
               "Список в стиле блога SeoMeow: карточки, монограммы, метка «Автор», светлая и тёмная тема по переключателю блога",
               "У каждого комментария кнопка «Ответить»: открывает в Telegram именно эту ветку",
               "Ветка, где ответил автор, стоит первой с пометкой «Ответ автора»",
+              "Фото комментаторов из Telegram по умолчанию (настройка «Фото комментаторов»): сервис хранит копию у себя, временные ссылки Telegram на страницу не попадают",
               "Счётчик комментариев в заголовке; вёрстка проверена на ширинах от 280 до 2560 px",
               "Исправлено: на светлой странице список больше не становится тёмным из-за системной темы"
             ],
@@ -641,6 +642,7 @@
               "The list in the SeoMeow blog style: cards, monograms, an Author badge, light and dark by the blog's switch",
               "Every comment has Reply: it opens that very thread in Telegram",
               "A thread the author answered goes first, marked Author's answer",
+              "Commenters' Telegram photos by default (Commenter photos setting): the service keeps its own copy, Telegram's temporary links never reach the page",
               "A comment count in the header; the layout is checked at widths from 280 to 2560 px",
               "Fixed: on a light page the list no longer turns dark because of the system theme"
             ]
@@ -805,6 +807,16 @@
             "minimum": 1,
             "maximum": 500,
             "default": 50
+          },
+          "show_avatars": {
+            "type": "boolean",
+            "title": "Фото комментаторов",
+            "description": "Фото профиля из Telegram рядом с именем. Сервис хранит копию у себя. В режиме «Анонимно» фото не показывается.",
+            "x-en": {
+              "title": "Commenter photos",
+              "description": "The Telegram profile photo next to the name. The service keeps its own copy. With anonymous names no photo is shown."
+            },
+            "default": true
           }
         }
       },
