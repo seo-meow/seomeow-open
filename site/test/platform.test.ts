@@ -306,6 +306,8 @@ describe("forks (P0.6)", () => {
     expect(devPrompt("ru", "claude", "customize", "my-site-sync", siteSync)).toContain("/docs/extension-site-sync.html")
     const customDomain = registry.extensions.find((e) => e.id === "custom-domain")!
     expect(devPrompt("ru", "claude", "customize", "my-custom-domain", customDomain)).toContain("/docs/extension-custom-domain.html")
+    const translate = registry.extensions.find((e) => e.id === "translate")!
+    expect(devPrompt("ru", "claude", "customize", "my-translate", translate)).toContain("/docs/extension-translate.html")
     const book = registry.extensions.find((e) => e.id === "book")!
     expect(devPrompt("ru", "claude", "customize", "my-book", book)).not.toContain("/docs/extension-")
   })
@@ -316,7 +318,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   const files = readdirSync(docsDir).filter((f) => f.endsWith(".md"))
 
   it("every extension doc is built into the site and belongs to a catalog extension", () => {
-    expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "insights.md", "is-ai-ready.md", "max-export.md", "rss.md", "youtube-transcript.md", "sitemap.md", "llms-txt.md", "ads-erid.md", "comments.md", "site-sync.md", "custom-domain.md"]))
+    expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "insights.md", "is-ai-ready.md", "max-export.md", "rss.md", "youtube-transcript.md", "sitemap.md", "llms-txt.md", "ads-erid.md", "comments.md", "site-sync.md", "custom-domain.md", "translate.md"]))
     for (const file of files) {
       const id = file.replace(/\.md$/, "")
       expect(registry.extensions.some((e) => e.id === id), id).toBe(true)
@@ -334,7 +336,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   })
 
   it("the extension page links its doc (developer block and next to 'Customize'); others do not", () => {
-    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt", "insights", "max-export", "is-ai-ready", "sitemap", "llms-txt", "ads-erid", "comments", "site-sync", "custom-domain"]) {
+    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt", "insights", "max-export", "is-ai-ready", "sitemap", "llms-txt", "ads-erid", "comments", "site-sync", "custom-domain", "translate"]) {
       for (const lang of LANGS) {
         const html = renderDetail(registry, id, lang)
         expect(html).toContain(`<a class="btn" href="docs/extension-${id}.html" data-ext-doc>`)
@@ -404,6 +406,29 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
     expect(text).toContain("без `includeSubDomains`")
     expect(text).toContain("Следа при выключении нет")
     expect(text).toContain("mermaid")
+  })
+
+  it("translate doc: planned with no code, what exists today, hreflang in head for both engines, llms.txt per language, no trace when off", () => {
+    const text = readFileSync(join(docsDir, "translate.md"), "utf8")
+    expect(text).toContain("Статус: planned")
+    expect(text).toContain("Кода расширения нет ни в одном репозитории")
+    for (const part of ["## Что переводится", "## Модель данных", "## API и события", "## Адреса, hreflang, карты сайта, llms.txt", "## Качество, объём и цена", "## Состояния интерфейса", "## Приёмочные тесты", "## Безопасность", "## Риски и открытые вопросы", "### Декомпозиция для команды", "## Задачи для контрибьюторов"]) {
+      expect(text, part).toContain(part)
+    }
+    // What exists today, named by the real code and the prod check.
+    for (const today of ["PostDescriptionService", "ProcessTask", "X-RateLimit-Reset", "siteMetadata.js", "`ru_RU`", "language-detect", "post-changed", "lib/thinPost.ts"]) expect(text).toContain(today)
+    // Sources: both engines, the llms.txt subpath rule, Google's spam policy on automated translation.
+    expect(text).toContain("Each language version must list itself as well as all other language versions")
+    expect(text).toContain("Яндекс больше не поддерживает файл Sitemap для языковых версий")
+    expect(text).toContain("/<язык>/llms.txt")
+    expect(text).toContain("where little value is provided to users")
+    // Only Text leaves are translated; code and links are not.
+    expect(text).toContain("Перевод меняет только листья `Text`")
+    // The measured volume and its arithmetic.
+    expect(text).toContain("122 x 1568 x 3 = 574 тысячи")
+    expect(text).toContain("Следа при выключении нет")
+    expect(text).toContain("mermaid")
+    expect(text).not.toMatch(/[\u2014\u2013]/)
   })
 
   it("youtube-transcript doc: off leaves the AI description alone, the state read has its own transaction, both renderings listed", () => {
@@ -489,6 +514,47 @@ describe("set up with your AI chat (P0.5)", () => {
     const ru = setupPrompt("ru", "claude", customDomain, "Alexandr_Palchikov")
     expect(ru).toContain("сейчас в DNS ничего добавлять не нужно")
     expect(ru).toContain("включить его пока нельзя")
+  })
+
+  it("translate: the prompt counts the archive, asks for the languages and the glossary, and says there is no /en/ yet", () => {
+    const translate = registry.extensions.find((e) => e.id === "translate")!
+    for (const lang of LANGS) {
+      const p = setupPrompt(lang, "claude", translate, "Alexandr_Palchikov")
+      expect(p.split("\n").length).toBeLessThanOrEqual(MAX_PROMPT_LINES)
+      expect(p).toContain("list_posts")
+      expect(p).toContain("draft_extension_settings")
+      expect(p).toContain("/docs/extension-translate.html")
+      expect(p).toContain("hreflang")
+      expect(p).not.toMatch(/[\u2014\u2013]/)
+    }
+    const ru = setupPrompt("ru", "claude", translate, "Alexandr_Palchikov")
+    expect(ru).toContain("включить его пока нельзя")
+    expect(ru).toContain("архив - только после подтверждения")
+    expect(ru).toContain("что не переводить")
+  })
+
+  it("translate page: «Скоро» with no code, honest steps and status; manifest without webhooks, with source_language, archive off by default", () => {
+    const html = renderDetail(registry, "translate", "ru")
+    expect(html).toContain("Скоро: в разработке, кода пока нет")
+    expect(html).toContain("Пока расширение не вышло, включить его нельзя")
+    expect(html).toContain("planned: кода расширения нет ни в одном репозитории")
+    expect(html).toContain("Язык канала")
+    expect(html).not.toContain("вашем")
+    expect(html).not.toContain("Запусти перевод")
+    const manifest = registry.extensions.find((e) => e.id === "translate")!
+    expect(manifest.status).toBe("planned")
+    expect(manifest.description.ru).toContain("В разработке: кода пока нет")
+    expect(manifest.description.ru).not.toContain("переводятся автоматически")
+    expect(manifest.contributors).toEqual([])
+    expect(manifest.scopes).toEqual(["posts:read", "channel:read"])
+    expect(manifest.events ?? []).toEqual([])
+    const props = (manifest.settings?.properties ?? {}) as Record<string, { default?: unknown; pattern?: string; items?: { enum?: string[] } }>
+    expect(props.translate_history?.default).toBe(false)
+    expect(props.source_language?.default).toBe("auto")
+    expect(props.source_language?.pattern).toBe("^(auto|[a-z]{2})$")
+    expect(props.languages?.items?.enum).toContain("ru")
+    expect(JSON.stringify(manifest)).not.toMatch(/[\u2014\u2013]/)
+    expect(renderDetail(registry, "translate", "en")).toContain("Coming soon: in development, no code yet")
   })
 
   it("custom-domain page: «Скоро» with no code, honest steps, the status and the plan, a domain setting", () => {

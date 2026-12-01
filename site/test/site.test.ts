@@ -385,7 +385,7 @@ describe("registry → site", () => {
     expect(form).toMatch(/name="setting-mode" disabled checked/)
     expect(renderSettingsPreview(translate!, "en")).toContain("Translation mode")
     const page = renderDetail(registry, "translate", "ru")
-    expect(page).toContain("Выбери языки")
+    expect(page).toContain("выбери 1-2 языка")
     expect(page).toContain("status-planned")
   })
 

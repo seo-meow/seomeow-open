@@ -1301,8 +1301,8 @@
         "site/assets/media/translate.svg"
       ],
       "description": {
-        "ru": "Блог получает версии на выбранных языках (например, <канал>.seomeow.com/en/…) со своими страницами, sitemap, llms.txt и ссылками hreflang. Канал находят поисковики и ИИ-ассистенты в других странах. Новые посты переводятся автоматически. Оплачивается отдельно; рассматривается включение в подписку Basic.",
-        "en": "The blog gets versions in the chosen languages (for example <channel>.seomeow.com/en/…) with their own pages, sitemap, llms.txt and hreflang links. Search engines and AI assistants in other countries find the channel. New posts are translated automatically. Paid add-on; inclusion in the Basic plan is being considered."
+        "ru": "Блог получает версии на выбранных языках (например <канал>.seomeow.com/en/...) со своими страницами, ссылками hreflang, картой сайта и llms.txt для каждого языка, чтобы канал находили поисковики и ИИ-ассистенты в других странах. Перевод с адаптацией под культуру и списком терминов, которые не переводятся. В разработке: кода пока нет, открыт план сборки. Сегодня блог есть только на языке канала. Цена не решена: отдельно или в подписке Basic.",
+        "en": "The blog gets versions in the chosen languages (for example <channel>.seomeow.com/en/...) with their own pages, hreflang links, a sitemap and llms.txt per language, so search engines and AI assistants in other countries find the channel. Translation adapted to the culture, with a list of terms that stay untranslated. In development: no code yet, the build plan is open. Today the blog exists only in the channel's language. Pricing is not decided: a paid add-on or part of the Basic plan."
       },
       "author": {
         "name": "SeoMeow",
@@ -1321,11 +1321,7 @@
       ],
       "scopes": [
         "posts:read",
-        "channel:read",
-        "webhooks"
-      ],
-      "events": [
-        "post.changed"
+        "channel:read"
       ],
       "settings": {
         "type": "object",
@@ -1357,9 +1353,24 @@
                 "zh",
                 "hi",
                 "kk",
-                "uz"
+                "uz",
+                "ru"
               ]
             }
+          },
+          "source_language": {
+            "type": "string",
+            "title": "Язык канала",
+            "description": "Код языка постов по ISO 639-1 (ru, en, uz...). auto - определить по последним постам. От него зависят атрибут lang страниц оригинала и ссылки hreflang.",
+            "x-en": {
+              "title": "Channel language",
+              "description": "The ISO 639-1 code of the posts' language (ru, en, uz...). auto detects it from recent posts. It sets the lang attribute of the original pages and the hreflang links."
+            },
+            "default": "auto",
+            "pattern": "^(auto|[a-z]{2})$",
+            "examples": [
+              "ru"
+            ]
           },
           "mode": {
             "type": "string",
@@ -1372,7 +1383,7 @@
               {
                 "const": "adapt",
                 "title": "Адаптировать",
-                "description": "С учётом культурных особенностей — идиомы, примеры, единицы измерения, обращения.",
+                "description": "С учётом культурных особенностей: идиомы, примеры, единицы измерения, обращения.",
                 "x-en": {
                   "title": "Adapt",
                   "description": "Takes cultural specifics into account, such as idioms, examples, units and forms of address."
@@ -1392,7 +1403,7 @@
           "glossary": {
             "type": "array",
             "title": "Не переводить",
-            "description": "Термины, которые остаются как есть, — названия брендов, продуктов, имена.",
+            "description": "Термины, которые остаются как есть: названия брендов, продуктов, имена.",
             "x-en": {
               "title": "Do not translate",
               "description": "Terms kept as they are, such as brand and product names."
@@ -1415,10 +1426,12 @@
           "translate_history": {
             "type": "boolean",
             "title": "Перевести уже опубликованные посты",
+            "description": "Перевод архива запускается только после подтверждения в кабинете: там видно, сколько постов и знаков уйдёт в перевод.",
             "x-en": {
-              "title": "Translate already published posts"
+              "title": "Translate already published posts",
+              "description": "The archive is translated only after a confirmation in the dashboard, which shows how many posts and characters it takes."
             },
-            "default": true
+            "default": false
           }
         }
       },

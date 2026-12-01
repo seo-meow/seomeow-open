@@ -180,6 +180,16 @@ function plannedSetupPrompt(ru: boolean, tool: AgentTool, args: string, ext: Ext
             : "Explain that after launch I will need a CNAME record from my domain to <channel>.seomeow.com (in Cloudflare without proxying), and that nothing should be added to DNS now: until the extension exists the domain would open an error.",
         ]
       : []),
+    ...(ext.id === "translate"
+      ? [
+          ru
+            ? "Вызови list_posts для канала и назови, сколько постов в архиве. Объясни, что после запуска новые посты будут переводиться сами, а архив - только после подтверждения в кабинете, и что сегодня у блога нет ни адресов /en/, ни ссылок hreflang."
+            : "Call list_posts for the channel and name how many posts the archive has. Explain that after launch new posts will be translated on their own and the archive only after a confirmation in the dashboard, and that today the blog has no /en/ addresses and no hreflang links.",
+          ru
+            ? "Спроси, на каком языке пишется канал и на каких языках читают мои клиенты; посоветуй начать с 1-2 языков. Спроси, что не переводить: название канала, бренды, продукты, имена."
+            : "Ask which language the channel is written in and which languages my customers read; suggest starting with 1-2 languages. Ask what must stay untranslated: the channel name, brands, products, names.",
+        ]
+      : []),
     ...(settings
       ? [
           ru ? "Спроси, чего я хочу добиться, и предложи значения настроек на день запуска." : "Ask what I want to achieve and propose setting values for launch day.",

@@ -821,21 +821,62 @@ export const GUIDES: Record<string, Guide> = {
   translate: {
     nameEn: "Blog translation",
     mode: "soon",
+    modeLabel: {
+      ru: "Скоро: в разработке, кода пока нет. План сборки открыт для контрибьюторов",
+      en: "Coming soon: in development, no code yet. The build plan is open to contributors",
+    },
     steps: [
       {
-        ru: "Выбери языки, на которые переводить блог.",
-        en: "Choose the languages to translate the blog into.",
+        ru: "Пока расширение не вышло, включить его нельзя: блог есть только на языке канала, адресов вида /en/ и ссылок hreflang у него нет.",
+        en: "Until the extension launches it cannot be turned on: the blog exists only in the channel's language, with no /en/ addresses and no hreflang links.",
       },
       {
-        ru: "Запусти перевод: опубликованные посты переведутся, новые — будут переводиться сами.",
-        en: "Start the translation: published posts get translated, and new ones are translated automatically.",
+        ru: "Чтобы подготовиться, выбери 1-2 языка, на которых читают твои клиенты или читатели, и составь список того, что не переводить: название канала, бренды, продукты, имена.",
+        en: "To get ready, pick 1-2 languages your customers or readers use, and list what must stay untranslated: the channel name, brands, products, names.",
       },
       {
-        ru: "Блог получает версии на этих языках, например <канал>.seomeow.com/en/…, со своими страницами, sitemap, llms.txt и ссылками hreflang.",
-        en: "The blog gets versions in those languages, for example <channel>.seomeow.com/en/…, with their own pages, sitemap, llms.txt and hreflang links.",
+        ru: "Когда расширение выйдет: отмечаешь языки в кабинете, новые посты переводятся сами, архив - после подтверждения, где видно, сколько постов уйдёт в перевод. Переводы открываются по адресам вида <канал>.seomeow.com/en/post/..., у каждой страницы есть пометка «переведено автоматически» и ссылка на оригинал.",
+        en: "Once it launches: tick the languages in the dashboard, new posts get translated on their own, and the archive after a confirmation that shows how many posts it takes. Translations open at addresses like <channel>.seomeow.com/en/post/..., and each page says it was translated automatically and links to the original.",
       },
     ],
     widget: "settings-preview",
+    devNotes: [
+      {
+        label: { ru: "Статус", en: "Status" },
+        text: {
+          ru: "planned: кода расширения нет ни в одном репозитории. Переводов не хранит никто, адреса /en/ в блоге отвечают 404, hreflang нет, карта сайта и llms.txt одни на блог. Язык канала нигде не записан: блог ставит lang=\"ru\" и og:locale ru_RU любому каналу. План сборки с моделью данных, API, событиями, состояниями и приёмочными тестами - в docs/extensions/translate.md.",
+          en: "planned: no extension code in any repository. Nobody stores translations, /en/ addresses on the blog answer 404, there is no hreflang, and the sitemap and llms.txt are one per blog. The channel's language is recorded nowhere: the blog sets lang=\"ru\" and og:locale ru_RU for every channel. The build plan with the data model, API, events, states and acceptance tests is in docs/extensions/translate.md.",
+        },
+      },
+      {
+        label: { ru: "Что уже готово", en: "What is ready" },
+        text: {
+          ru: "В backend уже есть очередь задач ИИ (так пишутся описания постов): захват задач пачками, повтор после 429, модель задаётся окружением. Пост хранится деревом узлов (Paragraph, Text, Bold, TextLink, Pre...), поэтому переводить можно только текстовые узлы, не трогая код, ссылки, упоминания и разметку.",
+          en: "The backend already has an AI job queue (that is how post descriptions are written): jobs claimed in batches, a retry after 429, the model set by the environment. A post is stored as a tree of nodes (Paragraph, Text, Bold, TextLink, Pre...), so only the text nodes need translating, leaving code, links, mentions and markup alone.",
+        },
+      },
+      {
+        label: { ru: "Адреса и индексация", en: "Addresses and indexing" },
+        text: {
+          ru: "План: оригинал остаётся без префикса, перевод - под /<язык>/ с тем же slug. hreflang в <head> на каждой версии: все языки, включая саму страницу, и x-default на оригинал (Яндекс языковые версии в sitemap больше не читает). canonical каждой версии на себя. Свои /<язык>/sitemap.xml и /<язык>/llms.txt (спецификация llms.txt допускает файл в подпапке), события для IndexNow по каждому переводу.",
+          en: "Plan: the original keeps its addresses without a prefix, a translation lives under /<lang>/ with the same slug. hreflang in <head> on every version: all languages including the page itself, and x-default to the original (Yandex no longer reads language versions from sitemaps). Each version's canonical points to itself. Its own /<lang>/sitemap.xml and /<lang>/llms.txt (the llms.txt spec allows a file in a subpath), and IndexNow events per translation.",
+        },
+      },
+      {
+        label: { ru: "Объём", en: "Volume" },
+        text: {
+          ru: "Замер 01.12.2026 на одном живом блоге: 122 поста, у 30 последних переводимого текста (заголовок, описание, текстовые узлы) медиана 1300 знаков, среднее 1568, максимум 4156. Архив такого блога на 3 языка - около 574 тысяч знаков на выходе. Цена зависит от модели и не посчитана; поэтому архив переводится только после подтверждения.",
+          en: "Measured on 01.12.2026 on one live blog: 122 posts; for the latest 30 the translatable text (title, description, text nodes) has a median of 1300 characters, a mean of 1568 and a max of 4156. Such a blog's archive in 3 languages is about 574 thousand output characters. The price depends on the model and is not computed, which is why the archive is translated only after a confirmation.",
+        },
+      },
+      {
+        label: { ru: "Чем отличается", en: "How it differs" },
+        text: {
+          ru: "Перевод не заменяет оригинал и не меняет его адреса. Своя версия расширения (внешний сервис через API и вебхуки) может переводить посты для твоего сайта, но страницы /<язык>/ в блоге SeoMeow создаёт только встроенное.",
+          en: "A translation does not replace the original or change its addresses. Your own version (an outside service through the API and webhooks) can translate posts for your own site, but only the built-in extension creates /<lang>/ pages on the SeoMeow blog.",
+        },
+      },
+    ],
   },
 }
 
