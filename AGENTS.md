@@ -54,6 +54,7 @@
 
 - Honest status: `planned` until it works, `beta` while known limits exist. Do not invent install counts, prices or dates.
 - No emoji anywhere in this repository (code, docs, manifests, commit messages): `npm run check:emoji`, also in CI.
+- This repository is public. Do not describe how the private core is protected (how internal APIs are secured, network layout, server IPs, internal hostnames, secrets handling on servers) and never commit real tokens, customer data or personal contacts. Say "the core's internal API is not exposed" and stop there.
 - Every catalog extension has `docs/extensions/<id>.md` (Russian, summary block, Mermaid diagram, the sections `site/test/platform.test.ts` lists) and a row in `docs/extensions/README.md`; a new doc is also listed in `site/src/docs.ts`.
 - Ask only for the scopes you need. `events` require the `webhooks` scope.
 - Brand in this repo: SeoMeow only.
