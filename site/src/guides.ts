@@ -487,16 +487,16 @@ export const GUIDES: Record<string, Guide> = {
       },
     ],
     note: {
-      ru: "Проверяется главная страница блога и файлы robots.txt, sitemap.xml и llms.txt на его адресе. У блогов SeoMeow они уже есть. Оценка - это проверка признаков страницы, а не место в поиске или в ответах ИИ. Выключение убирает кнопку из кабинета, на блоге ничего не меняется: читателям расширение ничего не показывает.",
-      en: "The audit checks the blog's main page and the robots.txt, sitemap.xml and llms.txt files at its address. SeoMeow blogs already have them. The score checks signals on the page, not a position in search or in AI answers. Turning it off removes the button from the dashboard and changes nothing on the blog: the extension shows readers nothing.",
+      ru: "Проверяется главная страница блога и файлы robots.txt, sitemap.xml и llms.txt на его адресе. У блогов SeoMeow они уже есть. Оценка - это проверка признаков страницы, а не место в поиске или в ответах ИИ. Страница проверки пока в оформлении GolOps, и на ней есть рекламные фразы GolOps про поисковую выдачу: к оценке они не относятся. Выключение убирает кнопку из кабинета, на блоге ничего не меняется: читателям расширение ничего не показывает.",
+      en: "The audit checks the blog's main page and the robots.txt, sitemap.xml and llms.txt files at its address. SeoMeow blogs already have them. The score checks signals on the page, not a position in search or in AI answers. The audit page is still branded GolOps and carries GolOps marketing lines about search results: they are not part of the score. Turning it off removes the button from the dashboard and changes nothing on the blog: the extension shows readers nothing.",
     },
     action: { label: { ru: "Открыть проверку", en: "Open the audit" }, href: IS_AI_READY_URL },
     devNotes: [
       {
         label: { ru: "Данные", en: "Data" },
         text: {
-          ru: "Отдельное приложение SeoMeow (Next.js, репозиторий is-ai-ready, адрес seomeow.com/is-ai-ready). API SeoMeow оно не вызывает: читает открытые страницы блога, как любой поисковик (Firecrawl для страницы, прямые запросы к robots.txt, sitemap.xml, llms.txt), и даёт ИИ-разбор текста. У себя сохраняет проверенный адрес и оценку. Кабинет только строит ссылку ?url=<адрес блога>.",
-          en: "A separate SeoMeow app (Next.js, repository is-ai-ready, served at seomeow.com/is-ai-ready). It does not call the SeoMeow API: it reads the blog's public pages as any crawler does (Firecrawl for the page, direct requests for robots.txt, sitemap.xml, llms.txt) and adds an AI review of the text. It stores the checked address and the score. The dashboard only builds the link ?url=<blog address>.",
+          ru: "Отдельное приложение (Next.js, репозиторий is-ai-ready), открывается на seomeow.com/is-ai-ready; страница пока в оформлении GolOps. API SeoMeow оно не вызывает: читает открытые страницы блога, как любой поисковик, и даёт ИИ-разбор текста. Кому уходит адрес блога: Firecrawl (скачивает страницу), модель через Baseten (текст страницы для ИИ-разбора), Google Analytics и Яндекс Метрика с Вебвизором на странице проверки (адрес страницы с ?url=, событие «Анализировать» с адресом, итог с оценкой). В своей базе приложение сохраняет проверенный адрес и оценку. Кабинет только строит ссылку ?url=<адрес блога>.",
+          en: "A separate app (Next.js, repository is-ai-ready), served at seomeow.com/is-ai-ready; the page is still branded GolOps for now. It does not call the SeoMeow API: it reads the blog's public pages as any crawler does and adds an AI review of the text. Who gets the blog's address: Firecrawl (downloads the page), a model via Baseten (the page text for the AI review), Google Analytics and Yandex Metrica with Webvisor on the audit page (the page address with ?url=, the “Анализировать” event with the address, the result with the score). In its own database the app stores the checked address and the score. The dashboard only builds the link ?url=<blog address>.",
         },
       },
       {
@@ -509,8 +509,8 @@ export const GUIDES: Record<string, Guide> = {
       {
         label: { ru: "Безопасность", en: "Security" },
         text: {
-          ru: "Ссылка из кабинета только заполняет поле: анализ запускается, когда человек сам нажмёт кнопку, поэтому ссылка не тратит лимиты. Проверка принимает только https, перед запросами проверяет адрес (никаких внутренних сетей) и ограничивает число проверок с одного адреса.",
-          en: "The dashboard link only fills the field: the analysis starts when the person presses the button, so a link spends no limits. The audit accepts https only, checks the address before any request (no internal networks) and limits checks per address.",
+          ru: "Ссылка из кабинета только заполняет поле: анализ запускается, когда человек сам нажмёт кнопку, поэтому ссылка не тратит лимиты. Проверка принимает только https, перед запросами проверяет адрес (никаких внутренних сетей) и ограничивает число проверок: короткое окно по IP (сейчас этот ключ общий на узел edge, то есть на многих посетителей сразу) и общий потолок в час и в сутки на весь сервис.",
+          en: "The dashboard link only fills the field: the analysis starts when the person presses the button, so a link spends no limits. The audit accepts https only, checks the address before any request (no internal networks) and limits the number of checks: a short window per IP (today that key is shared per edge node, so by many visitors at once) and an overall ceiling per hour and per day for the whole service.",
         },
       },
       {

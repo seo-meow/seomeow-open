@@ -384,8 +384,8 @@ function isAiReadySetupPrompt(ru: boolean, tool: AgentTool, args: string, channe
       ? "Когда я пришлю отчёт или его пункты, объясни простыми словами, что поправить в постах и описании канала, а что SeoMeow уже делает сам (robots.txt, sitemap, llms.txt)."
       : "When I send the report or its items, explain in plain words what to fix in the posts and the channel description, and what SeoMeow already does on its own (robots.txt, sitemap, llms.txt).",
     ru
-      ? "Не обещай место в поиске или в ответах ИИ: оценка - это проверка признаков страницы."
-      : "Promise no position in search or in AI answers: the score checks signals on the page.",
+      ? "Не обещай место в поиске или в ответах ИИ: оценка - это проверка признаков страницы. Фразы про выдачу на странице проверки - реклама GolOps, а не результат проверки."
+      : "Promise no position in search or in AI answers: the score checks signals on the page. Lines about search results on the audit page are GolOps marketing, not the audit's result.",
     ru
       ? "Объясни, что выключение убирает только кнопку из кабинета, на блоге ничего не меняется."
       : "Explain that turning it off only removes the button from the dashboard, nothing changes on the blog.",

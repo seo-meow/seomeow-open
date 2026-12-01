@@ -556,6 +556,7 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(ru).toContain("открой https://seomeow.com/is-ai-ready и введи адрес https://alpha.seomeow.com")
     expect(ru).toContain("что SeoMeow уже делает сам (robots.txt, sitemap, llms.txt)")
     expect(ru).toContain("Не обещай место в поиске или в ответах ИИ")
+    expect(ru).toContain("Фразы про выдачу на странице проверки - реклама GolOps, а не результат проверки")
     expect(ru).toContain("выключение убирает только кнопку из кабинета")
     expect(ru).toContain("не запускай проверку за меня")
     expect(ru).not.toContain("draft_extension_settings")
@@ -571,12 +572,27 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(doc).toContain("Статус: beta")
     expect(doc).toContain("оценку 99 из 100")
     expect(doc).toContain("AI_READY_URL_PREFILL")
-    expect(doc).toContain("Сквозного прогона «кабинет -> проверка» не было")
+    // Browser checks are said with what was mocked (login, backend) and what was not done.
+    expect(doc).toContain("backend и вход Keycloak подменены моком")
+    expect(doc).toContain("Сквозной прогон «кабинет -> проверка» сделан тоже локально")
+    expect(doc).toContain("«Анализировать» не нажимали")
     expect(doc).toContain("Ссылка не тратит деньги")
     expect(doc).toContain("общий потолок 25 в час и 100 в сутки")
     expect(doc).toContain("utils/urlPrefill.ts")
     expect(doc).toContain("tests/isAiReadyExtension.test.ts")
     expect(doc).toContain("create-seomeow-extension my-is-ai-ready --from is-ai-ready")
+    // Brand: the page is GolOps-branded for now, said as an open question, not as a SeoMeow app.
+    expect(doc).toContain("страница пока в оформлении GolOps")
+    expect(doc).toContain("решение команды не принято")
+    expect(doc).not.toMatch(/приложени[а-я]* SeoMeow|инструмент[а-я]* SeoMeow/)
+    // Data: the third parties, with the code that sends the address.
+    expect(doc).toContain("Google Analytics 4 и Яндекс Метрика")
+    expect(doc).toContain("trackAnalysisSubmit")
+    expect(doc).toContain("Firecrawl (скачивает страницу), модели через Baseten")
+    // The limit key is the edge node, said plainly.
+    expect(doc).toContain("ключ общий для всех, кто пришёл через один узел")
+    // Contributor task 3 points at the code that copies the description.
+    expect(doc).toContain("Описание копируется в `scaffoldExtension`")
     expect(doc).not.toMatch(/гарантир|в топ(?!»)/)
   })
 

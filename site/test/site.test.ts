@@ -313,6 +313,7 @@ describe("registry → site", () => {
 
   it("is-ai-ready page: beta, the audit works today by link, steps from the card, what is checked, off changes nothing on the blog, team authors, feedback", () => {
     const ru = renderDetail(registry, "is-ai-ready", "ru")
+    const en = renderDetail(registry, "is-ai-ready", "en")
     expect(ru).toContain("Проверка работает уже сейчас по ссылке; кнопка с адресом блога в кабинете - бета, скоро")
     expect(ru).toContain("карточку «Is AI Ready» и включи расширение")
     expect(ru).toContain("Нажми «Проверить блог»")
@@ -332,13 +333,27 @@ describe("registry → site", () => {
     expect(dev).toMatch(/<dt>События<\/dt><dd><span class="muted">нет<\/span><\/dd>/)
     expect(dev).toContain("API SeoMeow оно не вызывает")
     expect(dev).toContain("ссылка не тратит лимиты")
+    // The audit page is branded GolOps for now: no text calls it a SeoMeow tool or app.
+    const manifest = registry.extensions.find((e) => e.id === "is-ai-ready")!
+    expect(manifest.description.ru).toContain("страница пока в оформлении GolOps")
+    expect(manifest.description.en).toContain("still branded GolOps")
+    expect(ru).not.toMatch(/инструмент[а-я]* SeoMeow|приложени[а-я]* SeoMeow/)
+    expect(en).not.toMatch(/SeoMeow tool|SeoMeow app/)
+    expect(ru).toContain("рекламные фразы GolOps про поисковую выдачу: к оценке они не относятся")
+    // Who gets the address: the third parties are named, not only the audit's own database.
+    expect(dev).toContain("Firecrawl")
+    expect(dev).toContain("Baseten")
+    expect(dev).toContain("Google Analytics и Яндекс Метрика с Вебвизором")
+    expect(dev).toContain("событие «Анализировать» с адресом")
+    // The limit: per IP, and that key is shared per edge node (not "per address").
+    expect(dev).not.toContain("с одного адреса")
+    expect(dev).toContain("ключ общий на узел edge")
     expect(ru).toContain("github.com/AlexanderAbramovPav")
     expect(ru).toContain("github.com/alesharik")
     expect(ru).toContain("github.com/AleksandrPalchikov")
     expect(ru).toMatch(/data-feedback-form data-ext="is-ai-ready"/)
     expect(ru).toMatch(/<input id="fb-telegram" name="telegram" required/)
     expect(ru).toContain('href="docs/extension-is-ai-ready.html"')
-    const en = renderDetail(registry, "is-ai-ready", "en")
     expect(en).toContain("The audit works today by link")
     expect(en).toContain("changes nothing on the blog")
   })

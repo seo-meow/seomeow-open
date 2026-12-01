@@ -186,7 +186,7 @@ Backend (только для команды): модули тестируютс�
 Все задачи - в открытом репозитории, без доступа к ядру. Перед PR: `npm run typecheck && npm test && npm run check:emoji`, коммит с `git commit -s`.
 
 1. **Описание своей версии без фраз встроенного.** `--from youtube-transcript` копирует «Включено для каждого блога по умолчанию; выключение в кабинете - скоро», что неверно для чужого сервиса.
-   Готово, когда: генератор (`packages/mcp/src/scaffold.ts`, `forkDefaults`) убирает из описания форка предложения про «по умолчанию» и «в кабинете» (или ставит заглушку «Опишите, что делает ваша версия»), тест в `packages/create-extension/test` на `--from youtube-transcript` и `--from indexnow`.
+   Готово, когда: генератор (`packages/mcp/src/scaffold.ts`, `scaffoldExtension`: там описание копируется из встроенного; `forkDefaults` отдаёт только `id` и `name`) убирает из описания форка предложения про «по умолчанию» и «в кабинете» (или ставит заглушку «Опишите, что делает ваша версия»), тест в `packages/create-extension/test` на `--from youtube-transcript` и `--from indexnow`.
 2. **Id видео из любой ссылки YouTube в SDK.** Своим версиям и MCP нужен один разбор ссылок.
    Готово, когда: в `packages/sdk/src` есть `youtubeVideoId(url)`: `youtube.com/watch?v=`, `youtu.be/`, `m.youtube.com`, `/embed/`, `/shorts/` дают id, чужой хост и мусор - `null`; тесты в `packages/sdk/test` на каждый вид и на `https://evil.example/watch?v=abc`.
 3. **MCP: расшифровка видео поста целиком по частям.** Сейчас `get_post` обрезает расшифровку до 8000 знаков.
