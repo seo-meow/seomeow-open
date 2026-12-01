@@ -13,6 +13,35 @@ author:
   url: https://seomeow.com
 # Contributors: GitHub logins by commits to seomeow-open extensions/comments, as of 2026-12-01.
 contributors: [AleksandrPalchikov]
+version: 0.2.0
+changelog:
+  - version: 0.2.0
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    changes:
+      ru:
+        - "Список в стиле блога SeoMeow: карточки, монограммы, метка «Автор», светлая и тёмная тема по переключателю блога"
+        - "У каждого комментария кнопка «Ответить»: открывает в Telegram именно эту ветку"
+        - "Ветка, где ответил автор, стоит первой с пометкой «Ответ автора»"
+        - "Счётчик комментариев в заголовке; вёрстка проверена на ширинах от 280 до 2560 px"
+        - "Исправлено: на светлой странице список больше не становится тёмным из-за системной темы"
+      en:
+        - "The list in the SeoMeow blog style: cards, monograms, an Author badge, light and dark by the blog's switch"
+        - "Every comment has Reply: it opens that very thread in Telegram"
+        - "A thread the author answered goes first, marked Author's answer"
+        - "A comment count in the header; the layout is checked at widths from 280 to 2560 px"
+        - "Fixed: on a light page the list no longer turns dark because of the system theme"
+  - version: 0.1.0
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Первая версия: обсуждение поста из Telegram под постом, виджетом Telegram или списком в HTML с разметкой schema.org Comment"
+        - "Настройки имён, ссылок, модерации и лимита; скрытие комментария вместе с ответами"
+      en:
+        - "First version: the post's Telegram discussion under the post, as the Telegram widget or a list in the HTML with schema.org Comment markup"
+        - "Name, link, moderation and limit settings; hiding a comment hides its replies"
 kind: builtin
 categories: [content, seo, geo]
 sources: [telegram]

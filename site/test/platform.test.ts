@@ -21,6 +21,7 @@ import { LANGS } from "../src/i18n.js"
 import {
   authorsBlock,
   avatarUrl,
+  changelogBlock,
   DEFAULT_DEV_STATE,
   EMPTY_FILTERS,
   feedbackRequest,
@@ -224,6 +225,34 @@ describe("docs rendering", () => {
       "https://github.com/seo-meow/seomeow-open/blob/main/site/test/design.test.ts",
     )
     expect(resolveLink("https://example.com", "README.md", false)).toBe("https://example.com")
+  })
+})
+
+describe("update history", () => {
+  it("shows the latest version first with who made it, older versions folded; nothing without a history", () => {
+    const comments = registry.extensions.find((e) => e.id === "comments")!
+    expect(comments.version).toBe(comments.changelog?.[0]?.version)
+    const html = changelogBlock(comments, "ru")
+    expect(html).toContain("История обновлений")
+    expect(html).toContain(`<span class="release-version">v${comments.version}</span><span class="release-pill">Последняя версия</span>`)
+    expect(html).toContain('href="https://github.com/AleksandrPalchikov"')
+    expect(html).toContain('src="https://github.com/AleksandrPalchikov.png?size=80"')
+    expect(html).toContain("1 декабря 2026")
+    expect(html).toContain("<details class=\"releases-older\"><summary>Предыдущие версии (1)</summary>")
+    expect(html.indexOf(`v${comments.version}`)).toBeLessThan(html.indexOf("v0.1.0"))
+    expect(changelogBlock(comments, "en")).toContain("Update history")
+    expect(changelogBlock(registry.extensions.find((e) => e.id === "book")!, "ru")).toBe("")
+    expect(renderDetail(registry, "comments", "ru")).toContain('class="panel changelog"')
+  })
+
+  it("escapes changelog text and drops a PR link that is not https", () => {
+    const html = changelogBlock(
+      { ...fork, version: "1.0.0", changelog: [{ version: "1.0.0", date: "2026-12-01", by: ["anna-dev", "-bad"], pr: "javascript:alert(1)", changes: { ru: ["<b>x</b>"], en: ["x"] } }] },
+      "ru",
+    )
+    expect(html).toContain("&lt;b&gt;x&lt;/b&gt;")
+    expect(html).not.toContain("javascript:")
+    expect(html).not.toContain("github.com/-bad")
   })
 })
 

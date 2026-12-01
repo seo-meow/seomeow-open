@@ -47,6 +47,18 @@ export interface ExtensionSettingsSchema {
   [key: string]: unknown
 }
 
+/** One version in an extension's update history. */
+export interface ChangelogEntry {
+  version: string
+  /** YYYY-MM-DD. */
+  date: string
+  /** GitHub logins of the people who made this version. */
+  by: string[]
+  /** The pull request of this version. */
+  pr?: string
+  changes: { ru: string[]; en: string[] }
+}
+
 export interface ExtensionManifest {
   $schema?: string
   id: string
@@ -59,6 +71,10 @@ export interface ExtensionManifest {
   author: ExtensionAuthor
   /** GitHub logins of the people who worked on the code, most commits first. */
   contributors?: string[]
+  /** Current version (semver); equals the first changelog entry when there is one. */
+  version?: string
+  /** Update history, newest first. */
+  changelog?: ChangelogEntry[]
   /** id of the catalog extension this one started from (`create-seomeow-extension --from <id>`). */
   forked_from?: string
   kind: ExtensionKind
@@ -86,6 +102,8 @@ export const MANIFEST_FIELDS = [
   "description",
   "author",
   "contributors",
+  "version",
+  "changelog",
   "forked_from",
   "kind",
   "categories",
