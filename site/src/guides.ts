@@ -996,23 +996,28 @@ export const GUIDES: Record<string, Guide> = {
   },
   translate: {
     nameEn: "Blog translation",
-    mode: "soon",
+    mode: "manual",
     modeLabel: {
-      ru: "Скоро: в разработке, кода пока нет. План сборки открыт для контрибьюторов",
-      en: "Coming soon: in development, no code yet. The build plan is open to contributors",
+      ru: "Бета: открытый сервис переводит посты и собирает страницы с hreflang; в самом блоге SeoMeow - после шага команды",
+      en: "Beta: an open service translates posts and builds pages with hreflang; on the SeoMeow blog itself - after the team's step",
     },
     steps: [
+      CONNECT_CHANNEL,
       {
-        ru: "Пока расширение не вышло, включить его нельзя: блог есть только на языке канала, адресов вида /en/ и ссылок hreflang у него нет.",
-        en: "Until the extension launches it cannot be turned on: the blog exists only in the channel's language, with no /en/ addresses and no hreflang links.",
+        ru: "Выбери 1-2 языка, на которых читают твои клиенты или читатели, и составь список того, что не переводить: название канала, бренды, продукты, имена.",
+        en: "Pick 1-2 languages your customers or readers use, and list what must stay untranslated: the channel name, brands, products, names.",
       },
       {
-        ru: "Чтобы подготовиться, выбери 1-2 языка, на которых читают твои клиенты или читатели, и составь список того, что не переводить: название канала, бренды, продукты, имена.",
-        en: "To get ready, pick 1-2 languages your customers or readers use, and list what must stay untranslated: the channel name, brands, products, names.",
+        ru: "Запусти сервис из открытого репозитория (для пробы ключ не нужен): cd extensions/translate, npm run enable, npm run cli -- set languages en,de, npm run cli -- set glossary \"<канал>,<бренд>\", затем npm run translate -- --blog <канал>.seomeow.com --limit 3 и npm run serve. Без ключа это демо: тексты помечены «[en demo]», у страниц стоит noindex.",
+        en: "Run the service from the open repository (no key needed to try it): cd extensions/translate, npm run enable, npm run cli -- set languages en,de, npm run cli -- set glossary \"<channel>,<brand>\", then npm run translate -- --blog <channel>.seomeow.com --limit 3 and npm run serve. Without a key it is a demo: texts are marked “[en demo]” and the pages carry noindex.",
       },
       {
-        ru: "Когда расширение выйдет: отмечаешь языки в кабинете, новые посты переводятся сами, архив - после подтверждения, где видно, сколько постов уйдёт в перевод. Переводы открываются по адресам вида <канал>.seomeow.com/en/post/..., у каждой страницы есть пометка «переведено автоматически» и ссылка на оригинал.",
-        en: "Once it launches: tick the languages in the dashboard, new posts get translated on their own, and the archive after a confirmation that shows how many posts it takes. Translations open at addresses like <channel>.seomeow.com/en/post/..., and each page says it was translated automatically and links to the original.",
+        ru: "Настоящий перевод - с моделью: ключ OPENAI_API_KEY (или любой совместимый адрес в OPENAI_BASE_URL, в том числе локальная модель на своём компьютере) либо ANTHROPIC_API_KEY. Сначала npm run estimate: он показывает, сколько знаков уйдёт в перевод, модель при этом не вызывается. Архив переводится только после sync --confirm, за один запуск - не больше лимита знаков.",
+        en: "A real translation needs a model: an OPENAI_API_KEY (or any compatible address in OPENAI_BASE_URL, including a local model on your own computer) or an ANTHROPIC_API_KEY. Run npm run estimate first: it shows how many characters the translation takes and calls no model. The archive is translated only after sync --confirm, never more than the per-run character limit.",
+      },
+      {
+        ru: "Что получится: страницы /en/post/<slug> с пометкой «переведено автоматически» и ссылкой на оригинал, hreflang, карта сайта и llms.txt на каждый язык, а для страниц оригинала - готовые строки hreflang. Опубликовать их сегодня можно на своём сайте. В блоге SeoMeow адреса /en/ появятся, когда команда добавит хранение переводов и маршрут: это следующий шаг.",
+        en: "What you get: /en/post/<slug> pages marked as translated automatically, with a link to the original, hreflang, a sitemap and llms.txt per language, plus ready hreflang lines for the original pages. Today you can publish them on your own site. /en/ addresses on the SeoMeow blog come once the team adds translation storage and the route: that is the next step.",
       },
     ],
     widget: "settings-preview",
@@ -1020,36 +1025,36 @@ export const GUIDES: Record<string, Guide> = {
       {
         label: { ru: "Статус", en: "Status" },
         text: {
-          ru: "planned: кода расширения нет ни в одном репозитории. Переводов не хранит никто, адреса /en/ в блоге отвечают 404, hreflang нет, карта сайта и llms.txt одни на блог. Язык канала нигде не записан: блог ставит lang=\"ru\" и og:locale ru_RU любому каналу. План сборки с моделью данных, API, событиями, состояниями и приёмочными тестами - в docs/extensions/translate.md.",
-          en: "planned: no extension code in any repository. Nobody stores translations, /en/ addresses on the blog answer 404, there is no hreflang, and the sitemap and llms.txt are one per blog. The channel's language is recorded nowhere: the blog sets lang=\"ru\" and og:locale ru_RU for every channel. The build plan with the data model, API, events, states and acceptance tests is in docs/extensions/translate.md.",
+          ru: "beta. Работает: сервис extensions/translate в открытом репозитории - читает посты через публичный API (SDK), переводит заголовок, описание и текстовые узлы (код, ссылки, упоминания и хештеги не трогает), режимы adapt и literal, глоссарий «не переводить», хранит переводы с хешем оригинала (без изменений - без повторного вызова модели), пишет страницы с hreflang, canonical, JSON-LD, карты сайта и llms.txt по языкам. Проверено на живом блоге: 3 поста на en и de локальной моделью Gemma 3 12B через OpenAI-совместимый адрес. Не сделано: адресов /<язык>/ в блоге SeoMeow нет (хранение в backend и маршрут в блоге - закрытые репозитории), с ключом OpenAI и Anthropic вживую не запускали. Команды и устройство - docs/extensions/translate.md.",
+          en: "beta. Works: the extensions/translate service in the open repository - reads posts through the public API (SDK), translates the title, description and text nodes (code, links, mentions and hashtags stay), adapt and literal modes, a do-not-translate glossary, keeps translations with a hash of the original (unchanged posts never go to the model again), writes pages with hreflang, canonical, JSON-LD, sitemaps and llms.txt per language. Run on a live blog: 3 posts into en and de with a local Gemma 3 12B through an OpenAI-compatible address. Not done: the SeoMeow blog has no /<lang>/ addresses (storage in the backend and the blog route are private repositories), not run live with an OpenAI or Anthropic key. Commands and design: docs/extensions/translate.md.",
         },
       },
       {
-        label: { ru: "Что уже готово", en: "What is ready" },
+        label: { ru: "Модель", en: "Model" },
         text: {
-          ru: "В backend уже есть очередь задач ИИ (так пишутся описания постов): захват задач пачками, повтор после 429, модель задаётся окружением. Пост хранится деревом узлов (Paragraph, Text, Bold, TextLink, Pre...), поэтому переводить можно только текстовые узлы, не трогая код, ссылки, упоминания и разметку.",
-          en: "The backend already has an AI job queue (that is how post descriptions are written): jobs claimed in batches, a retry after 429, the model set by the environment. A post is stored as a tree of nodes (Paragraph, Text, Bold, TextLink, Pre...), so only the text nodes need translating, leaving code, links, mentions and markup alone.",
+          ru: "Провайдер подключается окружением: без ключа - mock (демо с пометкой и noindex), OPENAI_API_KEY или OPENAI_BASE_URL - любой OpenAI-совместимый адрес (OpenAI, OpenRouter, локальные LM Studio, Ollama, vLLM), ANTHROPIC_API_KEY - Claude через официальный SDK. Текст поста уходит модели как JSON-массив фрагментов и принимается только массив той же длины: пост не может дать модели команду, а ссылки и разметка не меняются. Если модель склеила фрагменты, пачка делится пополам до совпадения.",
+          en: "The provider comes from the environment: no key - mock (a marked demo with noindex), OPENAI_API_KEY or OPENAI_BASE_URL - any OpenAI-compatible address (OpenAI, OpenRouter, a local LM Studio, Ollama, vLLM), ANTHROPIC_API_KEY - Claude through the official SDK. A post goes to the model as a JSON array of fragments and only an array of the same length is accepted: a post cannot instruct the model, and links and markup do not change. If the model merges fragments, the batch is split in halves until the counts match.",
         },
       },
       {
         label: { ru: "Адреса и индексация", en: "Addresses and indexing" },
         text: {
-          ru: "План: оригинал остаётся без префикса, перевод - под /<язык>/ с тем же slug. hreflang в <head> на каждой версии: все языки, включая саму страницу, и x-default на оригинал (Яндекс языковые версии в sitemap больше не читает). canonical каждой версии на себя. Свои /<язык>/sitemap.xml и /<язык>/llms.txt (спецификация llms.txt допускает файл в подпапке), события для IndexNow по каждому переводу.",
-          en: "Plan: the original keeps its addresses without a prefix, a translation lives under /<lang>/ with the same slug. hreflang in <head> on every version: all languages including the page itself, and x-default to the original (Yandex no longer reads language versions from sitemaps). Each version's canonical points to itself. Its own /<lang>/sitemap.xml and /<lang>/llms.txt (the llms.txt spec allows a file in a subpath), and IndexNow events per translation.",
+          ru: "Оригинал остаётся без префикса, перевод - под /<язык>/ с тем же slug, без слеша в конце, как в блоге. На каждой версии hreflang на все языки, включая саму страницу, и x-default на оригинал (Яндекс языковые версии в sitemap больше не читает, поэтому главное - <head>). canonical каждой версии на себя, lang и dir страницы, og:locale, JSON-LD BlogPosting с translationOfWork. Свои /<язык>/sitemap.xml с xhtml:link и /<язык>/llms.txt. Демо-страницы в карты и llms.txt не попадают.",
+          en: "The original keeps its addresses without a prefix, a translation lives under /<lang>/ with the same slug and no trailing slash, as on the blog. Every version carries hreflang for all languages including itself and x-default to the original (Yandex no longer reads language versions from sitemaps, so <head> is what matters). Each version's canonical points to itself, with the page's lang and dir, og:locale and JSON-LD BlogPosting with translationOfWork. Its own /<lang>/sitemap.xml with xhtml:link and /<lang>/llms.txt. Demo pages stay out of sitemaps and llms.txt.",
         },
       },
       {
-        label: { ru: "Объём", en: "Volume" },
+        label: { ru: "Объём и деньги", en: "Volume and money" },
         text: {
-          ru: "Замер 01.12.2026 на одном живом блоге: 122 поста, у 30 последних переводимого текста (заголовок, описание, текстовые узлы) медиана 1300 знаков, среднее 1568, максимум 4156. Архив такого блога на 3 языка - около 574 тысяч знаков на выходе. Цена зависит от модели и не посчитана; поэтому архив переводится только после подтверждения.",
-          en: "Measured on 01.12.2026 on one live blog: 122 posts; for the latest 30 the translatable text (title, description, text nodes) has a median of 1300 characters, a mean of 1568 and a max of 4156. Such a blog's archive in 3 languages is about 574 thousand output characters. The price depends on the model and is not computed, which is why the archive is translated only after a confirmation.",
+          ru: "Замер 01.12.2026 на одном живом блоге: 122 поста, у 30 последних переводимого текста медиана 1300 знаков, максимум 4156. Защита от трат: npm run estimate без вызова модели, лимит знаков на запуск (SEOMEOW_TRANSLATE_MAX_CHARS, по умолчанию 60 000), короткие посты (меньше 200 знаков) пропускаются, архив - только после sync --confirm. Цена расширения не решена: отдельно или в подписке Basic.",
+          en: "Measured on 01.12.2026 on one live blog: 122 posts; for the latest 30 the translatable text has a median of 1300 characters and a max of 4156. Spending guards: npm run estimate calls no model, a per-run character limit (SEOMEOW_TRANSLATE_MAX_CHARS, 60,000 by default), short posts (under 200 characters) are skipped, the archive only after sync --confirm. The extension's price is not decided: a paid add-on or part of the Basic plan.",
         },
       },
       {
         label: { ru: "Чем отличается", en: "How it differs" },
         text: {
-          ru: "Перевод не заменяет оригинал и не меняет его адреса. Своя версия расширения (внешний сервис через API и вебхуки) может переводить посты для твоего сайта, но страницы /<язык>/ в блоге SeoMeow создаёт только встроенное.",
-          en: "A translation does not replace the original or change its addresses. Your own version (an outside service through the API and webhooks) can translate posts for your own site, but only the built-in extension creates /<lang>/ pages on the SeoMeow blog.",
+          ru: "Перевод не заменяет оригинал и не меняет его адреса. Сегодня страницы собирает внешний сервис, и их можно выложить на своём сайте (вместе с site-sync или отдельно); страницы /<язык>/ в самом блоге SeoMeow появятся после шага команды.",
+          en: "A translation does not replace the original or change its addresses. Today an outside service builds the pages, and they can go on your own site (with site-sync or on their own); /<lang>/ pages on the SeoMeow blog itself come after the team's step.",
         },
       },
     ],

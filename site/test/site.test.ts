@@ -385,8 +385,8 @@ describe("registry → site", () => {
     expect(form).toMatch(/name="setting-mode" disabled checked/)
     expect(renderSettingsPreview(translate!, "en")).toContain("Translation mode")
     const page = renderDetail(registry, "translate", "ru")
-    expect(page).toContain("выбери 1-2 языка")
-    expect(page).toContain("status-planned")
+    expect(page).toContain("Выбери 1-2 языка")
+    expect(page).toContain("status-beta")
   })
 
   it("renders the build-your-own page with the MCP command", () => {

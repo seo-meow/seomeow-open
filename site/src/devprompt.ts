@@ -349,6 +349,8 @@ function setupBranch(ctx: SetupContext, core: boolean, planned: boolean): SetupB
       return siteSyncSetupPrompt(ctx)
     case "custom-domain":
       return customDomainSetupPrompt(ctx)
+    case "translate":
+      return translateSetupPrompt(ctx)
   }
   return {
     goal: [descriptionGoal(ctx.ext, "ru"), descriptionGoal(ctx.ext, "en")],
@@ -366,8 +368,7 @@ function setupBranch(ctx: SetupContext, core: boolean, planned: boolean): SetupB
 
 /**
  * Planned: it cannot be turned on yet, so the chat says so plainly and helps prepare: settings as a
- * draft for launch day, plus what each extension needs before launch (languages for
- * translate, the archive for book, captions for audio2text, a first analysis for avatar).
+ * draft for launch day, plus what each extension needs before launch (the archive for book, captions for audio2text, a first analysis for avatar).
  */
 function plannedSetupPrompt(ctx: SetupContext): SetupBranch {
   const { ext, dashboard, blog } = ctx
@@ -378,19 +379,6 @@ function plannedSetupPrompt(ctx: SetupContext): SetupBranch {
     ],
   ]
   let mcp: Pair | undefined
-  if (ext.id === "translate") {
-    talk.push(
-      [
-        "Спроси, сколько постов в архиве канала. Объясни, что после запуска новые посты будут переводиться сами, а архив - только после подтверждения в кабинете, и что сегодня у блога нет ни адресов /en/, ни ссылок hreflang.",
-        "Ask how many posts the channel's archive has. Explain that after launch new posts will be translated on their own and the archive only after a confirmation in the dashboard, and that today the blog has no /en/ addresses and no hreflang links.",
-      ],
-      [
-        "Спроси, на каком языке пишется канал и на каких языках читают мои клиенты; посоветуй начать с 1-2 языков. Спроси, что не переводить: название канала, бренды, продукты, имена.",
-        "Ask which language the channel is written in and which languages my customers read; suggest starting with 1-2 languages. Ask what must stay untranslated: the channel name, brands, products, names.",
-      ],
-    )
-    mcp = ["С MCP посчитай архив сам: list_posts для канала, поле totalPosts.", "With MCP, count the archive yourself: list_posts for the channel, the totalPosts field."]
-  }
   if (ext.id === "book") {
     talk.push(
       [
@@ -691,6 +679,37 @@ function siteSyncSetupPrompt(ctx: SetupContext): SetupBranch {
       "You change nothing on the channel yourself, edit no site or DNS and message no one: I install the receiver and run the service.",
     ],
     finale: ["В конце скажи мне одним сообщением: какой приёмник поставить, какие команды запустить и как проверить, что пост пришёл на сайт (npm run cli -- deliveries).", "At the end, tell me in one message: which receiver to install, which commands to run and how to check the post reached the site (npm run cli -- deliveries)."],
+  }
+}
+
+/** translate (beta): languages and glossary, the open service builds the pages (demo without a key), the blog's /<lang>/ after the team. */
+function translateSetupPrompt(ctx: SetupContext): SetupBranch {
+  const { blog } = ctx
+  return {
+    goal: ["получить версии постов на других языках с hreflang, картой сайта и llms.txt", "get versions of my posts in other languages with hreflang, a sitemap and llms.txt"],
+    talk: [
+      [
+        "Спроси, на каком языке пишется канал и на каких языках читают мои клиенты; посоветуй начать с 1-2 языков. Спроси, что не переводить: название канала, бренды, продукты, имена. Значения проверь через draft_extension_settings.",
+        "Ask which language the channel is written in and which languages my customers read; suggest starting with 1-2 languages. Ask what must stay untranslated: the channel name, brands, products, names. Check the values with draft_extension_settings.",
+      ],
+      [
+        withBlog(`Проведи по сервису из открытого репозитория extensions/translate: npm run enable, npm run cli -- set languages ..., set glossary ..., npm run estimate -- --blog <канал>.seomeow.com (сколько знаков, модель не вызывается), npm run translate -- --blog <канал>.seomeow.com --limit 3, npm run serve. Команды и устройство: ${SITE_DOC("extension-translate")}.`, blog),
+        withBlog(`Walk me through the service from the open repository extensions/translate: npm run enable, npm run cli -- set languages ..., set glossary ..., npm run estimate -- --blog <channel>.seomeow.com (characters, no model call), npm run translate -- --blog <channel>.seomeow.com --limit 3, npm run serve. Commands and design: ${SITE_DOC("extension-translate")}.`, blog),
+      ],
+      [
+        "Скажи прямо: это бета. Без ключа модели перевод демонстрационный (помечен, у страниц noindex); настоящий - с OPENAI_API_KEY, совместимым адресом в OPENAI_BASE_URL или ANTHROPIC_API_KEY, и тексты постов уходят этому провайдеру. Архив - только после подтверждения (sync --confirm). В самом блоге SeoMeow адресов /en/ и hreflang пока нет: страницы можно выложить на своём сайте.",
+        "Say plainly: it is beta. Without a model key the translation is a demo (marked, pages carry noindex); a real one needs OPENAI_API_KEY, a compatible address in OPENAI_BASE_URL or ANTHROPIC_API_KEY, and the posts' text goes to that provider. The archive only after a confirmation (sync --confirm). The SeoMeow blog itself has no /en/ addresses or hreflang yet: the pages can go on my own site.",
+      ],
+    ],
+    mcp: ["С MCP посчитай архив сам: list_posts для канала, поле totalPosts.", "With MCP, count the archive yourself: list_posts for the channel, the totalPosts field."],
+    honesty: [
+      "Ты ничего не меняешь на канале сам, не запускаешь перевод архива без моего «да» и никому не пишешь.",
+      "You change nothing on the channel yourself, do not translate the archive without my yes and message no one.",
+    ],
+    finale: [
+      "В конце скажи мне одним сообщением: какие языки и что не переводить, сколько знаков покажет estimate и что делать с ключом модели.",
+      "At the end, tell me in one message: which languages and what stays untranslated, how many characters estimate shows and what to do about the model key.",
+    ],
   }
 }
 

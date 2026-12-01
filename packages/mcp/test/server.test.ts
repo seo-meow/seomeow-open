@@ -119,7 +119,7 @@ describe("MCP server", () => {
     expect(all.count).toBeGreaterThanOrEqual(12)
     const planned = await callJson("list_extensions", { status: "planned" })
     expect(planned.extensions.map((e: { id: string }) => e.id)).toEqual(
-      expect.arrayContaining(["translate", "audio2text"])
+      expect.arrayContaining(["audio2text"])
     )
     const max = await callJson("list_extensions", { query: "max" })
     expect(max.extensions.map((e: { id: string }) => e.id)).toContain("max-export")
@@ -278,8 +278,12 @@ describe("MCP server", () => {
       settings: { digest_frequency: "monthly", dashboard_hints: true, recommendations: true },
     })
     expect(ok.apply).toContain("Beta: the settings form in the SeoMeow dashboard is launching")
-    const planned = await callJson("draft_extension_settings", { id: "translate", settings: { languages: ["en"] } })
-    expect(planned.apply).toContain("not live yet")
+    // Any planned extension (translate went beta on 01.12.2026); none left means nothing to check here.
+    const plannedId = (await callJson("list_extensions", { status: "planned" })).extensions[0]?.id as string | undefined
+    if (plannedId) {
+      const planned = await callJson("draft_extension_settings", { id: plannedId, settings: {} })
+      expect(planned.apply).toContain("not live yet")
+    }
 
     const bad = await call("draft_extension_settings", { id: "insights", settings: { digest_frequency: "weekly", colour: "red" } })
     expect(bad.isError).toBe(true)

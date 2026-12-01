@@ -472,23 +472,26 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
     expect(text).toContain("mermaid")
   })
 
-  it("translate doc: planned with no code, what exists today, hreflang in head for both engines, llms.txt per language, no trace when off", () => {
+  it("translate doc: beta, what runs today with commands, the live check, the team's next step, hreflang in head for both engines, no trace when off", () => {
     const text = readFileSync(join(docsDir, "translate.md"), "utf8")
-    expect(text).toContain("Статус: planned")
-    expect(text).toContain("Кода расширения нет ни в одном репозитории")
-    for (const part of ["## Что переводится", "## Модель данных", "## API и события", "## Адреса, hreflang, карты сайта, llms.txt", "## Качество, объём и цена", "## Состояния интерфейса", "## Приёмочные тесты", "## Безопасность", "## Риски и открытые вопросы", "### Декомпозиция для команды", "## Задачи для контрибьюторов"]) {
+    expect(text).toContain("Статус: beta")
+    for (const part of ["## Что работает сегодня", "## Архитектура", "## Как это встроить в блог (следующий шаг команды)", "## Что переводится", "## Модель данных", "## API и события", "## Адреса, hreflang, карты сайта, llms.txt", "## Качество, объём и цена", "## Приёмочные тесты", "## Безопасность", "## Риски и открытые вопросы", "### Декомпозиция для команды", "## Задачи для контрибьюторов"]) {
       expect(text, part).toContain(part)
     }
-    // What exists today, named by the real code and the prod check.
-    for (const today of ["PostDescriptionService", "ProcessTask", "X-RateLimit-Reset", "siteMetadata.js", "`ru_RU`", "language-detect", "post-changed", "lib/thinPost.ts"]) expect(text).toContain(today)
+    // Commands a person runs today, and the honest live result.
+    for (const cmd of ["npm run demo -- --source fixture", "npm run estimate -- --blog", "npm run translate -- --blog", "npm run serve", "sync -- --blog", "npm run disable", "OPENAI_BASE_URL=http://127.0.0.1:1234/v1", "ANTHROPIC_API_KEY"]) expect(text, cmd).toContain(cmd)
+    expect(text).toContain("Gemma 3 12B")
+    expect(text).toContain("13 строками вместо 15")
+    expect(text).toContain("С ключом OpenAI и Anthropic вживую не запускали")
+    expect(text).toContain("адресов `/en/` нет")
+    // What exists in the private code, named by the real files.
+    for (const today of ["PostDescriptionService", "siteMetadata.js", "`ru_RU`", "post-changed", "lib/thinPost.ts"]) expect(text).toContain(today)
     // Sources: both engines, the llms.txt subpath rule, Google's spam policy on automated translation.
     expect(text).toContain("Each language version must list itself as well as all other language versions")
     expect(text).toContain("Яндекс больше не поддерживает файл Sitemap для языковых версий")
     expect(text).toContain("/<язык>/llms.txt")
     expect(text).toContain("where little value is provided to users")
-    // Only Text leaves are translated; code and links are not.
     expect(text).toContain("Перевод меняет только листья `Text`")
-    // The measured volume and its arithmetic.
     expect(text).toContain("122 x 1568 x 3 = 574 тысячи")
     expect(text).toContain("Следа при выключении нет")
     expect(text).toContain("mermaid")
@@ -843,7 +846,7 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(svg).not.toContain("Текст из аудио")
   })
 
-  it("translate: the prompt counts the archive, asks for the languages and the glossary, and says there is no /en/ yet", () => {
+  it("translate: the prompt walks through the open service, says demo without a key, the archive after a confirmation, no /en/ on the blog yet", () => {
     const translate = registry.extensions.find((e) => e.id === "translate")!
     for (const lang of LANGS) {
       const p = setupPrompt(lang, "claude", translate, "Alexandr_Palchikov")
@@ -851,28 +854,36 @@ describe("set up with your AI chat (P0.5)", () => {
       expect(p).toContain("list_posts")
       expect(p).toContain("draft_extension_settings")
       expect(p).toContain("/docs/extension-translate.html")
-      expect(p).toContain("hreflang")
+      expect(p).toContain("extensions/translate")
+      expect(p).toContain("npm run estimate -- --blog alexandr-palchikov.seomeow.com")
+      expect(p).toContain("sync --confirm")
       expect(p).not.toMatch(/[\u2014\u2013]/)
     }
     const ru = setupPrompt("ru", "claude", translate, "Alexandr_Palchikov")
-    expect(ru).toContain("включить его пока нельзя")
-    expect(ru).toContain("архив - только после подтверждения")
+    expect(ru).toContain("Без ключа модели перевод демонстрационный")
+    expect(ru).toContain("адресов /en/ и hreflang пока нет")
     expect(ru).toContain("что не переводить")
+    expect(ru).not.toContain("включить его пока нельзя")
   })
 
-  it("translate page: «Скоро» with no code, honest steps and status; manifest without webhooks, with source_language, archive off by default", () => {
+  it("translate page: beta with honest steps (the open service, demo without a key, the blog's /en/ after the team); manifest without webhooks, with source_language, archive off by default", () => {
     const html = renderDetail(registry, "translate", "ru")
-    expect(html).toContain("Скоро: в разработке, кода пока нет")
-    expect(html).toContain("Пока расширение не вышло, включить его нельзя")
-    expect(html).toContain("planned: кода расширения нет ни в одном репозитории")
+    expect(html).toContain("Бета: открытый сервис переводит посты и собирает страницы с hreflang")
+    expect(html).toContain("cd extensions/translate, npm run enable")
+    expect(html).toContain("у страниц стоит noindex")
+    expect(html).toContain("это следующий шаг")
+    expect(html).toContain("Gemma 3 12B")
     expect(html).toContain("Язык канала")
     expect(html).not.toContain("вашем")
-    expect(html).not.toContain("Запусти перевод")
+    expect(html).not.toContain("Скоро: в разработке")
+    expect(html).not.toContain("станут доступны")
     const manifest = registry.extensions.find((e) => e.id === "translate")!
-    expect(manifest.status).toBe("planned")
-    expect(manifest.description.ru).toContain("В разработке: кода пока нет")
-    expect(manifest.description.ru).not.toContain("переводятся автоматически")
-    expect(manifest.contributors).toEqual([])
+    expect(manifest.status).toBe("beta")
+    expect(manifest.pricing).toBe("paid")
+    expect(manifest.description.ru).toContain("Бета: открытый сервис переводит посты")
+    expect(manifest.description.ru).toContain("Цена не решена")
+    expect(manifest.description.ru).not.toContain("кода пока нет")
+    expect(manifest.contributors).toEqual(["AleksandrPalchikov"])
     expect(manifest.scopes).toEqual(["posts:read", "channel:read"])
     expect(manifest.events ?? []).toEqual([])
     const props = (manifest.settings?.properties ?? {}) as Record<string, { default?: unknown; pattern?: string; items?: { enum?: string[] } }>
@@ -881,7 +892,7 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(props.source_language?.pattern).toBe("^(auto|[a-z]{2})$")
     expect(props.languages?.items?.enum).toContain("ru")
     expect(JSON.stringify(manifest)).not.toMatch(/[\u2014\u2013]/)
-    expect(renderDetail(registry, "translate", "en")).toContain("Coming soon: in development, no code yet")
+    expect(renderDetail(registry, "translate", "en")).toContain("Beta: an open service translates posts")
   })
 
   it("custom-domain page: beta with honest steps (the open service, own edge today, SeoMeow's edge after the team), a domain setting", () => {

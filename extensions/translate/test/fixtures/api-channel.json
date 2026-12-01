@@ -1,0 +1,12 @@
+{
+  "id": "00000000-0000-0000-0000-0000000000bb",
+  "name": "Демо-канал",
+  "description": "Демо-блог для офлайн-режима.",
+  "tgLink": "https://t.me/demo_channel",
+  "tgChannelId": -1000000000001,
+  "tgChannelName": "demo_channel",
+  "image": "/cdn/c.jpg",
+  "baseLink": "https://demo-blog.seomeow.com",
+  "subscribers": 100,
+  "inviteLink": null
+}

@@ -1,0 +1,67 @@
+{
+  "id": "p31",
+  "channelId": "00000000-0000-0000-0000-0000000000bb",
+  "slug": "31-pochemu-perevod-a-ne-pereskaz",
+  "createdAt": "2026-11-25T10:30:00Z",
+  "lastModifiedAt": "2026-11-26T08:00:00Z",
+  "previewImage": null,
+  "title": "Почему перевод, а не пересказ",
+  "description": "Читатели из других стран ищут на своём языке. Разбираем, что значит адаптировать текст, а не переводить слово в слово.",
+  "content": {
+    "type": "Root",
+    "content": [
+      {
+        "type": "Paragraph",
+        "content": [
+          {
+            "type": "Text",
+            "text": "Клиенты из Казахстана и Германии ищут нас на своём языке. Дословный перевод звучит как инструкция к стиральной машине, поэтому мы адаптируем примеры и обращения."
+          }
+        ]
+      },
+      {
+        "type": "Paragraph",
+        "content": [
+          {
+            "type": "Text",
+            "text": "Например, «съесть собаку» в немецком тексте превращается в «ein alter Hase sein», а 100 км - в 62 мили только для читателей из США."
+          }
+        ]
+      },
+      {
+        "type": "Blockquote",
+        "content": [
+          {
+            "type": "Text",
+            "text": "Название продукта SeoMeow и имя канала не переводятся никогда."
+          }
+        ]
+      },
+      {
+        "type": "Paragraph",
+        "content": [
+          {
+            "type": "Text",
+            "text": "Цена вопроса - около 1500 знаков на пост и язык. "
+          },
+          {
+            "type": "Italic",
+            "content": [
+              {
+                "type": "Text",
+                "text": "Архив переводим только после подтверждения."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "isShort": false,
+  "isFeatured": false,
+  "readTime": 1,
+  "moderation": [],
+  "action": null,
+  "tags": [],
+  "indexOverride": null
+}

@@ -4,14 +4,14 @@ name: Перевод блога на другие языки
 icon: site/assets/icons/translate.svg
 media: [site/assets/media/translate.svg]
 description:
-  ru: "Блог получает версии на выбранных языках (например <канал>.seomeow.com/en/...) со своими страницами, ссылками hreflang, картой сайта и llms.txt для каждого языка, чтобы канал находили поисковики и ИИ-ассистенты в других странах. Перевод с адаптацией под культуру и списком терминов, которые не переводятся. В разработке: кода пока нет, открыт план сборки. Сегодня блог есть только на языке канала. Цена не решена: отдельно или в подписке Basic."
-  en: "The blog gets versions in the chosen languages (for example <channel>.seomeow.com/en/...) with their own pages, hreflang links, a sitemap and llms.txt per language, so search engines and AI assistants in other countries find the channel. Translation adapted to the culture, with a list of terms that stay untranslated. In development: no code yet, the build plan is open. Today the blog exists only in the channel's language. Pricing is not decided: a paid add-on or part of the Basic plan."
+  ru: "Версии блога на выбранных языках (<канал>.seomeow.com/en/...): свои страницы, hreflang, карта сайта и llms.txt на каждый язык, чтобы канал находили поиск и ИИ-ассистенты в других странах. Перевод с адаптацией под культуру и списком терминов, которые не переводятся. Бета: открытый сервис переводит посты через публичный API и собирает эти страницы; модель - по ключу, без ключа демо-режим. В самом блоге адресов /en/ пока нет. Цена не решена: отдельно или в Basic."
+  en: "Versions of the blog in the chosen languages (<channel>.seomeow.com/en/...): their own pages, hreflang, a sitemap and llms.txt per language, so search and AI assistants in other countries find the channel. Translation adapted to the culture, with terms that stay untranslated. Beta: an open service translates posts through the public API and builds these pages; the model needs a key, demo mode without one. The blog itself has no /en/ addresses yet. Pricing not decided: add-on or Basic."
 author:
   name: SeoMeow
   github: seo-meow
   url: https://seomeow.com
-# Contributors: no code yet. Add your GitHub login here with your first PR to this extension.
-contributors: []
+# Contributors: add your GitHub login here with your first PR to this extension.
+contributors: [AleksandrPalchikov]
 kind: builtin
 categories: [content, geo, seo]
 sources: [telegram]
@@ -88,5 +88,5 @@ settings:
         description: "The archive is translated only after a confirmation in the dashboard, which shows how many posts and characters it takes."
       default: false
 homepage: https://seomeow.com
-status: planned
+status: beta
 pricing: paid

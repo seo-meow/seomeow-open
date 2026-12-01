@@ -128,7 +128,7 @@ describe("the extension page", () => {
       }
     }
     expect(renderDetail(registry, "max-export", "ru")).toContain(">Подключить<")
-    expect(renderDetail(registry, "translate", "ru")).toContain(">Подготовиться<")
+    expect(renderDetail(registry, "audio2text", "ru")).toContain(">Подготовиться<")
     expect(renderDetail(registry, "comments", "ru")).toContain(">Подключить<")
     expect(renderDetail(registry, "sitemap", "ru")).toContain(">Уже работает<")
   })
