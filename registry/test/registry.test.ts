@@ -60,6 +60,28 @@ describe("validateManifest", () => {
     expect(result.errors.some((e) => e.startsWith("/endpoints/webhook_url:"))).toBe(true)
   })
 
+  it("accepts a version and a changelog, and rejects a broken entry", () => {
+    const entry = { version: "1.2.0", date: "2026-12-01", by: ["dev-person"], pr: "https://github.com/seo-meow/seomeow-open/pull/9", changes: { ru: ["Сделано"], en: ["Done"] } }
+    expect(validateManifest({ ...valid, version: "1.2.0", changelog: [entry] }).valid).toBe(true)
+    for (const bad of [{ ...entry, version: "1.2" }, { ...entry, date: "01.12.2026" }, { ...entry, by: [] }, { ...entry, changes: { ru: ["Сделано"] } }, { ...entry, pr: "https://example.com/x" }]) {
+      expect(validateManifest({ ...valid, changelog: [bad] }).valid, JSON.stringify(bad)).toBe(false)
+    }
+  })
+
+  it("loadRegistry: the version is the newest changelog entry, entries newest first", () => {
+    const dir = mkdtempSync(join(tmpdir(), "reg-log-"))
+    mkdirSync(join(dir, "x-ext"))
+    const yaml = (version: string, log: string) =>
+      `id: x-ext\nname: X\ndescription: { ru: "Описание расширения", en: "Extension description" }\nauthor: { name: Dev }\nkind: builtin\ncategories: [seo]\nstatus: planned\nversion: ${version}\nchangelog:\n${log}`
+    const e = (v: string, d: string) => `  - { version: ${v}, date: ${d}, by: [dev], changes: { ru: ["Сделано"], en: ["Done"] } }\n`
+    writeFileSync(join(dir, "x-ext", "extension.yaml"), yaml("0.2.0", e("0.2.0", "2026-12-02") + e("0.1.0", "2026-12-01")))
+    expect(loadRegistry(dir).errors).toEqual([])
+    writeFileSync(join(dir, "x-ext", "extension.yaml"), yaml("0.3.0", e("0.2.0", "2026-12-02")))
+    expect(loadRegistry(dir).errors.join()).toContain("/version")
+    writeFileSync(join(dir, "x-ext", "extension.yaml"), yaml("0.1.0", e("0.1.0", "2026-12-01") + e("0.2.0", "2026-12-02")))
+    expect(loadRegistry(dir).errors.join()).toContain("/changelog/1")
+  })
+
   it("accepts author.github, contributors and forked_from, and rejects bad logins", () => {
     const ok = { ...valid, author: { name: "Dev", github: "dev-person" }, contributors: ["alesharik", "A1-b"], forked_from: "rss" }
     expect(validateManifest(ok)).toMatchObject({ valid: true, errors: [] })

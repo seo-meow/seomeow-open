@@ -1,4 +1,4 @@
-import type { ExtensionManifest } from "@seomeow/sdk"
+import type { ChangelogEntry, ExtensionManifest } from "@seomeow/sdk"
 import { channelBaseUrl } from "@seomeow/sdk"
 import { assetUrl, esc, extHref, iconTile, verifiedBadge, previewHtml, type RegistryIndex, renderCard, sortExtensions, TOPICS, UI_ICONS } from "./catalog.js"
 import { embedSnippet } from "../../packages/mcp/src/snippet.js"
@@ -381,6 +381,7 @@ export function renderDetail(registry: RegistryIndex, id: string, lang: Lang, ch
     ${channelLinksBlock(guide, lang)}
   </section>
   ${widget}
+  ${changelogBlock(ext, lang)}
   ${authorsBlock(ext, lang)}
   ${forksBlock(registry, ext, lang)}
   ${renderFeedbackForm(ext, lang)}
@@ -567,6 +568,38 @@ export function authorsBlock(ext: ExtensionManifest, lang: Lang): string {
     <p>${esc(t.becomeAuthorText)}</p>
     <a class="btn" href="${esc(docHref("publish-your-version"))}">${esc(t.becomeAuthor)}</a>
   </div>
+</section>`
+}
+
+// ---------- update history ----------
+
+function changelogEntryHtml(entry: ChangelogEntry, lang: Lang, latest: boolean): string {
+  const t = STRINGS[lang]
+  const people = entry.by.filter((login) => GITHUB_LOGIN.test(login))
+  const by = people
+    .map((c) => `<a class="person" href="${esc(profileUrl(c))}" target="_blank" rel="noopener" title="${esc(t.githubProfile(c))}">${avatarHtml(c, c)}<span>${esc(c)}</span></a>`)
+    .join("")
+  const pr = safeHref(entry.pr)
+  return `<li class="release${latest ? " release-latest" : ""}">
+    <div class="release-head">
+      <span class="release-version">v${esc(entry.version)}</span>${latest ? `<span class="release-pill">${esc(t.changelogLatest)}</span>` : ""}
+      <time class="release-date" datetime="${esc(entry.date)}">${esc(t.changelogDate(entry.date))}</time>
+    </div>
+    <ul class="release-changes">${entry.changes[lang].map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
+    <div class="release-by"><span class="muted">${esc(people.length > 1 ? t.changelogByMany : t.changelogBy)}</span>${by}${pr ? `<a class="release-pr" href="${esc(pr)}" target="_blank" rel="noopener">${esc(t.changelogPr)}</a>` : ""}</div>
+  </li>`
+}
+
+/** What changed in each version and who did it, newest first; nothing when the manifest has no history. */
+export function changelogBlock(ext: ExtensionManifest, lang: Lang): string {
+  const log = ext.changelog ?? []
+  if (log.length === 0) return ""
+  const t = STRINGS[lang]
+  const [latest, ...older] = log
+  return `<section class="panel changelog" aria-labelledby="changelog-title">
+  <h2 id="changelog-title">${esc(t.changelogTitle)}</h2>
+  <ol class="releases" role="list">${changelogEntryHtml(latest!, lang, true)}</ol>
+  ${older.length ? `<details class="releases-older"><summary>${esc(t.changelogOlder(older.length))}</summary><ol class="releases" role="list">${older.map((e) => changelogEntryHtml(e, lang, false)).join("")}</ol></details>` : ""}
 </section>`
 }
 
