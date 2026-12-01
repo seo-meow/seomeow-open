@@ -345,25 +345,68 @@ export const GUIDES: Record<string, Guide> = {
   "max-export": {
     nameEn: "Export to MAX",
     mode: "manual",
-    modeLabel: { ru: "Через бота SeoMeow в MAX", en: "Through the SeoMeow bot in MAX" },
+    modeLabel: {
+      ru: "Разовый перенос через бота SeoMeow в MAX, запуск из кабинета. Бета: ссылка на бота - скоро",
+      en: "A one-time transfer through the SeoMeow bot in MAX, started from the dashboard. Beta: the bot link is coming soon",
+    },
     steps: [
-      { ru: "Открой бота SeoMeow в MAX.", en: "Open the SeoMeow bot in MAX." },
+      CONNECT_CHANNEL,
       {
-        ru: "Добавь бота администратором в свой канал в MAX.",
-        en: "Add the bot as an administrator to your MAX channel.",
+        ru: "Открой кабинет блога, раздел «Расширения», карточку «Экспорт в MAX» и включи расширение. Пока оно выключено, бот SeoMeow твой канал не переносит.",
+        en: "Open your blog's dashboard, the “Extensions” section, the “Экспорт в MAX” card, and turn the extension on. While it is off, the SeoMeow bot does not transfer your channel.",
       },
-      { ru: "Отправь боту ссылку на свой Telegram-канал.", en: "Send the bot a link to your Telegram channel." },
       {
-        ru: "Выбери канал MAX из списка. Бот перенесёт историю с фото, видео и документами и покажет прогресс.",
-        en: "Pick the MAX channel from the list. The bot transfers the history with photos, videos and documents and shows progress.",
+        ru: "Нажми в карточке «Открыть бота в MAX». Бот сразу узнает твой Telegram-канал, присылать ссылку на него не нужно. Ссылка из кабинета работает сутки.",
+        en: "Press “Open the bot in MAX” on the card. The bot knows your Telegram channel at once, no need to send its link. The dashboard link works for a day.",
       },
-      { ru: "Дождись сообщения «Экспорт завершён».", en: "Wait for the “Export finished” message." },
+      {
+        ru: "Добавь бота администратором в свой канал MAX. Вернись в чат с ботом и выбери этот канал из списка. Если его нет в списке, нажми «Обновить список».",
+        en: "Add the bot as an administrator to your MAX channel. Go back to the chat with the bot and pick that channel from the list. If it is not there, press “Обновить список” (refresh).",
+      },
+      {
+        ru: "Бот перенесёт историю - текст с оформлением, фото, видео, документы, группы медиа и закреплённые сообщения - и покажет, сколько готово. В конце придёт «Экспорт завершён».",
+        en: "The bot transfers the history - formatted text, photos, videos, documents, media groups and pinned messages - and shows the progress. At the end it says “Экспорт завершён” (export finished).",
+      },
+      {
+        ru: "Бета: бот ещё не открыт для всех, поэтому кнопка пока неактивна, с пометкой «скоро».",
+        en: "Beta: the bot is not open to everyone yet, so the button is disabled for now, marked “soon”.",
+      },
     ],
     note: {
-      ru: "Это разовый перенос. Постоянный кросспостинг новых постов — отдельное расширение в планах.",
-      en: "This is a one-time transfer. Continuous cross-posting of new posts is a separate planned extension.",
+      ru: "Это разовый перенос: новые посты в MAX сами не попадают, постоянный кросспостинг будет отдельным расширением. Опросы, стикеры и кубики не переносятся, текст таких сообщений переносится. Выключение расширения ничего не удаляет: перенесённые посты остаются в твоём канале MAX.",
+      en: "This is a one-time transfer: new posts do not go to MAX on their own; continuous cross-posting will be a separate extension. Polls, stickers and dice are not transferred, the text of such messages is. Turning the extension off deletes nothing: the transferred posts stay in your MAX channel.",
     },
     action: { label: { ru: "Открыть бота в MAX", en: "Open the bot in MAX" }, href: MAX_BOT_URL },
+    devNotes: [
+      {
+        label: { ru: "Данные", en: "Data" },
+        text: {
+          ru: "Отдельный сервис SeoMeow (бот MAX и экспортёр, своя база Postgres: диалоги, задачи, какие сообщения уже перенесены). Историю канала бот читает из Telegram сам, не через API SeoMeow. От SeoMeow он берёт только публичный GET /api/v1/extensions блога (включено ли расширение) и ссылку из кабинета: в ней username канала и срок, подписанные общим секретом.",
+          en: "A separate SeoMeow service (the MAX bot and the exporter, with its own Postgres: dialogues, tasks, which messages are already transferred). The bot reads the channel's history from Telegram itself, not through the SeoMeow API. From SeoMeow it takes only the blog's public GET /api/v1/extensions (is the extension on) and the dashboard link: the channel's username and an expiry, signed with a shared secret.",
+        },
+      },
+      {
+        label: { ru: "Если выключено", en: "When it is off" },
+        text: {
+          ru: "Бета, на ревью и за флагами: бот отказывает в переносе канала («Экспорт канала выключен в кабинете SeoMeow»), кабинет не даёт ссылку. Перенос, который уже идёт, доходит до конца. Перенесённые посты остаются в MAX. Включение снова - и можно запустить перенос заново. Расширение включается вручную, по умолчанию выключено.",
+          en: "Beta, in review and behind flags: the bot refuses to transfer the channel (“Экспорт канала выключен в кабинете SeoMeow”), the dashboard gives no link. A transfer already running finishes. Transferred posts stay in MAX. Turn it on again and a transfer can be started again. The extension is opt-in, off by default.",
+        },
+      },
+      {
+        label: { ru: "Безопасность", en: "Security" },
+        text: {
+          ru: "Канал MAX должен быть твоим и с ботом-администратором: иначе бот отказывает. Ссылка из кабинета даётся только владельцу канала и работает сутки. Режим «только владелец» (require_owner_link) запрещает переносить канал SeoMeow кому-то, кроме владельца.",
+          en: "The MAX channel must be yours, with the bot as an administrator: otherwise the bot refuses. The dashboard link goes only to the channel owner and works for a day. The owner-only mode (require_owner_link) lets nobody but the owner transfer a SeoMeow channel.",
+        },
+      },
+      {
+        label: { ru: "Поиск и ИИ", en: "Search and AI" },
+        text: {
+          ru: "На блог и его индексацию не влияет: в MAX уходят копии постов, ссылок на блог бот не добавляет. Читатели получают канал в MAX с той же историей.",
+          en: "It does not affect the blog or its indexing: copies of the posts go to MAX, the bot adds no links to the blog. Readers get a MAX channel with the same history.",
+        },
+      },
+    ],
   },
   embed: {
     nameEn: "Your channel on your website",

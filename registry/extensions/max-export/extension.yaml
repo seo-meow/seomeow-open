@@ -4,17 +4,25 @@ name: Экспорт в MAX
 icon: site/assets/icons/max-export.svg
 media: [site/assets/media/max-export.svg]
 description:
-  ru: Разовый перенос истории Telegram-канала в канал MAX с медиа (фото, видео, документы), группами медиа и закреплёнными сообщениями. Постоянный кросспостинг — отдельное расширение в планах.
-  en: One-time transfer of a Telegram channel's history to a MAX channel, with media (photos, videos, documents), media groups and pinned messages. Continuous cross-posting is planned as a separate extension.
+  ru: Разовый перенос истории Telegram-канала в канал MAX - текст с оформлением, фото, видео, документы, группы медиа и закреплённые сообщения. Запуск из кабинета блога кнопкой «Открыть бота в MAX». Новые посты сами в MAX не попадают - постоянный кросспостинг будет отдельным расширением.
+  en: One-time transfer of a Telegram channel's history to a MAX channel - formatted text, photos, videos, documents, media groups and pinned messages. Started from the blog dashboard with "Open the bot in MAX". New posts do not go to MAX on their own - continuous cross-posting will be a separate extension.
 author:
   name: SeoMeow
   github: seo-meow
   url: https://seomeow.com
-# Contributors: GitHub logins by number of commits to seo-meow/tg-to-max-bot, as of 2026-11-30.
-contributors: [alesharik]
+# Contributors: GitHub logins by number of commits to seo-meow/tg-to-max-bot (with the branch of
+# seo-meow/tg-to-max-bot#2), as of 2026-12-01. Team logins only.
+contributors: [alesharik, AleksandrPalchikov]
 kind: builtin
 categories: [crossposting]
 sources: [telegram, max]
-scopes: [channel:read, posts:read]
+# The bot reads the channel's history from Telegram itself, not from the SeoMeow API. From SeoMeow it
+# reads only the public GET /api/v1/extensions of the blog (is max-export on) and takes the signed
+# start link the backend makes for the owner. No events, no settings: the dashboard card has only
+# the switch and the button.
+scopes: [channel:read]
 homepage: https://seomeow.com
-status: stable
+# beta: the export itself is written (repo tg-to-max-bot), but its public bot link is not known and
+# max.seomeow.com (its webhook host) did not answer on 2026-12-01; the dashboard card, the owner's
+# switch and the start link are in review behind flags.
+status: beta

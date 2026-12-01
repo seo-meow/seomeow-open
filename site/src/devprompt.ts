@@ -113,6 +113,7 @@ export function setupPrompt(lang: Lang, tool: AgentTool, ext: ExtensionManifest,
   if (ext.id === "youtube-transcript") return youtubeTranscriptSetupPrompt(ru, tool, args, ch, dashboard, name)
   if (ext.id === "ai-alt") return aiAltSetupPrompt(ru, tool, args, ch, dashboard, name)
   if (ext.id === "insights") return insightsSetupPrompt(ru, tool, args, ch, dashboard, name)
+  if (ext.id === "max-export") return maxExportSetupPrompt(ru, tool, args, ch, dashboard, name)
   const steps = [
     ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
     ru ? `Вызови get_extension_setup (${args}) и перескажи шаги простыми словами.` : `Call get_extension_setup (${args}) and explain the steps in plain words.`,
@@ -325,5 +326,38 @@ function insightsSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel
   const fallback = ru
     ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/insights`
     : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/insights`
+  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
+}
+
+/**
+ * "Set up with your AI chat" for max-export: no settings, a one-time transfer through the MAX bot.
+ * The chat explains the steps, that it is one-time (new posts do not follow), what is not
+ * transferred, where the card and the button are (beta: the button is "soon"), how to add the bot
+ * as an administrator in MAX, and that turning it off deletes nothing in MAX.
+ */
+function maxExportSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel: string, dashboard: string, name: string): string {
+  const head = ru
+    ? `Помоги перенести историю моего Telegram-канала в MAX: расширение SeoMeow «${name}» (max-export), канал ${channel || "(спроси у меня)"}.`
+    : `Help me transfer my Telegram channel's history to MAX: the SeoMeow extension "${name}" (max-export), channel ${channel || "(ask me)"}.`
+  const steps = [
+    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
+    ru ? `Вызови get_extension_setup (${args}) и перескажи шаги простыми словами.` : `Call get_extension_setup (${args}) and explain the steps in plain words.`,
+    ru
+      ? "Скажи, что это разовый перенос: новые посты в MAX сами не попадут. Опросы и стикеры не переносятся, текст таких сообщений переносится."
+      : "Say it is a one-time transfer: new posts will not go to MAX on their own. Polls and stickers are not transferred, the text of such messages is.",
+    ru
+      ? `Скажи, где в кабинете (${dashboard}) карточка «${name}»: включить расширение и нажать «Открыть бота в MAX». Предупреди: это бета, пока кнопка неактивна с пометкой «скоро».`
+      : `Tell me where in the dashboard (${dashboard}) the "${name}" card is: turn the extension on and press "Open the bot in MAX". Warn me: it is beta, for now the button is disabled and marked "soon".`,
+    ru
+      ? "Объясни по шагам, как в MAX добавить бота администратором в мой канал и выбрать этот канал в чате с ботом."
+      : "Explain step by step how to add the bot as an administrator to my MAX channel and pick that channel in the chat with the bot.",
+    ru
+      ? "Объясни, что выключение ничего не удаляет: перенесённые посты остаются в MAX, а уже начатый перенос дойдёт до конца."
+      : "Explain that turning it off deletes nothing: transferred posts stay in MAX, and a transfer already running finishes.",
+    ru ? "Сам ничего не меняй и никому не пиши: MCP пока только читает." : "Change nothing yourself and message no one: MCP is read-only for now.",
+  ]
+  const fallback = ru
+    ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/max-export`
+    : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/max-export`
   return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
 }

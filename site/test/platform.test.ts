@@ -310,7 +310,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   const files = readdirSync(docsDir).filter((f) => f.endsWith(".md"))
 
   it("every extension doc is built into the site and belongs to a catalog extension", () => {
-    expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "insights.md", "rss.md", "youtube-transcript.md"]))
+    expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "insights.md", "max-export.md", "rss.md", "youtube-transcript.md"]))
     for (const file of files) {
       const id = file.replace(/\.md$/, "")
       expect(registry.extensions.some((e) => e.id === id), id).toBe(true)
@@ -328,7 +328,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   })
 
   it("the extension page links its doc (developer block and next to 'Customize'); others do not", () => {
-    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt", "insights"]) {
+    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt", "insights", "max-export"]) {
       for (const lang of LANGS) {
         const html = renderDetail(registry, id, lang)
         expect(html).toContain(`<a class="btn" href="docs/extension-${id}.html" data-ext-doc>`)
@@ -511,6 +511,38 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(doc).toContain("?steps=0")
     expect(doc).toContain("`/digest off` в боте")
     expect(doc).toContain("create-seomeow-extension my-insights --from insights")
+    expect(doc).not.toMatch(/гарантир|в топ/)
+  })
+
+  it("max-export: the prompt explains the one-time transfer, the card and the 'скоро' button, the MAX admin step and that off deletes nothing", () => {
+    const max = registry.extensions.find((e) => e.id === "max-export")!
+    const ru = setupPrompt("ru", "claude", max, "alpha.seomeow.com")
+    expect(ru.split("\n").length).toBeLessThanOrEqual(12)
+    expect(ru).toContain('get_extension_setup (id "max-export", channel "alpha.seomeow.com")')
+    expect(ru).toContain("это разовый перенос: новые посты в MAX сами не попадут")
+    expect(ru).toContain("https://alpha.seomeow.com/dashboard/extensions")
+    expect(ru).toContain("«Открыть бота в MAX»")
+    expect(ru).toContain("пока кнопка неактивна с пометкой «скоро»")
+    expect(ru).toContain("добавить бота администратором")
+    expect(ru).toContain("выключение ничего не удаляет")
+    expect(ru).toContain("никому не пиши")
+    expect(ru).not.toContain("draft_extension_settings")
+    expect(ru).not.toMatch(/[—–]/)
+    const en = setupPrompt("en", "cursor", max)
+    expect(en).toContain("#/ext/max-export")
+    expect(en).toContain("a transfer already running finishes")
+  })
+
+  it("max-export doc: honest beta, the payload format with the vector shared by backend and bot, the decision table, the fix, live cross-posting as a separate extension", () => {
+    const doc = readFileSync(resolve(dirname(INDEX_FILE), "..", "docs", "extensions", "max-export.md"), "utf8")
+    expect(doc).toContain("Статус: beta")
+    expect(doc).toContain("ни одного переноса через кабинет не было")
+    expect(doc).toContain("AWlVuQBzZW9tZW93X3Rlc3Tz1nOgE--h1XOsTHk")
+    expect(doc).toContain("GET /api/v1/admin/extensions/max-export/start-link")
+    expect(doc).toContain("require_owner_link")
+    expect(doc).toContain("Этот канал не ваш")
+    expect(doc).toContain("`max-crosspost`")
+    expect(doc).toContain("create-seomeow-extension my-max-export --from max-export")
     expect(doc).not.toMatch(/гарантир|в топ/)
   })
 
