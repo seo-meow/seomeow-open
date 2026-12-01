@@ -300,8 +300,8 @@ describe("forks (P0.6)", () => {
         expect(prompt.split("\n").length).toBeLessThanOrEqual(MAX_PROMPT_LINES)
       }
     }
-    const sitemap = registry.extensions.find((e) => e.id === "sitemap")!
-    expect(devPrompt("ru", "claude", "customize", "my-sitemap", sitemap)).not.toContain("/docs/extension-")
+    const comments = registry.extensions.find((e) => e.id === "comments")!
+    expect(devPrompt("ru", "claude", "customize", "my-comments", comments)).not.toContain("/docs/extension-")
   })
 })
 
@@ -310,7 +310,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   const files = readdirSync(docsDir).filter((f) => f.endsWith(".md"))
 
   it("every extension doc is built into the site and belongs to a catalog extension", () => {
-    expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "insights.md", "is-ai-ready.md", "max-export.md", "rss.md", "youtube-transcript.md"]))
+    expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "insights.md", "is-ai-ready.md", "max-export.md", "rss.md", "youtube-transcript.md", "sitemap.md", "llms-txt.md", "ads-erid.md"]))
     for (const file of files) {
       const id = file.replace(/\.md$/, "")
       expect(registry.extensions.some((e) => e.id === id), id).toBe(true)
@@ -328,14 +328,14 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   })
 
   it("the extension page links its doc (developer block and next to 'Customize'); others do not", () => {
-    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt", "insights", "max-export", "is-ai-ready"]) {
+    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt", "insights", "max-export", "is-ai-ready", "sitemap", "llms-txt", "ads-erid"]) {
       for (const lang of LANGS) {
         const html = renderDetail(registry, id, lang)
         expect(html).toContain(`<a class="btn" href="docs/extension-${id}.html" data-ext-doc>`)
         expect(html).toContain(`<a href="docs/extension-${id}.html">docs/extensions/${id}.md</a>`)
       }
     }
-    expect(renderDetail(registry, "sitemap", "ru")).not.toContain("data-ext-doc")
+    expect(renderDetail(registry, "comments", "ru")).not.toContain("data-ext-doc")
   })
 
   it("youtube-transcript doc: off leaves the AI description alone, the state read has its own transaction, both renderings listed", () => {

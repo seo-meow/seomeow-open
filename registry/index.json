@@ -10,8 +10,8 @@
         "site/assets/media/ads-erid.svg"
       ],
       "description": {
-        "ru": "Находит в постах рекламную маркировку (токен erid в тексте или ссылках, ИНН рекламодателя) и помечает такие посты как рекламные.",
-        "en": "Detects ad labelling in posts (an erid token in the text or links, the advertiser's tax id) and flags those posts as advertising."
+        "ru": "Находит в постах рекламную маркировку (токен erid в тексте или ссылках, ИНН рекламодателя) и не публикует такие посты в блоге - их нет на сайте, в карте сайта и в llms.txt. В Telegram пост остаётся.",
+        "en": "Detects ad labelling in posts (an erid token in the text or links, the advertiser's tax id) and does not publish those posts on the blog - they are not on the site, in the sitemap or in llms.txt. The post stays in Telegram."
       },
       "author": {
         "name": "SeoMeow",
@@ -1242,8 +1242,8 @@
         "site/assets/media/sitemap.svg"
       ],
       "description": {
-        "ru": "Автоматический sitemap.xml блога со всеми индексируемыми постами. Посты с ручным noindex в карту не попадают.",
-        "en": "Automatic sitemap.xml for the blog with every indexable post. Posts manually set to noindex are left out."
+        "ru": "Автоматическая карта сайта блога для поисковиков - sitemap.xml со свежими постами и разделами и sitemap-archive.xml со старыми постами, обе в robots.txt. Посты, закрытые от поиска, в карту не попадают.",
+        "en": "Automatic sitemap for the blog's search engines - sitemap.xml with recent posts and sections and sitemap-archive.xml with older posts, both named in robots.txt. Posts closed to search are left out."
       },
       "author": {
         "name": "SeoMeow",

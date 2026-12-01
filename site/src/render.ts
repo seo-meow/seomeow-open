@@ -17,7 +17,7 @@ import {
   TOOL_NAMES,
 } from "./devprompt.js"
 import { distHref, docHref, extensionDocHref } from "./docs.js"
-import { displayName, type Guide, guideFor } from "./guides.js"
+import { displayName, type Guide, guideFor, isCoreExtension } from "./guides.js"
 import {
   CATEGORY_NAMES,
   type Lang,
@@ -61,6 +61,7 @@ export function manifestUrl(id: string): string {
 function badges(ext: ExtensionManifest, lang: Lang, registry?: RegistryIndex): string {
   const t = STRINGS[lang]
   const parts = [`<span class="pill status-${esc(ext.status)}">${esc(STATUS_NAMES[lang][ext.status])}</span>`]
+  if (isCoreExtension(ext.id)) parts.push(`<span class="pill pill-core">${esc(t.coreLabel)}</span>`)
   if (ext.pricing) parts.push(`<span class="pill pill-paid">${esc(PRICING_NAMES[lang][ext.pricing])}</span>`)
   parts.push(`<span class="by">${ext.kind === "builtin" ? `SeoMeow · ${esc(t.builtinLabel)}` : esc(ext.author.name)}</span>`)
   if (ext.forked_from) {

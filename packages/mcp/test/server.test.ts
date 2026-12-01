@@ -249,6 +249,17 @@ describe("MCP server", () => {
     const sitemap = await callJson("get_extension_setup", { id: "sitemap" })
     expect(sitemap).toMatchObject({ how: "auto", dashboard_url: null, channel_links: [] })
     expect(sitemap.steps[0]).toMatch(/^Подключи Telegram-канал/)
+    // Core: the chat says it is always on, and the blog's three files to check.
+    expect(sitemap.summary).toMatch(/^Основа, всегда включено/)
+    const core = await callJson("get_extension_setup", { id: "sitemap", channel: "Demo_Channel" })
+    expect(core.channel_links.map((l: { url: string }) => l.url)).toEqual([
+      "https://demo-channel.seomeow.com/sitemap.xml",
+      "https://demo-channel.seomeow.com/sitemap-archive.xml",
+      "https://demo-channel.seomeow.com/robots.txt",
+    ])
+    const ads = await callJson("get_extension_setup", { id: "ads-erid", lang: "en" })
+    expect(ads.summary).toMatch(/^Core, always on/)
+    expect(ads.steps.join(" ")).toContain("not published on the blog")
 
     for (const ext of registryIds) {
       const result = await call("get_extension_setup", { id: ext })

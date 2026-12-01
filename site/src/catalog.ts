@@ -1,5 +1,5 @@
 import type { ExtensionManifest, ExtensionStatus } from "@seomeow/sdk"
-import { displayName, guideFor } from "./guides.js"
+import { displayName, guideFor, isCoreExtension } from "./guides.js"
 import { CATEGORY_NAMES, type Lang, STATUS_NAMES, STRINGS } from "./i18n.js"
 
 /**
@@ -272,6 +272,7 @@ export function renderCard(ext: ExtensionManifest, lang: Lang): string {
   const by = builtin ? `SeoMeow · ${t.builtinLabel}` : esc(ext.author.name)
   const status = ext.status === "beta" ? `<span class="pill pill-beta">${esc(STATUS_NAMES[lang].beta)}</span>` : ""
   const price = ext.pricing === "paid" ? `<span class="pill pill-paid">${esc(t.paidLabel)}</span>` : ""
+  const core = isCoreExtension(ext.id) ? `<span class="pill pill-core">${esc(t.coreLabel)}</span>` : ""
   const fork = ext.forked_from ? `<span class="pill pill-fork" title="${esc(`${t.forkOf} ${ext.forked_from}`)}">${esc(t.forkPill)}</span>` : ""
   return `<li class="card" data-ext-id="${esc(ext.id)}">
   ${previewHtml(ext, lang)}
@@ -279,7 +280,7 @@ export function renderCard(ext: ExtensionManifest, lang: Lang): string {
     <div class="card-head">${iconTile(ext, "sm")}
       <div class="card-titles">
         <h3 class="card-title"><a class="card-link" href="${extHref(ext.id)}">${esc(name)}</a>${verifiedBadge(ext, lang)}</h3>
-        <p class="card-by">${builtin ? esc(by) : by}${status}${price}${fork}</p>
+        <p class="card-by">${builtin ? esc(by) : by}${status}${core}${price}${fork}</p>
       </div>
     </div>
     <p class="card-desc">${esc(ext.description[lang])}</p>

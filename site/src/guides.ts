@@ -60,6 +60,32 @@ const SOON_STEP: Text = {
   en: "The extension is in development. When it goes live, the instructions appear here and the status changes to “Live”.",
 }
 
+/**
+ * Core extensions: on for every blog, no switch (backend `seomeow.extensions.core`, default
+ * `sitemap,llms-txt,ads-erid`; turning one off is 409). The site shows the «Основа» pill for them.
+ */
+export const CORE_IDS = ["sitemap", "llms-txt", "ads-erid"] as const
+
+export function isCoreExtension(id: string): boolean {
+  return (CORE_IDS as readonly string[]).includes(id)
+}
+
+const CORE_MODE: Text = {
+  ru: "Основа, всегда включено: работает само для каждого блога, выключить нельзя",
+  en: "Core, always on: works on its own for every blog, cannot be turned off",
+}
+const CORE_NOTE: Text = {
+  ru: "Выключить нельзя: это основа для каждого блога. Без карты сайта и llms.txt поисковики и ИИ-ассистенты находят посты хуже. В кабинете у расширения метка «Основа, всегда включено» вместо переключателя.",
+  en: "It cannot be turned off: it is core for every blog. Without a sitemap and llms.txt, search engines and AI assistants find posts less well. In the dashboard the extension has the “Core, always on” label instead of a switch.",
+}
+const CORE_OFF_NOTE: { label: Text; text: Text } = {
+  label: { ru: "Если выключено", en: "When it is off" },
+  text: {
+    ru: "Выключить нельзя. API расширений отдаёт его с core: true и enabled: true для каждого канала; PUT с enabled: false - 409 extension-core-always-enabled. Блог не спрашивает API расширений, прежде чем отдать эти файлы или скрыть рекламный пост, поэтому настройка backend его не отключит. Настроек нет.",
+    en: "It cannot be turned off. The extensions API lists it with core: true and enabled: true for every channel; PUT with enabled: false is 409 extension-core-always-enabled. The blog does not ask the extensions API before serving these files or hiding an ad post, so no backend setting turns it off. No settings.",
+  },
+}
+
 export const GUIDES: Record<string, Guide> = {
   indexnow: {
     mode: "auto",
@@ -106,23 +132,90 @@ export const GUIDES: Record<string, Guide> = {
   },
   sitemap: {
     mode: "auto",
-    steps: [CONNECT_CHANNEL, NOTHING_TO_DO],
-    channelLinks: [{ label: { ru: "Карта сайта", en: "Sitemap" }, path: "/sitemap.xml" }],
+    modeLabel: CORE_MODE,
+    steps: [
+      CONNECT_CHANNEL,
+      {
+        ru: "Больше ничего делать не нужно: у блога сразу есть карта сайта. В sitemap.xml - главная, разделы, подборки и посты за последние 90 дней, в sitemap-archive.xml - посты старше. Обе ссылки записаны в robots.txt, а общий индекс seomeow.com/sitemap.xml перечисляет карты каждого блога.",
+        en: "Nothing else to do: the blog has a sitemap right away. sitemap.xml lists the home page, sections, tag pages and the posts of the last 90 days; sitemap-archive.xml lists the older posts. Both are named in robots.txt, and the seomeow.com/sitemap.xml index lists every blog's sitemaps.",
+      },
+      {
+        ru: "Пост, закрытый от поиска (короткий, анонс чужой статьи, реклама, розыгрыш или ручной noindex в кабинете), в карту не попадает. Чтобы вернуть пост в карту, открой его в кабинете, раздел «Посты и аналитика», и сними noindex.",
+        en: "A post closed to search (a short post, an announcement of someone else's article, an ad, a giveaway or a manual noindex in the dashboard) is left out. To bring a post back, open it in the dashboard, the “Posts and analytics” section, and remove the noindex.",
+      },
+    ],
+    note: CORE_NOTE,
+    channelLinks: [
+      { label: { ru: "Карта сайта", en: "Sitemap" }, path: "/sitemap.xml" },
+      { label: { ru: "Архив карты сайта", en: "Sitemap archive" }, path: "/sitemap-archive.xml" },
+      { label: { ru: "robots.txt", en: "robots.txt" }, path: "/robots.txt" },
+    ],
+    devNotes: [
+      {
+        label: { ru: "Где работает", en: "Where it runs" },
+        text: {
+          ru: "Ядро SeoMeow: блог (Next.js, приватный репозиторий blogs) отдаёт /sitemap.xml и /sitemap-archive.xml на хосте каждого блога и строит их из публичного списка постов канала. lastmod - дата самого нового поста на странице, а не время запроса. Публичного API для своей версии карты нет: читай посты через GET /api/v1/posts.",
+          en: "The SeoMeow core: the blog (Next.js, private repository blogs) serves /sitemap.xml and /sitemap-archive.xml on each blog's host and builds them from the channel's public post list. lastmod is the date of the newest post on the page, not the request time. There is no public API for your own sitemap: read posts with GET /api/v1/posts.",
+        },
+      },
+      CORE_OFF_NOTE,
+    ],
   },
   "llms-txt": {
     mode: "auto",
-    steps: [CONNECT_CHANNEL, NOTHING_TO_DO],
+    modeLabel: CORE_MODE,
+    steps: [
+      CONNECT_CHANNEL,
+      {
+        ru: "Больше ничего делать не нужно: на адресе блога сразу есть файл /llms.txt. В нём название и описание канала, ссылка на Telegram, число подписчиков и постов, разделы блога, подборки по темам и до 200 последних постов со ссылками и короткими описаниями.",
+        en: "Nothing else to do: the blog has an /llms.txt file right away. It has the channel's name and description, the Telegram link, the number of subscribers and posts, the blog's sections, tag pages and up to 200 latest posts with links and short descriptions.",
+      },
+      {
+        ru: "ИИ-ассистенты и ИИ-поиск, которые читают llms.txt, быстрее понимают, о чём блог, и ссылаются на нужные посты. Посты, закрытые от поиска, в файл не попадают, как и в карту сайта.",
+        en: "AI assistants and AI search that read llms.txt understand faster what the blog is about and link to the right posts. Posts closed to search are left out, as in the sitemap.",
+      },
+    ],
+    note: CORE_NOTE,
     channelLinks: [{ label: { ru: "Файл llms.txt", en: "llms.txt file" }, path: "/llms.txt" }],
+    devNotes: [
+      {
+        label: { ru: "Где работает", en: "Where it runs" },
+        text: {
+          ru: "Ядро SeoMeow: блог (Next.js, приватный репозиторий blogs) отдаёт /llms.txt на хосте каждого блога из публичных данных канала (канал, первые 200 постов, подборки). Кэш - час. Если backend недоступен, ответ 503 с Retry-After, а не пустой файл. Учитывать llms.txt или нет, решает каждый ИИ-сервис сам.",
+          en: "The SeoMeow core: the blog (Next.js, private repository blogs) serves /llms.txt on each blog's host from the channel's public data (the channel, the first 200 posts, tag pages). Cached for an hour. When the backend is down the answer is 503 with Retry-After, not an empty file. Whether to use llms.txt is up to each AI service.",
+        },
+      },
+      CORE_OFF_NOTE,
+    ],
   },
   "ads-erid": {
     nameEn: "Ad labelling",
     mode: "auto",
+    modeLabel: CORE_MODE,
     steps: [
       CONNECT_CHANNEL,
       {
-        ru: "Публикуй рекламные посты с маркировкой (erid) как обычно — SeoMeow найдёт её и пометит пост как рекламный.",
-        en: "Publish ad posts with their erid label as usual: SeoMeow finds it and flags the post as advertising.",
+        ru: "Публикуй рекламные посты в Telegram с маркировкой как обычно. SeoMeow находит токен erid (в тексте или в ссылке, например ?erid=...) и ИНН рекламодателя в строке со словом «Реклама».",
+        en: "Publish ad posts in Telegram with their labelling as usual. SeoMeow finds the erid token (in the text or in a link, for example ?erid=...) and the advertiser's tax id (ИНН) in a line with the word «Реклама».",
       },
+      {
+        ru: "Такой пост не публикуется в блоге: на сайте его нет (страница отвечает 404), в карте сайта и llms.txt тоже. В Telegram пост остаётся как был. В кабинете, раздел «Посты и аналитика», у него «Виден: Нет» и «Модерация: Реклама», подсказка объясняет, что нашлось.",
+        en: "Such a post is not published on the blog: it is not on the site (the page answers 404), nor in the sitemap or llms.txt. In Telegram the post stays as it was. In the dashboard, the “Posts and analytics” section shows it as “Visible: No” and “Moderation: Ad”, with a hint about what was found.",
+      },
+    ],
+    note: {
+      ru: "Выключить нельзя: это основа для каждого блога, в кабинете у расширения метка «Основа, всегда включено». Пост, который кончается строкой «Реклама» без erid и ИНН, открывается, но закрыт от поиска (noindex) и не попадает в карту сайта. Известное ограничение: сейчас поиск erid срабатывает и на слова, внутри которых есть эти буквы (например, meridian), и такой пост тоже скрывается.",
+      en: "It cannot be turned off: it is core for every blog, and the dashboard shows the “Core, always on” label. A post that ends with a «Реклама» line, without erid or tax id, opens but is closed to search (noindex) and left out of the sitemap. Known limit: today the erid search also fires on words that contain these letters (for example, meridian), and such a post is hidden too.",
+    },
+    devNotes: [
+      {
+        label: { ru: "Где работает", en: "Where it runs" },
+        text: {
+          ru: "Ядро SeoMeow: backend (приватный), модуль post/moderation-ads-erid, при сохранении поста кладёт ему модерацию ADS с найденными erid и ИНН. Пост с модерацией публичный API не отдаёт: GET /api/v1/posts/{slug} - 404, в списке постов его нет. Сторонняя версия не может скрыть пост: публичный API только читает.",
+          en: "The SeoMeow core: the backend (private), module post/moderation-ads-erid, adds an ADS moderation with the found erid and tax id when a post is saved. The public API does not return a moderated post: GET /api/v1/posts/{slug} is 404 and the post is not in the list. A third-party version cannot hide a post: the public API is read-only.",
+        },
+      },
+      CORE_OFF_NOTE,
     ],
   },
   "youtube-transcript": {

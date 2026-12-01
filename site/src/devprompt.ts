@@ -1,5 +1,5 @@
 import { channelBaseUrl, type ExtensionManifest } from "@seomeow/sdk"
-import { displayName } from "./guides.js"
+import { displayName, isCoreExtension } from "./guides.js"
 import { DASHBOARD_EXTENSIONS_PATH, IS_AI_READY_URL, PUBLIC_SITE_URL } from "./config.js"
 import { extensionDoc } from "./docs.js"
 import { type Lang, REPO_URL } from "./i18n.js"
@@ -107,6 +107,7 @@ export function setupPrompt(lang: Lang, tool: AgentTool, ext: ExtensionManifest,
     ? `Помоги настроить расширение SeoMeow «${name}» (${ext.id}) для моего канала ${ch || "(спроси у меня)"}.`
     : `Help me set up the SeoMeow extension "${name}" (${ext.id}) for my channel ${ch || "(ask me)"}.`
   const args = ch ? `id "${ext.id}", channel "${ch}"` : `id "${ext.id}"`
+  if (isCoreExtension(ext.id)) return coreSetupPrompt(ru, tool, args, ext.id, ch, blog, dashboard, name)
   if (ext.id === "embed") return embedSetupPrompt(ru, tool, args, ch, dashboard, name)
   if (ext.id === "rss") return rssSetupPrompt(ru, tool, args, ch, blog, dashboard, name)
   if (ext.id === "indexnow") return indexnowSetupPrompt(ru, tool, args, ch, blog, dashboard, name)
@@ -132,6 +133,43 @@ export function setupPrompt(lang: Lang, tool: AgentTool, ext: ExtensionManifest,
   const fallback = ru
     ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/${ext.id}`
     : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/${ext.id}`
+  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
+}
+
+/**
+ * "Set up with your AI chat" for the core extensions (sitemap, llms-txt, ads-erid): always on and
+ * without settings, so the chat explains what the extension does for this blog, says there is no
+ * switch (the «Основа» label), and shows how to check it: the blog's files, or for ads-erid the
+ * «Посты» section of the dashboard.
+ */
+function coreSetupPrompt(ru: boolean, tool: AgentTool, args: string, id: string, channel: string, blog: string, dashboard: string, name: string): string {
+  const head = ru
+    ? `Помоги разобраться с расширением SeoMeow «${name}» (${id}) для моего блога, канал ${channel || "(спроси у меня)"}.`
+    : `Help me understand the SeoMeow extension "${name}" (${id}) for my blog, channel ${channel || "(ask me)"}.`
+  const check =
+    id === "sitemap"
+      ? ru
+        ? `Открой ${blog}/sitemap.xml, ${blog}/sitemap-archive.xml и ${blog}/robots.txt и скажи, сколько постов в картах и есть ли обе ссылки в robots.txt.`
+        : `Open ${blog}/sitemap.xml, ${blog}/sitemap-archive.xml and ${blog}/robots.txt and tell me how many posts the sitemaps list and whether robots.txt names both.`
+      : id === "llms-txt"
+        ? ru
+          ? `Открой ${blog}/llms.txt и скажи, верно ли описан канал и какие посты в нём есть. Если описание неточное, подскажи, как поправить описание канала в Telegram.`
+          : `Open ${blog}/llms.txt and tell me whether the channel is described right and which posts it lists. If the description is off, tell me how to fix the channel description in Telegram.`
+        : ru
+          ? `Объясни, как найти скрытые рекламные посты: кабинет (${dashboard.replace(/\/extensions$/, "")}), раздел «Посты и аналитика», колонки «Виден» и «Модерация».`
+          : `Explain how to find the hidden ad posts: the dashboard (${dashboard.replace(/\/extensions$/, "")}), the “Posts and analytics” section, the “Visible” and “Moderation” columns.`
+  const steps = [
+    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
+    ru ? `Вызови get_extension_setup (${args}) и перескажи простыми словами, что расширение делает для блога и читателей.` : `Call get_extension_setup (${args}) and explain in plain words what the extension does for the blog and its readers.`,
+    ru
+      ? `Скажи, что это основа: оно работает для каждого блога, настроек и переключателя нет, в кабинете (${dashboard}) у него метка «Основа, всегда включено».`
+      : `Say it is core: it works for every blog, has no settings and no switch, and the dashboard (${dashboard}) shows the “Core, always on” label.`,
+    check,
+    ru ? "Сам ничего не меняй: MCP пока только читает." : "Change nothing yourself: MCP is read-only for now.",
+  ]
+  const fallback = ru
+    ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/${id}`
+    : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/${id}`
   return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
 }
 

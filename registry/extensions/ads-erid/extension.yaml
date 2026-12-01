@@ -4,14 +4,17 @@ name: Маркировка рекламы
 icon: site/assets/icons/ads-erid.svg
 media: [site/assets/media/ads-erid.svg]
 description:
-  ru: Находит в постах рекламную маркировку (токен erid в тексте или ссылках, ИНН рекламодателя) и помечает такие посты как рекламные.
-  en: Detects ad labelling in posts (an erid token in the text or links, the advertiser's tax id) and flags those posts as advertising.
+  ru: Находит в постах рекламную маркировку (токен erid в тексте или ссылках, ИНН рекламодателя) и не публикует такие посты в блоге - их нет на сайте, в карте сайта и в llms.txt. В Telegram пост остаётся.
+  en: Detects ad labelling in posts (an erid token in the text or links, the advertiser's tax id) and does not publish those posts on the blog - they are not on the site, in the sitemap or in llms.txt. The post stays in Telegram.
 author:
   name: SeoMeow
   github: seo-meow
   url: https://seomeow.com
 # Contributors: GitHub logins by number of commits to seo-meow/backend modules/post/moderation-ads-erid, as of 2026-11-30.
 contributors: [alesharik]
+# Core: on for every blog, cannot be turned off (backend seomeow.extensions.core; 409 on disable).
+# The backend (modules/post/moderation-ads-erid) puts the post on moderation; the public API does not
+# return a moderated post. docs/extensions/ads-erid.md.
 kind: builtin
 categories: [content]
 sources: [telegram]
