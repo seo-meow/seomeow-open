@@ -10,13 +10,18 @@
  *   npm run demo -- [--blog B] [--posts 5] [--out out]   index.html, comments.json, jsonld.json
  *   npm run serve -- [--blog B] [--port 8787]            HTTP service on 127.0.0.1
  *
- * Environment: see .env.example (no key needed). `--source fixture` runs offline on the fixtures.
+ * Environment: see .env.example (no key needed).
+ *
+ * Offline: `--source fixture` (or SEOMEOW_COMMENTS_SOURCE=fixture) runs the whole flow with no network:
+ * the blog's public API is answered from test/fixtures/api-*.json (the made-up blog
+ * demo-channel.seomeow.com, posts 10, 11, 12) and the discussions from test/fixtures/*.html.
+ * `--blog` cannot be combined with it: the fixtures describe only that one blog.
  */
 import { mkdirSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 
 import { demoPage, CommentsService, ExtensionOffError, startServer } from "./service.js"
-import { cachedSource, sourceFromEnv } from "./sources.js"
+import { cachedSource, FIXTURE_BLOG, FIXTURES_DIR, fixtureBlogFetch, sourceFromEnv } from "./sources.js"
 import { fileStore, Installation } from "./state.js"
 
 const DEFAULT_BLOG = "https://alexandr-palchikov.seomeow.com"
@@ -32,7 +37,9 @@ function flag(args: string[], name: string): string | undefined {
 export async function main(argv: string[], env: Record<string, string | undefined> = process.env, out: (s: string) => void = console.log): Promise<number> {
   const args = [...argv]
   const sourceFlag = flag(args, "source")
-  const blog = flag(args, "blog") ?? env.SEOMEOW_COMMENTS_BLOG ?? DEFAULT_BLOG
+  const blogFlag = flag(args, "blog")
+  const offline = (sourceFlag ?? env.SEOMEOW_COMMENTS_SOURCE) === "fixture"
+  const blog = offline ? FIXTURE_BLOG : (blogFlag ?? env.SEOMEOW_COMMENTS_BLOG ?? DEFAULT_BLOG)
   const posts = Number(flag(args, "posts") ?? 5)
   const outDir = resolve(flag(args, "out") ?? "out")
   const port = Number(flag(args, "port") ?? env.SEOMEOW_COMMENTS_PORT ?? 8787)
@@ -44,6 +51,7 @@ export async function main(argv: string[], env: Record<string, string | undefine
     new CommentsService({
       blog,
       installation,
+      ...(offline ? { fetch: fixtureBlogFetch(env.SEOMEOW_COMMENTS_FIXTURES ?? FIXTURES_DIR, FIXTURE_BLOG) } : {}),
       source: cachedSource(sourceFromEnv(sourceEnv), Number(env.SEOMEOW_COMMENTS_CACHE_SECONDS ?? 300) * 1000),
     })
   const ids = () => {
@@ -53,10 +61,13 @@ export async function main(argv: string[], env: Record<string, string | undefine
   }
 
   try {
+    if (offline && blogFlag) {
+      throw new Error(`--source fixture runs offline on the bundled demo blog (${FIXTURE_BLOG}, posts 10, 11, 12); drop --blog ${blogFlag} or the fixture source`)
+    }
     switch (command) {
       case "status": {
         const s = installation.state()
-        out(JSON.stringify({ enabled: s.enabled, settings: installation.settings(), hidden: s.hidden, approved: s.approved, source: sourceEnv.SEOMEOW_COMMENTS_SOURCE ?? "telegram-embed", blog }, null, 2))
+        out(JSON.stringify({ enabled: s.enabled, settings: installation.settings(), hidden: s.hidden, approved: s.approved, source: sourceEnv.SEOMEOW_COMMENTS_SOURCE ?? "telegram-embed", blog, offline }, null, 2))
         return 0
       }
       case "enable":

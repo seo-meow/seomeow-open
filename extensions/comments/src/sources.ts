@@ -5,7 +5,9 @@
  *   any public channel with a linked discussion group. Limits: the page shows the latest comments
  *   (up to `comments_limit`, at most 100), comments without text are skipped, and the markup is
  *   Telegram's, not an API.
- * - `fixtureSource`: HTML files on disk (tests and the offline demo).
+ * - `fixtureSource`: HTML files on disk (tests and the offline demo). Together with
+ *   `fixtureBlogFetch` (the blog's public API answered from JSON files) the whole flow runs with no
+ *   network: `--source fixture` in the CLI.
  * - `mtprotoSource`: crawl-bot over MTProto (`messages.getReplies`), the production path that also
  *   sees deletions and full history. Not built: task C1 in docs/extensions/comments.md.
  */
@@ -139,6 +141,35 @@ export function cachedSource(inner: CommentsSource, ttlMs: number, now: () => nu
 }
 
 export const FIXTURES_DIR = new URL("../test/fixtures/", import.meta.url).pathname
+
+/** The made-up blog the bundled fixtures describe (channel `demo_channel`, posts 10, 11, 12). */
+export const FIXTURE_BLOG = "https://demo-channel.seomeow.com"
+
+/**
+ * A `fetch` for the offline mode: answers the blog's public API from `<dir>/api-channel.json`,
+ * `api-posts.json` and `api-post-<id>.json` (a post is found by the Telegram id its slug starts
+ * with, so `10` and `10-first-demo-post` are the same post). Any other address is refused, so
+ * nothing leaves the machine.
+ */
+export function fixtureBlogFetch(dir: string = FIXTURES_DIR, blog: string = FIXTURE_BLOG): typeof fetch {
+  const host = new URL(blog).host
+  return (async (input: RequestInfo | URL) => {
+    const url = new URL(typeof input === "string" || input instanceof URL ? input.toString() : input.url)
+    if (url.host !== host) throw new Error(`offline fixture mode: no network, refused ${url.origin}`)
+    const file = async (name: string) => {
+      try {
+        return new Response(await readFile(join(dir, name), "utf8"), { status: 200, headers: { "content-type": "application/json" } })
+      } catch {
+        return new Response(JSON.stringify({ status: 404, message: "Post not found" }), { status: 404, headers: { "content-type": "application/json" } })
+      }
+    }
+    if (url.pathname === "/api/v1/channel") return file("api-channel.json")
+    if (url.pathname === "/api/v1/posts") return file("api-posts.json")
+    const post = /^\/api\/v1\/posts\/(\d+)(?:-[^/]*)?$/.exec(url.pathname)
+    if (post) return file(`api-post-${post[1]}.json`)
+    return new Response(JSON.stringify({ status: 404 }), { status: 404, headers: { "content-type": "application/json" } })
+  }) as typeof fetch
+}
 
 export function sourceFromEnv(env: Readonly<Record<string, string | undefined>> = process.env, fetchImpl?: typeof fetch): CommentsSource {
   const kind = env.SEOMEOW_COMMENTS_SOURCE ?? "telegram-embed"

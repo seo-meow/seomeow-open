@@ -3,7 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 
 import { loadRegistry, validateSettings } from "@seomeow/registry"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { main } from "../src/cli.js"
 import { buildView, displayName } from "../src/moderate.js"
@@ -11,7 +11,7 @@ import { htmlToText, parseDiscussionHtml } from "../src/parse.js"
 import { buildBlogPostingJsonLd, jsonLdScript, renderCommentsHtml, renderForSettings, renderTelegramWidget } from "../src/render.js"
 import { CommentsService, handle, telegramPostId } from "../src/service.js"
 import { DEFAULT_SETTINGS, resolveSettings } from "../src/settings.js"
-import { cachedSource, discussionEmbedUrl, fixtureSource, mtprotoSource, sourceFromEnv, telegramEmbedSource, type CommentsSource } from "../src/sources.js"
+import { cachedSource, discussionEmbedUrl, fixtureBlogFetch, fixtureSource, mtprotoSource, sourceFromEnv, telegramEmbedSource, type CommentsSource } from "../src/sources.js"
 import { fileStore, Installation, memoryStore } from "../src/state.js"
 import type { Thread } from "../src/types.js"
 
@@ -126,10 +126,43 @@ describe("moderation and privacy", () => {
     expect(buildView(t, { ...DEFAULT_SETTINGS, hide_links: false }).comments.find((c) => c.id === 106)?.links).toEqual(["https://example.com/report?a=1&b=2"])
     const hidden = buildView(t, DEFAULT_SETTINGS, { hidden: new Set([101]), approved: new Set() })
     expect(hidden.hidden).toContainEqual({ id: 101, reason: "owner_hidden" })
-    expect(hidden.comments.find((c) => c.id === 102)?.parentId).toBeNull()
+    expect(hidden.hidden).toContainEqual({ id: 102, reason: "parent_hidden" })
+    expect(hidden.comments.map((c) => c.id)).toEqual([105, 106, 108, 109]) // 105 repeats 101 word for word: with 101 hidden it is no longer a repeat
     const manual = buildView(t, { ...DEFAULT_SETTINGS, moderation: "manual" }, { hidden: new Set(), approved: new Set([106]) })
     expect(manual.comments.map((c) => c.id)).toEqual([106])
     expect(buildView(t, { ...DEFAULT_SETTINGS, max_per_post: 2 }).comments.map((c) => c.id)).toEqual([101, 102])
+  })
+
+  it("hiding a comment hides its replies (the owner's too); a reply to a rule-hidden comment is top level in the list and in JSON-LD", () => {
+    const t = demoThread()
+    const settings = { ...DEFAULT_SETTINGS, view: "list" as const }
+    const post = { url: "https://demo-channel.seomeow.com/post/10-x", headline: "X", channelName: "Demo Channel" }
+    // Owner hides 106: the channel's reply 109 goes with it, nowhere in the list or JSON-LD.
+    const v = buildView(t, settings, { hidden: new Set([106]), approved: new Set() })
+    expect(v.hidden).toEqual(expect.arrayContaining([{ id: 106, reason: "owner_hidden" }, { id: 109, reason: "parent_hidden" }]))
+    const html = renderCommentsHtml(v)
+    expect(html).not.toContain('id="comment-106"')
+    expect(html).not.toContain('id="comment-109"')
+    // All comments hidden: no "no comments yet" next to "N more on Telegram".
+    const allHidden = renderCommentsHtml(buildView(t, settings, { hidden: new Set(t.comments.map((c) => c.id)), approved: new Set() }))
+    expect(allHidden).not.toContain("Пока нет комментариев")
+    expect(allHidden).toContain("Ещё 12 в Telegram")
+    const ld = buildBlogPostingJsonLd(post, v) as Record<string, any>
+    expect(JSON.stringify(ld)).not.toContain("comment=109")
+    expect(ld.commentCount).toBe(v.comments.length)
+    // Unhide: the reply is back under its comment.
+    const back = buildView(t, settings)
+    expect(back.comments.find((c) => c.id === 109)?.parentId).toBe(106)
+    // 108 answers 103, which the too_short rule hides: 108 is a root, no reply class, a root Comment.
+    const html2 = renderCommentsHtml(back)
+    expect(html2).toMatch(/<li class="smc-comment" id="comment-108">/)
+    expect(html2).not.toMatch(/<li class="[^"]*smc-reply[^"]*" id="comment-108">/)
+    expect((buildBlogPostingJsonLd(post, back) as any).comment.map((c: any) => c.url)).toContain("https://t.me/demo_channel/10?comment=108")
+    // Every li with smc-reply has a shown parent.
+    for (const view of [v, back]) {
+      const ids = new Set(view.comments.map((c) => c.id))
+      for (const c of view.comments) if (c.parentId !== null) expect(ids.has(c.parentId)).toBe(true)
+    }
   })
 })
 
@@ -278,6 +311,14 @@ describe("service: blog public API + source", () => {
     const odd = service(installation, [], { "https://t.me/": () => new Response("<html>captcha</html>", { status: 200 }) })
     const r2 = await handle(odd, installation, new URL("http://x/api/comments/10-first-demo-post"))
     expect([r2.status, JSON.parse(r2.body).error]).toEqual([503, "source-bad_response"])
+    const broken = await handle(service(installation, []), installation, new URL("http://x/api/comments/%E0%A4"))
+    expect([broken.status, JSON.parse(broken.body).error]).toEqual([400, "bad-slug"])
+    const brokenEmbed = await handle(service(installation, []), installation, new URL("http://x/embed/%E0%A4"))
+    expect(brokenEmbed.status).toBe(400)
+    installation.disable()
+    const off = await handle(service(installation, []), installation, new URL("http://x/api/comments/%E0%A4"))
+    expect([off.status, JSON.parse(off.body).error]).toEqual([404, "extension-off"])
+    installation.enable()
     expect(() => telegramPostId("about-me")).toThrow(/Telegram post id/)
     expect(() => discussionEmbedUrl("../evil", 1, 5)).toThrow(/public channel username/)
   })
@@ -334,5 +375,46 @@ describe("cli", () => {
     const status = JSON.parse(out.pop()!)
     expect(status.settings.show_names).toBe("anonymous")
     expect(status.hidden).toEqual(["10:101"])
+  })
+
+  it("--source fixture runs the whole flow offline: no request leaves the process, posts 10/11/12 give ok/empty/no_discussion", async () => {
+    const net = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      throw new Error(`network used: ${String(input)}`)
+    })
+    try {
+      const out: string[] = []
+      const log = (s: string) => void out.push(s)
+      const offline = { SEOMEOW_COMMENTS_STATE: join(dir, "state.json") }
+      expect(await main(["enable"], offline, log)).toBe(0)
+      expect(await main(["set", "view", "list"], offline, log)).toBe(0)
+      // The exact command from the doc, with the short slug a person types.
+      expect(await main(["post", "10", "--source", "fixture"], offline, log)).toBe(0)
+      const post = JSON.parse(out.pop()!)
+      expect([post.postId, post.view.status, post.view.comments.length]).toEqual([10, "ok", 5])
+      expect(post.postUrl).toBe("https://demo-channel.seomeow.com/post/10-first-demo-post")
+      expect(post.html).toContain('id="comment-101"')
+      expect(await main(["demo", "--source", "fixture", "--posts", "3", "--out", join(dir, "out")], offline, log)).toBe(0)
+      expect(out.slice(-4, -1)).toEqual([
+        "10-first-demo-post: ok, shown 5, more 7, hidden 3",
+        "11-second-demo-post: empty, shown 0, more 0, hidden 0",
+        "12-third-demo-post: no_discussion, shown 0, more 0, hidden 0",
+      ])
+      expect(readFileSync(join(dir, "out", "index.html"), "utf8")).toContain("Demo Channel")
+      // Unknown post: a clear 404 from the fixture blog, still offline.
+      expect(await main(["post", "99", "--source", "fixture"], offline, log)).toBe(1)
+      // The fixtures describe one blog only: --blog with the fixture source is refused.
+      expect(await main(["post", "10", "--source", "fixture", "--blog", "demo_channel"], offline, log)).toBe(1)
+      expect(out.pop()).toMatch(/runs offline on the bundled demo blog/)
+      expect(net).not.toHaveBeenCalled()
+    } finally {
+      net.mockRestore()
+    }
+  })
+
+  it("fixtureBlogFetch refuses any host but the fixture blog", async () => {
+    const f = fixtureBlogFetch()
+    await expect(f("https://alexandr-palchikov.seomeow.com/api/v1/channel")).rejects.toThrow(/no network/)
+    expect((await f("https://demo-channel.seomeow.com/api/v1/posts/12")).status).toBe(200)
+    expect((await f("https://demo-channel.seomeow.com/api/v1/posts/13-nope")).status).toBe(404)
   })
 })

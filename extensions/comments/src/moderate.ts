@@ -2,12 +2,16 @@
  * Thread + settings + owner decisions -> what a reader may see. Pure: no I/O, no clock.
  *
  * Order of the rules, for each comment (the channel's own replies skip the spam rules):
- * 1. hidden by the owner -> owner_hidden
+ * 1. hidden by the owner -> owner_hidden; a reply to a comment the owner hid (at any depth) ->
+ *    parent_hidden: the reply quotes it and makes no sense alone
  * 2. moderation "manual" and not approved by the owner -> not_approved
  * 3. moderation "auto_spam_filter": invite link (t.me/+..., t.me/joinchat) -> invite_link;
  *    more than 2 links -> too_many_links; the same text from the same name already shown -> repeated
  * 4. shorter than min_length (whitespace ignored) -> too_short
  * 5. beyond max_per_post -> limit
+ *
+ * A reply whose comment is hidden by rules 2-5 (or not in the thread at all) stays, shown as a
+ * top-level comment (`parentId: null`): no indent in the list and a root `Comment` in JSON-LD.
  */
 import type { CommentsSettings, HiddenReason, ShownComment, Thread, ThreadView } from "./types.js"
 
@@ -52,6 +56,7 @@ export function buildView(
   const shown: ShownComment[] = []
   const shownIds = new Set<number>()
   const seenTexts = new Set<string>()
+  const ownerHidden = new Set<number>()
 
   for (const c of thread.comments) {
     const isAuthor = c.authorKind === "channel"
@@ -60,6 +65,7 @@ export function buildView(
     // A link whose text is its URL appears both in `links` and in the text: count it once.
     const allLinks = Math.max(c.links.length, c.text.match(URL_IN_TEXT)?.length ?? 0)
     if (decisions.hidden.has(c.id)) reason = "owner_hidden"
+    else if (c.replyTo !== null && ownerHidden.has(c.replyTo)) reason = "parent_hidden"
     else if (settings.moderation === "manual" && !decisions.approved.has(c.id)) reason = "not_approved"
     else if (!isAuthor && settings.moderation === "auto_spam_filter") {
       if (INVITE.test(c.text) || c.links.some((l) => INVITE.test(l))) reason = "invite_link"
@@ -69,6 +75,7 @@ export function buildView(
     if (!reason && !isAuthor && visibleLength(c.text) < settings.min_length) reason = "too_short"
     if (!reason && shown.length >= settings.max_per_post) reason = "limit"
     if (reason) {
+      if (reason === "owner_hidden" || reason === "parent_hidden") ownerHidden.add(c.id)
       hidden.push({ id: c.id, reason })
       continue
     }

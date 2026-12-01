@@ -99,4 +99,4 @@ export interface ThreadView {
   hidden: { id: number; reason: HiddenReason }[]
 }
 
-export type HiddenReason = "too_short" | "invite_link" | "too_many_links" | "repeated" | "owner_hidden" | "not_approved" | "limit"
+export type HiddenReason = "too_short" | "invite_link" | "too_many_links" | "repeated" | "owner_hidden" | "parent_hidden" | "not_approved" | "limit"

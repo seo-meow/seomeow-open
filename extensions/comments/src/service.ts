@@ -167,7 +167,8 @@ header p{opacity:.75}
 ${COMMENTS_CSS}
 </style></head><body>
 <header><h1>${escapeHtml(channel.name)}: обсуждения постов</h1>
-<p>Расширение comments (beta, локальный запуск). Блог: ${escapeHtml(channel.baseLink)}. Источник: ${escapeHtml(options.source)}. Имена комментаторов - только отображаемые, без username, id и аватаров.</p></header>
+<p>Расширение comments (beta, локальный запуск). Блог: ${escapeHtml(channel.baseLink)}. Источник: ${escapeHtml(options.source)}.</p>
+<p>Список ниже - режим view: list: только отображаемые имена в выбранном виде, без username, id и аватаров. Официальный виджет под спойлером (view: telegram_widget, по умолчанию) рисует сам Telegram: там полные имена и аватары, настройки имён и скрытия к нему не применяются.</p></header>
 ${sections.join("\n")}
 </body></html>
 `
@@ -178,8 +179,19 @@ function send(res: ServerResponse, status: number, type: string, body: string): 
   res.end(body)
 }
 
+/** A slug from the URL path; broken percent-encoding (`%E0%A4`) is the client's error, not ours. */
+class BadSlugError extends Error {}
+function slugFromPath(raw: string): string {
+  try {
+    return decodeURIComponent(raw)
+  } catch {
+    throw new BadSlugError(`not a valid URL-encoded slug: ${raw}`)
+  }
+}
+
 function errorStatus(e: unknown): { status: number; code: string; message: string } {
   if (e instanceof ExtensionOffError) return { status: 404, code: e.code, message: e.message }
+  if (e instanceof BadSlugError) return { status: 400, code: "bad-slug", message: e.message }
   if (e instanceof SourceError) return { status: e.code === "upstream" ? 502 : 503, code: `source-${e.code}`, message: e.message }
   const message = e instanceof Error ? e.message : String(e)
   if (e instanceof SeoMeowError && e.status === 404) return { status: 404, code: "post-not-found", message }
@@ -200,13 +212,15 @@ export async function handle(service: CommentsService, installation: Installatio
   try {
     if (url.pathname === "/health") return json(200, { ok: true, enabled: installation.isEnabled(), source: service.source.name })
     const api = /^\/api\/comments\/([^/]+)$/.exec(url.pathname)
+    const embed = /^\/embed\/([^/]+)$/.exec(url.pathname)
+    // Off wins over a bad slug: while off every route but /health is the same 404.
+    if ((api || embed) && !installation.isEnabled()) throw new ExtensionOffError()
     if (api) {
-      const r = await service.forPost(decodeURIComponent(api[1]!))
+      const r = await service.forPost(slugFromPath(api[1]!))
       return json(200, { slug: r.slug, postId: r.postId, postUrl: r.postUrl, view: r.view, html: r.html, jsonLd: r.jsonLd })
     }
-    const embed = /^\/embed\/([^/]+)$/.exec(url.pathname)
     if (embed) {
-      const r = await service.forPost(decodeURIComponent(embed[1]!))
+      const r = await service.forPost(slugFromPath(embed[1]!))
       return { status: 200, type: "text/html", body: `${r.html}\n${jsonLdScript(r.jsonLd)}\n` }
     }
     if (url.pathname === "/") {

@@ -416,8 +416,11 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
     expect(text).toContain("schema.org `Comment` внутри `BlogPosting`")
     expect(text).not.toMatch(/"@type": "DiscussionForumPosting"/)
     expect(text).toContain("Следа на блоге при выключении нет")
-    // What was not seen is said plainly.
-    expect(text).toContain("Монтирование виджета в браузере на локальном `next dev` не увидели")
+    // What was checked where, and what was not, is said plainly.
+    expect(text).toContain("на `next dev --turbopack` страница не гидрируется вовсе")
+    expect(text).toContain("Не проверено: стенд с настоящим backend (за командой)")
+    expect(text).toContain("npm run cli -- post 10 --source fixture")
+    expect(text).toContain("наружу не уходит ни один запрос")
   })
 
   it("site-sync doc: planned with no code, what works today, keep by default, ownership before canonical, no trace when off", () => {

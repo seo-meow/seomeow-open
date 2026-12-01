@@ -26,15 +26,27 @@ npm run cli -- hide 205 803    # hide comment 803 of post 205 from the site
 npm run disable                # every route answers 404 extension-off, nothing is fetched
 ```
 
-Offline: add `--source fixture` (synthetic fixtures in `test/fixtures`). Settings: `view`,
+Offline, no network at all: add `--source fixture`. The blog's public API is then answered from
+`test/fixtures/api-*.json` (a made-up blog `demo-channel.seomeow.com`, posts 10, 11, 12) and the
+discussions from `test/fixtures/*.html`; `--blog` cannot be combined with it:
+
+```bash
+npm run cli -- post 10 --source fixture             # post 10: 5 comments shown, 3 hidden by the rules
+npm run demo -- --source fixture --posts 3          # 10 ok, 11 empty, 12 no_discussion
+```
+
+Settings: `view`,
 `show_names`, `min_length`, `hide_links`, `moderation`, `max_per_post` (same keys and defaults as
 `registry/extensions/comments/extension.yaml`; a test keeps them in sync). Environment: `.env.example`.
 
 ## Privacy
 
-The data model holds the commenter's display name, the text and the date. Usernames, profile
+Two views, two different things on the page. `view: telegram_widget` (the default) is Telegram's own
+iframe: Telegram shows full names and avatars there, and the name settings and hidden comments do
+not apply to it. `view: list` is this service's HTML: the data model holds the commenter's display name, the text and the date. Usernames, profile
 links, avatars and Telegram ids are never read into it, so they cannot reach HTML, JSON or logs.
-The owner can hide any comment from the site (it stays in Telegram).
+The owner can hide any comment from the list (it stays in Telegram); its replies are hidden with it
+(`parent_hidden`). A reply to a comment hidden by a rule (too short, spam) stays, as a top-level comment.
 
 ## Tests
 

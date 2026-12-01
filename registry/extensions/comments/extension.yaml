@@ -95,10 +95,10 @@ settings:
       oneOf:
         - const: auto_spam_filter
           title: Автоматический спам-фильтр
-          description: Комментарий виден сразу; правила скрывают очевидный спам (ссылки-приглашения, повторы одного текста, слишком короткие реплики), владелец может скрыть любой.
+          description: Комментарий виден сразу; правила скрывают очевидный спам (ссылки-приглашения, повторы одного текста, слишком короткие реплики), владелец может скрыть любой вместе с ответами на него.
           x-en:
             title: Automatic spam filter
-            description: A comment shows at once; rules hide obvious spam (invite links, the same text repeated, replies that are too short), and the owner can hide any comment.
+            description: A comment shows at once; rules hide obvious spam (invite links, the same text repeated, replies that are too short), and the owner can hide any comment together with its replies.
         - const: manual
           title: Вручную
           description: Комментарий появляется на сайте после одобрения владельцем канала.

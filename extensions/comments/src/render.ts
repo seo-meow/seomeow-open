@@ -81,7 +81,8 @@ export function renderCommentsHtml(view: ThreadView, lang: Lang = "ru"): string 
   return [
     `<section class="smc-discussion" data-seomeow-ext="comments" data-post="${escapeHtml(view.channel)}/${view.postId}">`,
     `<h2 class="smc-title">${t.title}</h2>`,
-    view.comments.length > 0 ? `<ol class="smc-list">\n${items}\n</ol>` : `<p class="smc-empty">${t.none}</p>`,
+    // "No comments yet" only when there really are none; all of them hidden -> just "N more on Telegram".
+    view.comments.length > 0 ? `<ol class="smc-list">\n${items}\n</ol>` : view.more > 0 ? "" : `<p class="smc-empty">${t.none}</p>`,
     view.more > 0
       ? `<p class="smc-more"><a href="${escapeHtml(view.discussionUrl)}" rel="nofollow noopener" target="_blank">${t.more(view.more)}</a></p>`
       : "",
