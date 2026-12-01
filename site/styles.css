@@ -249,7 +249,7 @@ main { flex: 1; min-width: 0; padding-bottom: var(--space-16); }
 .empty-actions { display: flex; gap: var(--space-3); justify-content: center; flex-wrap: wrap; margin-top: var(--space-4); }
 
 /* ---------- detail page ---------- */
-.back { display: inline-flex; align-items: center; min-height: var(--touch-target); margin-top: var(--space-5); text-decoration: none; font-size: var(--text-sm); color: var(--color-text-secondary); transition: color var(--duration-base) var(--ease-standard); }
+.back { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: var(--touch-target); margin-top: var(--space-5); text-decoration: none; font-size: var(--text-sm); color: var(--color-text-secondary); transition: color var(--duration-base) var(--ease-standard); }
 .back:hover { color: var(--color-heading); }
 .detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); max-width: 880px; }
 /* Extension page: centred column 1040px wide, the back link aligned with it (no empty strip on the right). */
@@ -331,6 +331,8 @@ main:has(> .detail) .detail { max-width: none; }
 
 /* ---------- build page and developer kit ---------- */
 main > .panel, .manual { margin-top: var(--space-4); max-width: 880px; }
+/* "Сделать своё": the hero is centered, so the panels under it are centered too. */
+main > .build-centered { margin-left: auto; margin-right: auto; }
 .manual > p { margin: var(--space-3) 0 var(--space-2); color: var(--color-text-secondary); }
 .build-steps { list-style: none; padding: 0; margin: var(--space-4) 0; display: grid; gap: var(--space-3); }
 .step { display: flex; gap: var(--space-4); align-items: flex-start; }

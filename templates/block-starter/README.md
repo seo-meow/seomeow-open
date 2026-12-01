@@ -16,7 +16,7 @@ English summary: a zero-dependency starter for SeoMeow blog blocks. `npm run dev
 | 4 | в полосе сверху впиши свой канал (`?channel=имя_канала`) | твой публичный блог с теми же блоками |
 | 5 | [Развернуть на Cloudflare](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fseo-meow%2Fseomeow-open%2Ftree%2Ffeat%2Fphase-0%2Ftemplates%2Fblock-starter) или [на Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fseo-meow%2Fseomeow-open%2Ftree%2Ffeat%2Fphase-0%2Ftemplates%2Fblock-starter&project-name=seomeow-blocks&env=SEOMEOW_CHANNEL&envDescription=Telegram%20username%20of%20your%20channel) | свой сервис блоков по адресу `https://<имя>.workers.dev` или `https://<имя>.vercel.app`; впиши свой канал в `SEOMEOW_CHANNEL` (Vercel спросит сам, на Cloudflare - в переменных проекта), без него сервис отвечает `503` и не обслуживает ни один канал |
 
-Время на шагах - цель, а не замер. Если StackBlitz не открылся (старый браузер, блокировка сторонних cookies), работает тот же путь локально, ниже.
+Время на шагах - цель, а не замер. Если StackBlitz завис на «Cloning repo from GitHub», обнови страницу. Если не открылся совсем (старый браузер, блокировка сторонних cookies), работает тот же путь локально, ниже.
 
 ## Локально
 

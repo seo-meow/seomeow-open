@@ -811,14 +811,14 @@ scopes: [posts:read, channel:read]
 homepage: https://example.com
 license: MIT
 status: beta`
-  const kit = registry ? `<section class="panel" aria-labelledby="kit-title"><h2 id="kit-title" class="visually-hidden">${esc(t.promptLabel)}</h2>${renderDevKit(registry, lang, state)}</section>` : ""
+  const kit = registry ? `<section class="panel build-centered" aria-labelledby="kit-title"><h2 id="kit-title" class="visually-hidden">${esc(t.promptLabel)}</h2>${renderDevKit(registry, lang, state)}</section>` : ""
   return `<a class="back" href="#/">${esc(t.back)}</a>
 <section class="hero">
   <h1 tabindex="-1">${esc(t.devModalTitle)}</h1>
   <p class="lead">${esc(t.buildLead)}</p>
 </section>
 ${kit}
-<details class="panel manual">
+<details class="panel manual build-centered">
   <summary>${esc(t.buildManual)}</summary>
   <p>${esc(t.buildMcpText)}</p>
   ${copyBlock(MCP_COMMAND, lang)}

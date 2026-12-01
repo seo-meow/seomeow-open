@@ -90,6 +90,19 @@ describe("quickstart block on the build page and in the developer modal", () => 
   })
 })
 
+describe("quickstart picture matches the starter", () => {
+  it("the code in the picture lists the same slots as src/blocks/subscribe.js, and the block stands in one of them", () => {
+    const real = readFileSync(join(STARTER, "src", "blocks", "subscribe.js"), "utf8").match(/slots:\s*\[([^\]]*)\]/)?.[1] ?? ""
+    const slots = [...real.matchAll(/["']([a-z-]+)["']/g)].map((m) => m[1])
+    expect(slots.length).toBeGreaterThan(0)
+    const html = renderQuickstart("ru", "#")
+    const shown = html.match(/slots: \[(.*?)\]/)?.[1] ?? ""
+    expect([...shown.matchAll(/&quot;([a-z-]+)&quot;/g)].map((m) => m[1])).toEqual(slots)
+    const slotLabel = html.match(/qs-slot-name">[^<]*?([a-z-]+)</)?.[1]
+    expect(slots).toContain(slotLabel)
+  })
+})
+
 describe("block starter is standalone (StackBlitz, Cloudflare, Vercel)", () => {
   const pkg = JSON.parse(readFileSync(join(STARTER, "package.json"), "utf8")) as Record<string, any>
 
