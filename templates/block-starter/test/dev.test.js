@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { mkdtempSync, rmSync } from "node:fs"
+import { mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
@@ -49,7 +49,8 @@ test("post content renders escaped, with safe links only", () => {
 })
 
 test("CLI: seomeow dev flags", () => {
-  assert.deepEqual(parse([]), { command: "dev", help: false, channel: undefined, post: undefined, fixtures: false, port: 4300 })
+  assert.deepEqual(parse([]), { command: "dev", help: false, channel: undefined, post: undefined, fixtures: false, port: 4300, singleOrigin: false })
+  assert.equal(parse(["dev", "--single-origin"]).singleOrigin, true)
   assert.equal(parse(["dev", "--fixtures", "--port", "5000"]).port, 5000)
   assert.equal(parse(["dev", "--channel", "durov"]).channel, "durov")
   assert.throws(() => parse(["dev", "--port", "80"]))
@@ -81,12 +82,18 @@ test("dev server offline: preview page and block service on two origins", async 
       assert.ok(f.includes(`sandbox="${FRAME_SANDBOX}"`), f)
       assert.ok(f.includes('allow=""') && f.includes('referrerpolicy="no-referrer"'), f)
       assert.ok(!/\ssrc=/.test(f), "src is set by host.js to the block origin")
+      assert.ok(!/allow-same-origin/.test(f), f)
+      const nonce = f.match(/data-frame-nonce="([A-Za-z0-9_-]{22})"/)?.[1]
+      assert.ok(nonce && f.includes(`frame=${nonce}`), "each frame has its own nonce in its address")
     }
     assert.match(html, new RegExp(`data-block-port="${port + 1}"`))
-    const block = await fetch(`http://127.0.0.1:${port + 1}/block/subscribe?channel=demo&slot=site-header`)
+    const block = await fetch(`http://127.0.0.1:${port + 1}/block/subscribe?channel=demo&slot=site-header&frame=AAAAAAAAAAAAAAAAAAAAAA`)
     assert.equal(block.status, 200)
     assert.match(block.headers.get("content-security-policy"), /frame-ancestors http:\/\/localhost:\*/)
-    assert.match(await block.text(), /1\s284/)
+    const doc = await block.text()
+    assert.match(doc, /1\s284/)
+    assert.ok(doc.includes('nonce:n},"*")') && doc.includes('var n="AAAAAAAAAAAAAAAAAAAAAA"'))
+    assert.doesNotMatch(doc, /seomeow:submit/, "no form relay with two origins: forms post by navigation")
     const host = await fetch(`http://127.0.0.1:${port}/__dev/frame-contract.js`)
     assert.match(await host.text(), /export function acceptResize/)
   } finally {
@@ -106,25 +113,22 @@ test("dev lead store writes JSON lines under .data/", async () => {
   rmSync(dir, { recursive: true, force: true })
 })
 
-test("frame mode: allow-same-origin only on a StackBlitz port preview, never locally or on the same origin", async () => {
-  const { blockOrigin, devFrameSandbox, isWebContainerHost } = await import("../dev/frame-mode.js")
+test("frame mode: WebContainer hosts and block origins; the page never adds allow-same-origin", async () => {
+  const mode = await import("../dev/frame-mode.js")
+  const { blockOrigin, isWebContainerHost } = mode
   const wc = { protocol: "https:", hostname: "abc--4300--8eb9962f.local-credentialless.webcontainer-api.io" }
-  wc.host = wc.hostname
   assert.equal(isWebContainerHost(wc.hostname, 4300), true)
   assert.equal(isWebContainerHost("abc--4300--x.webcontainer.io", 4300), true)
   for (const h of ["localhost", "127.0.0.1", "abc--4300--x.webcontainer.io.evil.example", "abc--4300--x.seomeow.com", "abc--4301--x.webcontainer.io"]) {
     assert.equal(isWebContainerHost(h, 4300), false, h)
   }
-  const frameOrigin = blockOrigin(wc, 4300, 4301)
-  assert.equal(frameOrigin, "https://abc--4301--8eb9962f.local-credentialless.webcontainer-api.io")
-  assert.equal(devFrameSandbox({ base: FRAME_SANDBOX, pageLocation: wc, hostPort: 4300, blockOrigin: frameOrigin }), `${FRAME_SANDBOX} allow-same-origin`)
-  // the same origin as the page: never
-  assert.equal(devFrameSandbox({ base: FRAME_SANDBOX, pageLocation: wc, hostPort: 4300, blockOrigin: "https://abc--4300--8eb9962f.local-credentialless.webcontainer-api.io" }), FRAME_SANDBOX)
-  // locally: the blog contract unchanged
-  const local = { protocol: "http:", hostname: "localhost", host: "localhost:4300" }
-  assert.equal(blockOrigin(local, 4300, 4301), "http://127.0.0.1:4301")
-  assert.equal(devFrameSandbox({ base: FRAME_SANDBOX, pageLocation: local, hostPort: 4300, blockOrigin: "http://127.0.0.1:4301" }), FRAME_SANDBOX)
-  assert.throws(() => devFrameSandbox({ base: `${FRAME_SANDBOX} allow-same-origin`, pageLocation: local, hostPort: 4300, blockOrigin: "x" }))
+  assert.equal(blockOrigin(wc, 4300, 4301), "https://abc--4301--8eb9962f.local-credentialless.webcontainer-api.io")
+  assert.equal(blockOrigin({ protocol: "http:", hostname: "localhost" }, 4300, 4301), "http://127.0.0.1:4301")
+  // No helper that widens the sandbox, and the page script never sets a sandbox value of its own.
+  assert.equal("devFrameSandbox" in mode, false)
+  const host = readFileSync(new URL("../dev/host.js", import.meta.url), "utf8")
+  assert.doesNotMatch(host, /setAttribute\(\s*["']sandbox["']/)
+  assert.doesNotMatch(host.replace(/\/\/.*$/gm, "").replace(/\/allow-same-origin\/i\.test/g, ""), /["'`][^"'`]*allow-same-origin/)
 })
 
 test("frame mode: the block document stays opaque by its own CSP sandbox, whatever the frame element says", async () => {

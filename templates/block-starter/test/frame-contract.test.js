@@ -6,13 +6,15 @@ import {
   FRAME_SANDBOX,
   MAX_HEIGHT,
   RESIZE_MESSAGE,
-  RESIZE_SCRIPT,
   SLOTS,
   acceptResize,
   blockQuery,
   clampHeight,
   frameAttributes,
+  isFrameNonce,
   isSafeSandbox,
+  makeFrameNonce,
+  resizeScript,
 } from "../src/lib/frame-contract.js"
 
 test("frame sandbox keeps scripts away from the page origin", () => {
@@ -55,14 +57,37 @@ test("clampHeight bounds heights per slot and rejects non-numbers", () => {
 
 function setup(slot = "post-bottom") {
   const frameWindow = {}
-  const frame = { window: frameWindow, slot }
-  const event = (over = {}) => ({ source: frameWindow, origin: "null", data: { type: RESIZE_MESSAGE, height: 240 }, ...over })
-  return { frame, event, frameWindow }
+  const nonce = makeFrameNonce()
+  const frame = { window: frameWindow, slot, nonce }
+  const event = (over = {}) => ({ source: frameWindow, origin: "null", data: { type: RESIZE_MESSAGE, height: 240, nonce }, ...over })
+  return { frame, event, frameWindow, nonce }
 }
 
-test("acceptResize: a valid message from this frame's opaque origin", () => {
+test("frame nonces: random, url-safe, 22 characters", () => {
+  const a = makeFrameNonce()
+  const b = makeFrameNonce()
+  assert.notEqual(a, b)
+  assert.match(a, /^[A-Za-z0-9_-]{22}$/)
+  assert.ok(isFrameNonce(a))
+  for (const bad of ["", "short", "x".repeat(65), "has space in it 123", "quote'quote'quote'", undefined, 42]) assert.equal(isFrameNonce(bad), false, String(bad))
+})
+
+test("acceptResize: a valid message from this frame's opaque origin with its nonce", () => {
   const { frame, event } = setup()
   assert.equal(acceptResize(event(), frame), 240)
+})
+
+test("acceptResize: source and nonce must both match this frame", () => {
+  const { frame, event, frameWindow } = setup()
+  const other = setup()
+  // Right window, wrong or missing nonce.
+  assert.equal(acceptResize(event({ data: { type: RESIZE_MESSAGE, height: 240, nonce: other.nonce } }), frame), null)
+  assert.equal(acceptResize(event({ data: { type: RESIZE_MESSAGE, height: 240 } }), frame), null)
+  // Right nonce, another frame's window (a frame that learned the nonce cannot speak for another frame).
+  assert.equal(acceptResize(event({ source: other.frameWindow }), frame), null)
+  // A frame without a valid nonce of its own never gets a resize.
+  assert.equal(acceptResize(event(), { window: frameWindow, slot: "post-bottom", nonce: "" }), null)
+  assert.equal(acceptResize(event(), { window: frameWindow, slot: "post-bottom" }), null)
 })
 
 test("acceptResize: drops messages from another window", () => {
@@ -79,34 +104,47 @@ test("acceptResize: drops messages with a real origin (sandbox not in effect)", 
 })
 
 test("acceptResize: drops wrong shapes and extra fields", () => {
-  const { frame, event } = setup()
-  for (const data of [null, "seomeow:resize", [], { type: "other", height: 10 }, { type: RESIZE_MESSAGE }, { type: RESIZE_MESSAGE, height: "10" }, { type: RESIZE_MESSAGE, height: 10, navigate: "https://evil.example" }]) {
+  const { frame, event, nonce } = setup()
+  for (const data of [null, "seomeow:resize", [], { type: "other", height: 10, nonce }, { type: RESIZE_MESSAGE, nonce }, { type: RESIZE_MESSAGE, height: "10", nonce }, { type: RESIZE_MESSAGE, height: 10, nonce, navigate: "https://evil.example" }]) {
     assert.equal(acceptResize(event({ data }), frame), null, JSON.stringify(data))
   }
 })
 
 test("acceptResize: clamps to the slot limit", () => {
-  const { frame, event } = setup("site-header")
-  assert.equal(acceptResize(event({ data: { type: RESIZE_MESSAGE, height: 5000 } }), frame), 120)
+  const { frame, event, nonce } = setup("site-header")
+  assert.equal(acceptResize(event({ data: { type: RESIZE_MESSAGE, height: 5000, nonce } }), frame), 120)
+  assert.equal(acceptResize(event({ data: { type: RESIZE_MESSAGE, height: -40, nonce } }), frame), 0)
   const big = setup("post-bottom")
-  assert.equal(acceptResize(big.event({ data: { type: RESIZE_MESSAGE, height: 5000 } }), big.frame), 1200)
+  assert.equal(acceptResize(big.event({ data: { type: RESIZE_MESSAGE, height: 5000, nonce: big.nonce } }), big.frame), 1200)
+  assert.equal(acceptResize(big.event({ data: { type: RESIZE_MESSAGE, height: Number.POSITIVE_INFINITY, nonce: big.nonce } }), big.frame), null)
 })
 
 test("frameAttributes carry the fixed sandbox, empty allow and no referrer", () => {
-  const attrs = frameAttributes({ src: "https://blocks.example/block/x", title: "X", slot: "site-header", minHeight: 400 })
+  const nonce = makeFrameNonce()
+  const attrs = frameAttributes({ src: "https://blocks.example/block/x", title: "X", slot: "site-header", minHeight: 400, nonce })
   assert.equal(attrs.sandbox, FRAME_SANDBOX)
+  assert.equal(attrs["data-frame-nonce"], nonce)
   assert.equal(attrs.allow, "")
   assert.equal(attrs.referrerpolicy, "no-referrer")
   assert.equal(attrs["data-min-height"], "120")
 })
 
-test("blockQuery passes only channel, post, slot, lang and theme", () => {
+test("blockQuery passes only channel, post, slot, lang, theme and the frame nonce", () => {
   const q = new URLSearchParams(blockQuery({ channel: "c", post: "p", slot: "post-bottom", lang: "xx", theme: "neon", token: "secret" }))
   assert.deepEqual([...q.keys()].sort(), ["channel", "lang", "post", "slot"])
   assert.equal(q.get("lang"), "ru")
+  const nonce = makeFrameNonce()
+  assert.equal(new URLSearchParams(blockQuery({ slot: "sidebar", nonce })).get("frame"), nonce)
+  assert.equal(new URLSearchParams(blockQuery({ slot: "sidebar", nonce: "bad nonce" })).has("frame"), false)
 })
 
-test("the resize script posts only the height", () => {
-  assert.match(RESIZE_SCRIPT, /parent\.postMessage\(\{type:"seomeow:resize",height:h\},"\*"\)/)
-  assert.doesNotMatch(RESIZE_SCRIPT, /localStorage|cookie|top\.location|parent\.location/)
+test("the resize script posts only the height and the frame nonce", () => {
+  const nonce = makeFrameNonce()
+  const script = resizeScript(nonce)
+  assert.ok(script.includes(`var n=${JSON.stringify(nonce)}`))
+  assert.match(script, /parent\.postMessage\(\{type:"seomeow:resize",height:h,nonce:n\},"\*"\)/)
+  assert.doesNotMatch(script, /localStorage|cookie|top\.location|parent\.location|parent\.document/)
+  // Opened directly, without a nonce, the document reports nothing.
+  assert.equal(resizeScript(""), "")
+  assert.equal(resizeScript("</script><script>alert(1)//"), "")
 })

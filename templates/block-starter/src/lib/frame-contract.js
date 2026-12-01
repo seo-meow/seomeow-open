@@ -31,6 +31,26 @@ export const FRAME_REFERRER_POLICY = "no-referrer"
 /** The only message a page accepts from a block frame. */
 export const RESIZE_MESSAGE = "seomeow:resize"
 
+/**
+ * Per-frame nonce: the page makes a fresh random value for every frame it inserts and passes it
+ * in the frame address (`frame=`). The block document puts it into every resize message, so a
+ * message counts only when it comes from that frame's window AND carries that frame's nonce.
+ */
+export const FRAME_NONCE = /^[A-Za-z0-9_-]{16,64}$/
+
+export function isFrameNonce(value) {
+  return typeof value === "string" && FRAME_NONCE.test(value)
+}
+
+/** 22 url-safe characters from 16 random bytes (Web Crypto: browser, Node 20+, Workers). */
+export function makeFrameNonce() {
+  const bytes = new Uint8Array(16)
+  crypto.getRandomValues(bytes)
+  let s = ""
+  for (const b of bytes) s += String.fromCharCode(b)
+  return btoa(s).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_")
+}
+
 /** Slots open to third-party blocks and their height limits in px. `head` is never one of them. */
 export const SLOTS = Object.freeze({
   "site-header": { max: 120 },
@@ -66,38 +86,43 @@ export function clampHeight(slot, height) {
 }
 
 /**
- * Host side of the resize protocol. Returns the new height, or null when the message must be
- * ignored. Accepted only when:
+ * Host side of the resize protocol. `frame` is { window, slot, nonce } of one inserted frame.
+ * Returns the new height, or null when the message must be ignored. Accepted only when:
  * - the message comes from this very frame's window (event.source), not from any other frame;
  * - its origin is opaque ("null"): proof that the sandbox without allow-same-origin is in effect.
- *   A message with the page's own origin, or any real origin, is dropped;
- * - the data is exactly { type: "seomeow:resize", height: <finite number> }.
+ *   A message with the page's own origin, or any real origin, is dropped. With an opaque origin
+ *   the origin says nothing about who sent it, which is why source and nonce decide;
+ * - it carries this frame's nonce;
+ * - the data is exactly { type: "seomeow:resize", height: <finite number>, nonce }.
  */
 export function acceptResize(event, frame) {
   if (!event || !frame || !frame.window) return null
   if (event.source !== frame.window) return null
   if (event.origin !== "null") return null
+  if (!isFrameNonce(frame.nonce)) return null
   const data = event.data
   if (!data || typeof data !== "object" || Array.isArray(data)) return null
   if (data.type !== RESIZE_MESSAGE) return null
+  if (data.nonce !== frame.nonce) return null
   const keys = Object.keys(data)
-  if (keys.some((k) => k !== "type" && k !== "height")) return null
+  if (keys.some((k) => k !== "type" && k !== "height" && k !== "nonce")) return null
   return clampHeight(frame.slot, data.height)
 }
 
 /** Query a page passes to a block document. Nothing else crosses into the frame. */
-export function blockQuery({ channel, post, slot, lang, theme }) {
+export function blockQuery({ channel, post, slot, lang, theme, nonce }) {
   const params = new URLSearchParams()
   if (channel) params.set("channel", channel)
   if (post) params.set("post", post)
   if (slot) params.set("slot", slot)
   params.set("lang", lang === "en" ? "en" : "ru")
   if (theme === "dark" || theme === "light") params.set("theme", theme)
+  if (isFrameNonce(nonce)) params.set("frame", nonce)
   return params.toString()
 }
 
 /** Attributes of a block frame. The block origin must differ from the page origin. */
-export function frameAttributes({ src, title, slot, minHeight = 0 }) {
+export function frameAttributes({ src, title, slot, minHeight = 0, nonce }) {
   const height = clampHeight(slot, minHeight) ?? 0
   return {
     src,
@@ -108,11 +133,16 @@ export function frameAttributes({ src, title, slot, minHeight = 0 }) {
     loading: "lazy",
     "data-slot": slot,
     "data-min-height": String(height),
+    "data-frame-nonce": isFrameNonce(nonce) ? nonce : "",
   }
 }
 
 /**
  * The script a block document runs to report its height. targetOrigin is "*" on purpose: the
- * frame has an opaque origin and does not know the page; the message carries only a number.
+ * frame has an opaque origin and does not know the page; the message carries only a number and
+ * the frame's own nonce. Without a valid nonce (address opened directly) it sends nothing.
  */
-export const RESIZE_SCRIPT = `(function(){var last=-1;function send(){var h=Math.ceil(document.documentElement.getBoundingClientRect().height);if(h!==last){last=h;parent.postMessage({type:${JSON.stringify(RESIZE_MESSAGE)},height:h},"*")}}if(typeof ResizeObserver==="function"){new ResizeObserver(send).observe(document.documentElement)}addEventListener("load",send);send()})();`
+export function resizeScript(nonce) {
+  if (!isFrameNonce(nonce)) return ""
+  return `(function(){var n=${JSON.stringify(nonce)},last=-1;function send(){var h=Math.ceil(document.documentElement.getBoundingClientRect().height);if(h!==last){last=h;parent.postMessage({type:${JSON.stringify(RESIZE_MESSAGE)},height:h,nonce:n},"*")}}if(typeof ResizeObserver==="function"){new ResizeObserver(send).observe(document.documentElement)}addEventListener("load",send);send()})();`
+}

@@ -11,7 +11,7 @@
  */
 import { BLOCKS } from "./blocks/index.js"
 import { blockDocument } from "./lib/block.js"
-import { isSlot } from "./lib/frame-contract.js"
+import { isFrameNonce, isSlot } from "./lib/frame-contract.js"
 import { blockDocumentHeaders, frameAncestors, jsonHeaders, makeNonce, textHeaders } from "./lib/headers.js"
 import { esc } from "./lib/html.js"
 import { ChannelError, DEMO_CHANNEL, channelOrigin, createApi } from "./lib/seomeow-api.js"
@@ -86,12 +86,17 @@ async function readForm(request) {
 /**
  * @param {{ blocks?: any[], env?: Record<string, string | undefined | object>, fetch?: typeof fetch,
  *           fixtures?: Map<string, unknown>, store?: { add(r: object): Promise<string | void> } | null,
- *           dev?: boolean, cache?: Map<string, any> }} [options]
+ *           dev?: boolean, cache?: Map<string, any>, srcdoc?: boolean }} [options]
+ *
+ * `srcdoc` (dev single-origin mode only, ignored unless `dev`): block documents go into srcdoc
+ * frames that inherit the page CSP, so the CSP nonce is the frame nonce the page already allows,
+ * and form posts go through the page relay (src/lib/single-origin.js).
  */
 export function createApp(options = {}) {
   const blocks = options.blocks ?? BLOCKS
   const env = options.env ?? {}
   const dev = Boolean(options.dev)
+  const srcdoc = dev && Boolean(options.srcdoc)
   const cache = options.cache ?? new Map()
   const allowHosts = list(env.SEOMEOW_ALLOWED_HOSTS)
   const configured = list(env.SEOMEOW_CHANNELS ?? env.SEOMEOW_CHANNEL)
@@ -133,7 +138,8 @@ export function createApp(options = {}) {
     if (!isSlot(slot) || !block.slots.includes(slot)) return text(400, `block ${block.id} does not support slot ${slot}`)
     const origin = resolveChannel(params)
     const post = params.get("post") || null
-    const nonce = makeNonce()
+    const frameNonce = isFrameNonce(params.get("frame")) ? params.get("frame") : ""
+    const nonce = srcdoc && frameNonce ? frameNonce : makeNonce()
     let body
     try {
       const data = await block.load({ api: api(origin), post, slot, lang: l, env })
@@ -146,7 +152,7 @@ export function createApp(options = {}) {
         : ""
     }
     const headers = blockDocumentHeaders({ nonce, ancestors, imgOrigins: [origin] })
-    return new Response(blockDocument({ block, body, lang: l, theme: params.get("theme"), nonce }), { status, headers })
+    return new Response(blockDocument({ block, body, lang: l, theme: params.get("theme"), nonce, frameNonce, relay: srcdoc }), { status, headers })
   }
 
   function manifest(origin) {

@@ -14,8 +14,9 @@
  *     async submit({ form, api, env, store }) { return state }      // optional POST handler (forms)
  *   })
  */
-import { RESIZE_SCRIPT, SLOTS } from "./frame-contract.js"
+import { SLOTS, resizeScript } from "./frame-contract.js"
 import { esc } from "./html.js"
+import { submitRelayScript } from "./single-origin.js"
 
 const ID = /^[a-z0-9](?:[a-z0-9-]{0,40}[a-z0-9])?$/
 
@@ -56,8 +57,11 @@ a{color:var(--link)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 `
 
-/** Full HTML document of one block, with the resize script. */
-export function blockDocument({ block, body, lang, theme, nonce }) {
+/**
+ * Full HTML document of one block, with the resize script. `frameNonce` is the per-frame nonce
+ * from the frame address; `relay` adds the form relay of the dev single-origin mode.
+ */
+export function blockDocument({ block, body, lang, theme, nonce, frameNonce = "", relay = false }) {
   const themeAttr = theme === "dark" || theme === "light" ? ` data-theme="${theme}"` : ""
   const title = block.title?.[lang] ?? block.id
   return `<!doctype html>
@@ -71,7 +75,7 @@ export function blockDocument({ block, body, lang, theme, nonce }) {
 </head>
 <body>
 ${body}
-<script nonce="${nonce}">${RESIZE_SCRIPT}${block.script ?? ""}</script>
+<script nonce="${nonce}">${resizeScript(frameNonce)}${relay ? submitRelayScript(frameNonce) : ""}${block.script ?? ""}</script>
 </body>
 </html>`
 }

@@ -3,7 +3,7 @@
  * blog look, no blog scripts) with your blocks in the slots, each in a sandboxed frame served from
  * a different origin. Marked noindex, with a "sandbox" bar that the blocks cannot cover.
  */
-import { FRAME_ALLOW, FRAME_REFERRER_POLICY, FRAME_SANDBOX, MAX_BLOCKS_PER_SLOT, MAX_FRAMES_PER_PAGE, SLOTS, blockQuery } from "../src/lib/frame-contract.js"
+import { FRAME_ALLOW, FRAME_REFERRER_POLICY, FRAME_SANDBOX, MAX_BLOCKS_PER_SLOT, MAX_FRAMES_PER_PAGE, SLOTS, blockQuery, makeFrameNonce } from "../src/lib/frame-contract.js"
 import { esc, plural, safeSrc } from "../src/lib/html.js"
 import { renderContent } from "./content.js"
 
@@ -41,6 +41,17 @@ const T = {
     error: "Не удалось загрузить блог",
     retry: "Повторить",
     noPost: "У канала нет постов.",
+    ai: "Попросить ИИ",
+    aiLead: "Скопируй запрос и вставь в чат ИИ-ассистента:",
+    aiWhere: "В StackBlitz: Open in bolt.new; в Cursor или Claude Code: просто открой папку, инструкции уже лежат.",
+    copy: "Копировать",
+    copied: "Скопировано",
+    selected: "Выделено, нажми Ctrl+C",
+    prompts: [
+      'Сделай блок "Лучшие посты месяца" для боковой колонки (sidebar): до 5 постов канала за последние 30 дней со ссылками, добавь его в src/blocks/index.js.',
+      'Добавь в форму заявки (src/blocks/lead-form.js) необязательное поле "Телефон" с проверкой формата и сохрани его в dev вместе с остальными полями.',
+      'Сделай блок с кнопкой "Написать автору" в Telegram для подвала (site-footer): ссылка на канал из api.channel(), открывается в новой вкладке.',
+    ],
   },
   en: {
     bar: "Developer sandbox. This is not the channel's site",
@@ -70,6 +81,17 @@ const T = {
     error: "Could not load the blog",
     retry: "Try again",
     noPost: "The channel has no posts.",
+    ai: "Ask AI",
+    aiLead: "Copy a request and paste it into your AI assistant:",
+    aiWhere: "In StackBlitz: Open in bolt.new; in Cursor or Claude Code: just open the folder, the instructions are already there.",
+    copy: "Copy",
+    copied: "Copied",
+    selected: "Selected, press Ctrl+C",
+    prompts: [
+      'Make a "Best posts of the month" block for the sidebar slot: up to 5 channel posts from the last 30 days with links, and add it to src/blocks/index.js.',
+      'Add an optional "Phone" field with a format check to the lead form (src/blocks/lead-form.js) and keep it in dev together with the other fields.',
+      'Make a block with a "Message the author" Telegram button for the site-footer slot: the channel link from api.channel(), opens in a new tab.',
+    ],
   },
 }
 
@@ -98,15 +120,24 @@ function formatDate(iso, lang) {
   }
 }
 
-function frame({ block, slot, channel, post, lang, theme }) {
-  const path = `/block/${encodeURIComponent(block.id)}?${blockQuery({ channel, post, slot, lang, theme })}`
+function frame({ block, slot, channel, post, lang, theme, nonce }) {
+  const frameNonce = (nonce ?? makeFrameNonce)()
+  const path = `/block/${encodeURIComponent(block.id)}?${blockQuery({ channel, post, slot, lang, theme, nonce: frameNonce })}`
   const title = block.title?.[lang] ?? block.id
-  // No src here: dev/host.js sets it to the block origin (another port), so the page works the
-  // same on localhost and inside StackBlitz.
+  // No src here: dev/host.js loads the block, from the block origin (another port) or, in
+  // single-origin mode, from /__blocks/ of this server into srcdoc. Same sandbox in both modes.
   return `<div class="slot-frame">
   <span class="slot-tag">${esc(slot)} · ${esc(block.id)}</span>
-  <iframe data-block-path="${esc(path)}" data-slot="${esc(slot)}" data-min-height="${Number(block.minHeight) || 0}" title="${esc(title)}" sandbox="${FRAME_SANDBOX}" allow="${FRAME_ALLOW}" referrerpolicy="${FRAME_REFERRER_POLICY}" loading="lazy"></iframe>
+  <iframe data-block-path="${esc(path)}" data-slot="${esc(slot)}" data-min-height="${Number(block.minHeight) || 0}" data-frame-nonce="${esc(frameNonce)}" title="${esc(title)}" sandbox="${FRAME_SANDBOX}" allow="${FRAME_ALLOW}" referrerpolicy="${FRAME_REFERRER_POLICY}" loading="lazy"></iframe>
 </div>`
+}
+
+/** "Ask AI": three ready requests to copy, and where the AI already knows the block contract. */
+function askAi(t) {
+  const items = t.prompts
+    .map((p, i) => `<li class="ai-item"><textarea class="ai-text" id="ai-${i}" rows="4" readonly>${esc(p)}</textarea><button type="button" class="btn-mini ai-copy" data-copy="ai-${i}" data-done="${esc(t.copied)}" data-selected="${esc(t.selected)}">${esc(t.copy)}</button></li>`)
+    .join("")
+  return `<details class="ai"><summary class="ai-btn">${esc(t.ai)}</summary><div class="ai-panel"><p class="ai-lead">${esc(t.aiLead)}</p><ol class="ai-list">${items}</ol><p class="ai-where">${esc(t.aiWhere)}</p></div></details>`
 }
 
 function slotHtml(slot, ctx) {
@@ -142,7 +173,9 @@ function controls(ctx, t) {
 /**
  * @param {{ channel: any, channelInput: string, origin: string, posts: any[], post: any, postSlug: string | null,
  *   layout: Record<string, string[]>, blocks: any[], theme?: string | null, lang: "ru" | "en", outline: boolean,
- *   fixtures: boolean, warnings: string[], error?: string | null, leads?: number | null, hostPort: number, blockPort: number }} ctx
+ *   fixtures: boolean, warnings: string[], error?: string | null, leads?: number | null, hostPort: number, blockPort: number,
+ *   singleOrigin?: boolean, nonce?: () => string }} ctx
+ * `nonce` makes the per-frame nonces (the server records them for the page CSP in single-origin mode).
  */
 export function renderPreview(ctx) {
   const t = T[ctx.lang] ?? T.ru
@@ -168,7 +201,7 @@ export function renderPreview(ctx) {
     : `<article class="post"><p class="muted">${ctx.error ? `${t.error}: ${esc(ctx.error)} <a class="retry" href="${esc(ctx.retryHref || "/")}">${t.retry}</a>` : t.noPost}</p></article>`
 
   return `<!doctype html>
-<html lang="${ctx.lang}"${themeAttr} data-host-port="${ctx.hostPort}" data-block-port="${ctx.blockPort}" class="${ctx.outline ? "outline" : ""}">
+<html lang="${ctx.lang}"${themeAttr} data-host-port="${ctx.hostPort}" data-block-port="${ctx.blockPort}" data-single-origin="${ctx.singleOrigin ? "1" : ""}" class="${ctx.outline ? "outline" : ""}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -179,7 +212,7 @@ export function renderPreview(ctx) {
 </head>
 <body>
 <div class="devbar" role="region" aria-label="${esc(t.bar)}">
-  <div class="devbar-top"><strong class="devbar-title">${t.bar}</strong><span class="devbar-status">${status}</span></div>
+  <div class="devbar-top"><strong class="devbar-title">${t.bar}</strong><span class="devbar-status">${status}${askAi(t)}</span></div>
   ${controls({ ...ctx, theme: ctx.theme }, t)}
   ${warn}
 </div>

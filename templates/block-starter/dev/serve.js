@@ -2,6 +2,9 @@
  * Two local servers, two origins, like on a real blog:
  *   preview  http://localhost:<port>      a real public SeoMeow blog post with your blocks in the slots
  *   blocks   http://127.0.0.1:<port + 1>  the block service (src/app.js) the frames load from
+ * Single-origin mode (StackBlitz, bolt.new, any WebContainer, or --single-origin): one server,
+ * the block service under /__blocks/, block documents shown as sandboxed srcdoc frames
+ * (see src/lib/single-origin.js). The frames keep the same sandbox in both modes.
  * Started by dev/server.js, which restarts this process when you save a file.
  */
 import { createHash, randomUUID } from "node:crypto"
@@ -10,8 +13,11 @@ import { createServer } from "node:http"
 import { dirname, join } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { demoFixtures } from "../fixtures/demo.js"
+import { esc } from "../src/lib/html.js"
+import { BLOCKS_PREFIX, detectSingleOrigin, toSrcdoc } from "../src/lib/single-origin.js"
 import { devFetch } from "./node-transport.js"
 import { DEFAULT_LAYOUT, parseLayout, renderPreview } from "./preview.js"
+import { makeFrameNonce } from "../src/lib/frame-contract.js"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const PKG = join(HERE, "..")
@@ -53,8 +59,9 @@ export function fileLeadStore(dir) {
 }
 
 /** Node request -> Web Request. Body only for POST, capped by the app itself. */
-export function toWebRequest(req, base) {
+export function toWebRequest(req, base, path) {
   const url = new URL(req.url ?? "/", base)
+  if (path !== undefined) url.pathname = path
   const headers = new Headers()
   for (const [k, v] of Object.entries(req.headers)) {
     if (Array.isArray(v)) v.forEach((x) => headers.append(k, x))
@@ -82,27 +89,40 @@ const ASSETS = {
   "/__dev/host.js": [join(HERE, "host.js"), "text/javascript; charset=utf-8"],
   "/__dev/frame-contract.js": [join(PKG, "src", "lib", "frame-contract.js"), "text/javascript; charset=utf-8"],
   "/__dev/frame-mode.js": [join(HERE, "frame-mode.js"), "text/javascript; charset=utf-8"],
+  "/__dev/single-origin.js": [join(PKG, "src", "lib", "single-origin.js"), "text/javascript; charset=utf-8"],
   "/__dev/preview.css": [join(HERE, "preview.css"), "text/css; charset=utf-8"],
 }
 
-/** CSP of the preview page: own scripts and styles only, block frames only from dev origins. */
-export const PREVIEW_CSP = [
-  "default-src 'none'",
-  "script-src 'self'",
-  "style-src 'self'",
-  "img-src https: data:",
-  "connect-src 'self'",
-  "frame-src http://localhost:* http://127.0.0.1:* https://*.webcontainer.io https://*.webcontainer-api.io",
-  "form-action 'self'",
-  "base-uri 'none'",
-  "object-src 'none'",
-  "frame-ancestors 'self' https://stackblitz.com https://*.stackblitz.com https://*.stackblitz.io https://*.webcontainer.io https://*.webcontainer-api.io",
-].join("; ")
+const PREVIEW_ANCESTORS = "frame-ancestors 'self' https://stackblitz.com https://*.stackblitz.com https://*.stackblitz.io https://bolt.new https://*.bolt.new https://*.webcontainer.io https://*.webcontainer-api.io"
 
-function previewHeaders(type) {
+/**
+ * CSP of the preview page: own scripts and styles only, block frames only from dev origins.
+ * Single-origin mode: no framed URLs at all (frame-src 'none'; srcdoc frames load nothing), and
+ * the per-frame nonces of this page, because a srcdoc block document inherits this policy and
+ * its one inline <style> and <script> carry its frame nonce.
+ */
+export function previewCsp({ singleOrigin = false, nonces = [] } = {}) {
+  const extra = singleOrigin ? nonces.map((n) => ` 'nonce-${n}'`).join("") : ""
+  return [
+    "default-src 'none'",
+    `script-src 'self'${extra}`,
+    `style-src 'self'${extra}`,
+    "img-src https: data:",
+    "connect-src 'self'",
+    singleOrigin ? "frame-src 'none'" : "frame-src http://localhost:* http://127.0.0.1:* https://*.webcontainer.io https://*.webcontainer-api.io",
+    "form-action 'self'",
+    "base-uri 'none'",
+    "object-src 'none'",
+    PREVIEW_ANCESTORS,
+  ].join("; ")
+}
+
+export const PREVIEW_CSP = previewCsp()
+
+function previewHeaders(type, csp = PREVIEW_CSP) {
   return {
     "content-type": type,
-    "content-security-policy": PREVIEW_CSP,
+    "content-security-policy": csp,
     "x-content-type-options": "nosniff",
     "x-robots-tag": "noindex, nofollow",
     "referrer-policy": "no-referrer",
@@ -127,12 +147,13 @@ export async function withRetry(fn, retries = 1) {
 
 /**
  * @param {{ projectDir?: string, port?: number, blockPort?: number, channel?: string, post?: string,
- *           fixtures?: boolean, quiet?: boolean, fetch?: typeof fetch, host?: string }} [options]
+ *           fixtures?: boolean, quiet?: boolean, fetch?: typeof fetch, host?: string, singleOrigin?: boolean }} [options]
  */
 export async function startDev(options = {}) {
   const projectDir = options.projectDir ?? PKG
   const port = options.port ?? 4300
-  const blockPort = options.blockPort ?? port + 1
+  const singleOrigin = options.singleOrigin ?? detectSingleOrigin({ env: process.env, versions: process.versions })
+  const blockPort = singleOrigin ? port : options.blockPort ?? port + 1
   const fixtures = options.fixtures ? demoFixtures() : undefined
   const store = fileLeadStore(projectDir)
   const appModule = await import(pathToFileURL(join(projectDir, "src", "app.js")).href)
@@ -142,7 +163,7 @@ export async function startDev(options = {}) {
   const fetchImpl = options.fetch ?? devFetch()
   const cache = new Map()
   const env = { ...process.env }
-  const app = appModule.createApp({ blocks, env, dev: true, fixtures, store, fetch: fetchImpl, cache })
+  const app = appModule.createApp({ blocks, env, dev: true, fixtures, store, fetch: fetchImpl, cache, srcdoc: singleOrigin })
   const page = pageId()
   const defaultChannel = options.fixtures ? "demo" : options.channel || DEMO_CHANNEL
   const allowHosts = String(env.SEOMEOW_ALLOWED_HOSTS ?? "").split(",").map((h) => h.trim()).filter(Boolean)
@@ -174,7 +195,8 @@ export async function startDev(options = {}) {
     }
     const query = {}
     for (const [k, v] of params) if (k !== "post") query[k] = v
-    return renderPreview({
+    const nonces = []
+    const body = renderPreview({
       channel,
       channelInput,
       origin: origin || "https://seomeow.com",
@@ -194,17 +216,44 @@ export async function startDev(options = {}) {
       blockPort,
       query,
       retryHref: `/${url.search}`,
+      singleOrigin,
+      nonce: () => {
+        const n = makeFrameNonce()
+        nonces.push(n)
+        return n
+      },
     })
+    return { body, csp: previewCsp({ singleOrigin, nonces }) }
+  }
+
+  /** Single-origin mode: the block service under /__blocks/, block documents ready for srcdoc. */
+  async function blocksRoute(req, res, url) {
+    const path = url.pathname.slice(BLOCKS_PREFIX.length) || "/"
+    const response = await app.handle(toWebRequest(req, `http://localhost:${port}`, path))
+    if (!/^\/block\/[^/]+$/.test(path)) return sendWebResponse(res, response)
+    const csp = response.headers.get("content-security-policy") ?? ""
+    const type = response.headers.get("content-type") ?? ""
+    const text = await response.text()
+    const doc = type.startsWith("text/html")
+      ? toSrcdoc(text, csp)
+      : toSrcdoc(`<!doctype html><html><head></head><body><pre>${esc(text)}</pre></body></html>`, "default-src 'none'")
+    const headers = {}
+    response.headers.forEach((v, k) => {
+      headers[k] = v
+    })
+    res.writeHead(response.status, { ...headers, "content-type": "text/html; charset=utf-8", "cache-control": "no-store" })
+    res.end(doc)
   }
 
   const host = createServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? "/", `http://localhost:${port}`)
       if (url.pathname === "/") {
-        const body = await preview(url)
-        res.writeHead(200, previewHeaders("text/html; charset=utf-8"))
+        const { body, csp } = await preview(url)
+        res.writeHead(200, previewHeaders("text/html; charset=utf-8", csp))
         return res.end(body)
       }
+      if (singleOrigin && (url.pathname === BLOCKS_PREFIX || url.pathname.startsWith(`${BLOCKS_PREFIX}/`))) return await blocksRoute(req, res, url)
       if (ASSETS[url.pathname]) {
         const [file, type] = ASSETS[url.pathname]
         res.writeHead(200, previewHeaders(type))
@@ -237,7 +286,7 @@ export async function startDev(options = {}) {
     }
   })
 
-  const blockServer = createServer(async (req, res) => {
+  const blockServer = singleOrigin ? null : createServer(async (req, res) => {
     try {
       const response = await app.handle(toWebRequest(req, `http://127.0.0.1:${blockPort}`))
       await sendWebResponse(res, response)
@@ -251,11 +300,12 @@ export async function startDev(options = {}) {
   // (WebContainers) forwards ports itself, so there we listen without a host.
   const bind = options.host ?? (process.versions?.webcontainer ? undefined : "127.0.0.1")
   const listen = (server, p) => new Promise((resolve, reject) => server.once("error", reject).listen(p, bind, resolve))
-  await Promise.all([listen(host, port), listen(blockServer, blockPort)])
+  await Promise.all([listen(host, port), ...(blockServer ? [listen(blockServer, blockPort)] : [])])
   if (!options.quiet) {
     const slots = Object.entries(DEFAULT_LAYOUT).filter(([, ids]) => ids.length).map(([s, ids]) => `${s}: ${ids.join(", ")}`).join("; ")
     console.log(`\n  SeoMeow dev preview   http://localhost:${port}/`)
-    console.log(`  Block service         http://127.0.0.1:${blockPort}/  (another origin, like on the blog)`)
+    if (singleOrigin) console.log(`  Block service         http://localhost:${port}${BLOCKS_PREFIX}/  (single-origin mode: sandboxed srcdoc frames, opaque origin)`)
+    else console.log(`  Block service         http://127.0.0.1:${blockPort}/  (another origin, like on the blog)`)
     console.log(`  Channel               ${defaultChannel}${fixtures ? "  (offline fixtures)" : "  (live public API)"}`)
     console.log(`  Slots                 ${slots}`)
     console.log(`  Edit src/blocks/*.js and save: the frames reload.\n`)
@@ -263,10 +313,11 @@ export async function startDev(options = {}) {
   return {
     port,
     blockPort,
-    close: () => Promise.all([new Promise((r) => host.close(r)), new Promise((r) => blockServer.close(r)), ...[...clients].map((c) => c.end())]),
+    singleOrigin,
+    close: () => Promise.all([new Promise((r) => host.close(r)), ...(blockServer ? [new Promise((r) => blockServer.close(r))] : []), ...[...clients].map((c) => c.end())]),
     closeAll: () => {
       host.closeAllConnections?.()
-      blockServer.closeAllConnections?.()
+      blockServer?.closeAllConnections?.()
     },
   }
 }
@@ -280,6 +331,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     post: env.SEOMEOW_DEV_POST || undefined,
     fixtures: env.SEOMEOW_DEV_FIXTURES === "1",
     quiet: env.SEOMEOW_DEV_QUIET === "1",
+    singleOrigin: detectSingleOrigin({ env, versions: process.versions }),
   }).catch((error) => {
     console.error(error?.code === "EADDRINUSE" ? `Port busy: ${error.message}. Try --port <another>.` : error)
     process.exit(1)
