@@ -371,9 +371,10 @@ export function renderHome(registry: RegistryIndex, lang: Lang, filters: Filters
   return `<section class="hero">
   <h1 tabindex="-1">${esc(t.heroTitle)}</h1>
   <p class="lead">${esc(t.heroLeadA)} ${logo("telegram-logo.svg", "Telegram")}Telegram${esc(t.heroLeadB)} ${logo("google-logo.svg", "Google")}Google, ${logo("yandex-logo.svg", "Яндекс")}${esc(t.yandex)}, ${logo("bing-logo.svg", "Bing")}Bing ${esc(t.heroLeadC)}</p>
+  <p class="hero-tagline">${esc(t.heroTagline)}</p>
   <div class="hero-actions">
-    <button type="button" class="btn btn-primary btn-lg" data-dev-open="new"><img src="assets/seomeow-logo-white.webp" alt="" width="22" height="22">${esc(t.devOpen)}</button>
-    <a class="btn btn-dark btn-lg" href="https://t.me/seomeowbot" target="_blank" rel="noopener">${esc(t.connectChannel)}</a>
+    <a class="btn btn-primary btn-lg" href="https://t.me/seomeowbot" target="_blank" rel="noopener">${esc(t.connectChannel)}</a>
+    <button type="button" class="btn btn-lg" data-dev-open="new">${esc(t.devOpen)}</button>
   </div>
 </section>
 <div class="catalog">

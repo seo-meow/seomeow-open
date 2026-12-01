@@ -15,7 +15,7 @@ const ru = {
   navGithub: "GitHub",
   langSwitch: "English",
   langSwitchLabel: "EN: switch to English",
-  heroTitle: "Расширения SeoMeow: подключай к своему каналу то, что нужно",
+  heroTitle: "Подключай к своему каналу то, что нужно",
   heroLead:
     "SeoMeow превращает Telegram-канал в блог, который находят поисковики и ИИ-ассистенты. Расширения добавляют к нему новые возможности: быструю индексацию, ленту канала на твоём сайте, перенос в MAX и другое.",
   heroStats: (total: number, live: number, beta: number, soon: number) =>
@@ -71,7 +71,7 @@ const ru = {
   buildCtaText:
     "Один промпт в ИИ-чат — и через 5 минут у тебя работающее расширение.",
   buildCtaButton: "Как сделать расширение",
-  buildTitle: "Сделать своё расширение",
+  buildTitle: "Создать расширение",
   buildLead:
     "Скопируй промпт, вставь в ИИ-чат — остальное он сделает сам. Код остаётся у тебя, в каталог попадает только описание.",
   buildMcpTitle: "Подключи MCP-сервер SeoMeow",
@@ -98,7 +98,7 @@ const ru = {
   stepsAuto: "Уже включено для всех каналов",
   stepsDashboard: "Включается в личном кабинете",
   stepsSoon: "Скоро",
-  devOpen: "Сделать своё расширение",
+  devOpen: "Создать расширение",
   devCustomize: "Доработать под себя",
   devModalTitle: "Своё расширение за 5 минут",
   devTabNew: "Новое",
@@ -130,10 +130,11 @@ const ru = {
   devClose: "Закрыть",
   buildManual: "Вручную, без ИИ",
   buildDetails: "Подробнее",
-  heroLeadA: "Подключай к блогу своего",
-  heroLeadB: "-канала то, что помогает расти в",
+  heroLeadA: "Расширяй возможности своего",
+  heroLeadB: "-канала в",
   yandex: "Яндексе",
-  heroLeadC: "и ИИ-чатах. Без кода.",
+  heroLeadC: "и ИИ-чатах. На любых языках.",
+  heroTagline: "Без кода. Под твои задачи.",
   connectChannel: "Подключить канал",
   actSoon: "Скоро",
   actionSoon: "скоро",
@@ -244,7 +245,7 @@ const en: Dict = {
   navGithub: "GitHub",
   langSwitch: "Русский",
   langSwitchLabel: "RU: переключить на русский",
-  heroTitle: "SeoMeow extensions: add what your channel needs",
+  heroTitle: "Add what your channel needs",
   heroLead:
     "SeoMeow turns a Telegram channel into a blog that search engines and AI assistants can find. Extensions add more: faster indexing, a channel feed on your website, transfer to MAX and more.",
   heroStats: (total: number, live: number, beta: number, soon: number) =>
@@ -300,7 +301,7 @@ const en: Dict = {
   buildCtaText:
     "One prompt in an AI chat, and in 5 minutes you have a working extension.",
   buildCtaButton: "How to build an extension",
-  buildTitle: "Build your own extension",
+  buildTitle: "Create an extension",
   buildLead:
     "Copy the prompt, paste it into an AI chat, and it does the rest. The code stays with you; only the description goes to the catalog.",
   buildMcpTitle: "Connect the SeoMeow MCP server",
@@ -326,7 +327,7 @@ const en: Dict = {
   stepsAuto: "Already on for every channel",
   stepsDashboard: "Turned on in your dashboard",
   stepsSoon: "Coming soon",
-  devOpen: "Build your own extension",
+  devOpen: "Create an extension",
   devCustomize: "Customize it",
   devModalTitle: "Your own extension in 5 minutes",
   devTabNew: "New",
@@ -358,10 +359,11 @@ const en: Dict = {
   devClose: "Close",
   buildManual: "Manually, without AI",
   buildDetails: "Details",
-  heroLeadA: "Add to your",
-  heroLeadB: " channel's blog what helps it grow in",
+  heroLeadA: "Grow your",
+  heroLeadB: " channel in",
   yandex: "Yandex",
-  heroLeadC: "and AI chats. No code.",
+  heroLeadC: "and AI chats. In any language.",
+  heroTagline: "No code. Built around your goals.",
   connectChannel: "Connect a channel",
   actSoon: "Soon",
   actionSoon: "soon",
