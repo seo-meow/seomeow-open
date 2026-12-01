@@ -311,7 +311,9 @@ describe("forks (P0.6)", () => {
     const book = registry.extensions.find((e) => e.id === "book")!
     expect(devPrompt("ru", "claude", "customize", "my-book", book)).toContain("/docs/extension-book.html")
     const avatar = registry.extensions.find((e) => e.id === "avatar")!
-    expect(devPrompt("ru", "claude", "customize", "my-avatar", avatar)).not.toContain("/docs/extension-")
+    expect(devPrompt("ru", "claude", "customize", "my-avatar", avatar)).toContain("/docs/extension-avatar.html")
+    const audio2text = registry.extensions.find((e) => e.id === "audio2text")!
+    expect(devPrompt("ru", "claude", "customize", "my-audio2text", audio2text)).not.toContain("/docs/extension-")
   })
 })
 
@@ -320,7 +322,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   const files = readdirSync(docsDir).filter((f) => f.endsWith(".md"))
 
   it("every extension doc is built into the site and belongs to a catalog extension", () => {
-    expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "insights.md", "is-ai-ready.md", "max-export.md", "rss.md", "youtube-transcript.md", "sitemap.md", "llms-txt.md", "ads-erid.md", "comments.md", "site-sync.md", "custom-domain.md", "translate.md", "book.md"]))
+    expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "insights.md", "is-ai-ready.md", "max-export.md", "rss.md", "youtube-transcript.md", "sitemap.md", "llms-txt.md", "ads-erid.md", "comments.md", "site-sync.md", "custom-domain.md", "translate.md", "book.md", "avatar.md"]))
     for (const file of files) {
       const id = file.replace(/\.md$/, "")
       expect(registry.extensions.some((e) => e.id === id), id).toBe(true)
@@ -338,14 +340,14 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   })
 
   it("the extension page links its doc (developer block and next to 'Customize'); others do not", () => {
-    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt", "insights", "max-export", "is-ai-ready", "sitemap", "llms-txt", "ads-erid", "comments", "site-sync", "custom-domain", "translate", "book"]) {
+    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt", "insights", "max-export", "is-ai-ready", "sitemap", "llms-txt", "ads-erid", "comments", "site-sync", "custom-domain", "translate", "book", "avatar"]) {
       for (const lang of LANGS) {
         const html = renderDetail(registry, id, lang)
         expect(html).toContain(`<a class="btn" href="docs/extension-${id}.html" data-ext-doc>`)
         expect(html).toContain(`<a href="docs/extension-${id}.html">docs/extensions/${id}.md</a>`)
       }
     }
-    expect(renderDetail(registry, "avatar", "ru")).not.toContain("data-ext-doc")
+    expect(renderDetail(registry, "audio2text", "ru")).not.toContain("data-ext-doc")
   })
 
   it("comments doc: planned with no code, a full build spec, Comment inside BlogPosting, no trace when off", () => {
@@ -458,6 +460,41 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
     expect(text).not.toMatch(/[\u2014\u2013]/)
   })
 
+  it("avatar doc: planned with no code, what exists today by the real code, the measured search, answers only from found posts, no trace when off", () => {
+    const text = readFileSync(join(docsDir, "avatar.md"), "utf8")
+    expect(text).toContain("Статус: planned")
+    expect(text).toContain("Кода расширения нет ни в одном репозитории")
+    for (const part of ["## Модель данных", "## API и события", "## Объём и цена", "## Состояния интерфейса", "## Приёмочные тесты", "## Безопасность", "## Риски и открытые вопросы", "### Декомпозиция для команды", "## Задачи для контрибьюторов"]) {
+      expect(text, part).toContain(part)
+    }
+    // What exists today, named by the real code.
+    for (const today of ["PostSearchRepository", "websearch_to_tsquery", "posts_search", "ts_rank_cd", "PostDescriptionService", "ProcessTask", "ai_job_claims", "PostModerationType", "USER_ADS", "ChannelAuthentication", "ROLE_ADMIN", "AdminMaxExportController", "dailyViewsStore", "lib/extensions/render/avatar.ts", "groupForChannel", "simpleSettingsFields", "SimpleLoggerAdvisor"]) expect(text).toContain(today)
+    // The measured search: a plain question finds nothing today, "or" finds 12.
+    expect(text).toContain("«как продвигать блог в поиске» - 0 постов, «продвигать or блог or поиск» - 12")
+    expect(text).toContain("8 x 1568 = около 12,5 тысячи")
+    // Honest limits: no fine-tuning, no reader voice, no indexing, refuses without sources.
+    expect(text).toContain("дообучать модель на постах")
+    expect(text).toContain("от лица автора читателям аватар не отвечает никогда")
+    expect(text).toContain("модель не вызывается")
+    // The summary counts the team tasks of the decomposition table (V1-V6) and the contributor tasks for an own version.
+    expect(text).toContain("Сборка встроенного - 6 задач команды")
+    expect(text).toContain("| V6 |")
+    expect(text).not.toContain("| V7 |")
+    expect(text).toContain("это задачи 1-4 для контрибьюторов")
+    expect(text).toContain("Следа при выключении нет")
+    // Security acceptance for the planned surface: injection, spend, hidden and deleted posts, views, reader mode.
+    expect(text).toContain("### Приёмка безопасности (до `beta`)")
+    for (const id of ["| A17 |", "| S1 |", "| S2 |", "| S3 |"]) expect(text, id).toContain(id)
+    for (const threat of ["Инъекция в тексте поста или вопроса", "Траты и злоупотребление", "Чужие, скрытые и удалённые посты", "Утечка просмотров", "Голос автора у читателей"]) expect(text, threat).toContain(threat)
+    expect(text).toContain("tgDeletedAt")
+    expect(text).toContain("независимое ревью безопасности другим исполнителем")
+    // Comments as a source wait for the comments extension and the team decision on commenters' personal data.
+    expect(text).toContain("решения команды о персональных данных комментаторов")
+    // Risk 8 (the backend list wins over the catalog status) is pinned by a blogs test, not only described.
+    expect(text).toContain("тест фиксирует это поведение")
+    expect(text).not.toMatch(/[\u2014\u2013]/)
+  })
+
   it("youtube-transcript doc: off leaves the AI description alone, the state read has its own transaction, both renderings listed", () => {
     const text = readFileSync(join(docsDir, "youtube-transcript.md"), "utf8")
     // backend#37 1daf023: readiness for the AI description no longer reads the switch (no AI wave over old posts)
@@ -509,7 +546,7 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(ru).toContain("/docs/extension-comments.html")
     expect(ru.split("\n").length).toBeLessThanOrEqual(MAX_PROMPT_LINES)
     // Other planned extensions have no doc yet: they fall back to the catalog page.
-    expect(setupPrompt("ru", "claude", registry.extensions.find((e) => e.id === "avatar")!)).toContain("/#/ext/avatar")
+    expect(setupPrompt("ru", "claude", registry.extensions.find((e) => e.id === "audio2text")!)).toContain("/#/ext/audio2text")
   })
 
   it("site-sync: the prompt shows the open API works today, asks for the page address and the domain check, starts with keep", () => {
@@ -589,6 +626,58 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(html).not.toContain("рекламу и пересланное из других каналов расширение уберёт само")
     // EPUB «как есть» is contributor tasks 1-4, as in the doc.
     expect(html).toContain("это задачи 1-4 для контрибьюторов")
+    expect(JSON.stringify(manifest)).not.toMatch(/[\u2014\u2013]/)
+  })
+
+  it("avatar: the prompt makes a short analysis in the chat's own model, explains the all-words search, and says it cannot be turned on yet", () => {
+    const avatar = registry.extensions.find((e) => e.id === "avatar")!
+    for (const lang of LANGS) {
+      const p = setupPrompt(lang, "claude", avatar, "Alexandr_Palchikov")
+      expect(p.split("\n").length).toBeLessThanOrEqual(MAX_PROMPT_LINES)
+      expect(p).toContain("list_posts")
+      expect(p).toContain("get_post")
+      expect(p).toContain("isAdvertising")
+      expect(p).toContain("search_posts")
+      expect(p).toContain("draft_extension_settings")
+      expect(p).toContain("/docs/extension-avatar.html")
+      expect(p).not.toMatch(/[\u2014\u2013]/)
+    }
+    const ru = setupPrompt("ru", "claude", avatar, "Alexandr_Palchikov")
+    expect(ru).toContain("включить его пока нельзя")
+    expect(ru).toContain("это делает модель этого чата, а не SeoMeow")
+    expect(ru).toContain("где есть все слова запроса сразу")
+    expect(ru).toContain("«Только владелец канала»")
+  })
+
+  it("avatar page: «Скоро» with no code, honest steps, privacy and status; manifest is planned, posts by default, readers only as an assistant", () => {
+    const html = renderDetail(registry, "avatar", "ru")
+    expect(html).toContain("Скоро: в разработке, кода пока нет")
+    expect(html).toContain("Пока расширение не вышло, включить его нельзя и поговорить с аватаром нельзя")
+    expect(html).toContain("planned: кода расширения нет ни в одном репозитории")
+    expect(html).toContain("Разбор делает модель твоего чата, а не SeoMeow")
+    expect(html).toContain("если в постах ответа нет, аватар так и скажет")
+    expect(html).toContain("провайдер и его условия о хранении и обучении будут названы до запуска")
+    expect(html).toContain("это задачи 1-4 для контрибьюторов")
+    // Promises that nothing backs today are gone.
+    expect(html).not.toContain("На них не обучаются сторонние модели")
+    expect(html).not.toContain("Аватар учится на твоих постах")
+    expect(html).not.toContain("вашем")
+    const manifest = registry.extensions.find((e) => e.id === "avatar")!
+    expect(manifest.status).toBe("planned")
+    expect(manifest.description.ru).toContain("В разработке: кода пока нет")
+    expect(manifest.description.ru).toContain("Сегодня поговорить с аватаром нельзя")
+    expect(manifest.description.ru).not.toContain("ИИ, собранный из всех постов канала, отвечает голосом автора")
+    expect(manifest.contributors).toEqual([])
+    expect(manifest.scopes).toEqual(["posts:read", "channel:read", "stats:read"])
+    expect(manifest.events ?? []).toEqual([])
+    const props = (manifest.settings?.properties ?? {}) as Record<string, { default?: unknown; minItems?: number; description?: string; oneOf?: { const: string; description?: string }[]; items?: { oneOf?: { const: string; description?: string }[] } }>
+    expect(props.visibility?.default).toBe("private")
+    expect(props.visibility?.oneOf?.find((o) => o.const === "public_on_blog")?.description).toContain("только как ассистент")
+    expect(props.sources?.default).toEqual(["posts"])
+    expect(props.sources?.minItems).toBe(1)
+    expect(props.sources?.items?.oneOf?.find((o) => o.const === "comments")?.description).toContain("После выхода расширения comments и решения команды о персональных данных комментаторов")
+    expect(props.analysis_reports?.default).toEqual(["themes", "tone", "evolution", "resonance", "ideas"])
+    expect(props.persona_strictness?.oneOf?.find((o) => o.const === "close_to_author")?.description).toContain("Только для владельца канала")
     expect(JSON.stringify(manifest)).not.toMatch(/[\u2014\u2013]/)
   })
 

@@ -845,25 +845,66 @@ export const GUIDES: Record<string, Guide> = {
   avatar: {
     nameEn: "Digital avatar",
     mode: "soon",
+    modeLabel: {
+      ru: "Скоро: в разработке, кода пока нет. План сборки открыт для контрибьюторов",
+      en: "Coming soon: in development, no code yet. The build plan is open to contributors",
+    },
     steps: [
-      { ru: "Аватар учится на твоих постах — и, если хочешь, на комментариях.", en: "The avatar learns from your posts and, if you want, the comments." },
-      { ru: "Спроси его о чём угодно: «как изменились мои темы за год?», «что заходит читателям?».", en: "Ask it anything: “how did my topics change this year?”, “what resonates with readers?”." },
-      { ru: "Получай отчёты: темы, тон, что заходит, повторы и идеи постов.", en: "Get reports: themes, tone, what resonates, repetitions and post ideas." },
+      {
+        ru: "Пока расширение не вышло, включить его нельзя и поговорить с аватаром нельзя: в кабинете оно в разделе «Скоро».",
+        en: "Until the extension launches it cannot be turned on and there is no avatar to talk to: the dashboard lists it under «Скоро» (coming soon).",
+      },
+      {
+        ru: "Подготовиться можно уже сейчас: кнопка «Настроить через свой ИИ-чат» даёт промпт, с которым твой ИИ-чат прочитает последние посты блога через MCP SeoMeow и сделает короткий разбор: главные темы со ссылками на посты, тон и идеи постов. Разбор делает модель твоего чата, а не SeoMeow, и только по тем постам, которые она прочитала.",
+        en: "You can get ready today: the «Настроить через свой ИИ-чат» (set up with your AI chat) button gives a prompt with which your AI chat reads the blog's latest posts through the SeoMeow MCP and makes a short analysis: the main themes with links to the posts, the tone and post ideas. Your chat's model does it, not SeoMeow, and only over the posts it has read.",
+      },
+      {
+        ru: "Когда расширение выйдет: в кабинете задаёшь вопрос и получаешь ответ со ссылками на посты, из которых он собран; если в постах ответа нет, аватар так и скажет. Отчёты о темах, тоне и о том, что заходит читателям, собираются по кнопке. Видишь только ты, читателям блога ничего не показывается.",
+        en: "Once it launches: ask a question in the dashboard and get an answer with links to the posts it is built from; if the posts hold no answer, the avatar says so. Reports on themes, tone and what resonates with readers are built on request. Only you see it; blog readers see nothing.",
+      },
     ],
     widget: "settings-preview",
     devNotes: [
       {
-        label: { ru: "Как устроено", en: "How it works" },
+        label: { ru: "Статус", en: "Status" },
         text: {
-          ru: "RAG по постам канала через публичное API (posts:read); stats:read — для отчёта «что заходит».",
-          en: "RAG over the channel's posts through the public API (posts:read); stats:read for the “what resonates” report.",
+          ru: "planned: кода расширения нет ни в одном репозитории. Ответов на вопросы по постам никто не строит, отчётов о темах и тоне нет, рендерер блога пустой, backend не знает id avatar. План сборки с моделью данных, API, состояниями, приёмочными тестами и задачами - в docs/extensions/avatar.md.",
+          en: "planned: no extension code in any repository. Nothing answers questions over the posts, there are no theme or tone reports, the blog renderer is empty, and the backend does not know the id avatar. The build plan with the data model, API, states, acceptance tests and tasks is in docs/extensions/avatar.md.",
+        },
+      },
+      {
+        label: { ru: "Что уже готово", en: "What is ready" },
+        text: {
+          ru: "В backend есть полнотекстовый поиск по постам канала (таблица posts_search, русская и английская морфология) и вызов модели через Spring AI ChatClient: так пишутся описания постов. Открытый API отдаёт пост целиком (getPost) и поиск (/api/v1/posts/search, MCP search_posts). Просмотры постов блога по дням блог уже собирает из Яндекс Метрики (для аналитики и отчёта insights).",
+          en: "The backend has full-text search over the channel's posts (the posts_search table, Russian and English stemming) and model calls through the Spring AI ChatClient: that is how post descriptions are written. The open API returns the whole post (getPost) and search (/api/v1/posts/search, MCP search_posts). The blog already collects daily post views from Yandex Metrica (for analytics and the insights report).",
+        },
+      },
+      {
+        label: { ru: "Как будет устроено", en: "How it will work" },
+        text: {
+          ru: "Ответ: поиск 8 подходящих постов по словам вопроса (любое из слов, по релевантности; сегодняшний поиск требует все слова сразу и сортирует по дате, поэтому его нужно доработать), затем модель отвечает только по ним и называет посты-источники; backend проверяет, что источники из найденных, а цитаты дословно есть в постах. Числа в отчётах считает код, модель их только формулирует. Векторного поиска в первой версии нет.",
+          en: "An answer: search for the 8 best-matching posts by the question's words (any of the words, by relevance; today's search needs all words at once and sorts by date, so it needs work), then the model answers only from them and names the source posts; the backend checks the sources are among those found and every quote is verbatim in a post. Numbers in reports are computed by code; the model only phrases them. The first version has no vector search.",
         },
       },
       {
         label: { ru: "Приватность", en: "Privacy" },
         text: {
-          ru: "Только данные владельца канала. На них не обучаются сторонние модели. По умолчанию аватар видит только владелец.",
-          en: "Only the channel owner's data. No third-party models are trained on it. By default only the owner sees the avatar.",
+          ru: "Видит только владелец канала. Тексты постов и вопросы владельца уходят провайдеру модели (тексты постов уже уходят ему для описаний постов); провайдер и его условия о хранении и обучении будут названы до запуска. Ответы не публикуются в блоге и не попадают в поиск. Режим для читателей - позже и только как ассистент с пометкой «ответ ИИ».",
+          en: "Only the channel owner sees it. Post texts and the owner's questions go to the model provider (post texts already go there for post descriptions); the provider and its terms on storage and training will be named before launch. Answers are never published on the blog or indexed. A reader mode comes later and only as an assistant marked as an AI answer.",
+        },
+      },
+      {
+        label: { ru: "Объём", en: "Volume" },
+        text: {
+          ru: "Замер 01.12.2026 одного живого блога: 122 поста, среднее 1568 знаков у 30 последних. Один вопрос по плану - 8 постов, около 12-13 тысяч знаков текста в запросе модели. Цена вопроса и отчёта зависит от модели и не посчитана.",
+          en: "Measured 01.12.2026 on one live blog: 122 posts, a mean of 1568 characters over the latest 30. One question by the plan is 8 posts, about 12-13 thousand characters of text in the model request. The cost of a question and a report depends on the model and is not computed.",
+        },
+      },
+      {
+        label: { ru: "Чем отличается", en: "How it differs" },
+        text: {
+          ru: "insights присылает цифры блога (просмотры, поиск, переходы) в бота; avatar разбирает смысл постов. Своя версия (внешний сервис или скрипт на открытом SDK) уже сегодня может собрать посты канала и отвечать по ним своей моделью со ссылками на источники: это задачи 1-4 для контрибьюторов (задача 4 - сам пример).",
+          en: "insights sends the blog's numbers (views, search, clicks) to the bot; avatar works with what the posts say. Your own version (an outside service or a script on the open SDK) can already collect the channel's posts and answer over them with its own model, linking the sources: those are contributor tasks 1-4 (task 4 is the example itself).",
         },
       },
     ],

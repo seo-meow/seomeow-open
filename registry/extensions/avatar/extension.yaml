@@ -4,8 +4,8 @@ name: "Цифровой аватар: поговорить с собой"
 icon: site/assets/icons/avatar.svg
 media: [site/assets/media/avatar.svg]
 description:
-  ru: "ИИ, собранный из всех постов канала, отвечает голосом автора. Ему можно задавать вопросы, проверять на нём идеи и получать разбор автора и контента: главные темы и как они менялись, тон и ценности, что заходит читателям, повторы, пробелы и идеи для новых постов. По умолчанию аватар видит только владелец канала."
-  en: "An AI built from all of the channel's posts that answers in the author's voice. It takes questions, tests ideas and analyses the author and the content, from main themes and how they changed to tone and values, what resonates with readers, repeated ideas, gaps and ideas for new posts. Only the channel owner sees it by default."
+  ru: "ИИ по постам канала для владельца: отвечает на вопросы о канале и проверяет идеи, опираясь на посты, со ссылками на посты, из которых собран ответ; говорит от лица автора или как ассистент. По кнопке делает разбор: главные темы и как они менялись, тон, что заходит читателям, идеи для новых постов. Видит только владелец канала. В разработке: кода пока нет, открыт план сборки. Сегодня поговорить с аватаром нельзя. Цена не решена."
+  en: "An AI over the channel's posts for its owner: it answers questions about the channel and tests ideas against the posts, linking the posts each answer is built from, in the author's voice or as an assistant. On request it analyses the main themes and how they changed, the tone, what resonates with readers and ideas for new posts. Only the channel owner sees it. In development: no code yet, the build plan is open. Today there is no avatar to talk to. Pricing is not decided."
 author:
   name: SeoMeow
   github: seo-meow
@@ -32,15 +32,19 @@ settings:
             title: Channel owner only
         - const: public_on_blog
           title: Читатели блога
-          description: Кнопка «Спроси автора» на блоге — позже.
+          description: "Позже, отдельным решением команды. Читателям аватар отвечает только как ассистент, с пометкой «ответ ИИ» и ссылками на посты, не от лица автора."
           x-en:
             title: Blog readers
-            description: An “Ask the author” button on the blog, later.
+            description: "Later, by a separate team decision. Readers get answers only as an assistant, marked as an AI answer and linking the posts, never in the author's voice."
     sources:
       type: array
-      title: Из чего учиться
+      title: На что опираться
+      description: "Посты, которые SeoMeow отметил как рекламу, не используются."
       x-en:
-        title: Learn from
+        title: Answers rely on
+        description: "Posts SeoMeow marked as ads are not used."
+      default: [posts]
+      minItems: 1
       uniqueItems: true
       items:
         type: string
@@ -51,13 +55,18 @@ settings:
               title: Posts
           - const: comments
             title: Комментарии
+            description: "После выхода расширения comments и решения команды о персональных данных комментаторов: сегодня комментарии не хранятся."
             x-en:
               title: Comments
+              description: "Once the comments extension ships and the team decides on commenters' personal data: comments are not stored today."
     analysis_reports:
       type: array
       title: Отчёты
+      description: "Собираются по кнопке в кабинете, не по расписанию. «Что заходит» - по просмотрам постов в блоге."
       x-en:
         title: Reports
+        description: "Built on request in the dashboard, not on a schedule. What resonates is based on post views on the blog."
+      default: [themes, tone, evolution, resonance, ideas]
       uniqueItems: true
       items:
         type: string
@@ -91,10 +100,10 @@ settings:
       oneOf:
         - const: close_to_author
           title: От лица автора
-          description: Близко к голосу и позициям автора.
+          description: "Близко к голосу и позициям автора. Только для владельца канала."
           x-en:
             title: As the author
-            description: Close to the author's voice and positions.
+            description: "Close to the author's voice and positions. For the channel owner only."
         - const: assistant
           title: Как ассистент
           description: Опирается на посты, но говорит от третьего лица.

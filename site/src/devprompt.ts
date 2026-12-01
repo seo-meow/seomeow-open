@@ -200,6 +200,16 @@ function plannedSetupPrompt(ru: boolean, tool: AgentTool, args: string, ext: Ext
             : "Ask what the book is for: a gift for readers, a lead magnet or a print run; the formats and the cover depend on it. Suggest the «Бережно» (light) editing: the author's voice stays.",
         ]
       : []),
+    ...(ext.id === "avatar"
+      ? [
+          ru
+            ? "Вызови list_posts (size 50) для канала и назови, сколько постов в архиве (totalPosts). Прочитай get_post 10-15 последних постов без рекламы (isAdvertising) и сделай короткий разбор: 3-5 главных тем со ссылками на посты, какой у меня тон, 3 идеи постов на темы, о которых давно не было. Скажи, что это делает модель этого чата, а не SeoMeow, и только по прочитанным постам."
+            : "Call list_posts (size 50) for the channel and name how many posts the archive has (totalPosts). Read 10-15 of the latest non-ad posts (isAdvertising) with get_post and make a short analysis: 3-5 main themes with links to the posts, my tone, 3 post ideas on themes I have not covered for a while. Say this is done by this chat's model, not SeoMeow, and only over the posts it read.",
+          ru
+            ? "Объясни, что search_posts находит посты, где есть все слова запроса сразу: искать лучше 1-2 ключевыми словами, а не вопросом целиком. Спроси, какие вопросы я задавал бы аватару и кто должен его видеть; посоветуй «Только владелец канала»."
+            : "Explain that search_posts finds posts that contain all the query words at once: search with 1-2 keywords, not a whole question. Ask which questions I would put to the avatar and who should see it; suggest «Только владелец канала» (channel owner only).",
+        ]
+      : []),
     ...(settings
       ? [
           ru ? "Спроси, чего я хочу добиться, и предложи значения настроек на день запуска." : "Ask what I want to achieve and propose setting values for launch day.",
