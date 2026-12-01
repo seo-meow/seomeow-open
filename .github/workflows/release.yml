@@ -87,8 +87,9 @@ jobs:
   npm:
     needs: check
     runs-on: ubuntu-latest # trusted publishing works only on GitHub-hosted runners
-    # No GitHub environment: the organization is on the Free plan and the repository is private, where
-    # environments are not available. Manual approval, if wanted, is npm staged publishing (RELEASE.md).
+    # No GitHub environment: it was not available while the repository was private on the Free plan.
+    # The repository is public now, so one with reviewers can be added; until then manual approval, if
+    # wanted, is npm staged publishing (RELEASE.md).
     permissions:
       contents: read
       id-token: write # OIDC: npm trusted publishing and provenance

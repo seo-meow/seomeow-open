@@ -2,9 +2,9 @@
 
 > **Что:** список всех 18 расширений каталога: что каждое делает, статус в каталоге, что из него работает сегодня, где живёт код, ссылка на документ и сколько в документе задач для контрибьюторов.
 > **Дата:** 2026-12-01.
-> **Главное:** в продакшене работают 5 расширений (sitemap, llms-txt, ads-erid, indexnow, youtube-transcript). У десяти в статусе beta код написан и покрыт тестами, но лежит на ревью и выключен флагами (comments, site-sync, custom-domain и translate, кроме того, запускаются отдельными сервисами из этого репозитория). Три запланированы: кода нет, в документе план сборки и приёмочные тесты. Ничего из новых частей ещё не смёржено и не выкатано. Начать работу: [С чего начать](../oss/START-HERE.md).
+> **Главное:** в продакшене работают 5 расширений (sitemap, llms-txt, ads-erid, indexnow, youtube-transcript). У одиннадцати в статусе beta код написан и покрыт тестами, но лежит на ревью и выключен флагами (comments, site-sync, custom-domain, translate и book, кроме того, запускаются отдельными сервисами из этого репозитория). Два запланированы: кода нет, в документе план сборки и приёмочные тесты. Статусы в каталоге: stable 5, beta 11, planned 2 (числа сверяет с манифестами тест `site/test/platform.test.ts`). Ничего из новых частей ещё не смёржено и не выкатано. Начать работу: [С чего начать](../oss/START-HERE.md).
 
-English summary: 18 extensions. 5 run in production today, 10 are beta (code written and tested, under review, behind flags that are off; comments, site-sync, custom-domain and translate also run as services from this repository), 3 are planned (no code yet, each doc is a build spec). Every doc has "Задачи для контрибьюторов" with acceptance criteria.
+English summary: 18 extensions. 5 run in production today, 11 are beta (code written and tested, under review, behind flags that are off; comments, site-sync, custom-domain, translate and book also run as services from this repository), 2 are planned (no code yet, each doc is a build spec). Every doc has "Задачи для контрибьюторов" with acceptance criteria.
 
 ## Как читать таблицы
 

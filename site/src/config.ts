@@ -78,8 +78,8 @@ declare const __SITE_SHOW_GITHUB_LINKS__: boolean | undefined
 declare const __SITE_FEEDBACK_API_BASE__: string | null | undefined
 
 /**
- * GitHub links (repository, "Open on GitHub" under each doc, manifest files) are hidden while the
- * repository is private: visitors would get a 404. The build sets this from the environment
+ * GitHub links (repository, "Open on GitHub" under each doc, manifest files) are hidden unless the
+ * build turns them on (they were 404 while the repository was private). The build sets this from the environment
  * variable SITE_SHOW_GITHUB_LINKS (1 or true); default false. Docs are built into the site
  * itself (site/dist/docs/<slug>.html), so every in-site link works either way.
  */

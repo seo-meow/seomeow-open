@@ -22,8 +22,8 @@ export const INDEX_FILE = join(REPO_DIR, "registry", "index.json")
  *   manifests/<id>.yaml, schema/extension.schema.json  manifest files the pages link to
  * `url` is the public address of the marketplace (env SITE_URL, else DEFAULT_SITE_URL from
  * src/config.ts): it becomes the canonical link in index.html and replaces the default in llms.txt.
- * `showGithub` (env SITE_SHOW_GITHUB_LINKS, default off) shows links to GitHub; while the repository
- * is private they would be 404 for visitors. `feedbackApi` (env SITE_FEEDBACK_API_BASE) is where the
+ * `showGithub` (env SITE_SHOW_GITHUB_LINKS, default off) shows links to GitHub (the repository is
+ * public). `feedbackApi` (env SITE_FEEDBACK_API_BASE) is where the
  * feedback form posts.
  */
 export async function buildSite(

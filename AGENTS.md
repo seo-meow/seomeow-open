@@ -62,7 +62,7 @@
 - Every value from a manifest that reaches HTML is escaped (`esc()` in `site/src/catalog.ts`).
 - No trackers, no cookies, no external scripts in `site/` and `packages/embed`.
 - UI: colours, sizes and motion only from `site/tokens.css` (rules in `docs/design-system.md`); `site/test/design.test.ts` checks contrast, raw colours, reduced motion and accessible names. Russian UI copy says "ты"; manifest texts (`description`, settings titles) address nobody, because the dashboard says "вы" (a registry test checks it).
-- Site links to docs go to the built pages (`docHref()` in `site/src/docs.ts`), never to `github.com/.../blob/main`: the repository is private until release. GitHub links appear only with `SITE_SHOW_GITHUB_LINKS=1`; `site/test/platform.test.ts` checks every internal link of the built site.
+- Site links to docs go to the built pages (`docHref()` in `site/src/docs.ts`), never to `github.com/.../blob/main`: the docs are part of the built site. The repository is public; links to GitHub appear only with `SITE_SHOW_GITHUB_LINKS=1` (the release reads it from the repository variable); `site/test/platform.test.ts` checks every internal link of the built site.
 - Keep diffs small; new behaviour comes with a test.
 - Secrets never go into the repo; `.env` is ignored.
 - Releases: a tag `vX.Y.Z` on `main` publishes the npm packages and the showcase image (`RELEASE.md`). Never publish or push images by hand; the only exception is the one-time npm name bootstrap the owner runs (`scripts/release/bootstrap-first-publish.mjs`, RELEASE.md).

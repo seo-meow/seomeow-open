@@ -1,6 +1,6 @@
 /**
  * `fetch` that survives a dead address (the same wrapper as extensions/translate/src/net.ts, copied so each extension ships on its own). Node's fetch
- * connects only to the first address DNS returns; on 2026-12-01 the blogs' host had two A records and one of them (201.34.131.55) did
+ * connects only to the first address DNS returns; on 2026-12-01 the blogs' host had two A records and one of them did
  * not answer from some networks, so every request failed there while curl (which tries the next
  * address) worked. This wrapper tries the global fetch first and, when the connection itself
  * fails, repeats a GET over node:https against each resolved address in turn (TLS still checks

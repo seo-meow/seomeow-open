@@ -423,6 +423,23 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
     }
   })
 
+  it("the status counts in the extensions index and START-HERE come from the manifests, and nothing says the repository is private", () => {
+    const count = (status: string) => registry.extensions.filter((e) => e.status === status).length
+    const line = `Статусы в каталоге: stable ${count("stable")}, beta ${count("beta")}, planned ${count("planned")}`
+    const index = readFileSync(join(docsDir, "README.md"), "utf8")
+    const start = readFileSync(resolve(docsDir, "..", "oss", "START-HERE.md"), "utf8")
+    expect(index).toContain(line)
+    expect(start).toContain(line)
+    expect(index).toContain(`список всех ${registry.extensions.length} расширений`)
+    expect(index).toContain(`English summary: ${registry.extensions.length} extensions.`)
+    expect(index).toContain(`${count("beta")} are beta`)
+    expect(index).toContain(`${count("planned")} are planned`)
+    const agents = readFileSync(resolve(docsDir, "..", "..", "AGENTS.md"), "utf8")
+    for (const [name, text] of [["START-HERE", start], ["AGENTS.md", agents], ["extensions index", index]] as const) {
+      expect(text, name).not.toMatch(/закрытый до первого релиза|private until release/i)
+    }
+  })
+
   it("AGENTS.md and the build page point to START-HERE and the extensions index", () => {
     const agents = readFileSync(resolve(docsDir, "..", "..", "AGENTS.md"), "utf8")
     expect(agents).toContain("(docs/oss/START-HERE.md)")

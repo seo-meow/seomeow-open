@@ -366,7 +366,7 @@ export function mount(
     })
     document.querySelectorAll<HTMLAnchorElement>("[data-repo]").forEach((a) => {
       a.href = REPO_URL
-      // The repository is private until release: a link there would be a 404 for visitors.
+      // Shown only when the build turns GitHub links on (SITE_SHOW_GITHUB_LINKS).
       a.hidden = !SHOW_GITHUB_LINKS
     })
   }

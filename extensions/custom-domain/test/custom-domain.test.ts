@@ -22,7 +22,8 @@ import { CustomDomain, ExtensionOffError, NoDomainError } from "../src/service.j
 import { ConflictError, memoryStore, Registry, statusOf } from "../src/state.js"
 
 const TARGET = "my-shop.seomeow.com"
-const EDGE = ["80.90.186.188", "201.34.131.55"]
+// The blog edge in tests: addresses from the documentation ranges (RFC 5737), not real servers.
+const EDGE = ["203.0.113.10", "198.51.100.20"]
 
 /** A resolver over a plain object: name -> records. Unknown names answer ENOTFOUND like node:dns. */
 function fakeDns(zone: Record<string, { cname?: string[]; a?: string[]; aaaa?: string[]; txt?: string[][]; fail?: string }>): DnsResolver {
@@ -125,7 +126,7 @@ describe("DNS check", () => {
 
   it("spots Cloudflare's proxy (orange cloud) and says to switch to DNS only", async () => {
     expect(isCloudflareAddress("104.21.3.4")).toBe(true)
-    expect(isCloudflareAddress("80.90.186.188")).toBe(false)
+    expect(isCloudflareAddress(EDGE[0]!)).toBe(false)
     const r = await checkDns("blog.example.com", TARGET, token, fakeDns({ "blog.example.com": { a: ["104.21.3.4", "172.67.1.1"] }, [TARGET]: { a: EDGE } }))
     expect(r.ok).toBe(false)
     expect(r.hints[0]).toContain("DNS only")
