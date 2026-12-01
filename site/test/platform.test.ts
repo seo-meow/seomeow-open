@@ -64,7 +64,7 @@ function links(html: string): string[] {
   return [...html.matchAll(/\s(?:href|src)="([^"]*)"/g)].map((m) => m[1]!.replaceAll("&amp;", "&"))
 }
 
-const ROUTE = /^#\/(?:$|\?cat=[a-z]+$|build$|ext\/([a-z0-9-]+)(?:\?open=(?:setup|customize))?$)/
+const ROUTE = /^#\/(?:$|\?cat=[a-z]+$|\?search$|build$|ext\/([a-z0-9-]+)(?:\?open=(?:setup|customize))?$)/
 
 /** Problems with one link found in `file` (inside `dist`); [] when it resolves. */
 function checkLink(dist: string, file: string, href: string, ids: Set<string>): string[] {

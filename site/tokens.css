@@ -17,6 +17,13 @@
    B2  components/ui/button.tsx: h-10 px-4 / sm h-9 / lg h-11, rounded-md, duration-200, disabled:opacity-50
    B3  components/ui/input.tsx, dialog.tsx, badge.tsx, pill.tsx: input h-10 border-gray-300 duration-150;
        dialog bg-black/60 (dark /80) shadow-xl; badge rounded-full text-xs font-semibold
+   B4  layouts/components/Header.tsx, SearchButton.tsx, ThemeSwitch.tsx, TelegramLoginButton.tsx and the
+       live blog CSS (alexandr-palchikov.seomeow.com, 01.12.2026): header py-4 bg-white / dark:bg-gray-950,
+       lucide icons 24px stroke 2 in ghost buttons p-2 text-gray-900 / dark:text-gray-200 hover:text-primary-500
+       / dark:hover:text-primary-400; «Войти» h-10 rounded-xl border-gray-300 bg-gray-50 text-gray-700 px-4
+       font-semibold (dark border-gray-600 bg-gray-800 text-gray-300); «Подписаться» h-10 rounded-xl px-4
+       font-semibold text-white bg-primary-500 hover:bg-primary-600 (dark bg-primary-600 hover:bg-primary-500).
+       Rendered TW v4 hex: primary-400 #54a2ff, -500 #3080ff, -600 #155dfc, -700 #1447e6; rounded-xl = 14px
    TW  Tailwind CSS v4 default palette and scales (both repos use Tailwind 4.3: tailwindcss in package.json) */
 
 :root {
@@ -38,6 +45,16 @@
   --color-primary-hover: #3a25bb;   /* L1 primary darkened 12% (daisyUI btn:hover mixes in black) */
   --color-on-primary: #e0e7ff;      /* L1 --color-primary-content */
   --color-primary-text: #422ad5;    /* primary used as text / selected state */
+  --color-header-icon: #101828;      /* B4 text-gray-900 (TW v4 gray-900): search, theme, language, menu */
+  --color-header-icon-hover: #3080ff; /* B4 hover:text-primary-500; icons only (3:1), text uses login-hover */
+  --color-login-bg: #f9fafb;        /* B4 «Войти» bg-gray-50 */
+  --color-login-border: #d1d5dc;    /* B4 border-gray-300; the label names the button, as with input borders */
+  --color-login-text: #364153;      /* B4 text-gray-700 (9.9:1) */
+  --color-login-hover: #155dfc;     /* B4 hover is blue-500 #3080ff = 3.55:1 on gray-50; primary-600 keeps AA (5.0:1) */
+  --color-cta: #155dfc;             /* B4 «Подписаться»: light bg-primary-500 #3080ff is 3.71:1 with white (fails AA
+                                       for 16px text), so primary-600 = the same button's hover and its dark-theme colour */
+  --color-cta-hover: #1447e6;       /* TW v4 blue-700 */
+  --color-on-cta: #ffffff;          /* B4 text-white, 5.2:1 on #155dfc */
   --color-link: #2563eb;            /* B1 primary-600, B2 link variant text-primary-600 */
   --color-accent: #3b82f6;          /* B1 primary-500; L config.ts fallback primary; icon strokes */
   --color-accent-soft: rgba(59, 130, 246, 0.1);  /* L bg-primary/10 icon tiles */
@@ -108,7 +125,7 @@
   --container: 1280px;   /* L max-w-7xl */
   --gutter: 16px;        /* mobile side padding */
   --gutter-md: 32px;     /* L px-8 from md (768px) */
-  --header-h: 64px;
+  --header-h: 72px;     /* B4 py-4 around 40px controls */
 
   /* ---------- radii (L .btn 8px, rounded-xl/2xl/3xl; B1 --radius 10px) ---------- */
   --radius-sm: 6px;      /* TW rounded-md: small chips inside controls */
@@ -117,6 +134,7 @@
   --radius-xl: 16px;     /* TW rounded-2xl: panels, previews */
   --radius-2xl: 24px;    /* L2 rounded-3xl: extension cards, modal */
   --radius-full: 9999px; /* pills, badges (B3 rounded-full) */
+  --radius-header-btn: 14px; /* B4 rounded-xl = --radius 10px + 4px: «Войти» and the header call to action */
 
   /* ---------- elevation (TW shadow scale as used by L and B) ---------- */
   --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);      /* L5 shadow-sm */
@@ -138,6 +156,7 @@
   --touch-target: 44px;  /* minimum hit area on touch screens */
   --icon-sm: 16px;       /* chips, pills, inline */
   --icon-md: 20px;       /* buttons, toolbar, tabs */
+  --icon-header: 24px;   /* B4 lucide icons in the header, stroke 2 like lucide */
   --icon-lg: 24px;       /* tiles, empty states; native size of every icon (24x24 viewBox) */
   --icon-stroke: 1.75;   /* site/assets/icons/README.md */
   --focus-width: 2px;    /* B1 outline 2px */
@@ -175,6 +194,15 @@
   --color-on-primary: #ffffff;      /* 4.66:1 on #605dff */
   --color-primary-text: #818cf8;    /* TW indigo-400: #605dff is only 3.85:1 on the dark surface */
   --color-link: #93c5fd;            /* TW blue-300 */
+  --color-header-icon: #e5e7eb;     /* B4 dark:text-gray-200 */
+  --color-header-icon-hover: #54a2ff; /* B4 dark:hover:text-primary-400 */
+  --color-login-bg: #1e2939;        /* B4 dark:bg-gray-800 */
+  --color-login-border: #4a5565;    /* B4 dark:border-gray-600 */
+  --color-login-text: #d1d5dc;      /* B4 dark:text-gray-300 */
+  --color-login-hover: #54a2ff;     /* B4 dark:hover blue-400, 5.6:1 on gray-800 */
+  --color-cta: #155dfc;             /* B4 dark:bg-primary-600 */
+  --color-cta-hover: #1447e6;       /* B4 dark hover is primary-500 (3.71:1 with white); blue-700 keeps AA */
+  --color-on-cta: #ffffff;
   --color-accent: #60a5fa;          /* TW blue-400 (B1 primary-400) */
   --color-accent-soft: rgba(96, 165, 250, 0.12);
   --color-inverse: #fafafa;
@@ -216,6 +244,15 @@
     --color-on-primary: #ffffff;
     --color-primary-text: #818cf8;
     --color-link: #93c5fd;
+    --color-header-icon: #e5e7eb;     /* B4 dark:text-gray-200 */
+    --color-header-icon-hover: #54a2ff; /* B4 dark:hover:text-primary-400 */
+    --color-login-bg: #1e2939;        /* B4 dark:bg-gray-800 */
+    --color-login-border: #4a5565;    /* B4 dark:border-gray-600 */
+    --color-login-text: #d1d5dc;      /* B4 dark:text-gray-300 */
+    --color-login-hover: #54a2ff;     /* B4 dark:hover blue-400, 5.6:1 on gray-800 */
+    --color-cta: #155dfc;             /* B4 dark:bg-primary-600 */
+    --color-cta-hover: #1447e6;       /* B4 dark hover is primary-500 (3.71:1 with white); blue-700 keeps AA */
+    --color-on-cta: #ffffff;
     --color-accent: #60a5fa;
     --color-accent-soft: rgba(96, 165, 250, 0.12);
     --color-inverse: #fafafa;

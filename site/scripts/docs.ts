@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, posix } from "node:path"
 import { Marked, type Tokens } from "marked"
-import { githubBlobUrl, REPO_URL } from "../src/config.js"
+import { CONNECT_URL, DEFAULT_LOGIN_URL, githubBlobUrl, REPO_URL } from "../src/config.js"
 import { type DocEntry, DOCS, docForSource } from "../src/docs.js"
 
 /**
@@ -17,6 +17,8 @@ export interface DocsBuildOptions {
   showGithub: boolean
   /** Query string for CSS/JS cache busting, e.g. "?v=1a2b3c4d" per file. */
   assetVersion: (file: string) => string
+  /** «Войти» in the header; default DEFAULT_LOGIN_URL (src/config.ts). */
+  loginUrl?: string
 }
 
 /** Files of the site itself that docs may link to, mapped to their place in dist/. */
@@ -123,9 +125,17 @@ export function resolveLink(href: string, source: string, showGithub: boolean): 
   return showGithub ? githubBlobUrl(target) : null
 }
 
-const ICON_SUN = `<svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>`
-const ICON_MOON = `<svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>`
-const ICON_MENU = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`
+/** Header icons: lucide (as in seo-meow/blogs), 24px, stroke 2. Same markup as site/index.html. */
+const SVG = (body: string, size = 24, cls = "") =>
+  `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`
+const ICON_SEARCH = SVG('<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>')
+const ICON_MOON = SVG('<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>', 24, "i-moon")
+const ICON_SUN = SVG('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>', 24, "i-sun")
+const ICON_LOGIN = SVG('<path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>', 20)
+const ICON_MENU = SVG('<path d="M4 5h16M4 12h16M4 19h16"/>')
+
+/** An attribute-safe URL. */
+const attr = (url: string) => url.replaceAll("&", "&amp;")
 
 function navLinks(showGithub: boolean): string {
   return [
@@ -136,7 +146,7 @@ function navLinks(showGithub: boolean): string {
   ].join("\n      ")
 }
 
-export function docPage(doc: DocEntry, rendered: Rendered, options: Pick<DocsBuildOptions, "showGithub" | "assetVersion">): string {
+export function docPage(doc: DocEntry, rendered: Rendered, options: Pick<DocsBuildOptions, "showGithub" | "assetVersion" | "loginUrl">): string {
   const t = STRINGS[doc.lang]
   const pageTitle = rendered.title || doc.title[doc.lang]
   const sidebar = DOCS.map(
@@ -176,20 +186,23 @@ export function docPage(doc: DocEntry, rendered: Rendered, options: Pick<DocsBui
 <header class="topbar">
   <nav class="wrap topbar-inner" aria-label="Основное меню">
     <a class="brand" href="../index.html#/" title="SeoMeow">
-      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="28" height="28">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
       <span class="brand-name">SeoMeow</span>
     </a>
     <div class="nav">
       ${navLinks(options.showGithub)}
     </div>
     <div class="nav-right">
-      <button type="button" class="icon-btn" data-theme-toggle aria-label="Тёмная тема" aria-pressed="false" title="Тёмная тема">${ICON_SUN}${ICON_MOON}</button>
-      <a class="btn btn-primary nav-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><img src="../assets/seomeow-logo-white.webp" alt="" width="20" height="20"><span class="nav-cta-text">Подключить</span></a>
-      <button type="button" class="icon-btn nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню">${ICON_MENU}</button>
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K">${ICON_SEARCH}</a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему">${ICON_MOON}${ICON_SUN}</button>
+      <a class="btn-login" href="${attr(options.loginUrl ?? DEFAULT_LOGIN_URL)}" data-login>${ICON_LOGIN}<span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="${CONNECT_URL}" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню">${ICON_MENU}</button>
     </div>
   </nav>
   <div class="wrap mobile-nav" id="mobile-nav" hidden>
     ${navLinks(options.showGithub)}
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
   </div>
 </header>
 <div class="wrap doc-layout">

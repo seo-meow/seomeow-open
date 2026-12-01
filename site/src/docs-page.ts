@@ -1,19 +1,26 @@
-import { copyText, setMobileNav, syncThemeToggle, toggleTheme } from "./chrome.js"
+import { copyText, setMobileNav, toggleTheme } from "./chrome.js"
 
 /**
- * Script of the doc pages (dist/docs/*.html, built by site/scripts/docs.ts): theme toggle,
+ * Script of the doc pages (dist/docs/*.html, built by site/scripts/docs.ts): theme toggle, Ctrl/Cmd+K,
  * mobile menu, Escape, and the copy buttons next to code blocks. Works without it too: the page
  * is static HTML.
  */
 
 function start(): void {
-  syncThemeToggle()
-  document.querySelector("[data-theme-toggle]")?.addEventListener("click", toggleTheme)
+  document.querySelectorAll("[data-theme-toggle]").forEach((button) => button.addEventListener("click", toggleTheme))
   document.querySelector("[data-nav-toggle]")?.addEventListener("click", (event) => {
     const button = event.currentTarget as HTMLElement
     setMobileNav(button.getAttribute("aria-expanded") !== "true")
   })
   document.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      const search = document.querySelector<HTMLAnchorElement>("[data-search]")
+      if (search) {
+        event.preventDefault()
+        location.href = search.href
+      }
+      return
+    }
     const toggle = document.querySelector<HTMLButtonElement>("[data-nav-toggle]")
     if (event.key === "Escape" && toggle?.getAttribute("aria-expanded") === "true") {
       setMobileNav(false)

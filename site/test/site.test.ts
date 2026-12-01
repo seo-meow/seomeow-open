@@ -8,7 +8,7 @@ import { buildIndex, loadRegistry } from "../../registry/src/index.js"
 import { EXTENSIONS_DIR, INDEX_FILE } from "../../registry/scripts/paths.js"
 import { buildSite } from "../scripts/build.js"
 import { featured, isInstalled, recentlyAdded } from "../src/catalog.js"
-import { DEFAULT_SITE_URL, MAX_BOT_URL, siteUrl } from "../src/config.js"
+import { DEFAULT_SITE_URL, loginUrl, MAX_BOT_URL, siteLoginUrl, siteUrl } from "../src/config.js"
 import { AGENT_TOOLS, customizeId, devPrompt, MAX_PROMPT_LINES, MCP_COMMANDS } from "../src/devprompt.js"
 import { guideFor } from "../src/guides.js"
 import { LANGS } from "../src/i18n.js"
@@ -548,6 +548,17 @@ describe("site build", () => {
     expect(llms).toContain("https://catalog.example.org/registry.json")
     expect(llms).toContain("https://catalog.example.org/docs/agents.html")
     expect(llms).not.toContain(DEFAULT_SITE_URL)
+    // «Войти» returns to the configured address, on the catalog and on every doc page.
+    const login = loginUrl("https://catalog.example.org/").replaceAll("&", "&amp;")
+    expect(html).toContain(`href="${login}"`)
+    expect(readFileSync(join(out, "docs", "index.html"), "utf8")).toContain(`href="${login}"`)
+  })
+
+  it("SITE_LOGIN_URL replaces the login link", async () => {
+    const out = mkdtempSync(join(tmpdir(), "seomeow-site-login-"))
+    await buildSite(out, { quiet: true, login: "https://login.example.org/start" })
+    expect(readFileSync(join(out, "index.html"), "utf8")).toContain('href="https://login.example.org/start" data-login')
+    expect(() => siteLoginUrl("javascript:alert(1)", DEFAULT_SITE_URL)).toThrow()
   })
 })
 
@@ -573,6 +584,8 @@ describe("route parsing never throws", () => {
     const { parseRoute } = await import("../src/app.js")
     expect(parseRoute("#/ext/%")).toEqual({ page: "ext", id: "%" })
     expect(parseRoute("#/ext/%E0%A4%A?open=setup")).toEqual({ page: "ext", id: "%E0%A4%A", open: "setup" })
+    expect(parseRoute("#/?search")).toEqual({ page: "home", category: "", search: true })
+    expect(parseRoute("#/")).toEqual({ page: "home", category: "" })
     expect(parseRoute("#/ext/rss")).toEqual({ page: "ext", id: "rss" })
   })
 })

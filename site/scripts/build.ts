@@ -4,7 +4,7 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writ
 import { dirname, join } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { build } from "esbuild"
-import { DEFAULT_SITE_URL, feedbackApiBase, githubBlobUrl, showGithubLinks, siteUrl } from "../src/config.js"
+import { DEFAULT_LOGIN_URL, DEFAULT_SITE_URL, feedbackApiBase, githubBlobUrl, showGithubLinks, siteLoginUrl, siteUrl } from "../src/config.js"
 import { DOCS } from "../src/docs.js"
 import { buildDocs } from "./docs.js"
 
@@ -33,10 +33,12 @@ export async function buildSite(
     url = process.env.SITE_URL,
     showGithub = showGithubLinks(process.env.SITE_SHOW_GITHUB_LINKS),
     feedbackApi = process.env.SITE_FEEDBACK_API_BASE,
-  }: { quiet?: boolean; url?: string; showGithub?: boolean; feedbackApi?: string } = {},
+    login = process.env.SITE_LOGIN_URL,
+  }: { quiet?: boolean; url?: string; showGithub?: boolean; feedbackApi?: string; login?: string } = {},
 ): Promise<void> {
   const base = siteUrl(url)
   const feedbackBase = feedbackApiBase(feedbackApi)
+  const loginHref = siteLoginUrl(login, base)
   rmSync(outDir, { recursive: true, force: true })
   mkdirSync(outDir, { recursive: true })
   const buildId = Date.now().toString(36)
@@ -45,6 +47,7 @@ export async function buildSite(
     __SITE_SHOW_GITHUB_LINKS__: JSON.stringify(showGithub),
     __SITE_FEEDBACK_API_BASE__: JSON.stringify(feedbackBase),
     __SITE_URL__: JSON.stringify(base),
+    __SITE_LOGIN_URL__: JSON.stringify(loginHref),
   }
   await build({
     define,
@@ -84,13 +87,15 @@ export async function buildSite(
   // Self-contained copy: static tags with content hashes instead of the dev cache-buster.
   const hash = (file: string) => createHash("sha1").update(readFileSync(join(outDir, file))).digest("hex").slice(0, 8)
   const version = (file: string) => `?v=${hash(file)}`
-  buildDocs({ repoDir: REPO_DIR, outDir, showGithub, assetVersion: version })
+  buildDocs({ repoDir: REPO_DIR, outDir, showGithub, assetVersion: version, loginUrl: loginHref })
   let html = readFileSync(join(SITE_DIR, "index.html"), "utf8")
     .replace('href="tokens.css" data-bust', `href="tokens.css?v=${hash("tokens.css")}"`)
     .replace('href="styles.css" data-bust', `href="styles.css?v=${hash("styles.css")}"`)
     .replace(/<script data-app>[\s\S]*?<\/script>/, `<script src="app.js?v=${hash("app.js")}" defer></script>`)
     .replace("</head>", `<link rel="canonical" href="${base}/">\n<meta property="og:url" content="${base}/">\n</head>`)
   html = html.replaceAll('href="dist/docs/index.html"', 'href="docs/index.html"')
+  // «Войти» returns to this build's address (or goes to SITE_LOGIN_URL).
+  html = html.replaceAll(`href="${DEFAULT_LOGIN_URL.replaceAll("&", "&amp;")}"`, `href="${loginHref.replaceAll("&", "&amp;")}"`)
   if (!showGithub) html = withoutGithubLinks(html)
   writeFileSync(join(outDir, "index.html"), html)
   if (!quiet) {

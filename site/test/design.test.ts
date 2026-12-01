@@ -25,6 +25,7 @@ import {
   renderResults,
   renderSetupModalBody,
 } from "../src/render.js"
+import { CONNECT_URL, DEFAULT_LOGIN_URL } from "../src/config.js"
 import { DOCS } from "../src/docs.js"
 import { docPage, renderMarkdown } from "../scripts/docs.js"
 
@@ -115,6 +116,13 @@ const TEXT_PAIRS: [string, string][] = [
   ["--color-link", "--color-surface"],
   ["--color-link", "--color-accent-soft"],
   ["--color-on-inverse", "--color-inverse"],
+  // Header (B4, the blog header): «Войти», the call to action, the "EN" text button
+  ["--color-on-cta", "--color-cta"],
+  ["--color-on-cta", "--color-cta-hover"],
+  ["--color-login-text", "--color-login-bg"],
+  ["--color-login-hover", "--color-login-bg"],
+  ["--color-header-icon", "--color-bg"],
+  ["--color-login-hover", "--color-bg"],
   ["--color-success", "--color-success-soft"],
   ["--color-warning", "--color-warning-soft"],
   ["--color-danger", "--color-bg"],
@@ -135,6 +143,8 @@ const UI_PAIRS: [string, string][] = [
   ["--color-primary", "--color-bg"],
   ["--color-primary", "--color-surface"],
   ["--color-danger-border", "--color-surface"],
+  ["--color-header-icon", "--color-bg"],
+  ["--color-header-icon-hover", "--color-bg"],
 ]
 
 describe("tokens", () => {
@@ -288,6 +298,39 @@ function focusableInsideHidden(html: string): string[] {
     .flatMap((hidden) => [...hidden.querySelectorAll(INTERACTIVE)])
     .map((el) => el.outerHTML.slice(0, 120))
 }
+
+describe("header follows the blog header (B4)", () => {
+  const docHtml = docPage(DOCS[0]!, renderMarkdown("# T", DOCS[0]!.source, "ru", false), { showGithub: false, assetVersion: () => "" })
+  for (const [name, html] of [["index.html", INDEX_HTML], ["doc page", docHtml]] as const) {
+    it(`${name}: search and theme are ghost icon buttons, then «Войти» and the blue call to action`, () => {
+      const doc = document.implementation.createHTMLDocument("t")
+      doc.body.innerHTML = html.replace(/[\s\S]*<body[^>]*>/, "").replace(/<\/body>[\s\S]*/, "")
+      const right = doc.querySelector(".nav-right")!
+      const names = [...right.querySelectorAll(INTERACTIVE)].map((el) => accessibleName(el, doc))
+      const expected = ["Поиск", "Переключить тему", ...(name === "index.html" ? ["EN: switch to English"] : []), "Войти", "Подключить канал", "Меню"]
+      expect(names).toEqual(expected)
+      expect(right.querySelector("[data-search]")!.classList.contains("hdr-icon")).toBe(true)
+      expect(right.querySelector("[data-theme-toggle]")!.classList.contains("hdr-icon")).toBe(true)
+      expect(right.querySelector("[data-theme-toggle]")!.hasAttribute("aria-pressed")).toBe(false)
+      expect(right.querySelector("[data-login]")!.getAttribute("href")).toBe(DEFAULT_LOGIN_URL)
+      expect(right.querySelector(".btn-cta")!.getAttribute("href")).toBe(CONNECT_URL)
+      // lucide glyphs, stroke 2, as on the blog
+      for (const svg of right.querySelectorAll("svg")) expect(svg.getAttribute("stroke-width")).toBe("2")
+      expect(right.querySelector("[data-search] path")!.getAttribute("d")).toBe("m21 21-4.34-4.34")
+    })
+  }
+  it("light theme shows the moon, dark the sun (the theme it switches to)", () => {
+    const css = stripComments(STYLES_CSS)
+    expect(css).toContain(".i-sun { display: none; }")
+    expect(css).toContain(':root[data-theme="dark"] .i-moon { display: none; }')
+  })
+  it("the login goes to the SeoMeow Keycloak (realm seomeow-user) and returns to the marketplace", () => {
+    const url = new URL(DEFAULT_LOGIN_URL)
+    expect(url.origin + url.pathname).toBe("https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth")
+    expect(url.searchParams.get("client_id")).toBe("website")
+    expect(url.searchParams.get("redirect_uri")).toBe("https://extensions.seomeow.com/")
+  })
+})
 
 describe("every interactive element has an accessible name", () => {
   const pages: [string, string][] = [["index.html chrome", INDEX_HTML.replace(/[\s\S]*<body>/, "").replace(/<\/body>[\s\S]*/, "")]]

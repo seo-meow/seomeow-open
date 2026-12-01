@@ -61,42 +61,77 @@ svg { flex: none; }
 .icon-btn:active { background: var(--color-border); }
 .icon-btn svg { width: var(--icon-md); height: var(--icon-md); }
 .icon-btn::-webkit-details-marker { display: none; }
-.lang { font-size: var(--text-xs); font-weight: var(--weight-bold); }
-.i-moon { display: none; }
-:root[data-theme="dark"] .i-sun { display: none; }
-:root[data-theme="dark"] .i-moon { display: block; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .i-sun { display: none; }
-  :root:not([data-theme="light"]) .i-moon { display: block; }
-}
-
-/* ---------- header: logo + extrabold name, plain links, primary CTA; burger below md ---------- */
-.topbar { position: sticky; top: 0; z-index: var(--z-header); background: color-mix(in srgb, var(--color-bg) 85%, transparent); backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--color-border); }
+/* ---------- header: the blog header (B4) with the marketplace links in the middle ---------- */
+.topbar { position: sticky; top: 0; z-index: var(--z-header); background: var(--color-bg); }
 .topbar-inner { display: flex; align-items: center; gap: var(--space-4); min-height: var(--header-h); }
-.brand { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch-target); min-width: var(--touch-target); color: var(--color-heading); text-decoration: none; font-weight: var(--weight-extrabold); font-size: var(--text-lg); letter-spacing: -0.01em; white-space: nowrap; }
-.brand-mark { width: 28px; height: 28px; border-radius: var(--radius-sm); }
-.brand-sm { font-size: var(--text-base); }
+.brand { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--touch-target); min-width: var(--touch-target); color: var(--color-heading); text-decoration: none; font-weight: var(--weight-semibold); font-size: var(--text-xl); white-space: nowrap; }
+.brand-mark { width: var(--space-10); height: var(--space-10); border-radius: var(--radius-full); }
+.brand-sm { font-size: var(--text-base); font-weight: var(--weight-extrabold); gap: var(--space-2); }
 .brand-sm img { width: 22px; height: 22px; border-radius: 5px; }
 .nav { display: flex; gap: var(--space-6); margin: 0 auto; }
 .nav a { display: inline-flex; align-items: center; min-height: var(--touch-target); color: var(--color-text); text-decoration: none; font-size: var(--text-sm); transition: opacity var(--duration-base) var(--ease-standard); }
 .nav a:hover { opacity: 0.7; }
 .nav a[aria-current="page"] { font-weight: var(--weight-semibold); }
-@media (min-width: 1024px) { .nav { gap: var(--space-8); } .nav a { font-size: var(--text-base); } }
-.nav-right { display: flex; align-items: center; gap: var(--space-2); }
-.nav-cta img { width: var(--icon-md); height: var(--icon-md); }
+.nav a[hidden], .mobile-nav a[hidden] { display: none; }
+@media (min-width: 1280px) { .nav { gap: var(--space-8); } .nav a { font-size: var(--text-base); } }
+.nav-right { display: flex; align-items: center; gap: var(--space-3); }
+/* Ghost icon buttons: search, theme, language, menu (B4 p-2 around a 24px lucide icon, no border). */
+.hdr-icon { position: relative; font: inherit; font-size: var(--text-sm); font-weight: var(--weight-semibold); display: inline-grid; place-items: center; flex: none; width: var(--space-10); height: var(--space-10); padding: 0; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-header-icon); text-decoration: none; cursor: pointer; transition: color var(--duration-fast) var(--ease-standard); }
+.hdr-icon:hover { color: var(--color-header-icon-hover); }
+.hdr-icon svg { width: var(--icon-header); height: var(--icon-header); }
+.hdr-theme { border-radius: var(--radius-md); }
+.hdr-lang:hover { color: var(--color-login-hover); }
+.i-sun { display: none; }
+:root[data-theme="dark"] .i-moon { display: none; }
+:root[data-theme="dark"] .i-sun { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .i-moon { display: none; }
+  :root:not([data-theme="light"]) .i-sun { display: block; }
+}
+/* «Войти»: outlined (B4 h-10 rounded-xl border bg-gray-50 px-4 font-semibold); icon only below 640px. */
+.btn-login, .btn-cta { font: inherit; font-size: var(--text-base); font-weight: var(--weight-semibold); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); flex: none; height: var(--space-10); padding: 0 var(--space-4); border-radius: var(--radius-header-btn); text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color var(--duration-base) var(--ease-standard), border-color var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard); }
+.btn-login { position: relative; border: 1px solid var(--color-login-border); background: var(--color-login-bg); color: var(--color-login-text); }
+.btn-login:hover { border-color: var(--color-login-hover); color: var(--color-login-hover); }
+.btn-login svg { display: none; width: var(--icon-md); height: var(--icon-md); }
+/* Call to action: filled blue like the blog's «Подписаться». */
+.btn-cta { position: relative; border: 0; background: var(--color-cta); color: var(--color-on-cta); }
+.btn-cta:hover { background: var(--color-cta-hover); }
 .nav-toggle { display: none; }
 .mobile-nav { display: none; }
-@media (max-width: 767px) {
-  .topbar-inner { gap: var(--space-2); }
+.mobile-lang { display: none; }
+@media (max-width: 1023px) {
   .nav { display: none; }
   .nav-right { margin-left: auto; }
-  .nav-cta { width: var(--control-h); padding: 0; }
-  .nav-cta-text { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .nav-toggle { display: inline-grid; }
   .mobile-nav:not([hidden]) { display: grid; gap: var(--space-1); padding: var(--space-2) 0 var(--space-4); border-top: 1px solid var(--color-border); }
-  .mobile-nav a { display: flex; align-items: center; min-height: var(--touch-target); padding: 0 var(--space-3); border-radius: var(--radius-md); color: var(--color-text); text-decoration: none; font-weight: var(--weight-medium); }
-  .mobile-nav a:hover { background: var(--color-surface-2); }
+  .mobile-nav a, .mobile-lang { display: flex; align-items: center; min-height: var(--touch-target); padding: 0 var(--space-3); border-radius: var(--radius-md); color: var(--color-text); text-decoration: none; font-weight: var(--weight-medium); }
+  .mobile-nav a:hover, .mobile-lang:hover { background: var(--color-surface-2); }
   .mobile-nav a[aria-current="page"] { color: var(--color-primary-text); font-weight: var(--weight-semibold); }
+  .mobile-lang { display: none; font: inherit; font-weight: var(--weight-medium); width: 100%; border: 0; background: transparent; cursor: pointer; text-align: left; }
+}
+/* Blog: the name shows from md (768px); below it the language switch moves into the menu. */
+@media (max-width: 767px) {
+  .topbar .brand-name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .topbar-inner { gap: var(--space-2); }
+  .hdr-lang { display: none; }
+  .mobile-nav .mobile-lang { display: flex; }
+}
+/* Phones: 40px controls as on the blog, 4px apart; each hit area reaches 44px (2px past every edge). */
+@media (max-width: 639px) {
+  .nav-right { gap: var(--space-1); }
+  .hdr-icon::after, .btn-login::after, .btn-cta::after { content: ""; position: absolute; inset: -2px; }
+  .btn-login { width: var(--space-10); padding: 0; }
+  .btn-login svg { display: block; }
+  .btn-login-text, .btn-cta-tail { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .btn-cta { padding: 0 var(--space-3); }
+}
+@media (max-width: 399px) { .btn-cta { font-size: var(--text-sm); } }
+/* Phones narrower than 375px: the theme switch moves into the menu so nothing leaves the screen. */
+.mobile-nav .mobile-theme { display: none; }
+@media (max-width: 374px) {
+  .nav-right .hdr-theme { display: none; }
+  .mobile-nav .mobile-theme { display: flex; }
+  .btn-cta { padding: 0 var(--space-2); }
 }
 
 main { flex: 1; min-width: 0; padding-bottom: var(--space-16); }
@@ -346,10 +381,6 @@ select.mini-input { font-family: var(--font-sans); }
 .footer-inner { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); align-items: center; justify-content: space-between; }
 .footer a { color: var(--color-text-secondary); display: inline-flex; align-items: center; min-height: var(--touch-target); }
 
-/* Very narrow phones: logo only in the header, the name stays for screen readers. */
-@media (max-width: 399px) {
-  .topbar .brand-name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-}
 @media (max-width: 639px) {
   .hero { padding: var(--space-10) 0 var(--space-8); }
   .hero-actions { gap: var(--space-3); }

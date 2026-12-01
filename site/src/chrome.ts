@@ -8,7 +8,10 @@ export function currentTheme(): "light" | "dark" {
   return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light"
 }
 
-/** Flips light/dark and remembers it; without a saved choice the system theme applies. */
+/**
+ * Flips light/dark and remembers it; without a saved choice the system theme applies. The button is
+ * named «Переключить тему» as on the blog and shows the theme it switches to (moon in light, sun in dark).
+ */
 export function toggleTheme(): void {
   const next = currentTheme() === "dark" ? "light" : "dark"
   document.documentElement.dataset.theme = next
@@ -17,12 +20,6 @@ export function toggleTheme(): void {
   } catch {
     // Not critical.
   }
-  syncThemeToggle()
-}
-
-/** The theme button is a toggle: "Dark theme", pressed when the dark theme is on. */
-export function syncThemeToggle(): void {
-  document.querySelector("[data-theme-toggle]")?.setAttribute("aria-pressed", String(currentTheme() === "dark"))
 }
 
 /** Opens or closes the mobile menu (the burger is shown below 768px). */

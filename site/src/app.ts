@@ -1,9 +1,9 @@
 import type { ExtensionStatus } from "@seomeow/sdk"
 import { type Installed, renderToolbar, type SiteMeta, type SortKey, TOPICS } from "./catalog.js"
 import { defineSeoMeowFeed } from "@seomeow/embed"
-import { copyText, currentTheme, setMobileNav, syncThemeToggle, toggleTheme } from "./chrome.js"
+import { copyText, currentTheme, setMobileNav, toggleTheme } from "./chrome.js"
 import { AGENT_TOOLS, type AgentTool } from "./devprompt.js"
-import { FEEDBACK_API_BASE, SHOW_GITHUB_LINKS } from "./config.js"
+import { FEEDBACK_API_BASE, LOGIN_URL, SHOW_GITHUB_LINKS } from "./config.js"
 import { docHref, setDistBase } from "./docs.js"
 import { type Lang, LANGS, REPO_URL, STRINGS } from "./i18n.js"
 import {
@@ -33,7 +33,7 @@ import {
 
 const LANG_KEY = "seomeow-site-lang"
 
-export { setMobileNav, syncThemeToggle, toggleTheme } from "./chrome.js"
+export { setMobileNav, toggleTheme } from "./chrome.js"
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'
 
 /** Keeps Tab and Shift+Tab inside an open modal dialog (the browser would let focus reach its own UI). */
@@ -57,7 +57,7 @@ export function trapFocus(dialog: HTMLElement, event: KeyboardEvent): void {
 export type ModalLink = "setup" | "customize"
 
 export type Route =
-  | { page: "home"; category: string }
+  | { page: "home"; category: string; search?: true }
   | { page: "ext"; id: string; open?: ModalLink }
   | { page: "build" }
 
@@ -76,9 +76,11 @@ export function parseRoute(hash: string): Route {
     return open === "setup" || open === "customize" ? { page: "ext", id, open } : { page: "ext", id }
   }
   if (path === "/build") return { page: "build" }
-  const cat = new URLSearchParams(query).get("cat") ?? ""
+  const params = new URLSearchParams(query)
+  const cat = params.get("cat") ?? ""
   const category = TOPICS.some((t) => t.key === cat) ? cat : ""
-  return { page: "home", category }
+  // #/?search: the header search button (and Ctrl/Cmd+K) lands on the catalog search field.
+  return params.has("search") ? { page: "home", category, search: true } : { page: "home", category }
 }
 
 function readLang(): Lang {
@@ -269,22 +271,31 @@ export function mount(
     document.querySelectorAll<HTMLAnchorElement>("[data-docs]").forEach((a) => (a.href = docHref("index")))
     set("[data-i18n=footer]", t.footer)
     set("[data-i18n=nav-cta]", t.navCta)
-    const theme = document.querySelector<HTMLButtonElement>("[data-theme-toggle]")
-    if (theme) {
-      theme.setAttribute("aria-label", t.themeToggle)
-      theme.title = t.themeToggle
+    set("[data-i18n=nav-cta-tail]", t.navCtaTail)
+    set("[data-i18n=nav-login]", t.navLogin)
+    set("[data-i18n=theme-full]", t.themeToggle)
+    const named = (sel: string, label: string) => {
+      const node = document.querySelector(sel)
+      node?.setAttribute("aria-label", label)
+      node?.setAttribute("title", label)
     }
-    syncThemeToggle()
+    named("[data-theme-toggle]", t.themeToggle)
+    named("[data-search]", t.navSearch)
+    document.querySelectorAll<HTMLAnchorElement>("[data-login]").forEach((a) => (a.href = LOGIN_URL))
     document.querySelector("[data-i18n-label=nav-label]")?.setAttribute("aria-label", t.navLabel)
     document.querySelector("[data-nav-toggle]")?.setAttribute("aria-label", t.menuLabel)
-    const toggle = document.querySelector<HTMLButtonElement>("[data-lang-toggle]")
-    if (toggle) {
-      // The visible text ("EN") starts the accessible name, and the button speaks the language it offers.
-      toggle.textContent = lang === "ru" ? "EN" : "RU"
+    document.querySelectorAll<HTMLButtonElement>("[data-lang-toggle]").forEach((toggle) => {
+      // Each button speaks the language it offers. The header one shows "EN" (which starts its
+      // accessible name); the one in the phone menu shows the full name ("English").
       toggle.lang = lang === "ru" ? "en" : "ru"
+      if (toggle.dataset.langToggle === "full") {
+        toggle.textContent = t.langSwitch
+        return
+      }
+      toggle.textContent = lang === "ru" ? "EN" : "RU"
       toggle.setAttribute("aria-label", t.langSwitchLabel)
       toggle.title = t.langSwitch
-    }
+    })
     document.querySelectorAll<HTMLAnchorElement>("[data-repo]").forEach((a) => {
       a.href = REPO_URL
       // The repository is private until release: a link there would be a 404 for visitors.
@@ -332,6 +343,15 @@ export function mount(
       if (active) a.setAttribute("aria-current", "page")
       else a.removeAttribute("aria-current")
     })
+    if (route.page === "home" && route.search) {
+      // Drop ?search so the next click on the search button is a new hash change.
+      history.replaceState(null, "", route.category ? `#/?cat=${route.category}` : "#/")
+      const field = root.querySelector<HTMLInputElement>("#q")
+      field?.scrollIntoView?.({ block: "center" })
+      field?.focus({ preventScroll: true })
+      lastPage = pageKey
+      return
+    }
     if (pageKey !== lastPage) {
       if (lastPage) {
         window.scrollTo?.(0, 0)
@@ -652,18 +672,38 @@ async function start(): Promise<void> {
       toggle.focus()
     }
   })
-  document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+  document.querySelectorAll("[data-theme-toggle]").forEach((button) => button.addEventListener("click", () => {
     toggleTheme()
     root.querySelector("[data-embed-preview] seomeow-feed")?.setAttribute("theme", currentTheme())
+  }))
+  document.querySelectorAll("[data-lang-toggle]").forEach((button) =>
+    button.addEventListener("click", () => {
+      setMobileNav(false)
+      app.setLang(document.documentElement.lang === "ru" ? "en" : "ru")
+    }),
+  )
+  // Ctrl/Cmd+K opens the catalog search, as on the blog.
+  document.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault()
+      location.hash = "#/?search"
+    }
   })
-  document.querySelector("[data-lang-toggle]")?.addEventListener("click", () => {
-    app.setLang(document.documentElement.lang === "ru" ? "en" : "ru")
-  })
+  dropLoginReturnParams()
   window.addEventListener("hashchange", () => {
     setMobileNav(false)
     app.render()
   })
   app.render()
+}
+
+/** After «Войти» Keycloak returns with ?code=…&session_state=…&iss=…; the marketplace does not use them. */
+export function dropLoginReturnParams(): void {
+  const url = new URL(location.href)
+  const keys = ["code", "state", "session_state", "iss"]
+  if (!url.searchParams.has("code") || !url.searchParams.has("session_state")) return
+  for (const key of keys) url.searchParams.delete(key)
+  history.replaceState(null, "", url.pathname + url.search + url.hash)
 }
 
 if (typeof window !== "undefined" && !(globalThis as { __SEOMEOW_SITE_TEST__?: boolean }).__SEOMEOW_SITE_TEST__) {
