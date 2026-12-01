@@ -410,6 +410,31 @@
       "contributors": [
         "AleksandrPalchikov"
       ],
+      "version": "0.1.0",
+      "changelog": [
+        {
+          "version": "0.1.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Первая версия: открытый сервис extensions/book собирает книгу из постов канала через публичный API - за период, по тегам или из всех",
+              "Реклама (ADS, USER_ADS) и скрытые модерацией посты в книгу не попадают; главы по месяцам, по тегам или планом модели",
+              "EPUB 3, который проходит EPUBCheck, HTML для печати, PDF A5 и PDF с вылетами 3 мм через headless Chromium; обложка из названия и аватара канала",
+              "Редактура моделью по желанию: без ключа демо, с ключом только после --confirm и с проверками чисел, ссылок и длины"
+            ],
+            "en": [
+              "First version: the open extensions/book service builds a book from the channel's posts through the public API - for a period, by tags or from all of them",
+              "Ads (ADS, USER_ADS) and posts hidden by moderation stay out; chapters by month, by tags or by a model plan",
+              "An EPUB 3 that passes EPUBCheck, print HTML, an A5 PDF and a PDF with 3 mm bleed through headless Chromium; a cover from the channel's title and avatar",
+              "Optional AI editing: a demo without a key, with a key only after --confirm and with checks on numbers, links and length"
+            ]
+          }
+        }
+      ],
       "kind": "builtin",
       "categories": [
         "content"

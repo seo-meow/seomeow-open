@@ -241,10 +241,10 @@ describe("update history", () => {
     expect(html).toContain("<details class=\"releases-older\"><summary>Предыдущие версии (1)</summary>")
     expect(html.indexOf(`v${comments.version}`)).toBeLessThan(html.indexOf("v0.1.0"))
     expect(changelogBlock(comments, "en")).toContain("Update history")
-    expect(changelogBlock(registry.extensions.find((e) => e.id === "book")!, "ru")).toBe("")
+    expect(changelogBlock(registry.extensions.find((e) => e.id === "avatar")!, "ru")).toBe("")
     expect(renderDetail(registry, "comments", "ru")).toContain('class="panel changelog"')
     expect(renderDetail(registry, "comments", "ru")).toMatch(new RegExp(`<a class="pill pill-version" href="[^"]*comments" data-changelog-jump title="История обновлений">v${comments.version!.replace(/\./g, "\\.")}</a>`))
-    expect(renderDetail(registry, "book", "ru")).not.toContain("data-changelog-jump")
+    expect(renderDetail(registry, "avatar", "ru")).not.toContain("data-changelog-jump")
   })
 
   it("escapes changelog text and drops a PR link that is not https", () => {
