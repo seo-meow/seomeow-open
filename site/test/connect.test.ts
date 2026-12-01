@@ -5,13 +5,14 @@
  * extension's own guide, and a prompt an author can paste into an ordinary AI chat without MCP.
  */
 import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 import { INDEX_FILE } from "../../registry/scripts/paths.js"
 import { LOGIN_URL } from "../src/config.js"
 import { chatLink, PREFILL_URL_MAX, SETUP_PROMPT_MAX_LINES, settingsLines, setupPrompt } from "../src/devprompt.js"
 import { CORE_IDS, displayName, guideFor } from "../src/guides.js"
 import { LANGS } from "../src/i18n.js"
-import { chatDemo, clip, connectData, type RegistryIndex, renderConnect, renderDetail } from "../src/render.js"
+import { connectData, PLACEHOLDER_CHANNEL, type RegistryIndex, renderConnect, renderDetail, renderSetupModalBody } from "../src/render.js"
 
 const registry = JSON.parse(readFileSync(INDEX_FILE, "utf8")) as RegistryIndex
 const byId = (id: string) => registry.extensions.find((e) => e.id === id)!
@@ -132,28 +133,52 @@ describe("the extension page", () => {
     expect(renderDetail(registry, "sitemap", "ru")).toContain(">Уже работает<")
   })
 
-  it("three steps: channel, the folded prompt with copy and chat links, the dashboard with the channel", () => {
+  it("three steps, one action each: copy the prompt, paste into a chat, open the dashboard", () => {
     const html = renderConnect(byId("max-export"), "ru", "alpha")
     expect(html).toContain("Подключить за 3 шага")
-    expect(html).toContain("Твой канал")
-    expect(html).toContain('value="alpha"')
-    expect(html).toContain("Скопируй и вставь в ИИ-чат")
-    expect(html).toContain('data-prompt-fold data-open="false"')
-    expect(html).toContain('aria-expanded="false" aria-controls="connect-prompt">Показать целиком')
-    expect(html).toContain("data-connect-copy")
-    expect(html).toContain("Открыть в ChatGPT")
-    expect(html).toContain("Открыть в Claude")
+    const steps = html.split('class="flow-step"').slice(1) as [string, string, string]
+    expect(steps).toHaveLength(3)
+    // 1: the optional channel, the folded prompt, one copy button.
+    expect(steps[0]).toContain("Скопируй промпт")
+    expect(steps[0]).toContain('Твой канал <span class="muted">необязательно</span>')
+    expect(steps[0]).toContain('placeholder="@mychannel"')
+    expect(steps[0]).toContain('value="alpha"')
+    expect(steps[0]).toContain('data-prompt-fold data-open="false"')
+    expect(steps[0]).toContain('aria-expanded="false" aria-controls="connect-prompt">Показать целиком')
+    expect(steps[0].match(/<button/g)).toHaveLength(2)
+    expect(steps[0]).toContain("data-connect-copy")
+    expect(steps[0]).toContain('data-state="active"')
+    // 2: ChatGPT and Claude with their logos, "or any other".
+    expect(steps[1]).toContain("Вставь в ИИ-чат")
+    expect(steps[1]).toContain('data-connect-open="chatgpt"')
+    expect(steps[1]).toContain('data-connect-open="claude"')
+    expect(steps[1]).toContain("assets/brands/openai.svg")
+    expect(steps[1]).toContain("assets/brands/claude.svg")
+    expect(steps[1]).toContain(">ChatGPT</span>")
+    expect(steps[1]).toContain("или в любой другой")
+    // 3: the dashboard with the SeoMeow logo and the channel.
+    expect(steps[2]).toContain("Включи в кабинете")
+    expect(steps[2]).toContain("ИИ-чат подскажет, что выбрать.")
+    expect(steps[2]).toContain('src="assets/seomeow-logo.png"')
+    expect(steps[2]).toContain('href="https://alpha.seomeow.com/dashboard/extensions"')
     expect(html).toContain('role="status" aria-live="polite" data-connect-status')
-    expect(html).toContain("Включи в кабинете")
-    expect(html).toContain("ИИ-чат подскажет, какие настройки выбрать; переключатель и сохранение - в кабинете.")
-    expect(html).toContain('href="https://alpha.seomeow.com/dashboard/extensions"')
-    expect(html).not.toContain('data-setup-tool="cursor"')
+    expect(html).not.toContain("chat-demo")
+    expect(html).not.toContain("Alexandr_Palchikov")
     const none = renderConnect(byId("max-export"), "ru", "")
     expect(none).toContain(`href="${LOGIN_URL.replaceAll("&", "&amp;")}" target="_blank" rel="noopener" data-connect-dashboard`)
-    expect(none).toContain("Впиши канал в шаге 1")
     const bad = renderConnect(byId("max-export"), "ru", "a b")
     expect(bad).toContain('aria-invalid="true"')
-    expect(bad).toContain("Не похоже на имя канала")
+    expect(bad).toContain("Не похоже на имя канала. Пример: mychannel")
+  })
+
+  it("brand marks are in site/assets/brands with their source and license", () => {
+    const dir = join(import.meta.dirname, "..", "assets", "brands")
+    for (const file of ["openai.svg", "claude.svg"]) expect(readFileSync(join(dir, file), "utf8")).toMatch(/^<svg[^>]*viewBox="0 0 24 24"/)
+    const readme = readFileSync(join(dir, "README.md"), "utf8")
+    expect(readme).toContain("Simple Icons")
+    expect(readme).toContain("CC0-1.0")
+    expect(readFileSync(join(import.meta.dirname, "..", "..", "NOTICE"), "utf8")).toContain("Simple Icons")
+    expect(PLACEHOLDER_CHANNEL).toBe("mychannel")
   })
 
   it("planned: step 3 says it cannot be turned on yet and has no dashboard button", () => {
@@ -183,41 +208,18 @@ describe("the extension page", () => {
     const html = renderConnect(byId("indexnow"), "ru", "alpha")
     expect(html).toContain("Проверь в кабинете")
     expect(html).toContain("Уже включено само.")
+    expect(html).toContain("data-connect-dashboard")
   })
 })
 
-describe("the sample chat is built from the extension's own guide", () => {
-  it("max-export: the author's prompt, the chat's plan from the steps, the dashboard switch", () => {
-    const me = clip(setupPrompt("ru", "claude", byId("max-export"), "alpha").split("\n")[0]!, 120)
-    const html = chatDemo(byId("max-export"), "ru", me)
-    expect(html).toContain("Пример ответа")
-    expect(html).toContain("Я веду Telegram-канал")
-    expect(html).toContain("Открой кабинет блога, раздел «Расширения», карточку «Экспорт в MAX» и включи расширение.")
-    expect(html).toContain("Добавь бота администратором в свой канал MAX.")
-    expect(html).toContain("Готово. Открой кабинет → Расширения → включи «Экспорт в MAX».")
-    expect(html).not.toContain("Подключи Telegram-канал к SeoMeow")
-  })
-
-  it("every sentence of the plan is the start of a guide step; planned and auto end honestly", () => {
+describe("no sample chat", () => {
+  it("neither the page nor the setup modal shows the «how the chat answers» bubbles", () => {
     for (const lang of LANGS) {
       for (const ext of registry.extensions) {
-        const html = chatDemo(ext, lang, "x")
-        const steps = guideFor(ext).steps.map((s) => s[lang])
-        for (const [, item] of html.matchAll(/<li>([^<]*)<\/li>/g)) {
-          const text = item!.replaceAll("&quot;", '"').replaceAll("&#39;", "'").replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&").replace(/…$/, "")
-          expect(steps.some((s) => s.startsWith(text)), `${ext.id}: ${text}`).toBe(true)
-        }
-        if (ext.status === "planned") expect(html, ext.id).toContain(lang === "ru" ? "Включить пока нельзя" : "cannot be turned on yet")
+        expect(renderDetail(registry, ext.id, lang), ext.id).not.toMatch(/chat-demo|bubble/)
+        expect(renderSetupModalBody(registry, lang, { tool: "claude", extId: ext.id, channel: "" }), ext.id).not.toMatch(/chat-demo|bubble/)
       }
     }
-    expect(chatDemo(byId("indexnow"), "ru", "x")).toContain("уже работает само")
-  })
-
-  it("clip cuts at a word boundary with an ellipsis", () => {
-    expect(clip("короткий текст", 50)).toBe("короткий текст")
-    const cut = clip("Я веду Telegram-канал и блог на SeoMeow, хочу подключить расширение", 30)
-    expect(cut.length).toBeLessThanOrEqual(30)
-    expect(cut.endsWith("…")).toBe(true)
   })
 })
 
@@ -251,12 +253,10 @@ describe("connect block in a DOM", () => {
     input.dispatchEvent(new Event("input", { bubbles: true }))
     expect(root.querySelector("[data-connect-prompt]")!.textContent).toContain("Я веду Telegram-канал @durov и блог на SeoMeow: https://durov.seomeow.com.")
     expect(root.querySelector<HTMLAnchorElement>("[data-connect-dashboard]")!.getAttribute("href")).toBe("https://durov.seomeow.com/dashboard/extensions")
-    expect(root.querySelector<HTMLElement>("[data-connect-nochannel]")!.hidden).toBe(true)
     const gpt = root.querySelector<HTMLAnchorElement>('[data-connect-open="chatgpt"]')!
     const prompt = root.querySelector("[data-connect-prompt]")!.textContent!
     if (gpt.dataset.prefilled === "true") expect(new URL(gpt.href).searchParams.get("q")).toBe(prompt)
     else expect(gpt.getAttribute("href")).toBe("https://chatgpt.com/")
-    expect(root.querySelector("[data-connect-me]")!.textContent).toContain("@durov")
 
     location.hash = "#/ext/rss"
     app.render()
@@ -264,14 +264,17 @@ describe("connect block in a DOM", () => {
     expect(root.querySelector<HTMLAnchorElement>("[data-connect-dashboard]")!.getAttribute("href")).toBe("https://durov.seomeow.com/dashboard/extensions")
   })
 
-  it("copy says what to do next in the step itself; «Показать целиком» unfolds the prompt", async () => {
+  it("copy lights up step 2, a chat button lights up step 3 and says to paste; «Показать целиком» unfolds the prompt", async () => {
     const writeText = vi.fn(async () => undefined)
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true })
     const { root } = await page()
+    const state = (n: number) => root.querySelector(`[data-connect-step="${n}"]`)!.getAttribute("data-state")
+    expect([state(1), state(2), state(3)]).toEqual(["active", null, null])
     root.querySelector<HTMLButtonElement>("[data-connect-copy]")!.click()
-    await vi.waitFor(() => expect(root.querySelector("[data-connect-status]")!.textContent).toBe("Скопировано. Открой свой ИИ-чат, вставь и отправь."))
+    await vi.waitFor(() => expect(root.querySelector("[data-connect-status]")!.textContent).toBe("Скопировано. Шаг 2: вставь в ИИ-чат."))
     expect(writeText).toHaveBeenCalledWith(root.querySelector("[data-connect-prompt]")!.textContent)
-    expect(root.querySelector("[data-connect-step3]")!.getAttribute("data-state")).toBe("next")
+    expect([state(1), state(2), state(3)]).toEqual(["done", "active", null])
+    expect(root.querySelector("[data-connect-copy-label]")!.textContent).toBe("Скопировано")
 
     const toggle = root.querySelector<HTMLButtonElement>("[data-prompt-toggle]")!
     toggle.click()
@@ -281,8 +284,25 @@ describe("connect block in a DOM", () => {
 
     const claude = root.querySelector<HTMLAnchorElement>('[data-connect-open="claude"]')!
     claude.addEventListener("click", (event) => event.preventDefault())
+    writeText.mockClear()
     claude.click()
-    await vi.waitFor(() => expect(root.querySelector("[data-connect-status]")!.textContent).toMatch(/Claude/))
+    await vi.waitFor(() => expect([state(1), state(2), state(3)]).toEqual(["done", "done", "active"]))
+    expect(writeText).toHaveBeenCalledTimes(1)
+    const hint = root.querySelector("[data-connect-chat-hint]")!.textContent
+    expect(["Вставь (⌘V / Ctrl+V) и отправь", "Промпт уже в чате: проверь и отправь"]).toContain(hint)
+  })
+
+  it("a chat button copies the prompt itself when step 1 was skipped", async () => {
+    const writeText = vi.fn(async () => undefined)
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true })
+    const { root } = await page()
+    location.hash = "#/ext/insights"
+    mounted!.app.render()
+    const gpt = root.querySelector<HTMLAnchorElement>('[data-connect-open="chatgpt"]')!
+    gpt.addEventListener("click", (event) => event.preventDefault())
+    gpt.click()
+    await vi.waitFor(() => expect(root.querySelector('[data-connect-step="3"]')!.getAttribute("data-state")).toBe("active"))
+    expect(writeText).toHaveBeenCalledWith(root.querySelector("[data-connect-prompt]")!.textContent)
   })
 
   it("the header button scrolls to the block and focuses the channel field", async () => {

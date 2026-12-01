@@ -1,6 +1,6 @@
 import type { ExtensionManifest } from "@seomeow/sdk"
 import { channelBaseUrl } from "@seomeow/sdk"
-import { esc, extHref, iconTile, verifiedBadge, previewHtml, type RegistryIndex, renderCard, sortExtensions, TOPICS, UI_ICONS } from "./catalog.js"
+import { assetUrl, esc, extHref, iconTile, verifiedBadge, previewHtml, type RegistryIndex, renderCard, sortExtensions, TOPICS, UI_ICONS } from "./catalog.js"
 import { embedSnippet } from "../../packages/mcp/src/snippet.js"
 import { COMMUNITY_URL, DASHBOARD_EXTENSIONS_PATH, FEEDBACK_API_BASE, githubBlobUrl, LOGIN_URL, SHOW_GITHUB_LINKS } from "./config.js"
 import {
@@ -20,7 +20,7 @@ import {
   TOOL_NAMES,
 } from "./devprompt.js"
 import { distHref, docHref, extensionDocHref } from "./docs.js"
-import { CONNECT_CHANNEL, displayName, type Guide, guideFor, isCoreExtension } from "./guides.js"
+import { displayName, type Guide, guideFor, isCoreExtension } from "./guides.js"
 import {
   CATEGORY_NAMES,
   type Lang,
@@ -49,7 +49,10 @@ export {
   sortExtensions,
 } from "./catalog.js"
 
+/** A real blog for live demos (the embed preview, sample links): they need a channel that exists. */
 export const DEFAULT_CHANNEL = "Alexandr_Palchikov"
+/** What channel fields show as a placeholder: a neutral name, not a real channel. */
+export const PLACEHOLDER_CHANNEL = "mychannel"
 
 function safeHref(url: string | undefined): string | null {
   return url && /^https?:\/\//i.test(url) ? url : null
@@ -409,7 +412,6 @@ export interface ConnectData {
   /** Typed but not a channel name. */
   invalid: boolean
   chats: Record<ChatKey, { href: string; prefilled: boolean }>
-  me: string
 }
 
 export function connectData(ext: ExtensionManifest, lang: Lang, channel: string): ConnectData {
@@ -417,60 +419,12 @@ export function connectData(ext: ExtensionManifest, lang: Lang, channel: string)
   const known = Boolean(ch && channelBase(ch))
   const prompt = setupPrompt(lang, "claude", ext, known ? ch : "")
   const chats = { chatgpt: chatLink("chatgpt", prompt), claude: chatLink("claude", prompt) }
-  return { prompt, dashboard: dashboardHref(known ? ch : ""), known, invalid: Boolean(ch) && !known, chats, me: meLine(prompt) }
+  return { prompt, dashboard: dashboardHref(known ? ch : ""), known, invalid: Boolean(ch) && !known, chats }
 }
 
-/** The author's bubble in the sample chat: the prompt's first line without addresses, cut short. */
-export function meLine(prompt: string): string {
-  const first = (prompt.split("\n")[0] ?? "")
-    .replace(/ \((?:адрес блога|blog address)[^)]*\)/, "")
-    .replace(/: https:\/\/\S+\.seomeow\.com\./, ".")
-  return clip(first, 110)
-}
-
-/** `text` cut at a word boundary to at most `max` characters, with an ellipsis when cut. */
-export function clip(text: string, max: number): string {
-  const clean = text.replace(/\s+/g, " ").trim()
-  if (clean.length <= max) return clean
-  const cut = clean.slice(0, max - 1)
-  const space = cut.lastIndexOf(" ")
-  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[,:;.\s-]+$/, "")}…`
-}
-
-function firstSentence(text: string): string {
-  return (text.split(/(?<=[.!?])\s/)[0] ?? text).trim()
-}
-
-/**
- * "How the AI chat answers": three bubbles built from the extension's own guide and settings, so the
- * sample never claims what the page does not. The author's prompt (cut), the chat's short plan (the
- * first sentence of up to three steps, the setting names) and where it ends: the dashboard switch,
- * "already on", or "cannot be turned on yet".
- */
-export function chatDemo(ext: ExtensionManifest, lang: Lang, me: string, idPrefix = "connect"): string {
-  const t = STRINGS[lang]
-  const guide = guideFor(ext)
-  const name = displayName(ext, lang)
-  const planned = ext.status === "planned"
-  const steps = guide.steps
-    .map((s) => s[lang])
-    .filter((s) => s !== CONNECT_CHANNEL[lang] && !/^(Бета|Beta):/.test(s))
-    .slice(0, 3)
-    .map((s) => clip(firstSentence(s), 96))
-  const settingNames = Object.entries(asObject(ext.settings?.properties))
-    .map(([key, raw]) => localized(asObject(raw), "title", lang) || key)
-    .slice(0, 3)
-  const plan = `<p>${esc(t.chatDemoIntro)}</p><ol>${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>${
-    settingNames.length && !planned ? `<p>${esc(t.chatDemoSettings(settingNames.join(", ")))}</p>` : ""
-  }`
-  const done = planned ? t.chatDemoDonePlanned : guide.mode === "auto" ? t.chatDemoDoneAuto(name) : t.chatDemoDone(name)
-  return `<figure class="chat-demo" aria-labelledby="${idPrefix}-chat-title">
-  <div class="chat-demo-bar"><span id="${idPrefix}-chat-title">${esc(t.chatDemoLabel)}</span></div>
-  <p class="bubble bubble-me" style="--i:0" data-connect-me>${esc(me)}</p>
-  <div class="bubble bubble-ai" style="--i:1"><span class="bubble-who">${esc(t.chatDemoAi)}</span>${plan}</div>
-  <p class="bubble bubble-ai" style="--i:2"><span class="bubble-who">${esc(t.chatDemoAi)}</span>${esc(done)}</p>
-  <figcaption>${esc(t.chatDemoCaption)}</figcaption>
-</figure>`
+/** A monochrome logo (site/assets/brands, Simple Icons, CC0) painted in the button's text colour. */
+function brandIcon(file: string): string {
+  return `<span class="brand-icon" aria-hidden="true" style="--icon:url('${esc(assetUrl(`site/assets/brands/${file}`) ?? "")}')"></span>`
 }
 
 /** Core extensions: one line instead of three steps, with a link to check it. */
@@ -489,9 +443,16 @@ function connectCore(ext: ExtensionManifest, lang: Lang, channel: string): strin
 </section>`
 }
 
+/** The number circle of a step: the number, or a check once the step is done. */
+function flowMark(n: number): string {
+  return `<span class="flow-n" aria-hidden="true"><span class="flow-num">${n}</span><span class="flow-done">${UI_ICONS.check}</span></span>`
+}
+
 /**
- * The connect block right under the preview: channel (optional), the prompt to copy or open in a
- * chat, the dashboard. It is the page's main path; the AI-chat modal stays for links with ?open=setup.
+ * The connect block right under the preview: three steps, one action each. 1) copy the prompt (the
+ * channel is optional and only makes the links exact), 2) paste it into a chat (ChatGPT or Claude
+ * open in a new tab and get the prompt too; any other chat works), 3) the dashboard. The current step
+ * is highlighted and the next one lights up after the action. The AI-chat modal stays for ?open=setup.
  */
 export function renderConnect(ext: ExtensionManifest, lang: Lang, channel = ""): string {
   if (isCoreExtension(ext.id)) return connectCore(ext, lang, channel)
@@ -502,53 +463,51 @@ export function renderConnect(ext: ExtensionManifest, lang: Lang, channel = ""):
   const chatButtons = (Object.keys(CHAT_LINKS) as ChatKey[])
     .map(
       (key) =>
-        `<a class="btn" href="${esc(data.chats[key].href)}" target="_blank" rel="noopener" data-connect-open="${key}" data-prefilled="${data.chats[key].prefilled}">${esc(t.connectOpenIn(CHAT_LINKS[key].name))}</a>`,
+        `<a class="btn btn-lg flow-chat" href="${esc(data.chats[key].href)}" target="_blank" rel="noopener" data-connect-open="${key}" data-prefilled="${data.chats[key].prefilled}">${brandIcon(CHAT_LINKS[key].icon)}<span>${esc(CHAT_LINKS[key].name)}</span></a>`,
     )
     .join("")
+  const auto = guide.mode === "auto"
   const step3 = planned
     ? `<h3>${esc(t.connectStep3Planned)}</h3><p class="flow-line">${esc(t.connectStep3PlannedText)}</p>`
-    : `<h3>${esc(guide.mode === "auto" ? t.connectStep3Auto : t.connectStep3)}</h3>
-        <p class="flow-line">${esc(guide.mode === "auto" ? t.connectStep3AutoText : t.connectStep3Text)}</p>
-        <div class="flow-actions"><a class="btn" href="${esc(data.dashboard)}" target="_blank" rel="noopener" data-connect-dashboard>${esc(t.connectOpenDashboard)}${UI_ICONS.arrow}</a></div>
-        <p class="hint" data-connect-nochannel${data.known ? " hidden" : ""}>${esc(t.connectNoChannel)}</p>`
+    : `<h3>${esc(auto ? t.connectStep3Auto : t.connectStep3)}</h3>
+        <p class="flow-line">${esc(auto ? t.connectStep3AutoText : t.connectStep3Text)}</p>
+        <div class="flow-actions"><a class="btn btn-lg" href="${esc(data.dashboard)}" target="_blank" rel="noopener" data-connect-dashboard><img class="flow-logo" src="assets/seomeow-logo.png" alt="" width="20" height="20">${esc(t.connectOpenDashboard)}</a></div>`
   return `<section class="panel connect-flow" id="connect" aria-labelledby="connect-title" data-connect data-ext="${esc(ext.id)}">
   <h2 id="connect-title">${esc(planned ? t.connectTitlePlanned : t.connectTitle)}</h2>
   <ol class="flow" role="list">
-    <li class="flow-step">
-      <span class="flow-n" aria-hidden="true">1</span>
+    <li class="flow-step" data-connect-step="1" data-state="active">
+      ${flowMark(1)}
       <div class="flow-body">
-        <h3 id="connect-step1">${esc(t.connectStep1)}</h3>
-        <p class="flow-line" id="connect-step1-hint" data-connect-hint>${esc(data.invalid ? t.channelInvalid : t.connectStep1Hint)}</p>
-        <div class="flow-input">
-          <span aria-hidden="true">@</span>
-          <input id="connect-channel" data-connect-channel value="${esc(channel)}" placeholder="${esc(DEFAULT_CHANNEL)}" aria-label="${esc(t.connectChannelLabel)}" aria-describedby="connect-step1-hint" autocomplete="off" autocapitalize="off" spellcheck="false"${data.invalid ? ' aria-invalid="true"' : ""}>
-        </div>
-      </div>
-    </li>
-    <li class="flow-step">
-      <span class="flow-n" aria-hidden="true">2</span>
-      <div class="flow-body">
-        <h3>${esc(t.connectStep2)}</h3>
-        <p class="flow-line">${esc(t.connectStep2Hint)}</p>
+        <h3>${esc(t.connectStep1)}</h3>
+        <label class="flow-channel" for="connect-channel"><span>${esc(t.connectChannelLabel)} <span class="muted">${esc(t.connectOptional)}</span></span>
+          <input id="connect-channel" class="flow-input" data-connect-channel value="${esc(channel)}" placeholder="@${esc(PLACEHOLDER_CHANNEL)}" aria-describedby="connect-channel-error" autocomplete="off" autocapitalize="off" spellcheck="false"${data.invalid ? ' aria-invalid="true"' : ""}>
+        </label>
+        <p class="field-error" id="connect-channel-error" data-connect-error>${data.invalid ? esc(t.channelInvalid) : ""}</p>
         <div class="prompt-fold" data-prompt-fold data-open="false">
           <pre class="prompt-text" id="connect-prompt" tabindex="0" aria-label="${esc(t.connectPromptLabel)}"><code data-connect-prompt>${esc(data.prompt)}</code></pre>
           <button type="button" class="prompt-more" data-prompt-toggle aria-expanded="false" aria-controls="connect-prompt">${esc(t.connectShowAll)}</button>
         </div>
         <div class="flow-actions">
           <button type="button" class="btn btn-go btn-lg flow-copy" data-connect-copy>${UI_ICONS.copy}<span data-connect-copy-label>${esc(t.copy)}</span></button>
-          <div class="flow-chats">${chatButtons}</div>
         </div>
-        <p class="flow-status" role="status" aria-live="polite" data-connect-status></p>
       </div>
     </li>
-    <li class="flow-step" data-connect-step3>
-      <span class="flow-n" aria-hidden="true">3</span>
+    <li class="flow-step" data-connect-step="2">
+      ${flowMark(2)}
+      <div class="flow-body">
+        <h3>${esc(t.connectStep2)}</h3>
+        <div class="flow-actions flow-chats">${chatButtons}</div>
+        <p class="flow-line" data-connect-chat-hint>${esc(t.connectOtherChat)}</p>
+      </div>
+    </li>
+    <li class="flow-step" data-connect-step="3">
+      ${flowMark(3)}
       <div class="flow-body">
         ${step3}
       </div>
     </li>
   </ol>
-  ${chatDemo(ext, lang, data.me)}
+  <p class="visually-hidden" role="status" aria-live="polite" data-connect-status></p>
 </section>`
 }
 
@@ -761,7 +720,7 @@ export function renderSetupKit(registry: RegistryIndex, lang: Lang, state: Setup
     : `<figure class="card-preview setup-steps"><figcaption class="hint">${esc(t.setupStepsCaption)}</figcaption><ol class="steps steps-compact">${guide.steps.map((s) => `<li>${esc(s[lang])}</li>`).join("")}</ol></figure>`
   return `<div class="devkit" data-setupkit>
   <div class="devkit-controls">
-    <label class="field grow"><span>${esc(t.setupChannelLabel)}</span><input class="mini-input" data-setup-channel value="${esc(state.channel)}" placeholder="${esc(DEFAULT_CHANNEL)}" autocomplete="off" spellcheck="false"></label>
+    <label class="field grow"><span>${esc(t.setupChannelLabel)}</span><input class="mini-input" data-setup-channel value="${esc(state.channel)}" placeholder="@${esc(PLACEHOLDER_CHANNEL)}" autocomplete="off" spellcheck="false"></label>
   </div>
   <div class="tabs" role="tablist" aria-label="AI">${tabs}</div>
   <div class="prompt-box" role="tabpanel">
@@ -770,7 +729,6 @@ export function renderSetupKit(registry: RegistryIndex, lang: Lang, state: Setup
   </div>
   <ol class="strip" role="list">${strip}</ol>
   <div class="devkit-show">
-    ${chatDemo(ext, lang, meLine(prompt), "setup")}
     ${show}
   </div>
   <details class="what-ai">

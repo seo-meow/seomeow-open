@@ -248,8 +248,8 @@ export function setupPrompt(lang: Lang, tool: AgentTool, ext: ExtensionManifest,
       ? `Я веду Telegram-канал ${channelHandle(ch)} и блог на SeoMeow: ${blog}.`
       : `I run the Telegram channel ${channelHandle(ch)} and a blog on SeoMeow: ${blog}.`
     : ru
-      ? `Я веду Telegram-канал и блог на SeoMeow (адрес блога ${blog}, имя канала спроси у меня).`
-      : `I run a Telegram channel and a blog on SeoMeow (blog address ${blog}; ask me for the channel name).`
+      ? "Я веду Telegram-канал и блог на SeoMeow."
+      : "I run a Telegram channel and a blog on SeoMeow."
   const want = core || guide.mode === "auto"
     ? ru ? `Хочу разобраться с расширением «${ctx.name}»` : `I want to understand the "${ctx.name}" extension`
     : planned
@@ -259,7 +259,9 @@ export function setupPrompt(lang: Lang, tool: AgentTool, ext: ExtensionManifest,
     ? "Объясни простыми словами и веди меня по шагам, по одному за раз."
     : "Explain it in plain words and walk me through it one step at a time."
 
-  const lines: string[] = [`${who} ${want}: ${pick(branch.goal)}. ${lead}`, ""]
+  const lines: string[] = [`${who} ${want}: ${pick(branch.goal)}. ${lead}`]
+  if (!known) lines.push(ru ? `Адрес блога: ${blog}, имя канала спроси у меня.` : `Blog address: ${blog}; ask me for the channel name.`)
+  lines.push("")
   const steps = guideSteps(ctx)
   if (steps.length) {
     lines.push(ru ? `Шаги со страницы расширения (статус: ${STATUS_LABEL.ru[ext.status]}):` : `Steps from the extension's page (status: ${STATUS_LABEL.en[ext.status]}):`)
@@ -750,8 +752,8 @@ function isAiReadySetupPrompt(ctx: SetupContext): SetupBranch {
 export const PREFILL_URL_MAX = 6000
 
 export const CHAT_LINKS = {
-  chatgpt: { name: "ChatGPT", base: "https://chatgpt.com/", prefill: (q: string) => `https://chatgpt.com/?q=${encodeURIComponent(q)}` },
-  claude: { name: "Claude", base: "https://claude.ai/new", prefill: (q: string) => `https://claude.ai/new?q=${encodeURIComponent(q)}` },
+  chatgpt: { name: "ChatGPT", icon: "openai.svg", base: "https://chatgpt.com/", prefill: (q: string) => `https://chatgpt.com/?q=${encodeURIComponent(q)}` },
+  claude: { name: "Claude", icon: "claude.svg", base: "https://claude.ai/new", prefill: (q: string) => `https://claude.ai/new?q=${encodeURIComponent(q)}` },
 } as const
 
 export type ChatKey = keyof typeof CHAT_LINKS

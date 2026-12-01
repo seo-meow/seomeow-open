@@ -168,7 +168,7 @@ export function mount(
     }
   }
 
-  /** The connect block follows the channel field: prompt, chat links, dashboard, the sample bubble. */
+  /** The connect block follows the channel field: prompt, chat links, dashboard. */
   function updateConnect(section: HTMLElement): void {
     const ext = registry.extensions.find((e) => e.id === section.dataset.ext)
     if (!ext) return
@@ -184,36 +184,30 @@ export function mount(
     }
     const dashboard = section.querySelector<HTMLAnchorElement>("[data-connect-dashboard]")
     if (dashboard) dashboard.href = data.dashboard
-    const noChannel = section.querySelector<HTMLElement>("[data-connect-nochannel]")
-    if (noChannel) noChannel.hidden = data.known
     const input = section.querySelector<HTMLInputElement>("[data-connect-channel]")
     if (input && input.value.trim().replace(/^@/, "") !== setup.channel) input.value = setup.channel
     if (data.invalid) input?.setAttribute("aria-invalid", "true")
     else input?.removeAttribute("aria-invalid")
-    const hint = section.querySelector("[data-connect-hint]")
-    if (hint) hint.textContent = data.invalid ? t.channelInvalid : t.connectStep1Hint
-    const me = section.querySelector("[data-connect-me]")
-    if (me) me.textContent = data.me
+    const error = section.querySelector("[data-connect-error]")
+    if (error) error.textContent = data.invalid ? t.channelInvalid : ""
   }
 
-  /** Copies the connect prompt; says what to do next in the step itself (aria-live), never an alert. */
-  function copyConnectPrompt(section: HTMLElement, message: (ok: boolean) => string, button?: HTMLElement): void {
+  /** Lights up step `n`: the steps before it are done, the ones after it wait. */
+  function setConnectStep(section: HTMLElement, n: number): void {
+    section.querySelectorAll<HTMLElement>("[data-connect-step]").forEach((step) => {
+      const i = Number(step.dataset.connectStep)
+      if (i < n) step.dataset.state = "done"
+      else if (i === n) step.dataset.state = "active"
+      else delete step.dataset.state
+    })
+  }
+
+  /** Copies the connect prompt; on failure selects it and unfolds it for a manual copy. */
+  function copyConnectPrompt(section: HTMLElement, done: (ok: boolean) => void): void {
     const t = STRINGS[lang]
     const source = section.querySelector("[data-connect-prompt]")
-    const status = section.querySelector<HTMLElement>("[data-connect-status]")
     void copyText(source?.textContent ?? "").then((ok) => {
-      if (status) {
-        status.textContent = message(ok)
-        status.dataset.kind = ok ? "ok" : "error"
-      }
-      if (ok) {
-        section.querySelector("[data-connect-step3]")?.setAttribute("data-state", "next")
-        const label = button?.querySelector("[data-connect-copy-label]")
-        if (label) {
-          label.textContent = t.copied
-          setTimeout(() => (label.textContent = STRINGS[lang].copy), 2000)
-        }
-      } else if (source) {
+      if (!ok && source) {
         const range = document.createRange()
         range.selectNodeContents(source)
         const selection = window.getSelection()
@@ -224,7 +218,13 @@ export function mount(
         toggle?.setAttribute("aria-expanded", "true")
         if (toggle) toggle.textContent = t.connectCollapse
       }
+      done(ok)
     })
+  }
+
+  function announce(section: HTMLElement, text: string): void {
+    const status = section.querySelector("[data-connect-status]")
+    if (status) status.textContent = text
   }
 
   /** Keeps the address shareable: #/ext/<id>?open=setup while the modal is open, #/ext/<id> after. */
@@ -582,20 +582,37 @@ export function mount(
     const connectCopy = target.closest<HTMLElement>("[data-connect-copy]")
     if (connectCopy) {
       const section = connectCopy.closest<HTMLElement>("[data-connect]")
-      if (section) copyConnectPrompt(section, (ok) => (ok ? STRINGS[lang].connectCopied : STRINGS[lang].copyFailed), connectCopy)
+      if (section) {
+        copyConnectPrompt(section, (ok) => {
+          const t = STRINGS[lang]
+          announce(section, ok ? t.connectCopiedStatus : t.copyFailed)
+          if (!ok) return
+          setConnectStep(section, 2)
+          const label = connectCopy.querySelector("[data-connect-copy-label]")
+          if (label) label.textContent = t.copied
+          connectCopy.dataset.copied = "true"
+        })
+      }
       return
     }
     const connectOpen = target.closest<HTMLAnchorElement>("[data-connect-open]")
     if (connectOpen) {
-      // The link opens the chat on its own; the prompt goes to the clipboard as well, so a chat
-      // that drops the prefilled text, or a link too long to carry it, still needs only a paste.
+      // The link opens the chat on its own. The prompt goes to the clipboard too (copied or not
+      // before), so a chat that drops the prefilled text, or a link too long to carry it, needs a paste.
       const section = connectOpen.closest<HTMLElement>("[data-connect]")
-      const name = CHAT_LINKS[(connectOpen.dataset.connectOpen as ChatKey) ?? "chatgpt"]?.name ?? ""
       const prefilled = connectOpen.dataset.prefilled === "true"
       if (section) {
-        copyConnectPrompt(section, (ok) =>
-          prefilled ? STRINGS[lang].connectOpenedPrefilled(name) : ok ? STRINGS[lang].connectOpenedPaste(name) : STRINGS[lang].copyFailed,
-        )
+        copyConnectPrompt(section, (ok) => {
+          const t = STRINGS[lang]
+          const hint = prefilled ? t.connectPrefilledHint : ok ? t.connectPasteHint : t.copyFailed
+          const line = section.querySelector("[data-connect-chat-hint]")
+          if (line) {
+            line.textContent = hint
+            line.setAttribute("data-kind", ok || prefilled ? "next" : "error")
+          }
+          announce(section, hint)
+          if (ok || prefilled) setConnectStep(section, 3)
+        })
       }
       return
     }

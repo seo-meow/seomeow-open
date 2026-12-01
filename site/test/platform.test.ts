@@ -1157,7 +1157,7 @@ describe("set up with your AI chat (P0.5)", () => {
   it("the modal shows what the chat will answer and the settings draft (or the steps)", () => {
     const translate = renderSetupModalBody(registry, "ru", { tool: "claude", extId: "translate", channel: "" })
     expect(translate).toContain("Подключить «Перевод блога на другие языки» через ИИ-чат")
-    expect(translate).toContain("Пример ответа")
+    expect(translate).not.toContain("chat-demo")
     expect(translate).not.toContain('class="terminal"')
     expect(translate).toContain("Черновик настроек")
     const sitemap = renderSetupModalBody(registry, "en", { tool: "codex", extId: "sitemap", channel: "" })
