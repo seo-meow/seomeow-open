@@ -477,6 +477,10 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(doc).toContain("ImageAltSwitch")
     expect(doc).toContain("create-seomeow-extension my-ai-alt --from ai-alt")
     expect(doc).not.toMatch(/ИИ сам напишет|гарантир/)
+    // The task as it is after backend master #43: claims, off channels left out of the claim, no streamed chunks
+    expect(doc).toContain("ai_job_claims")
+    expect(doc).toContain("ExtensionService.channelsOff")
+    expect(doc).not.toContain("кусками по 1000")
   })
 
   it("the modal shows what the chat will answer and the settings draft (or the steps)", () => {

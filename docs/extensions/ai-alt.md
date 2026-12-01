@@ -34,8 +34,9 @@ flowchart LR
   tg["Telegram-канал"] --> bot["post-bot / crawl-bot"]
   bot -- "Pulsar seomeow/tg/message" --> backend[("backend: posts, posts_resources, extension_installation")]
   backend -- "PostResourceProcessor: картинка поста -> строка IMAGE, alt пустой" --> backend
-  task["задача PostResourceImageAiAltService (сейчас не запускается)"] -- "картинки без alt, кусками по 1000" --> backend
-  task -- "канал выключил? ImageAltSwitch -> ExtensionService.isOn" --> backend
+  task["задача PostResourceImageAiAltService (сейчас не запускается)"] -- "список выключивших: ExtensionService.channelsOff" --> backend
+  task -- "захват до 10 картинок без alt, кроме выключивших (ai_job_claims, аренда 10 мин)" --> backend
+  task -- "проверка в пачке: ImageAltSwitch -> ExtensionService.isOn" --> backend
   task -- "картинка + канал + текст поста" --> llm["модель через Spring AI"]
   llm -- "alt до 125 знаков" --> task
   blogs["blogs: страница поста"] -- "GET /api/v1/posts/{slug}/resources (Host канала)" --> backend
@@ -48,7 +49,7 @@ flowchart LR
 Поток данных:
 
 1. Пост пришёл из Telegram или изменился. `PostResourceProcessor` (backend) создаёт для каждой картинки строку `posts_resources` (`resource_type = IMAGE`, `resource_id` = id картинки, `alt = null`). Строка создаётся всегда, включено расширение или нет: это очередь.
-2. Задача `PostResourceImageAiAltService` (когда её запускают) раз в 10 с читает очередь картинок без `alt` (не удалённых, не из заблокированных каналов) потоком, кусками по 1000. На кусок - один запрос каналов постов и по одному чтению переключателя на канал. Картинки выключивших каналов пропускаются и остаются в очереди без пометки.
+2. Задача `PostResourceImageAiAltService` (когда её запускают) раз в 10 с захватывает до 10 картинок без `alt` (не удалённых, не из заблокированных каналов) в таблице `ai_job_claims` с арендой 10 минут, чтобы несколько копий backend не брали одно и то же (`order by post_id, resource_id`, `for update skip locked`). Перед захватом она читает список каналов, где `ai-alt` выключен (`ExtensionService.channelsOff`: строки, сохранённые выключенными, один короткий запрос), и запрос захвата их не берёт - поэтому сколько бы картинок ни было у выключивших, пачка достаётся включённым каналам. Чего список не знает (канал выключили секунду назад, ошибка чтения, `ai-alt` не в `default-on`), ловит проверка уже захваченной пачки: такой захват сразу снимается без пометки, а канал минуту не захватывается (`OffChannels`, в памяти задачи). Картинки выключивших остаются в очереди; показатель очереди `seomeow_post_resource_ai_alt_queue` их не считает.
 3. Для остальных backend проверяет файл на CDN (`HEAD`; 404 - картинка помечается удалённой), отправляет картинку, название и описание канала и текст поста в модель (`prompts/seo_img_alt.txt`), сохраняет ответ в `alt` и сообщает об изменении поста (`notifyEdited`).
 4. Блог на странице поста читает `GET /api/v1/posts/{slug}/resources` с хостом канала (кэш 60 с) и ставит `alt` у картинки с тем же id; нет `alt` - «Фотография поста».
 5. Выключено: тот же адрес отдаёт картинки с `alt: null`. Блог ставит «Фотография поста», MCP `get_post` отдаёт `alt: null`, описание поста от ИИ не получает описаний картинок. Сами картинки остаются - это часть поста.
@@ -156,7 +157,7 @@ Backend (только для команды): модули тестируютс�
 # Testcontainers через colima: DOCKER_HOST=unix://$HOME/.colima/default/docker.sock TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 ```
 
-Тесты: `PostResourceServiceImageAltTest` (выкл/вкл, каналы отдельно, `youtube-transcript` и `ai-alt` не мешают друг другу, без флагов ни одного чтения), `PostResourceImageAiAltServiceTest` (выключивший канал не обрабатывается и остаётся в очереди, очередь 2500 картинок - 3 запроса каналов; модель не вызывается: обработка останавливается на первом шаге моком), `ImageAltExtensionSwitchTest`, `ExtensionLifecycleTest` (45 дней выключено и снова включено).
+Тесты: `PostResourceServiceImageAltTest` (выкл/вкл, каналы отдельно, `youtube-transcript` и `ai-alt` не мешают друг другу, без флагов ни одного чтения), `PostResourceImageAiAltServiceTest` (выключивший канал не захватывается или захват сразу снимается, картинка остаётся в очереди; 13 выключивших каналов по 3 картинки не занимают пачку - картинка включённого канала уходит в работу в первом же цикле; после включения картинка обрабатывается в следующем цикле; модель не вызывается: обработка останавливается на первом шаге моком), `PostResourceImageAiAltClaimRepositoryTest` (Postgres: захват и размер очереди без выключивших), `PostResourceImageAiAltMetricsServiceTest`, `ImageAltExtensionSwitchTest`, `ExtensionLifecycleTest` (45 дней выключено и снова включено; `channelsOff` отдаёт ровно выключивших).
 
 ## Безопасность
 
