@@ -309,7 +309,9 @@ describe("forks (P0.6)", () => {
     const translate = registry.extensions.find((e) => e.id === "translate")!
     expect(devPrompt("ru", "claude", "customize", "my-translate", translate)).toContain("/docs/extension-translate.html")
     const book = registry.extensions.find((e) => e.id === "book")!
-    expect(devPrompt("ru", "claude", "customize", "my-book", book)).not.toContain("/docs/extension-")
+    expect(devPrompt("ru", "claude", "customize", "my-book", book)).toContain("/docs/extension-book.html")
+    const avatar = registry.extensions.find((e) => e.id === "avatar")!
+    expect(devPrompt("ru", "claude", "customize", "my-avatar", avatar)).not.toContain("/docs/extension-")
   })
 })
 
@@ -318,7 +320,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   const files = readdirSync(docsDir).filter((f) => f.endsWith(".md"))
 
   it("every extension doc is built into the site and belongs to a catalog extension", () => {
-    expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "insights.md", "is-ai-ready.md", "max-export.md", "rss.md", "youtube-transcript.md", "sitemap.md", "llms-txt.md", "ads-erid.md", "comments.md", "site-sync.md", "custom-domain.md", "translate.md"]))
+    expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "insights.md", "is-ai-ready.md", "max-export.md", "rss.md", "youtube-transcript.md", "sitemap.md", "llms-txt.md", "ads-erid.md", "comments.md", "site-sync.md", "custom-domain.md", "translate.md", "book.md"]))
     for (const file of files) {
       const id = file.replace(/\.md$/, "")
       expect(registry.extensions.some((e) => e.id === id), id).toBe(true)
@@ -336,14 +338,14 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   })
 
   it("the extension page links its doc (developer block and next to 'Customize'); others do not", () => {
-    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt", "insights", "max-export", "is-ai-ready", "sitemap", "llms-txt", "ads-erid", "comments", "site-sync", "custom-domain", "translate"]) {
+    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt", "insights", "max-export", "is-ai-ready", "sitemap", "llms-txt", "ads-erid", "comments", "site-sync", "custom-domain", "translate", "book"]) {
       for (const lang of LANGS) {
         const html = renderDetail(registry, id, lang)
         expect(html).toContain(`<a class="btn" href="docs/extension-${id}.html" data-ext-doc>`)
         expect(html).toContain(`<a href="docs/extension-${id}.html">docs/extensions/${id}.md</a>`)
       }
     }
-    expect(renderDetail(registry, "book", "ru")).not.toContain("data-ext-doc")
+    expect(renderDetail(registry, "avatar", "ru")).not.toContain("data-ext-doc")
   })
 
   it("comments doc: planned with no code, a full build spec, Comment inside BlogPosting, no trace when off", () => {
@@ -431,6 +433,26 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
     expect(text).not.toMatch(/[\u2014\u2013]/)
   })
 
+  it("book doc: planned with no code, what exists today, ads and forwards left out, EPUB rules quoted, no trace when off", () => {
+    const text = readFileSync(join(docsDir, "book.md"), "utf8")
+    expect(text).toContain("Статус: planned")
+    expect(text).toContain("Кода расширения нет ни в одном репозитории")
+    for (const part of ["## Что попадает в книгу", "## Главы и редактура", "## Обложка и форматы", "## Модель данных", "## API и события", "## Объём и цена", "## Состояния интерфейса", "## Приёмочные тесты", "## Безопасность", "## Риски и открытые вопросы", "### Декомпозиция для команды", "## Задачи для контрибьюторов"]) {
+      expect(text, part).toContain(part)
+    }
+    // What exists today, named by the real code.
+    for (const today of ["searchPosts", "/api/v1/posts/search", "PostModerationType", "USER_ADS", "forward_origin", "TgMessageImportService", "PostDescriptionService", "alesharik-file-storage", "lib/extensions/render/book.ts", "simpleSettingsFields"]) expect(text).toContain(today)
+    // EPUB 3.3 quoted; the print engine never touches the network.
+    expect(text).toContain("EPUB creators MUST NOT compress or encrypt the mimetype file")
+    expect(text).toContain("the de facto EPUB conformance checker used by the publishing industry")
+    expect(text).toContain("Вёрстка без сети")
+    // The measured volume and its arithmetic.
+    expect(text).toContain("122 x 1568 = 191 тысяча")
+    expect(text).toContain("Следа при выключении нет")
+    expect(text).toContain("mermaid")
+    expect(text).not.toMatch(/[\u2014\u2013]/)
+  })
+
   it("youtube-transcript doc: off leaves the AI description alone, the state read has its own transaction, both renderings listed", () => {
     const text = readFileSync(join(docsDir, "youtube-transcript.md"), "utf8")
     // backend#37 1daf023: readiness for the AI description no longer reads the switch (no AI wave over old posts)
@@ -482,7 +504,7 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(ru).toContain("/docs/extension-comments.html")
     expect(ru.split("\n").length).toBeLessThanOrEqual(MAX_PROMPT_LINES)
     // Other planned extensions have no doc yet: they fall back to the catalog page.
-    expect(setupPrompt("ru", "claude", registry.extensions.find((e) => e.id === "book")!)).toContain("/#/ext/book")
+    expect(setupPrompt("ru", "claude", registry.extensions.find((e) => e.id === "avatar")!)).toContain("/#/ext/avatar")
   })
 
   it("site-sync: the prompt shows the open API works today, asks for the page address and the domain check, starts with keep", () => {
@@ -514,6 +536,46 @@ describe("set up with your AI chat (P0.5)", () => {
     const ru = setupPrompt("ru", "claude", customDomain, "Alexandr_Palchikov")
     expect(ru).toContain("сейчас в DNS ничего добавлять не нужно")
     expect(ru).toContain("включить его пока нельзя")
+  })
+
+  it("book: the prompt sizes the archive by tags, asks what the book is for, and says no book can be built today", () => {
+    const book = registry.extensions.find((e) => e.id === "book")!
+    for (const lang of LANGS) {
+      const p = setupPrompt(lang, "claude", book, "Alexandr_Palchikov")
+      expect(p.split("\n").length).toBeLessThanOrEqual(MAX_PROMPT_LINES)
+      expect(p).toContain("list_posts")
+      expect(p).toContain("list_tags")
+      expect(p).toContain("draft_extension_settings")
+      expect(p).toContain("/docs/extension-book.html")
+      expect(p).not.toMatch(/[\u2014\u2013]/)
+    }
+    const ru = setupPrompt("ru", "claude", book, "Alexandr_Palchikov")
+    expect(ru).toContain("включить его пока нельзя")
+    expect(ru).toContain("сегодня собрать книгу нельзя")
+    expect(ru).toContain("для чего книга")
+  })
+
+  it("book page: «Скоро» with no code, honest steps and status; manifest says ads and forwards stay out, formats never empty", () => {
+    const html = renderDetail(registry, "book", "ru")
+    expect(html).toContain("Скоро: в разработке, кода пока нет")
+    expect(html).toContain("Пока расширение не вышло, включить его нельзя и книгу собрать нельзя")
+    expect(html).toContain("planned: кода расширения нет ни в одном репозитории")
+    expect(html).not.toContain("вашем")
+    expect(html).not.toContain("Получи книгу")
+    const manifest = registry.extensions.find((e) => e.id === "book")!
+    expect(manifest.status).toBe("planned")
+    expect(manifest.description.ru).toContain("В разработке: кода пока нет")
+    expect(manifest.description.ru).toContain("Сегодня книгу собрать нельзя")
+    expect(manifest.description.ru).not.toContain("На выходе готовая книга")
+    expect(manifest.contributors).toEqual([])
+    expect(manifest.scopes).toEqual(["posts:read", "channel:read"])
+    expect(manifest.events ?? []).toEqual([])
+    const props = (manifest.settings?.properties ?? {}) as Record<string, { default?: unknown; pattern?: string; minItems?: number; description?: string }>
+    expect(props.formats?.default).toEqual(["pdf", "epub"])
+    expect(props.formats?.minItems).toBe(1)
+    expect(props.language?.pattern).toBe("^(source|[a-z]{2})$")
+    expect(props.scope?.description).toContain("пересланные")
+    expect(JSON.stringify(manifest)).not.toMatch(/[\u2014\u2013]/)
   })
 
   it("translate: the prompt counts the archive, asks for the languages and the glossary, and says there is no /en/ yet", () => {

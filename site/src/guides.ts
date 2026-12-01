@@ -785,12 +785,62 @@ export const GUIDES: Record<string, Guide> = {
   book: {
     nameEn: "Book from your Telegram channel",
     mode: "soon",
+    modeLabel: {
+      ru: "Скоро: в разработке, кода пока нет. План сборки открыт для контрибьюторов",
+      en: "Coming soon: in development, no code yet. The build plan is open to contributors",
+    },
     steps: [
-      { ru: "Выбери посты: за период, по тегам или все.", en: "Pick posts: by period, by tags or all." },
-      { ru: "Выбери структуру, редактуру и форматы.", en: "Choose the structure, editing and formats." },
-      { ru: "Получи книгу: PDF для чтения, EPUB и PDF для типографии.", en: "Get the book: a reading PDF, an EPUB and a print-ready PDF." },
+      {
+        ru: "Пока расширение не вышло, включить его нельзя и книгу собрать нельзя: в кабинете оно в разделе «Скоро».",
+        en: "Until the extension launches it cannot be turned on and no book can be built: the dashboard lists it under «Скоро» (coming soon).",
+      },
+      {
+        ru: "Чтобы подготовиться, реши, для чего книга (подарок читателям, лид-магнит, тираж в типографии) и из каких постов: за период, по тегам или все. Отметь посты, которые точно не нужны: рекламу и пересланное из других каналов расширение уберёт само.",
+        en: "To get ready, decide what the book is for (a gift for readers, a lead magnet, a print run) and which posts go in: a period, tags or all. Note the posts you surely do not want: ads and posts forwarded from other channels are left out by the extension itself.",
+      },
+      {
+        ru: "Когда расширение выйдет: выбираешь посты, порядок глав (по темам или по времени), редактуру и форматы, смотришь план глав и правишь его, потом получаешь файлы: PDF для чтения, EPUB для читалок и PDF для типографии. Ничего не публикуется само: файлы видишь только ты.",
+        en: "Once it launches: pick the posts, the chapter order (by topic or by time), the editing and the formats, review and edit the chapter plan, then get the files: a reading PDF, an EPUB for e-readers and a print-ready PDF. Nothing is published on its own: only you see the files.",
+      },
     ],
     widget: "settings-preview",
+    devNotes: [
+      {
+        label: { ru: "Статус", en: "Status" },
+        text: {
+          ru: "planned: кода расширения нет ни в одном репозитории. Книгу никто не собирает, PDF и EPUB не создаются, файлы хранить негде (библиотеки file-storage объявлены в backend, но ни один модуль их не использует), рендерер блога пустой. План сборки с моделью данных, API, событиями, состояниями и приёмочными тестами - в docs/extensions/book.md.",
+          en: "planned: no extension code in any repository. Nobody builds a book, no PDF or EPUB is produced, there is nowhere to keep files (the backend declares the file-storage libraries but no module uses them), and the blog renderer is empty. The build plan with the data model, API, events, states and acceptance tests is in docs/extensions/book.md.",
+        },
+      },
+      {
+        label: { ru: "Что уже готово", en: "What is ready" },
+        text: {
+          ru: "Открытый API уже отдаёт всё, из чего собирается книга: поиск постов по дате и тегам (фильтр createdAt Between и tags Has у /api/v1/posts/search, searchPosts в SDK), пост целиком деревом узлов с датой (getPost), картинки по /cdn/m/<id>. В backend есть очередь задач ИИ (так пишутся описания постов) и пометка рекламы у поста (moderation ADS, USER_ADS).",
+          en: "The open API already returns everything a book is built from: post search by date and tags (the createdAt Between and tags Has filter of /api/v1/posts/search, searchPosts in the SDK), the whole post as a node tree with its date (getPost), images at /cdn/m/<id>. The backend has an AI job queue (that is how post descriptions are written) and the ad mark on a post (moderation ADS, USER_ADS).",
+        },
+      },
+      {
+        label: { ru: "Форматы", en: "Formats" },
+        text: {
+          ru: "План: EPUB 3 (проверка EPUBCheck, картинки внутри файла), PDF для чтения A5 и PDF для типографии с вылетами 3 мм и метками обреза из одного HTML через движок печати на сервере. Книга - файл автора: ссылки на неё в блоге нет, пока автор сам не отметит «Показать в блоге».",
+          en: "Plan: EPUB 3 (checked with EPUBCheck, images inside the file), an A5 reading PDF and a print PDF with 3 mm bleed and crop marks from one HTML through a print engine on the server. The book is the author's file: the blog does not link it until the author ticks «Показать в блоге» (show on the blog).",
+        },
+      },
+      {
+        label: { ru: "Объём", en: "Volume" },
+        text: {
+          ru: "Оценка по замеру 01.12.2026 одного живого блога (122 поста, среднее 1568 знаков у 30 последних): 122 x 1568 = 191 тысяча знаков, около 4,8 авторского листа, примерно 95 страниц A5. Цена редактуры моделью зависит от модели и не посчитана.",
+          en: "Estimate from the 01.12.2026 measurement of one live blog (122 posts, a mean of 1568 characters over the latest 30): 122 x 1568 = 191 thousand characters, about 95 A5 pages. The cost of AI editing depends on the model and is not computed.",
+        },
+      },
+      {
+        label: { ru: "Чем отличается", en: "How it differs" },
+        text: {
+          ru: "Своя версия (внешний сервис через открытый API) уже сегодня может собрать EPUB из постов как есть, без редактуры: это задачи 1-3 для контрибьюторов. Встроенное добавит главы по темам, редактуру голосом автора, обложку, PDF и хранение файлов в кабинете.",
+          en: "Your own version (an outside service on the open API) can already build an as-is EPUB from the posts, without editing: those are contributor tasks 1-3. The built-in adds topic chapters, editing in the author's voice, a cover, PDFs and file storage in the dashboard.",
+        },
+      },
+    ],
   },
   avatar: {
     nameEn: "Digital avatar",

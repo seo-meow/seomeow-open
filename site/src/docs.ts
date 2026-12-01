@@ -35,6 +35,7 @@ export const DOCS: readonly DocEntry[] = [
   { slug: "extension-site-sync", source: "docs/extensions/site-sync.md", title: { ru: "Расширение site-sync (план)", en: "Extension: site-sync (plan)" }, lang: "ru" },
   { slug: "extension-custom-domain", source: "docs/extensions/custom-domain.md", title: { ru: "Расширение custom-domain (план)", en: "Extension: custom-domain (plan)" }, lang: "ru" },
   { slug: "extension-translate", source: "docs/extensions/translate.md", title: { ru: "Расширение translate (план)", en: "Extension: translate (plan)" }, lang: "ru" },
+  { slug: "extension-book", source: "docs/extensions/book.md", title: { ru: "Расширение book (план)", en: "Extension: book (plan)" }, lang: "ru" },
   { slug: "create-extension", source: "packages/create-extension/README.md", title: { ru: "create-seomeow-extension", en: "create-seomeow-extension" }, lang: "ru" },
   { slug: "agents", source: "AGENTS.md", title: { ru: "AGENTS.md", en: "AGENTS.md" }, lang: "en" },
   { slug: "contributing", source: "CONTRIBUTING.md", title: { ru: "Участие в проекте", en: "Contributing" }, lang: "ru" },
@@ -68,6 +69,7 @@ export type DocSlug =
   | "extension-site-sync"
   | "extension-custom-domain"
   | "extension-translate"
+  | "extension-book"
   | "create-extension"
   | "agents"
   | "contributing"

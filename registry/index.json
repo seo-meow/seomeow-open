@@ -273,8 +273,8 @@
         "site/assets/media/book.svg"
       ],
       "description": {
-        "ru": "Посты за период, по тегам или все сразу ИИ раскладывает по главам, бережно редактирует (голос автора сохраняется), добавляет название, оглавление, вступление и обложку. На выходе готовая книга: PDF для чтения, EPUB для читалок и PDF для типографии с вылетами под обрез.",
-        "en": "Posts from a period, by tags or all of them: AI groups them into chapters, edits them lightly (the author's voice stays), adds a title, contents, an introduction and a cover. The result is a ready book: a PDF for reading, an EPUB for e-readers and a print-ready PDF with bleed for a print shop."
+        "ru": "Книга из постов канала за период, по тегам или из всех: ИИ раскладывает посты по главам, бережно редактирует (голос автора сохраняется), добавляет название, оглавление, вступление и обложку. Форматы: PDF для чтения, EPUB для читалок и PDF для типографии с вылетами под обрез. Рекламные посты в книгу не попадают. В разработке: кода пока нет, открыт план сборки. Сегодня книгу собрать нельзя. Цена не решена.",
+        "en": "A book from the channel's posts for a period, by tags or from all of them: AI groups the posts into chapters, edits them lightly (the author's voice stays), adds a title, contents, an introduction and a cover. Formats: a PDF for reading, an EPUB for e-readers and a print-ready PDF with bleed. Ad posts never go into the book. In development: no code yet, the build plan is open. Today no book can be built. Pricing is not decided."
       },
       "author": {
         "name": "SeoMeow",
@@ -299,8 +299,10 @@
           "scope": {
             "type": "object",
             "title": "Какие посты",
+            "description": "Пусто: все посты канала. Посты, которые SeoMeow отметил как рекламу, и пересланные из других каналов в книгу не попадают.",
             "x-en": {
-              "title": "Which posts"
+              "title": "Which posts",
+              "description": "Empty: all of the channel's posts. Posts SeoMeow marked as ads and posts forwarded from other channels never go into the book."
             },
             "properties": {
               "from": {
@@ -322,8 +324,10 @@
               "tags": {
                 "type": "array",
                 "title": "Теги",
+                "description": "Пост попадает в книгу, если у него есть хотя бы один из этих тегов.",
                 "x-en": {
-                  "title": "Tags"
+                  "title": "Tags",
+                  "description": "A post goes into the book if it has at least one of these tags."
                 },
                 "items": {
                   "type": "string"
@@ -396,6 +400,11 @@
             "x-en": {
               "title": "Formats"
             },
+            "default": [
+              "pdf",
+              "epub"
+            ],
+            "minItems": 1,
             "uniqueItems": true,
             "items": {
               "type": "string",
@@ -442,8 +451,10 @@
               {
                 "const": "upload",
                 "title": "Своя обложка",
+                "description": "Файл обложки загружается в кабинете.",
                 "x-en": {
-                  "title": "Custom cover"
+                  "title": "Custom cover",
+                  "description": "The cover file is uploaded in the dashboard."
                 }
               }
             ]
@@ -451,12 +462,13 @@
           "language": {
             "type": "string",
             "title": "Язык книги",
-            "description": "Язык канала или один из языков перевода блога.",
+            "description": "source: язык канала. Код ISO 639-1 (en, de...) - книга на другом языке, только после выхода расширения translate.",
             "x-en": {
               "title": "Book language",
-              "description": "The channel's language or one of the blog's translation languages."
+              "description": "source: the channel's language. An ISO 639-1 code (en, de...) makes a book in another language, only once the translate extension is out."
             },
-            "default": "source"
+            "default": "source",
+            "pattern": "^(source|[a-z]{2})$"
           }
         }
       },
