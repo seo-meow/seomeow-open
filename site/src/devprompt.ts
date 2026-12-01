@@ -111,6 +111,7 @@ export function setupPrompt(lang: Lang, tool: AgentTool, ext: ExtensionManifest,
   if (ext.id === "rss") return rssSetupPrompt(ru, tool, args, ch, blog, dashboard, name)
   if (ext.id === "indexnow") return indexnowSetupPrompt(ru, tool, args, ch, blog, dashboard, name)
   if (ext.id === "youtube-transcript") return youtubeTranscriptSetupPrompt(ru, tool, args, ch, dashboard, name)
+  if (ext.id === "ai-alt") return aiAltSetupPrompt(ru, tool, args, ch, dashboard, name)
   const steps = [
     ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
     ru ? `Вызови get_extension_setup (${args}) и перескажи шаги простыми словами.` : `Call get_extension_setup (${args}) and explain the steps in plain words.`,
@@ -254,5 +255,38 @@ function youtubeTranscriptSetupPrompt(ru: boolean, tool: AgentTool, args: string
   const fallback = ru
     ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/youtube-transcript`
     : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/youtube-transcript`
+  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
+}
+
+/**
+ * "Set up with your AI chat" for ai-alt: on by default and without settings, and making new alt
+ * texts is paused in the core. The chat explains what it does, checks which images of the latest
+ * posts have an alt text through get_post, says where the switch will be (beta) and what off means
+ * (hidden, not deleted, back when it is on again).
+ */
+function aiAltSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel: string, dashboard: string, name: string): string {
+  const head = ru
+    ? `Помоги разобраться с описаниями картинок в моём блоге: расширение SeoMeow «${name}» (ai-alt), канал ${channel || "(спроси у меня)"}.`
+    : `Help me understand the image descriptions on my blog: the SeoMeow extension "${name}" (ai-alt), channel ${channel || "(ask me)"}.`
+  const steps = [
+    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
+    ru ? `Вызови get_extension_setup (${args}) и перескажи простыми словами, что делает расширение и что такое alt.` : `Call get_extension_setup (${args}) and explain in plain words what the extension does and what alt is.`,
+    ru
+      ? "Скажи, что оно включено по умолчанию и настроек у него нет. Предупреди: создание новых описаний сейчас на паузе, блог показывает только уже готовые, у остальных фото общая подпись «Фотография поста»."
+      : "Say it is on by default and has no settings. Warn me: making new descriptions is paused for now, the blog shows only the ones already made, other photos get the plain alt \"Фотография поста\".",
+    ru
+      ? "Возьми 5 моих последних постов (list_posts, затем get_post у каждого) и покажи, у каких картинок есть описание и какое, а у каких его нет."
+      : "Take my 5 latest posts (list_posts, then get_post for each) and show which images have a description and what it says, and which have none.",
+    ru
+      ? `Скажи, где в кабинете (${dashboard}) будет переключатель «${name}». Предупреди: это бета, выключение заработает после запуска расширений в кабинете.`
+      : `Tell me where in the dashboard (${dashboard}) the "${name}" switch will be. Warn me: it is beta, turning it off starts working once extensions launch in the dashboard.`,
+    ru
+      ? "Объясни, что значит выключение: описания скрываются из блога, но не удаляются и возвращаются при включении."
+      : "Explain what off means: the descriptions are hidden from the blog but not deleted, and come back when it is on again.",
+    ru ? "Сам ничего не меняй: MCP пока только читает." : "Change nothing yourself: MCP is read-only for now.",
+  ]
+  const fallback = ru
+    ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/ai-alt`
+    : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/ai-alt`
   return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
 }

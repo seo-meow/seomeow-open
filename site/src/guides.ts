@@ -171,11 +171,47 @@ export const GUIDES: Record<string, Guide> = {
   "ai-alt": {
     nameEn: "AI alt text for images",
     mode: "auto",
+    modeLabel: { ru: "Работает само для каждого блога; создание новых описаний на паузе, выключение в кабинете - скоро", en: "Works on its own for every blog; making new descriptions is paused, turning it off in the dashboard is coming soon" },
     steps: [
       CONNECT_CHANNEL,
       {
-        ru: "Публикуй посты с картинками — ИИ сам напишет к ним описания.",
-        en: "Post images: AI writes their descriptions on its own.",
+        ru: "Публикуй посты с фото как обычно. Если у фото есть описание от ИИ, блог ставит его в атрибут alt - это текст о том, что на картинке, его читают поисковики, ИИ-ассистенты и программы экранного доступа для незрячих. Делать ничего не нужно.",
+        en: "Publish posts with photos as usual. When a photo has an AI description, the blog puts it into the alt attribute - text about what the image shows, read by search engines, AI assistants and screen readers. Nothing to do.",
+      },
+      {
+        ru: "Бета: создание новых описаний сейчас на паузе. Описание есть только у фото, для которых его сделали раньше, у остальных фото стоит общая подпись «Фотография поста».",
+        en: "Beta: making new descriptions is paused for now. Only photos that got a description earlier have one; the other photos get the plain alt “Фотография поста” (“Post photo”).",
+      },
+      {
+        ru: "Не хочешь описаний от ИИ (например, они неточные)? Открой кабинет блога, раздел «Расширения», и выключи «AI-alt для картинок». Описания пропадут из блога, но не удалятся: включишь обратно - вернутся. Бета: переключатель заработает после запуска расширений в кабинете.",
+        en: "Don't want AI descriptions (say, they are inaccurate)? Open your blog's dashboard, the “Extensions” section, and turn “AI-alt для картинок” off. The descriptions disappear from the blog but are not deleted: turn it back on and they return. Beta: the switch starts working once extensions launch in the dashboard.",
+      },
+    ],
+    note: {
+      ru: "Есть ли описание у фото, видно в коде страницы поста (атрибут alt у картинки) или через ИИ-чат: MCP get_post показывает описания картинок поста.",
+      en: "Whether a photo has a description shows in the post page's code (the image's alt attribute) or through an AI chat: MCP get_post lists the image descriptions of a post.",
+    },
+    devNotes: [
+      {
+        label: { ru: "Данные", en: "Data" },
+        text: {
+          ru: "Описания хранит ядро SeoMeow (backend, таблица ресурсов поста). Публичный API: GET /api/v1/posts/{slug}/resources отдаёт у картинки поле alt (или null). MCP: get_post отдаёт описания ИИ-ассистенту. Задача, которая пишет новые описания, в ядре сейчас не запускается.",
+          en: "The SeoMeow core keeps the descriptions (backend, the post's resources table). Public API: GET /api/v1/posts/{slug}/resources returns the image's alt field (or null). MCP: get_post gives the descriptions to the AI assistant. The task that writes new descriptions is not running in the core today.",
+        },
+      },
+      {
+        label: { ru: "Если выключено", en: "When it is off" },
+        text: {
+          ru: "Бета, на ревью и за флагами: после запуска API будет отдавать картинки канала с alt: null, блог поставит общую подпись «Фотография поста», описание поста от ИИ не будет учитывать описания картинок. Сохранённые описания не удаляются и вернутся при включении. По умолчанию расширение включено. Сейчас выключить нельзя.",
+          en: "Beta, in review and behind flags: after launch the API will return the channel's images with alt: null, the blog will use the plain alt “Фотография поста”, and the AI post description will not use the image descriptions. Stored descriptions are not deleted and return when it is turned on. On by default. Today it cannot be turned off.",
+        },
+      },
+      {
+        label: { ru: "Поиск и ИИ", en: "Search and AI" },
+        text: {
+          ru: "Описание стоит прямо в HTML страницы (атрибут alt), его видят поисковики и программы экранного доступа. У фото без описания общая подпись «Фотография поста» ничего не говорит о картинке. Что и когда проиндексировать, решает поисковик.",
+          en: "The description is right in the page's HTML (the alt attribute), so search engines and screen readers see it. For a photo without one, the plain alt “Фотография поста” says nothing about the image. What and when to index is up to each engine.",
+        },
       },
     ],
   },

@@ -310,7 +310,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   const files = readdirSync(docsDir).filter((f) => f.endsWith(".md"))
 
   it("every extension doc is built into the site and belongs to a catalog extension", () => {
-    expect(files.sort()).toEqual(expect.arrayContaining(["embed.md", "indexnow.md", "rss.md", "youtube-transcript.md"]))
+    expect(files.sort()).toEqual(expect.arrayContaining(["ai-alt.md", "embed.md", "indexnow.md", "rss.md", "youtube-transcript.md"]))
     for (const file of files) {
       const id = file.replace(/\.md$/, "")
       expect(registry.extensions.some((e) => e.id === id), id).toBe(true)
@@ -328,7 +328,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   })
 
   it("the extension page links its doc (developer block and next to 'Customize'); others do not", () => {
-    for (const id of ["embed", "rss", "indexnow", "youtube-transcript"]) {
+    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt"]) {
       for (const lang of LANGS) {
         const html = renderDetail(registry, id, lang)
         expect(html).toContain(`<a class="btn" href="docs/extension-${id}.html" data-ext-doc>`)
@@ -445,6 +445,38 @@ describe("set up with your AI chat (P0.5)", () => {
     const en = setupPrompt("en", "cursor", yt)
     expect(en).toContain("#/ext/youtube-transcript")
     expect(en).toContain("hidden from the blog but not deleted")
+  })
+
+  it("ai-alt: the prompt checks the latest posts with get_post, says the pause, beta and that off hides, not deletes", () => {
+    const alt = registry.extensions.find((e) => e.id === "ai-alt")!
+    const ru = setupPrompt("ru", "claude", alt, "alpha.seomeow.com")
+    expect(ru.split("\n").length).toBeLessThanOrEqual(12)
+    expect(ru).toContain('get_extension_setup (id "ai-alt", channel "alpha.seomeow.com")')
+    expect(ru).toContain("включено по умолчанию и настроек у него нет")
+    expect(ru).toContain("создание новых описаний сейчас на паузе")
+    expect(ru).toContain("list_posts, затем get_post у каждого")
+    expect(ru).toContain("https://alpha.seomeow.com/dashboard/extensions")
+    expect(ru).toContain("это бета, выключение заработает после запуска расширений в кабинете")
+    expect(ru).toContain("описания скрываются из блога, но не удаляются и возвращаются при включении")
+    expect(ru).not.toContain("draft_extension_settings")
+    expect(ru).not.toMatch(/[—–]/)
+    const en = setupPrompt("en", "cursor", alt)
+    expect(en).toContain("#/ext/ai-alt")
+    expect(en).toContain("making new descriptions is paused")
+    expect(en).toContain("hidden from the blog but not deleted")
+  })
+
+  it("ai-alt doc: honest about the paused task, the switch, the fallback alt and the tests", () => {
+    const doc = readFileSync(resolve(dirname(INDEX_FILE), "..", "docs", "extensions", "ai-alt.md"), "utf8")
+    expect(doc).toContain("Статус: beta")
+    expect(doc).toContain("задача **не запускается**")
+    expect(doc).toContain("81ca8ce")
+    expect(doc).toContain("«Фотография поста»")
+    expect(doc).toContain('"alt": null')
+    expect(doc).toContain("indexnow,youtube-transcript,ai-alt")
+    expect(doc).toContain("ImageAltSwitch")
+    expect(doc).toContain("create-seomeow-extension my-ai-alt --from ai-alt")
+    expect(doc).not.toMatch(/ИИ сам напишет|гарантир/)
   })
 
   it("the modal shows what the chat will answer and the settings draft (or the steps)", () => {

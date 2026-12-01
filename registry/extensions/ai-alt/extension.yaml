@@ -4,17 +4,23 @@ name: AI-alt для картинок
 icon: site/assets/icons/ai-alt.svg
 media: [site/assets/media/ai-alt.svg]
 description:
-  ru: ИИ пишет alt-описания картинок в постах. Картинки становятся понятны поисковикам, ИИ-ассистентам и экранным чтецам.
-  en: AI writes alt text for images in posts, making them understandable to search engines, AI assistants and screen readers.
+  ru: Описания картинок в постах (атрибут alt), написанные ИИ, - по ним картинки понимают поисковики, ИИ-ассистенты и программы экранного доступа. Бета - создание новых описаний сейчас на паузе, блог показывает уже готовые. Включено для каждого блога по умолчанию; выключение в кабинете - скоро.
+  en: AI-written descriptions of post images (the alt attribute), so search engines, AI assistants and screen readers understand the images. Beta - making new descriptions is paused for now, the blog shows the ones already made. On for every blog by default; turning it off in the dashboard is coming soon.
 author:
   name: SeoMeow
   github: seo-meow
   url: https://seomeow.com
-# Contributors: GitHub logins by number of commits to seo-meow/backend modules/post/resource-image-ai-alt, as of 2026-11-30.
-contributors: [alesharik]
+# Contributors: SeoMeow team logins by number of commits to seo-meow/backend
+# modules/post/resource-image-ai-alt, including backend PR #37 (per-channel switch), as of
+# 2026-11-30. Only team members are listed.
+contributors: [alesharik, AleksandrPalchikov]
 kind: builtin
 categories: [seo, content]
 sources: [telegram]
+# Builtin: the core keeps an AI alt text per post image (backend post-resource,
+# post-resource-image-ai-alt) and the blog puts it into the image's alt attribute. Making new
+# alt texts is paused in the core (the task is not scheduled since January 2026), so the status
+# is beta. No events (they mean webhooks) and no settings: only on or off per channel.
 scopes: [posts:read]
 homepage: https://seomeow.com
-status: stable
+status: beta
