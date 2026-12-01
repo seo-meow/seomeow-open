@@ -10,8 +10,9 @@ author:
   name: SeoMeow
   github: seo-meow
   url: https://seomeow.com
-# Contributors: SeoMeow team members only (decision 2026-11-30), ordered by commits to seo-meow/rss.
-contributors: [alesharik, AleksandrPalchikov, AlexanderAbramovPav]
+# Contributors: SeoMeow team members only (decision 2026-11-30), ordered by commits to seo-meow/rss
+# including the open PR #8 (2026-11-30: AleksandrPalchikov 6, alesharik 3, AlexanderAbramovPav 1).
+contributors: [AleksandrPalchikov, alesharik, AlexanderAbramovPav]
 kind: builtin
 categories: [content, seo]
 sources: [telegram]

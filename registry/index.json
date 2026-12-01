@@ -982,8 +982,8 @@
         "url": "https://seomeow.com"
       },
       "contributors": [
-        "alesharik",
         "AleksandrPalchikov",
+        "alesharik",
         "AlexanderAbramovPav"
       ],
       "kind": "builtin",
