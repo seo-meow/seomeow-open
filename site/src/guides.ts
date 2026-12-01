@@ -116,23 +116,69 @@ export const GUIDES: Record<string, Guide> = {
     ],
   },
   rss: {
-    mode: "manual",
-    modeLabel: { ru: "Включится само после запуска", en: "Turns on by itself after launch" },
+    nameEn: "RSS",
+    mode: "dashboard",
+    modeLabel: { ru: "Включается в кабинете, адрес ленты вставляется в читалку или бота", en: "Turn it on in the dashboard, paste the feed address into a reader or a bot" },
     steps: [
-      CONNECT_CHANNEL,
       {
-        ru: "Дай читателям ссылку на фид блога — её можно добавить в любой RSS-ридер или агрегатор.",
-        en: "Give readers the blog's feed link: it works in any feed reader or aggregator.",
+        ru: "RSS - это лента новых постов блога: читалки, Telegram-боты и сервисы рассылок сами забирают из неё свежие посты.",
+        en: "RSS is a feed of the blog's new posts: feed readers, Telegram bots and newsletter services pick up fresh posts from it by themselves.",
+      },
+      {
+        ru: "Открой кабинет своего блога, раздел «Расширения», и включи «RSS».",
+        en: "Open your blog's dashboard, the “Extensions” section, and turn on “RSS”.",
+      },
+      {
+        ru: "По желанию в «Настройках» той же карточки выбери, сколько последних постов держать в ленте и давать ли полный текст или только начало поста, и нажми «Сохранить».",
+        en: "Optionally, in the card's “Settings”, choose how many latest posts the feed keeps and whether it carries the full text or just the opening of each post, then press “Save”.",
+      },
+      {
+        ru: "Нажми «Скопировать адрес»: адрес ленты выглядит так: https://<канал>.seomeow.com/rss.",
+        en: "Press “Copy address”: the feed address looks like https://<channel>.seomeow.com/rss.",
+      },
+      {
+        ru: "Вставь адрес туда, где нужны посты. RSS-читалка (Feedly, Inoreader): «Добавить ленту» или «Follow» и вставить адрес. Telegram: любой бот для RSS, который принимает адрес ленты. Рассылки: сервисы с рассылкой по RSS (например, RSS-кампании в Mailchimp). Автоматизации: Zapier или Make.",
+        en: "Paste the address where the posts should go. A feed reader (Feedly, Inoreader): “Add feed” or “Follow” and paste the address. Telegram: any RSS bot that takes a feed address. Newsletters: services that send emails from RSS (for example, RSS campaigns in Mailchimp). Automations: Zapier or Make.",
       },
     ],
     note: {
-      ru: "Бета: сервис готов, адреса /rss, /atom и /json на блоге заработают после запуска.",
-      en: "Beta: the service is built; /rss, /atom and /json on the blog go live after launch.",
+      ru: "Выключишь расширение - ссылки на ленту пропадут из блога, а адреса /rss, /atom и /feed.json будут отвечать «не найдено». Включишь снова - лента вернётся с теми же настройками. Бета: адреса заработают после запуска сервиса лент.",
+      en: "Turn the extension off and the feed links disappear from the blog, while /rss, /atom and /feed.json answer “not found”. Turn it on again and the feed comes back with the same settings. Beta: the addresses go live after the feed service launches.",
     },
     channelLinks: [
       { label: { ru: "RSS", en: "RSS" }, path: "/rss" },
       { label: { ru: "Atom", en: "Atom" }, path: "/atom" },
-      { label: { ru: "JSON Feed", en: "JSON Feed" }, path: "/json" },
+      { label: { ru: "JSON Feed", en: "JSON Feed" }, path: "/feed.json" },
+    ],
+    devNotes: [
+      {
+        label: { ru: "Данные", en: "Data" },
+        text: {
+          ru: "Только публичный API блога: /api/v1/channel, /api/v1/posts, /api/v1/posts/<slug> и /api/v1/extensions (включено ли расширение у канала). Без ключей и cookies, событий нет.",
+          en: "The blog's public API only: /api/v1/channel, /api/v1/posts, /api/v1/posts/<slug> and /api/v1/extensions (whether the channel has the extension on). No keys, no cookies, no events.",
+        },
+      },
+      {
+        label: { ru: "Если выключено", en: "When it is off" },
+        text: {
+          ru: "/rss, /atom и /feed.json отвечают 404, ссылок на ленту в блоге нет. Сервис лент проверяет /api/v1/extensions по адресу блога и помнит ответ до 60 секунд.",
+          en: "/rss, /atom and /feed.json answer 404 and the blog has no feed links. The feed service checks /api/v1/extensions by the blog's host and keeps the answer for up to 60 seconds.",
+        },
+      },
+      {
+        label: { ru: "Форматы", en: "Formats" },
+        text: {
+          ru: "RSS 2.0, Atom 1.0 и JSON Feed 1.1. Ссылки ведут на канонические страницы постов. Без полного текста в записи только начало поста и ссылка «Читать в блоге».",
+          en: "RSS 2.0, Atom 1.0 and JSON Feed 1.1. Links point to the canonical post pages. Without full text an entry carries only the opening of the post and a “Read on the blog” link.",
+        },
+      },
+      {
+        label: { ru: "Настройки", en: "Settings" },
+        text: {
+          ru: "limit (1-50, по умолчанию 20) и full_content (по умолчанию включено) хранятся у канала. Они помечены x-public: кабинет копирует их в settings.public, и сервис читает их из публичного /api/v1/extensions.",
+          en: "limit (1-50, default 20) and full_content (on by default) are stored per channel. They are marked x-public: the dashboard copies them into settings.public, and the service reads them from the public /api/v1/extensions.",
+        },
+      },
     ],
   },
   "max-export": {

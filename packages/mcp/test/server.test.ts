@@ -239,8 +239,11 @@ describe("MCP server", () => {
     expect(rss.name).toBe("RSS")
     expect(rss.dashboard_url).toBe("https://demo-channel.seomeow.com/dashboard/extensions")
     expect(rss.channel_links[0]).toEqual({ label: "RSS", url: "https://demo-channel.seomeow.com/rss" })
-    expect(rss.settings_schema).toBeNull()
-    expect(rss.steps[0]).toMatch(/^Connect your Telegram channel/)
+    expect(rss.channel_links.map((l: { url: string }) => l.url)).toContain("https://demo-channel.seomeow.com/feed.json")
+    expect(rss.how).toBe("dashboard")
+    expect(rss.default_settings).toEqual({ limit: 20, full_content: true })
+    expect(rss.steps[0]).toMatch(/^RSS is a feed of the blog's new posts/)
+    expect(rss.next_steps.join(" ")).toContain("draft_extension_settings")
 
     const sitemap = await callJson("get_extension_setup", { id: "sitemap" })
     expect(sitemap).toMatchObject({ how: "auto", dashboard_url: null, channel_links: [] })
@@ -275,7 +278,13 @@ describe("MCP server", () => {
     expect(translate.isError).toBe(true)
     expect(translate.text).toContain("/languages: required field is missing")
 
-    const none = await call("draft_extension_settings", { id: "rss", settings: { a: 1 } })
+    const rss = await callJson("draft_extension_settings", { id: "rss", settings: { limit: 10, full_content: false } })
+    expect(rss).toMatchObject({ valid: true, settings: { limit: 10, full_content: false } })
+    const tooMany = await call("draft_extension_settings", { id: "rss", settings: { limit: 51 } })
+    expect(tooMany.isError).toBe(true)
+    expect(tooMany.text).toContain("/limit")
+
+    const none = await call("draft_extension_settings", { id: "sitemap", settings: { a: 1 } })
     expect(none).toMatchObject({ isError: false })
     expect(none.text).toContain("has no settings")
   })

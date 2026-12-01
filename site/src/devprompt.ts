@@ -105,6 +105,7 @@ export function setupPrompt(lang: Lang, tool: AgentTool, ext: ExtensionManifest,
     : `Help me set up the SeoMeow extension "${name}" (${ext.id}) for my channel ${ch || "(ask me)"}.`
   const args = ch ? `id "${ext.id}", channel "${ch}"` : `id "${ext.id}"`
   if (ext.id === "embed") return embedSetupPrompt(ru, tool, args, ch, dashboard, name)
+  if (ext.id === "rss") return rssSetupPrompt(ru, tool, args, ch, blog, dashboard, name)
   const steps = [
     ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
     ru ? `Вызови get_extension_setup (${args}) и перескажи шаги простыми словами.` : `Call get_extension_setup (${args}) and explain the steps in plain words.`,
@@ -154,5 +155,36 @@ function embedSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel: s
   const fallback = ru
     ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/embed`
     : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/embed`
+  return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
+}
+
+/**
+ * "Set up with your AI chat" for rss: the chat agrees on the number of posts and full text or the
+ * opening, has the owner turn the extension on with those settings, gives the feed address and
+ * says where to paste it (a reader, a Telegram RSS bot, a newsletter service).
+ */
+function rssSetupPrompt(ru: boolean, tool: AgentTool, args: string, channel: string, blog: string, dashboard: string, name: string): string {
+  const head = ru
+    ? `Помоги подключить ленту RSS моего блога: расширение SeoMeow «${name}» (rss), канал ${channel || "(спроси у меня)"}.`
+    : `Help me set up my blog's RSS feed: the SeoMeow extension "${name}" (rss), channel ${channel || "(ask me)"}.`
+  const steps = [
+    ru ? `Подключи MCP SeoMeow: ${MCP_COMMANDS[tool]}` : `Connect the SeoMeow MCP: ${MCP_COMMANDS[tool]}`,
+    ru ? `Вызови get_extension_setup (${args}) и перескажи шаги простыми словами.` : `Call get_extension_setup (${args}) and explain the steps in plain words.`,
+    ru
+      ? "Спроси, сколько последних постов держать в ленте (1-50) и давать полный текст или только начало поста со ссылкой на блог."
+      : "Ask how many latest posts the feed keeps (1-50) and whether it carries the full text or just the opening with a link to the blog.",
+    ru ? "Проверь limit и full_content тулом draft_extension_settings." : "Check limit and full_content with draft_extension_settings.",
+    ru
+      ? `Скажи, где в кабинете (${dashboard}) включить расширение «RSS» и сохранить эти настройки.`
+      : `Tell me where in the dashboard (${dashboard}) to turn on the "RSS" extension and save these settings.`,
+    ru ? `Дай адрес ленты: ${blog}/rss.` : `Give me the feed address: ${blog}/rss.`,
+    ru
+      ? "Объясни, куда его вставить: RSS-читалка (Feedly, Inoreader), Telegram-бот для RSS или сервис рассылок с RSS (Mailchimp)."
+      : "Explain where to paste it: a feed reader (Feedly, Inoreader), a Telegram RSS bot or a newsletter service with RSS (Mailchimp).",
+    ru ? "Сам ничего не меняй: MCP пока только читает." : "Change nothing yourself: MCP is read-only for now.",
+  ]
+  const fallback = ru
+    ? `Если MCP недоступен, шаги есть на странице: ${PUBLIC_SITE_URL}/#/ext/rss`
+    : `If MCP is unavailable, the steps are on the page: ${PUBLIC_SITE_URL}/#/ext/rss`
   return [head, ...steps.map((s, i) => `${i + 1}. ${s}`), fallback].join("\n")
 }

@@ -322,14 +322,34 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(modal).toContain("&quot;theme&quot;: &quot;auto&quot;")
   })
 
+  it("rss: the prompt sets the number of posts and full text, gives the feed address and where to paste it", () => {
+    const rss = registry.extensions.find((e) => e.id === "rss")!
+    const ru = setupPrompt("ru", "claude", rss, "alpha.seomeow.com")
+    expect(ru.split("\n").length).toBeLessThanOrEqual(12)
+    expect(ru).toContain("get_extension_setup (id \"rss\", channel \"alpha.seomeow.com\")")
+    expect(ru).toContain("сколько последних постов держать в ленте (1-50)")
+    expect(ru).toContain("limit и full_content тулом draft_extension_settings")
+    expect(ru).toContain("https://alpha.seomeow.com/dashboard/extensions")
+    expect(ru).toContain("Дай адрес ленты: https://alpha.seomeow.com/rss.")
+    expect(ru).toContain("Feedly")
+    expect(ru).toContain("Telegram-бот для RSS")
+    expect(ru).not.toMatch(/Дзен|[—–]/)
+    const en = setupPrompt("en", "cursor", rss)
+    expect(en).toContain("https://<channel>.seomeow.com/rss")
+    const modal = renderSetupModalBody(registry, "ru", { tool: "claude", extId: "rss", channel: "" })
+    expect(modal).toContain("Черновик настроек")
+    expect(modal).toContain("&quot;limit&quot;: 20")
+    expect(modal).toContain("&quot;full_content&quot;: true")
+  })
+
   it("the modal shows what the chat will answer and the settings draft (or the steps)", () => {
     const translate = renderSetupModalBody(registry, "ru", { tool: "claude", extId: "translate", channel: "" })
     expect(translate).toContain("Настроить «Перевод блога на другие языки» через ИИ-чат")
     expect(translate).toContain("draft_extension_settings: всё верно")
     expect(translate).toContain("Черновик настроек")
-    const rss = renderSetupModalBody(registry, "en", { tool: "codex", extId: "rss", channel: "" })
-    expect(rss).toContain("codex mcp add seomeow")
-    expect(rss).toContain("Steps the chat explains")
+    const sitemap = renderSetupModalBody(registry, "en", { tool: "codex", extId: "sitemap", channel: "" })
+    expect(sitemap).toContain("codex mcp add seomeow")
+    expect(sitemap).toContain("Steps the chat explains")
   })
 })
 
