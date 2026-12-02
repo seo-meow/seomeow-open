@@ -23,11 +23,15 @@ const VOID = new Set(["br", "img", "meta", "link", "hr", "input", "col", "area",
 
 /** Balanced tags and no stray "<" or "&": enough to catch broken XHTML. */
 export function wellFormed(xml: string): string | null {
-  const body = xml.replace(/<\?xml[^>]*\?>/, "").replace(/<!DOCTYPE[^>]*>/i, "").replace(/<!--[\s\S]*?-->/g, "")
+  const body = xml.replace(/<\?xml[^>]*\?>/, "").replace(/<!DOCTYPE[^>]*>/i, "")
   const stack: string[] = []
-  const re = /<(\/?)([a-zA-Z][\w:-]*)((?:\s+[\w:-]+="[^"<]*")*)\s*(\/?)>|<|&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g
+  // Comments are skipped by the scanner itself (the first alternative), not cut out beforehand:
+  // cutting them out could glue the text around a comment into a new tag. An unclosed `<!--`
+  // is reported as a stray "<".
+  const re = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w:-]*)((?:\s+[\w:-]+="[^"<]*")*)\s*(\/?)>|<|&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g
   let m: RegExpExecArray | null
   while ((m = re.exec(body))) {
+    if (m[0].startsWith("<!--")) continue
     if (!m[2]) return `stray "${m[0]}" at ${m.index}`
     const [, close, name, , self] = m
     if (close) {

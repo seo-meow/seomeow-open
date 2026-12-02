@@ -37,9 +37,12 @@ describe("quickstart links", () => {
     expect(new URL(VERCEL_DEPLOY_URL).searchParams.get("repository-url")).toBe(STARTER_TREE_URL)
     expect(new URL(VERCEL_DEPLOY_URL).searchParams.get("env")).toBe("SEOMEOW_CHANNEL")
     // No other file of the site builds a starter link with the branch: switching to main is one edit.
+    // A search of source text for spelled-out link builders, not a URL check: any file that names
+    // one of these services or the starter path is a second place to edit.
+    const markers = [`${STARTER_REF}/templates/block-starter`, "stackblitz.com", "bolt.new/~", "deploy.workers.cloudflare.com", "vercel.com/new"]
     const spelled = walk(join(REPO, "site", "src")).filter((f) => {
       const text = readFileSync(f, "utf8")
-      return text.includes(`${STARTER_REF}/templates/block-starter`) || text.includes("stackblitz.com") || text.includes("bolt.new/~") || text.includes("deploy.workers.cloudflare.com") || text.includes("vercel.com/new")
+      return markers.some((marker) => text.includes(marker))
     })
     expect(spelled.map((f) => relative(REPO, f))).toEqual(["site/src/quickstart.ts"])
   })

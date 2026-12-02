@@ -95,6 +95,21 @@ describe("parse: Telegram discussion widget page", () => {
     expect(r.text).toBe(`a${grin}\nlink`)
     expect(r.links).toEqual(["https://e.com/?a=1&b=2"])
   })
+
+  it("strips split and nested tags completely; the plain text is escaped when rendered (CodeQL js/incomplete-multi-character-sanitization)", () => {
+    // One pass of /<[^>]+>/ over these leaves a working <script> tag.
+    expect(htmlToText("a<scr<b>ipt>alert(1)</script>b").text).toBe("aalert(1)b")
+    expect(htmlToText("<<b>script>x").text).not.toMatch(/<script/i)
+    expect(htmlToText("<sc<i>r</i>ipt>x").text).not.toMatch(/<script/i)
+    // What a commenter typed as text stays text: decoded here, escaped by the renderer.
+    const typed = htmlToText("Look: &lt;script&gt;alert(1)&lt;/script&gt; <scr<b>ipt>x</script> and that is all I wanted to say").text
+    expect(typed).toContain("<script>alert(1)</script>")
+    const t = demoThread()
+    t.comments[0]!.text = typed
+    const html = renderCommentsHtml(buildView(t, DEFAULT_SETTINGS))
+    expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;")
+    expect(html).not.toMatch(/<script/i)
+  })
 })
 
 describe("moderation and privacy", () => {

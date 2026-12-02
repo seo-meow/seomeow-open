@@ -37,8 +37,20 @@ export function htmlToText(html: string): { text: string; links: string[] } {
       if (/^https?:\/\//i.test(url)) links.push(url)
       return inner
     })
-    .replace(/<[^>]+>/g, "")
-  return { text: decodeEntities(text).replace(/[ \t]+\n/g, "\n").trim(), links }
+  return { text: decodeEntities(stripTags(text)).replace(/[ \t]+\n/g, "\n").trim(), links }
+}
+
+/**
+ * Removes every tag, repeating until nothing changes: one pass over `<scr<b>ipt>` would leave
+ * `<script>`. The result is plain text; whoever renders it escapes it (textHtml in render.ts).
+ */
+export function stripTags(html: string): string {
+  let out = html
+  for (let prev = ""; prev !== out; ) {
+    prev = out
+    out = out.replace(/<[^<>]*>/g, "")
+  }
+  return out
 }
 
 function firstMatch(s: string, re: RegExp): string | undefined {

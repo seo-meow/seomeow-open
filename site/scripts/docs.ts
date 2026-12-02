@@ -31,15 +31,35 @@ const SITE_FILES: Record<string, string> = {
 const esc = (value: string) =>
   value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
 
-/** GitHub-style heading id: lowercase letters and digits of any script, spaces to hyphens. */
+/**
+ * GitHub-style heading id from the heading's plain text (headingText): lowercase letters and digits
+ * of any script, spaces to hyphens. Every other character, `<`, `>` and `&` included, is dropped.
+ */
 export function slugify(text: string): string {
   return text
     .toLowerCase()
-    .replace(/<[^>]+>/g, "")
-    .replace(/&[a-z#0-9]+;/g, "")
     .replace(/[^\p{L}\p{N}\s_-]/gu, "")
     .trim()
     .replace(/\s+/g, "-")
+}
+
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" }
+
+interface InlineToken {
+  type: string
+  text?: string
+  tokens?: InlineToken[]
+}
+
+/**
+ * Plain text of a heading from its Markdown tokens, not from its rendered HTML: no tag stripping,
+ * no unescaping of our own output. Basic entities written in the source are decoded in one pass, so
+ * `&amp;lt;` stays `&lt;`. Raw HTML in a heading is shown as text on the site, so it stays text here.
+ */
+export function headingText(tokens: InlineToken[]): string {
+  return tokens
+    .map((t) => (t.tokens?.length ? headingText(t.tokens) : t.type === "br" ? " " : (t.text ?? "").replace(/&(amp|lt|gt|quot|#39);/g, (_m, e: string) => ENTITIES[e]!)))
+    .join("")
 }
 
 interface Rendered {
@@ -64,9 +84,9 @@ export function renderMarkdown(markdown: string, source: string, lang: "ru" | "e
     renderer: {
       heading(this: { parser: { parseInline: (tokens: Tokens.Generic[]) => string } }, token: Tokens.Heading) {
         const inner = this.parser.parseInline(token.tokens)
-        const plain = inner.replace(/<[^>]+>/g, "")
+        const plain = headingText(token.tokens as InlineToken[])
         if (token.depth === 1 && !title) {
-          title = plain.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+          title = plain
           return `<h1 id="top" tabindex="-1">${inner}</h1>\n`
         }
         const base = slugify(plain) || "section"

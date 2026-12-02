@@ -94,6 +94,10 @@ function checkLink(dist: string, file: string, href: string, ids: Set<string>): 
   return []
 }
 
+
+/** Every regex metacharacter escaped, the backslash included: a version string matched literally. */
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+
 describe("built site: link checker", () => {
   let dist = ""
   beforeAll(async () => {
@@ -207,6 +211,23 @@ describe("docs rendering", () => {
     expect(slugify("MCP-сервер SeoMeow: `@seomeow/mcp`")).toBe("mcp-сервер-seomeow-seomeowmcp")
   })
 
+  it("heading text comes from the Markdown tokens: no tag stripping, no double escaping (CodeQL js/incomplete-multi-character-sanitization, js/double-escaping)", () => {
+    const md = "# A &amp; B's `<x>`\n\n## Для поисковиков: `<noscript>`\n\n## Bad <scr<script>ipt>alert(1)</script> <img src=x onerror=alert(1)>\n\n## Literal &amp;lt;\n"
+    const { html, title, toc } = renderMarkdown(md, "docs/x.md", "en", false)
+    expect(title).toBe("A & B's <x>")
+    expect(toc[0]).toEqual({ id: "для-поисковиков-noscript", text: "Для поисковиков: <noscript>" })
+    // Escaped once in the contents and in the anchor label (was "&amp;lt;noscript&amp;gt;").
+    expect(html).toContain('aria-label="Link to section: Для поисковиков: &lt;noscript&gt;"')
+    expect(html).not.toContain("&amp;lt;noscript")
+    // Raw HTML in a heading is text: nothing in it becomes a tag.
+    expect(html).not.toMatch(/<script|<img/i)
+    expect(toc[1]!.text).toContain("<scr<script>ipt>")
+    expect(toc[1]!.id).toMatch(/^[\p{L}\p{N}_-]+$/u)
+    // One decoding pass: an entity written as text stays that entity, not its character.
+    expect(toc[2]!.text).toBe("Literal &lt;")
+    expect(escapeRegExp("1.0.0\\d+")).toBe("1\\.0\\.0\\\\d\\+")
+  })
+
   it("a Mermaid block stays text (no diagram script on the site) with a note above it", () => {
     const { html } = renderMarkdown("# T\n\n```mermaid\nflowchart LR\n  a --> b\n```\n\n```bash\nnpm test\n```\n", "docs/x.md", "ru", false)
     expect(html.match(/data-mermaid-note/g)).toHaveLength(1)
@@ -245,7 +266,7 @@ describe("update history", () => {
     const noHistory = { ...registry.extensions.find((e) => e.id === "audio2text")!, id: "community-no-history", version: undefined, changelog: undefined }
     expect(changelogBlock(noHistory, "ru")).toBe("")
     expect(renderDetail(registry, "comments", "ru")).toContain('class="panel changelog"')
-    expect(renderDetail(registry, "comments", "ru")).toMatch(new RegExp(`<a class="pill pill-version" href="[^"]*comments" data-changelog-jump title="История обновлений">v${comments.version!.replace(/\./g, "\\.")}</a>`))
+    expect(renderDetail(registry, "comments", "ru")).toMatch(new RegExp(`<a class="pill pill-version" href="[^"]*comments" data-changelog-jump title="История обновлений">v${escapeRegExp(comments.version!)}</a>`))
     expect(renderDetail({ ...registry, extensions: [...registry.extensions, noHistory] }, "community-no-history", "ru")).not.toContain("data-changelog-jump")
   })
 

@@ -424,6 +424,11 @@ describe("building blocks", () => {
     expect(wellFormed("<p>a<b>b</p>")).toMatch(/closes/)
     expect(wellFormed("<p>a & b</p>")).toMatch(/stray/)
     expect(wellFormed("<p><br></p>")).toMatch(/self-closed/)
+    // Comments are skipped whole; an unclosed or split comment is not quietly accepted.
+    expect(wellFormed("<p>a<!-- <b> & </i> -->b</p>")).toBeNull()
+    expect(wellFormed("<p>a<!-- never closed</p>")).toMatch(/stray "<"/)
+    expect(wellFormed("<p><!<!-- x -->-- y --></p>")).toMatch(/stray "<"/)
+    expect(wellFormed("<p>a<!---->b</p>")).toBeNull()
     const bad = writeZip([{ name: "META-INF/container.xml", data: "<container/>" }, { name: "mimetype", data: "application/epub+zip" }])
     const r = checkEpub(bad)
     expect(r.ok).toBe(false)
