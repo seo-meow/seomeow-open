@@ -13,8 +13,13 @@
  *   demo                            the whole flow on a made-up blog with the mock engine, in out/demo
  *
  * Common: --blog <channel|host|url>, --source api|fixture.
+ * The blog: `enable`, `scan` or `transcribe` with --blog saves it in the state file and every later
+ * command (build, hide, show, status, the next scan) uses it; --blog on another command applies to
+ * that command only. SEOMEOW_AUDIO2TEXT_BLOG counts only while no blog is saved. There is no default
+ * blog: without one, the commands that need it stop with exit 2 and send no request. `disable`,
+ * `forget` and `reset` act on the output of every blog this installation has written, not one.
  */
-import { rmSync, writeFileSync } from "node:fs"
+import { existsSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
 
@@ -25,7 +30,7 @@ import { checkBlogUrl, resilientFetch } from "./net.js"
 import { Audio2Text, BlogError, ConfirmationNeeded, ExtensionOffError } from "./service.js"
 import { fileStore, Installation, memoryStore, SettingsError } from "./state.js"
 import { TranscriptStore } from "./store.js"
-import { chooseProvider, ConfigError, mockProvider, type SttProvider } from "./stt.js"
+import { chooseProvider, ConfigError, mockProvider, remoteHint, type SttProvider } from "./stt.js"
 
 type Env = Record<string, string | undefined>
 type Print = (s: string) => void
@@ -72,6 +77,42 @@ const envNum = (env: Env, k: string, d: number) => {
   return n
 }
 
+const EXAMPLE_BLOG = "themistervo.seomeow.com"
+/** Commands whose --blog (or SEOMEOW_AUDIO2TEXT_BLOG) is saved as the installation's blog. */
+const SAVES_BLOG = new Set(["enable", "scan", "transcribe"])
+
+const BLOG_FROM = {
+  flag: "--blog, this command only",
+  saved: "saved",
+  env: "SEOMEOW_AUDIO2TEXT_BLOG",
+  fixture: "made-up blog, offline",
+} as const
+
+export interface ChosenBlog {
+  blog: string
+  from: keyof typeof BLOG_FROM
+  note?: string
+}
+
+/**
+ * --blog wins; otherwise the saved blog; otherwise SEOMEOW_AUDIO2TEXT_BLOG. Null when none is set:
+ * the caller refuses instead of guessing somebody's channel.
+ */
+export function chooseBlog(flagValue: string | undefined, saved: string | undefined, fromEnv: string | undefined, saves: boolean): ChosenBlog | null {
+  const envBlog = fromEnv?.trim() ? checkBlogUrl(fromEnv.trim()) : undefined
+  const savedBlog = saved ? checkBlogUrl(saved) : undefined
+  if (flagValue !== undefined) {
+    if (flagValue === "true" || !flagValue.trim()) throw new SettingsError("--blog needs a value: a channel username, blog host or blog URL")
+    const b = checkBlogUrl(flagValue.trim())
+    if (saves) return { blog: b, from: "flag" }
+    return { blog: b, from: "flag", ...(savedBlog && savedBlog !== b ? { note: `--blog ${b} is used for this command only; the saved blog stays ${savedBlog} (npm run scan -- --blog ${b} switches it)` } : {}) }
+  }
+  if (savedBlog)
+    return { blog: savedBlog, from: "saved", ...(envBlog && envBlog !== savedBlog ? { note: `SEOMEOW_AUDIO2TEXT_BLOG=${envBlog} differs from the saved blog (${savedBlog}); using ${savedBlog}. To switch: npm run scan -- --blog ${envBlog}` } : {}) }
+  if (envBlog) return { blog: envBlog, from: "env" }
+  return null
+}
+
 export interface Deps {
   provider?: SttProvider
   fetch?: typeof fetch
@@ -89,31 +130,52 @@ export async function main(argv: string[], rawEnv: Env = process.env, print: Pri
     const source = flag(a, "source") ?? (demo ? "fixture" : (env.SEOMEOW_AUDIO2TEXT_SOURCE ?? "api"))
     if (source !== "api" && source !== "fixture") throw new SettingsError("--source: api or fixture")
     if (source === "fixture" && flag(a, "blog")) throw new SettingsError("--source fixture uses the made-up blog demo-blog.seomeow.com; drop --blog")
-    const blog = source === "fixture" ? FIXTURE_BLOG : checkBlogUrl(flag(a, "blog") ?? env.SEOMEOW_AUDIO2TEXT_BLOG ?? "https://alexandr-palchikov.seomeow.com")
     const fetchImpl = deps.fetch ?? (source === "fixture" ? fixtureBlogFetch() : resilientFetch())
     const dataDir = demo ? join(outRoot, "demo", ".data") : (env.SEOMEOW_AUDIO2TEXT_DATA ?? join(HERE, ".data"))
     const outDir = demo ? join(outRoot, "demo") : outRoot
     const installation =
       deps.installation ?? (demo ? new Installation(memoryStore(), deps.now) : new Installation(fileStore(env.SEOMEOW_AUDIO2TEXT_STATE ?? join(dataDir, "state.json")), deps.now))
     const store = new TranscriptStore(join(dataDir, "transcripts"))
+    // The blog: --blog, else the saved one, else SEOMEOW_AUDIO2TEXT_BLOG. No built-in default, so a
+    // forgotten --blog never reads somebody else's channel.
+    const saves = source === "api" && SAVES_BLOG.has(a.cmd)
+    const chosen: ChosenBlog | null = source === "fixture" ? { blog: FIXTURE_BLOG, from: "fixture" } : chooseBlog(flag(a, "blog"), installation.blog, env.SEOMEOW_AUDIO2TEXT_BLOG, saves)
+    if (chosen?.note) print(`note: ${chosen.note}`)
     // Offline (fixture) recordings have no sound: only the mock engine can take them.
     const provider = () => deps.provider ?? (source === "fixture" ? mockProvider() : chooseProvider(env, { exec: deps.exec }))
-    const svc = new Audio2Text({
-      blog,
-      installation,
-      store,
-      outDir,
-      provider,
-      fetch: fetchImpl,
-      exec: deps.exec,
-      ffprobe: env.SEOMEOW_AUDIO2TEXT_FFPROBE,
-      maxBytes: envNum(env, "SEOMEOW_AUDIO2TEXT_MAX_MB", 100) * 1024 * 1024,
-      maxMinutesPerRun: envNum(env, "SEOMEOW_AUDIO2TEXT_MAX_MINUTES_PER_RUN", 60),
-      downloadTimeoutMs: envNum(env, "SEOMEOW_AUDIO2TEXT_DOWNLOAD_TIMEOUT_S", 900) * 1000,
-      now: deps.now,
-    })
+    const serviceFor = (blog: string) =>
+      new Audio2Text({
+        blog,
+        installation,
+        store,
+        outDir,
+        provider,
+        fetch: fetchImpl,
+        exec: deps.exec,
+        ffprobe: env.SEOMEOW_AUDIO2TEXT_FFPROBE,
+        maxBytes: envNum(env, "SEOMEOW_AUDIO2TEXT_MAX_MB", 100) * 1024 * 1024,
+        maxMinutesPerRun: envNum(env, "SEOMEOW_AUDIO2TEXT_MAX_MINUTES_PER_RUN", 60),
+        downloadTimeoutMs: envNum(env, "SEOMEOW_AUDIO2TEXT_DOWNLOAD_TIMEOUT_S", 900) * 1000,
+        now: deps.now,
+      })
+    /** The service for the chosen blog; no blog -> exit 2 before any request. Saves it when the command does. */
+    const needService = (): Audio2Text => {
+      if (!chosen) throw new SettingsError(`no blog set up. Run once: npm run enable -- --blog <channel|host|url> (for example ${EXAMPLE_BLOG}); the next commands use it`)
+      const svc = serviceFor(chosen.blog)
+      if (saves && installation.blog !== chosen.blog) {
+        installation.setBlog(chosen.blog)
+        print(`blog saved: ${chosen.blog} (build, hide, show, status and the next scan use it; --blog <another> on enable, scan or transcribe switches it)`)
+      }
+      return svc
+    }
+    /** Every blog whose output this installation may have written: stored transcripts, the saved and the chosen blog. */
+    const allSites = (): Audio2Text[] => {
+      const origins = new Set<string>(store.hosts().map((h) => h.origin))
+      if (installation.blog) origins.add(installation.blog)
+      if (chosen) origins.add(chosen.blog)
+      return [...origins].map(serviceFor)
+    }
     const json = (v: unknown) => print(JSON.stringify(v, null, 2))
-    const host = svc.host
 
     switch (a.cmd) {
       case "status": {
@@ -125,35 +187,55 @@ export async function main(argv: string[], rawEnv: Env = process.env, print: Pri
           engine = `not usable: ${(e as Error).message}`
         }
         print(`audio2text: ${installation.enabled ? "on" : "off (default)"}`)
-        print(`blog: ${blog}`)
+        print(`blog: ${chosen ? `${chosen.blog} (${BLOG_FROM[chosen.from]})` : `not set: npm run enable -- --blog <channel|host|url>, for example ${EXAMPLE_BLOG}`}`)
         print(`engine: ${engine}`)
+        const hint = deps.provider || source === "fixture" ? null : remoteHint(env)
+        if (hint) print(`note: ${hint}`)
         print(`settings: ${JSON.stringify(installation.settings())}`)
-        print(`stored transcripts for ${host}: ${store.list(host).length}`)
+        print(
+          `archive: ${installation.enabledAt ? `posts created before ${installation.enabledAt} (the first switch-on; kept across disable/enable, cleared by reset)` : "set on the first npm run enable"}`,
+        )
+        if (chosen) print(`stored transcripts for ${serviceFor(chosen.blog).host}: ${store.list(serviceFor(chosen.blog).host).length}`)
+        const others = store.hosts().filter((h) => !chosen || h.origin !== chosen.blog)
+        if (others.length) print(`other blogs with stored transcripts: ${others.map((h) => `${h.host} (${store.list(h.host).length})`).join(", ")}`)
         if (!installation.enabled) print("next: npm run enable")
         return 0
       }
       case "enable": {
-        const had = store.list(host).length
+        if (chosen) needService()
         installation.enable()
-        const files = svc.build()
+        // Every blog with stored transcripts gets its output back, not only the current one.
+        const back: string[] = []
+        for (const site of allSites()) {
+          const n = store.list(site.host).length
+          site.build()
+          if (n) back.push(`${site.host}: ${n} in ${site.siteDir}`)
+        }
+        if (back.length) print(`audio2text is on with the saved settings; stored transcripts are back without an engine call (${back.join("; ")})`)
+        else print(`audio2text is on (no transcripts yet). Next: ${chosen ? "npm run scan" : "npm run scan -- --blog <channel|host|url>"}, then npm run transcribe -- --limit 10`)
+        return 0
+      }
+      case "disable": {
+        installation.disable()
+        const removed: string[] = []
+        for (const site of allSites()) {
+          const had = existsSync(site.siteDir)
+          site.build()
+          if (had) removed.push(site.siteDir)
+        }
         print(
-          had
-            ? `audio2text is on with the saved settings; ${had} stored transcript(s) are back in ${svc.siteDir} (no engine call)`
-            : `audio2text is on (${files.length ? "output ready" : "no transcripts yet"}). Next: npm run scan, then npm run transcribe -- --limit 10`,
+          `audio2text is off: nothing is fetched or transcribed; ${removed.length ? `output removed: ${removed.join(", ")}` : "there was no output to remove"}. Settings, the saved blog and stored transcripts are kept.`,
         )
         return 0
       }
-      case "disable":
-        installation.disable()
-        svc.build()
-        print("audio2text is off: the output folder is removed, nothing is fetched or transcribed. Settings and stored transcripts are kept.")
-        return 0
-      case "reset":
+      case "reset": {
+        const sites = allSites()
         installation.reset()
         rmSync(dataDir, { recursive: true, force: true })
-        rmSync(svc.siteDir, { recursive: true, force: true })
-        print("state, transcripts and output deleted")
+        for (const site of sites) rmSync(site.siteDir, { recursive: true, force: true })
+        print("state (settings, saved blog, archive boundary), transcripts and output deleted")
         return 0
+      }
       case "set": {
         const [key, ...value] = a.pos
         if (!key || value.length === 0) throw new SettingsError("usage: set <key> <value>")
@@ -167,15 +249,19 @@ export async function main(argv: string[], rawEnv: Env = process.env, print: Pri
         print(`${a.pos[0]} reset to default`)
         return 0
       case "scan":
-        json(await svc.scan({ limit: num(a, "limit", 30), slugs: a.flags.slug }))
+        if (!installation.enabled) throw new ExtensionOffError()
+        json(await needService().scan({ limit: num(a, "limit", 30), slugs: a.flags.slug }))
         return 0
       case "transcribe": {
+        if (!installation.enabled) throw new ExtensionOffError()
+        const svc = needService()
         const report = await svc.transcribe({ limit: num(a, "limit", 30), slugs: a.flags.slug, force: flag(a, "force") === "true", confirm: flag(a, "confirm") === "true" })
         json(report)
         print(`preview: ${join(svc.siteDir, "index.html")}`)
         return report.failed.length && !report.transcribed.length && !report.kept.length ? 1 : 0
       }
       case "build": {
+        const svc = needService()
         const files = svc.build()
         print(installation.enabled ? `${files.length} files in ${svc.siteDir}` : "off: no output")
         return 0
@@ -183,23 +269,27 @@ export async function main(argv: string[], rawEnv: Env = process.env, print: Pri
       case "hide":
       case "show": {
         if (!a.pos[0]) throw new SettingsError(`usage: ${a.cmd} <slug>`)
-        const n = store.setHidden(host, a.pos[0], a.cmd === "hide")
+        const svc = needService()
+        const n = store.setHidden(svc.host, a.pos[0], a.cmd === "hide")
         svc.build()
-        print(n ? `${a.pos[0]}: transcript ${a.cmd === "hide" ? "hidden (kept)" : "shown"}` : `${a.pos[0]}: no stored transcript`)
+        print(n ? `${a.pos[0]}: transcript ${a.cmd === "hide" ? "hidden (kept)" : "shown"} (${svc.host})` : `${a.pos[0]}: no stored transcript for ${svc.host}`)
         return n ? 0 : 1
       }
-      case "forget":
+      case "forget": {
+        const sites = allSites()
         store.forget()
-        svc.build()
+        for (const site of sites) site.build()
         print(`stored transcripts deleted (${dataDir}/transcripts)`)
         return 0
+      }
       case "demo": {
+        const svc = needService()
         rmSync(outDir, { recursive: true, force: true })
         installation.enable()
         installation.set("media_kinds", "voice,video_note,video")
         installation.set("transcribe_archive", "true")
         const p = provider()
-        print(`demo: ${blog}, engine ${p.id} (${p.model})${p.demo ? " - no engine, placeholder texts" : ""}`)
+        print(`demo: ${svc.client.baseUrl}, engine ${p.id} (${p.model})${p.demo ? " - no engine, placeholder texts" : ""}`)
         const report = await svc.transcribe({ limit: num(a, "posts", 10) })
         writeFileSync(join(outDir, "report.json"), `${JSON.stringify(report, null, 2)}\n`)
         json(report)

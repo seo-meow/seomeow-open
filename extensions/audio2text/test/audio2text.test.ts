@@ -464,3 +464,147 @@ describe("render", () => {
     expect(resourceJson([rec({ hidden: true })]).resources).toEqual([])
   })
 })
+
+describe("the blog is saved once and every later command uses it (0.1.1)", () => {
+  const BLOG = `https://${HOST}`
+  // The API source with the offline blog: the same path a real channel takes, no network.
+  function cli(extra: Record<string, string> = {}) {
+    const calls: string[] = []
+    const env = { SEOMEOW_AUDIO2TEXT_DATA: join(dir, "d"), SEOMEOW_AUDIO2TEXT_OUT: join(dir, "o"), ...extra }
+    const run = async (argv: string[], over: { env?: Record<string, string> } = {}) => {
+      const lines: string[] = []
+      const code = await main(argv, { ...env, ...over.env }, (s) => lines.push(s), { fetch: fixtureBlogFetch({ calls }), provider: stubEngine(), now: NOW })
+      return { code, out: lines.join("\n") }
+    }
+    return { run, calls, site: join(dir, "o", HOST), state: () => JSON.parse(readFileSync(join(dir, "d", "state.json"), "utf8")) }
+  }
+
+  it("enable --blog saves it; transcribe, hide, build, disable and enable without --blog act on that blog", async () => {
+    const { run, site, state } = cli()
+    expect((await run(["enable", "--blog", HOST])).out).toContain(`blog saved: ${BLOG}`)
+    expect(state().blog).toBe(BLOG)
+    expect((await run(["set", "transcribe_archive", "true"])).code).toBe(0)
+    expect((await run(["set", "display", "expanded"])).code).toBe(0)
+    expect((await run(["transcribe"])).code).toBe(0)
+    expect(existsSync(join(site, "blocks", "12-mysli-vslukh.html"))).toBe(true)
+
+    // The verifier's case: hide without --blog answered "no stored transcript" for any other channel.
+    const hide = await run(["hide", "12-mysli-vslukh"])
+    expect(hide.code).toBe(0)
+    expect(hide.out).toContain("hidden (kept)")
+    expect(existsSync(join(site, "blocks", "12-mysli-vslukh.html"))).toBe(false)
+    expect((await run(["show", "12-mysli-vslukh"])).code).toBe(0)
+    expect((await run(["build"])).out).toContain(site)
+
+    // disable said "the output folder is removed" but left it on disk for any blog but the default.
+    const off = await run(["disable"])
+    expect(off.out).toContain(`output removed: ${site}`)
+    expect(existsSync(site)).toBe(false)
+    expect(state()).toMatchObject({ enabled: false, blog: BLOG, settings: { display: "expanded", transcribe_archive: true } })
+
+    // enable said "no transcripts yet" while two were stored.
+    const on = await run(["enable"])
+    expect(on.out).toContain(`${HOST}: 2 in ${site}`)
+    expect(on.out).not.toContain("no transcripts yet")
+    expect(readFileSync(join(site, "blocks", "12-mysli-vslukh.html"), "utf8")).toContain(" open>")
+    expect((await run(["status"])).out).toContain(`blog: ${BLOG} (saved)`)
+  })
+
+  it("no blog anywhere: no default channel, exit 2 and not one request", async () => {
+    const { run, calls } = cli()
+    await run(["enable"])
+    for (const cmd of [["scan"], ["transcribe"], ["build"], ["hide", "x"]]) {
+      const r = await run(cmd)
+      expect(r.code).toBe(2)
+      expect(r.out).toContain("no blog set up")
+    }
+    expect(calls).toEqual([])
+    expect((await run(["status"])).out).toContain("blog: not set")
+  })
+
+  it("--blog on build, hide or show is for that command only; the environment counts only while none is saved", async () => {
+    const { run, state } = cli()
+    await run(["enable"], { env: { SEOMEOW_AUDIO2TEXT_BLOG: HOST } })
+    expect(state().blog).toBe(BLOG)
+    const other = await run(["build", "--blog", "other.seomeow.com"])
+    expect(other.out).toContain("for this command only")
+    expect(state().blog).toBe(BLOG)
+    const env = await run(["status"], { env: { SEOMEOW_AUDIO2TEXT_BLOG: "other.seomeow.com" } })
+    expect(env.out).toContain(`blog: ${BLOG} (saved)`)
+    expect(env.out).toContain("differs from the saved blog")
+    expect((await run(["build", "--blog"])).code).toBe(2)
+  })
+
+  it("disable removes the output of every blog with transcripts, enable brings each back, reset clears the saved blog", async () => {
+    const { run, site, state } = cli()
+    await run(["enable", "--blog", HOST])
+    await run(["set", "transcribe_archive", "true"])
+    await run(["transcribe"])
+    // A second blog transcribed earlier (written straight into the store, as an older run would).
+    const store = new TranscriptStore(join(dir, "d", "transcripts"))
+    store.put("other.seomeow.com", {
+      ...store.list(HOST)[0]!,
+      slug: "7-golosovoe",
+      postUrl: "https://other.seomeow.com/post/7-golosovoe",
+      mediaUrl: "https://other.seomeow.com/cdn/m/7",
+      number: 7,
+    })
+    const otherSite = join(dir, "o", "other.seomeow.com")
+    await run(["build", "--blog", "other.seomeow.com"])
+    expect(existsSync(join(otherSite, "blocks", "7-golosovoe.html"))).toBe(true)
+
+    await run(["disable"])
+    expect(existsSync(site)).toBe(false)
+    expect(existsSync(otherSite)).toBe(false)
+    const on = await run(["enable"])
+    expect(on.out).toContain("other.seomeow.com: 1")
+    expect(existsSync(join(otherSite, "blocks", "7-golosovoe.html"))).toBe(true)
+    expect(existsSync(join(site, "index.html"))).toBe(true)
+
+    expect((await run(["reset"])).code).toBe(0)
+    expect(existsSync(site)).toBe(false)
+    expect(existsSync(otherSite)).toBe(false)
+    expect(existsSync(join(dir, "d", "state.json"))).toBe(false)
+  })
+
+  it("nothing in the code or .env.example points at a real channel by default", () => {
+    const root = join(import.meta.dirname, "..")
+    for (const f of ["src/cli.ts", "src/service.ts", "src/net.ts", ".env.example"]) expect(readFileSync(join(root, f), "utf8")).not.toContain("alexandr-palchikov")
+    expect(readFileSync(join(root, ".env.example"), "utf8")).toMatch(/^SEOMEOW_AUDIO2TEXT_BLOG=$/m)
+  })
+})
+
+describe("the archive boundary is the first switch-on (0.1.1)", () => {
+  it("kept across disable and enable: a post published while off is new and goes on its own; reset clears it", async () => {
+    let now = new Date("2026-12-01T10:00:00Z")
+    const installation = new Installation(memoryStore(), () => now)
+    installation.enable()
+    const first = installation.enabledAt
+    installation.disable()
+    now = new Date("2026-12-05T10:00:00Z")
+    installation.enable()
+    expect(installation.enabledAt).toBe(first)
+    // Published on 2026-12-03, while the extension was off: not archive.
+    const extra = [{ n: 21, slug: "21-poka-vyklyucheno", title: "Пока выключено", text: "Пока выключено", createdAt: "2026-12-03T09:00:00Z", media: { type: "audio/ogg", bytes: oggOpus(20) } }]
+    const { svc } = service({ installation, fetch: fixtureBlogFetch({ extra }) })
+    const r = await svc.transcribe({})
+    expect(r.transcribed.map((i) => i.number)).toEqual([21])
+    installation.reset()
+    expect(installation.enabledAt).toBeUndefined()
+  })
+})
+
+describe("a paid remote engine is never picked on its own (0.1.1)", () => {
+  it("an OPENAI_API_KEY in the environment alone keeps the mock and status says why; a local server or an explicit choice is used", async () => {
+    expect(chooseProvider({ OPENAI_API_KEY: "sk-test" })).toMatchObject({ id: "mock" })
+    expect(chooseProvider({ OPENAI_BASE_URL: "https://api.groq.com/openai/v1", OPENAI_API_KEY: "k" })).toMatchObject({ id: "mock" })
+    expect(chooseProvider({ OPENAI_BASE_URL: "http://127.0.0.1:8178/v1" })).toMatchObject({ id: "openai", local: true })
+    expect(chooseProvider({ SEOMEOW_AUDIO2TEXT_PROVIDER: "openai", OPENAI_API_KEY: "sk-test" })).toMatchObject({ id: "openai", local: false })
+    const lines: string[] = []
+    await main(["status"], { SEOMEOW_AUDIO2TEXT_DATA: join(dir, "d"), SEOMEOW_AUDIO2TEXT_OUT: join(dir, "o"), OPENAI_API_KEY: "sk-test" }, (s) => lines.push(s), { fetch: fixtureBlogFetch() })
+    const out = lines.join("\n")
+    expect(out).toContain("engine: mock")
+    expect(out).toContain("OPENAI_API_KEY is set but not used")
+    expect(out).not.toContain("sk-test")
+  })
+})

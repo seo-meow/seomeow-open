@@ -13,8 +13,23 @@ author:
 # Contributors: add your GitHub login here with your first PR to this extension.
 contributors: [AleksandrPalchikov]
 # Update history: Dates and authors: seomeow-open extensions/audio2text commits, PR #1.
-version: 0.1.0
+version: 0.1.1
 changelog:
+  - version: 0.1.1
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Блог запоминается: enable, scan или transcribe с --blog сохраняют адрес, build, hide, show и status берут его; блога по умолчанию нет, без него команды останавливаются и ничего не запрашивают"
+        - "Выключение удаляет вывод всех блогов с расшифровками, включение возвращает каждый из сохранённого"
+        - "Платный внешний движок выбирается только явно (SEOMEOW_AUDIO2TEXT_PROVIDER=openai): ключ OPENAI_API_KEY в окружении сам по себе не используется"
+        - "Граница архива - первое включение, она сохраняется при выключении и включении; посты за время выключения - новые"
+      en:
+        - "The blog is remembered: enable, scan or transcribe with --blog save it and build, hide, show and status use it; there is no default blog, so without one the commands stop and request nothing"
+        - "Turning it off removes the output of every blog with transcripts, turning it on brings each back from storage"
+        - "A paid remote engine is chosen only explicitly (SEOMEOW_AUDIO2TEXT_PROVIDER=openai): an OPENAI_API_KEY in the environment is not used on its own"
+        - "The archive boundary is the first switch-on and survives disable and enable; posts published while off count as new"
   - version: 0.1.0
     date: 2026-12-01
     by: [AleksandrPalchikov]

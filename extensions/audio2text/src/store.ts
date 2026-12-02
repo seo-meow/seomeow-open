@@ -82,6 +82,30 @@ export class TranscriptStore {
     return recs.length
   }
 
+  /** Blog hosts that have stored transcripts (from the records, so a port survives). */
+  hosts(): { host: string; origin: string }[] {
+    let dirs: string[]
+    try {
+      dirs = readdirSync(this.dir)
+    } catch {
+      return []
+    }
+    const out: { host: string; origin: string }[] = []
+    for (const d of dirs.sort()) {
+      const guess = d.replace(/_(\d+)$/, ":$1")
+      if (!/^[a-z0-9.-]+(:\d+)?$/i.test(guess)) continue
+      const rec = this.list(guess)[0]
+      if (!rec) continue
+      try {
+        const u = new URL(rec.mediaUrl)
+        out.push({ host: u.host, origin: u.origin })
+      } catch {
+        out.push({ host: guess, origin: `https://${guess}` })
+      }
+    }
+    return out
+  }
+
   forget(): void {
     rmSync(this.dir, { recursive: true, force: true })
   }

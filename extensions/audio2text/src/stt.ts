@@ -8,8 +8,10 @@
  *               self-hosted faster-whisper / speaches server, or whisper.cpp's own `whisper-server`
  *               (`--inference-path /v1/audio/transcriptions`). A server on 127.0.0.1 needs no key.
  *
- * Choice: SEOMEOW_AUDIO2TEXT_PROVIDER, otherwise openai when OPENAI_API_KEY or OPENAI_BASE_URL is
- * set, whispercpp when SEOMEOW_AUDIO2TEXT_WHISPER_MODEL is set, otherwise mock.
+ * Choice: SEOMEOW_AUDIO2TEXT_PROVIDER; otherwise openai only when OPENAI_BASE_URL points at a server
+ * on 127.0.0.1 (local, free), whispercpp when SEOMEOW_AUDIO2TEXT_WHISPER_MODEL is set, otherwise mock.
+ * A paid remote engine is never picked on its own: an OPENAI_API_KEY that happens to be in the
+ * environment is ignored until SEOMEOW_AUDIO2TEXT_PROVIDER=openai says so (see remoteHint).
  */
 import { existsSync } from "node:fs"
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
@@ -196,10 +198,30 @@ export function whisperCppProvider(env: Env, exec: Exec = execTool): SttProvider
   }
 }
 
+function loopbackBase(env: Env): boolean {
+  if (!env.OPENAI_BASE_URL) return false
+  try {
+    return isLoopbackHost(new URL(env.OPENAI_BASE_URL).hostname)
+  } catch {
+    return false
+  }
+}
+
 export function chooseProvider(env: Env, deps: { fetch?: typeof fetch; exec?: Exec } = {}): SttProvider {
-  const id = env.SEOMEOW_AUDIO2TEXT_PROVIDER || (env.OPENAI_API_KEY || env.OPENAI_BASE_URL ? "openai" : env.SEOMEOW_AUDIO2TEXT_WHISPER_MODEL ? "whispercpp" : "mock")
+  const id = env.SEOMEOW_AUDIO2TEXT_PROVIDER || (loopbackBase(env) ? "openai" : env.SEOMEOW_AUDIO2TEXT_WHISPER_MODEL ? "whispercpp" : "mock")
   if (id === "mock") return mockProvider()
   if (id === "openai") return openaiProvider(env, deps.fetch)
   if (id === "whispercpp") return whisperCppProvider(env, deps.exec)
   throw new ConfigError(`SEOMEOW_AUDIO2TEXT_PROVIDER: mock, whispercpp or openai (got "${id}")`)
+}
+
+/**
+ * A line for `status` when a remote engine is configured but not chosen: an OPENAI_API_KEY or a
+ * remote OPENAI_BASE_URL in the environment does not send recordings anywhere on its own.
+ */
+export function remoteHint(env: Env): string | null {
+  if (env.SEOMEOW_AUDIO2TEXT_PROVIDER || loopbackBase(env)) return null
+  const remoteBase = !!env.OPENAI_BASE_URL && !loopbackBase(env)
+  if (!env.OPENAI_API_KEY && !remoteBase) return null
+  return `${env.OPENAI_API_KEY ? "OPENAI_API_KEY" : "OPENAI_BASE_URL"} is set but not used: a paid remote engine is chosen only with SEOMEOW_AUDIO2TEXT_PROVIDER=openai (then every new recording goes to that provider without --confirm)`
 }

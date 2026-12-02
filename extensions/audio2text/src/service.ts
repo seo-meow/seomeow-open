@@ -6,8 +6,9 @@
  *   - off: nothing is fetched, downloaded or transcribed (ExtensionOffError, exit 3); the output
  *     folder is removed, the settings and the stored transcripts are kept
  *   - only the kinds in `media_kinds`; a recording longer than `max_duration_minutes` is never sent
- *   - posts created before the extension was turned on are the archive: only with
- *     `transcribe_archive` (or named with --slug), and with a paid remote engine only after --confirm
+ *   - posts created before the extension was first turned on are the archive: only with
+ *     `transcribe_archive` (or named with --slug), and with a paid remote engine only after --confirm.
+ *     The boundary survives disable/enable, so posts published while it was off count as new
  *   - a stored transcript is reused while the file size is the same: re-enabling costs nothing
  */
 import { mkdirSync, rmSync, writeFileSync } from "node:fs"

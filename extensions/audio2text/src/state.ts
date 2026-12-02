@@ -2,8 +2,8 @@
  * The installation: on/off and the settings, like the backend's `extension_installation` row.
  * Off by default. The settings are the manifest's own (registry/extensions/audio2text/extension.yaml)
  * and are checked against its JSON Schema with the registry's validator, so the service and the
- * catalog cannot drift apart. Turning it off keeps the settings and the transcripts; only `reset`
- * deletes the state.
+ * catalog cannot drift apart. Turning it off keeps the settings, the saved blog, the archive
+ * boundary and the transcripts; only `reset` deletes the state.
  */
 import { chmodSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
@@ -23,8 +23,13 @@ export interface Audio2TextSettings {
 export interface StoredState {
   enabled: boolean
   settings: Record<string, unknown>
-  /** When the extension was last turned on: posts created before it are the archive. */
+  /**
+   * When the extension was first turned on: posts created before it are the archive. Kept across
+   * disable and enable (posts published while it was off count as new); only `reset` clears it.
+   */
   enabled_at?: string
+  /** The blog origin saved by `enable`, `scan` or `transcribe` with --blog; later commands use it. */
+  blog?: string
 }
 
 export class SettingsError extends Error {}
@@ -87,7 +92,12 @@ export function fileStore(path: string): StateStore {
     read() {
       try {
         const data = JSON.parse(readFileSync(path, "utf8")) as Partial<StoredState>
-        return { enabled: data.enabled === true, settings: data.settings && typeof data.settings === "object" ? data.settings : {}, ...(data.enabled_at ? { enabled_at: data.enabled_at } : {}) }
+        return {
+          enabled: data.enabled === true,
+          settings: data.settings && typeof data.settings === "object" ? data.settings : {},
+          ...(typeof data.enabled_at === "string" ? { enabled_at: data.enabled_at } : {}),
+          ...(typeof data.blog === "string" && data.blog ? { blog: data.blog } : {}),
+        }
       } catch {
         return empty()
       }
@@ -116,6 +126,16 @@ export class Installation {
     return this.store.read().enabled_at
   }
 
+  /** The saved blog origin, or undefined when none is saved yet. */
+  get blog(): string | undefined {
+    return this.store.read().blog
+  }
+
+  setBlog(origin: string): void {
+    const s = this.store.read()
+    if (s.blog !== origin) this.store.write({ ...s, blog: origin })
+  }
+
   raw(): Record<string, unknown> {
     return this.store.read().settings
   }
@@ -124,9 +144,10 @@ export class Installation {
     return checkSettings(this.raw())
   }
 
+  /** On. The archive boundary is set on the first switch-on only and survives disable/enable. */
   enable(): void {
     const s = this.store.read()
-    if (!s.enabled) this.store.write({ ...s, enabled: true, enabled_at: this.now().toISOString() })
+    if (!s.enabled) this.store.write({ ...s, enabled: true, enabled_at: s.enabled_at ?? this.now().toISOString() })
   }
 
   disable(): void {

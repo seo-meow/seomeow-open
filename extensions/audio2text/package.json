@@ -1,6 +1,6 @@
 {
   "name": "@seomeow/ext-audio2text",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "The audio2text extension as a separate service: finds the posts of a SeoMeow blog that hold a voice message, round video, audio or video through the public API and the blog CDN, transcribes each recording once with a pluggable speech engine (mock without one, local whisper.cpp, any OpenAI-compatible /audio/transcriptions endpoint) and writes the transcript block (HTML), schema.org JSON-LD and a resource JSON for the blog.",
   "license": "Apache-2.0",

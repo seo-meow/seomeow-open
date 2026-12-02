@@ -605,7 +605,9 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
     const text = readFileSync(join(docsDir, "audio2text.md"), "utf8")
     expect(text).toContain("## Статус: beta")
     expect(text).toContain("## Что работает сегодня")
-    for (const cmd of ["npm run demo", "npm run enable", "npm run scan -- --blog", "npm run transcribe -- --blog", "set transcribe_archive true", "npm run disable", "npx vitest run extensions/audio2text"]) expect(text, cmd).toContain(cmd)
+    for (const cmd of ["npm run demo", "npm run enable -- --blog", "npm run scan -- --limit", "npm run transcribe -- --limit", "set transcribe_archive true", "npm run cli -- hide <slug>", "npm run disable", "npx vitest run extensions/audio2text"]) expect(text, cmd).toContain(cmd)
+    // 0.1.1: the blog is saved once, no default channel, a paid remote engine only explicitly, the archive boundary.
+    for (const part of ["Блога по умолчанию нет", "SEOMEOW_AUDIO2TEXT_PROVIDER=openai", "Платный внешний движок сам не выбирается никогда", "Граница архива - момент первого включения"]) expect(text, part).toContain(part)
     // Engines and where the recording goes.
     for (const part of ["SEOMEOW_AUDIO2TEXT_WHISPER_MODEL", "OPENAI_BASE_URL", "OPENAI_API_KEY", "whisper-server", "-l auto", "не покидает компьютер"]) expect(text, part).toContain(part)
     // How recordings are found through public surfaces only.
@@ -846,7 +848,9 @@ describe("set up with your AI chat (P0.5)", () => {
       expect(p.split("\n").length).toBeLessThanOrEqual(SETUP_PROMPT_MAX_LINES)
       expect(p).toContain("extensions/audio2text")
       expect(p).toContain("npm run demo")
-      expect(p).toContain("npm run transcribe -- --blog")
+      expect(p).toContain("npm run enable -- --blog")
+      expect(p).not.toContain("npm run transcribe -- --blog")
+      expect(p).toContain("SEOMEOW_AUDIO2TEXT_PROVIDER=openai")
       expect(p).toContain("SEOMEOW_AUDIO2TEXT_WHISPER_MODEL")
       expect(p).toContain("--confirm")
       expect(p).toContain("list_posts")
@@ -861,12 +865,16 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(ru).not.toContain("включить его пока нельзя")
   })
 
-  it("audio2text page: beta with honest steps (demo, engine, own blog, no block on the blog yet); manifest beta 0.1.0 with safe defaults", () => {
+  it("audio2text page: beta with honest steps (demo, engine, own blog, no block on the blog yet); manifest beta 0.1.1 with safe defaults", () => {
     const html = renderDetail(registry, "audio2text", "ru")
     expect(html).toContain("Бета: открытый сервис расшифровывает голосовые, кружки и видео канала")
     expect(html).toContain("npm run demo")
     expect(html).toContain("SEOMEOW_AUDIO2TEXT_WHISPER_MODEL")
-    expect(html).toContain("npm run transcribe -- --blog &lt;канал&gt;.seomeow.com")
+    // 0.1.1: --blog once on enable; hide and disable need no --blog; a paid remote engine only explicitly.
+    expect(html).toContain("npm run enable -- --blog &lt;канал&gt; (блог запоминается")
+    expect(html).not.toContain("npm run transcribe -- --blog")
+    expect(html).toContain("npm run cli -- hide &lt;slug&gt;")
+    expect(html).toContain("SEOMEOW_AUDIO2TEXT_PROVIDER=openai")
     expect(html).toContain("Под постом в самом блоге блока пока нет")
     expect(html).toContain("задачи V1-V4")
     expect(html).toContain("beta. Работает: сервис extensions/audio2text")
@@ -878,7 +886,7 @@ describe("set up with your AI chat (P0.5)", () => {
     expect(html).not.toContain("вашем")
     const manifest = registry.extensions.find((e) => e.id === "audio2text")!
     expect(manifest.status).toBe("beta")
-    expect(manifest.version).toBe("0.1.0")
+    expect(manifest.version).toBe("0.1.1")
     expect(manifest.changelog?.[0]?.by).toEqual(["AleksandrPalchikov"])
     expect(manifest.description.ru).toContain("Бета: открытый сервис")
     expect(manifest.description.ru).toContain("В самом блоге блока пока нет")
