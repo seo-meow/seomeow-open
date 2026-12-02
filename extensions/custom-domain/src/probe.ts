@@ -17,7 +17,7 @@ import { lookup } from "node:dns/promises"
 import { request as httpRequest } from "node:http"
 import { request as httpsRequest } from "node:https"
 import type { TLSSocket } from "node:tls"
-import { checkServerIdentity, type PeerCertificate } from "node:tls"
+import type { PeerCertificate } from "node:tls"
 
 import type { ProbeOutcome } from "./state.js"
 
@@ -43,8 +43,21 @@ interface Raw {
   status: number
   body: string
   cert?: PeerCertificate
-  authorized: boolean
-  authorizationError?: string
+}
+
+/**
+ * The TLS handshake was refused because the certificate did not verify (untrusted chain, expired,
+ * or not issued for the domain). Node checks the chain and the name itself: the probe never turns
+ * verification off. `cert` is the peer certificate seen during the refused handshake, kept only to
+ * say which certificate it was (for example Traefik's default); nothing is sent over that connection.
+ */
+class TlsRejected extends Error {
+  constructor(
+    readonly reason: string,
+    readonly cert: PeerCertificate | undefined,
+  ) {
+    super(reason)
+  }
 }
 
 function get(url: URL, domain: string, address: string, opts: ProbeOptions): Promise<Raw> {
@@ -52,32 +65,46 @@ function get(url: URL, domain: string, address: string, opts: ProbeOptions): Pro
   return new Promise((resolve, reject) => {
     const https = url.protocol === "https:"
     const port = url.port ? Number(url.port) : https ? 443 : 80
-    const common = { host: address, port, path: "/api/v1/channel", method: "GET", headers: { host: domain, accept: "application/json", "user-agent": "SeoMeow-CustomDomain/0.1 (+https://seomeow.com)" }, timeout }
+    const common = { host: address, port, path: "/api/v1/channel", method: "GET", headers: { host: domain, accept: "application/json", "user-agent": "SeoMeow-CustomDomain/0.1 (+https://seomeow.com)" }, timeout, agent: false as const }
     const onResponse = (res: import("node:http").IncomingMessage) => {
       const socket = res.socket as TLSSocket
-      const cert = https && typeof socket.getPeerCertificate === "function" ? socket.getPeerCertificate() : undefined
+      const peer = https && typeof socket.getPeerCertificate === "function" ? socket.getPeerCertificate() : undefined
+      const cert = peer && Object.keys(peer).length ? peer : undefined
       const chunks: Buffer[] = []
       let size = 0
       res.on("data", (c: Buffer) => {
         size += c.length
         if (size <= 256 * 1024) chunks.push(c)
       })
-      res.on("end", () =>
-        resolve({
-          status: res.statusCode ?? 0,
-          body: Buffer.concat(chunks).toString("utf8"),
-          cert: cert && Object.keys(cert).length ? cert : undefined,
-          authorized: https ? socket.authorized === true : true,
-          authorizationError: https && socket.authorizationError ? String(socket.authorizationError) : undefined,
-        }),
-      )
+      res.on("end", () => resolve({ status: res.statusCode ?? 0, body: Buffer.concat(chunks).toString("utf8"), cert }))
       res.on("error", reject)
     }
-    const req = https
-      ? httpsRequest({ ...common, servername: domain, rejectUnauthorized: false, ...(opts.ca ? { ca: opts.ca } : {}) }, onResponse)
-      : httpRequest(common, onResponse)
+    // Certificate verification stays on (Node's default): the chain against the system roots, or
+    // against `ca` alone when given, and the name against `servername` (the custom domain).
+    const req = https ? httpsRequest({ ...common, servername: domain, ...(opts.ca ? { ca: opts.ca } : {}) }, onResponse) : httpRequest(common, onResponse)
+    let seen: PeerCertificate | undefined
+    if (https) {
+      req.on("socket", (socket) => {
+        // "secure" fires when the handshake is done and before Node verifies the certificate and
+        // drops a bad connection; reading the certificate here only labels the refusal.
+        ;(socket as TLSSocket).prependOnceListener("secure", () => {
+          try {
+            const c = (socket as TLSSocket).getPeerCertificate()
+            seen = c && Object.keys(c).length ? c : undefined
+          } catch {
+            seen = undefined
+          }
+        })
+      })
+    }
     req.on("timeout", () => req.destroy(new Error(`timeout after ${timeout} ms`)))
-    req.on("error", reject)
+    req.on("error", (e: Error & { code?: string; cert?: PeerCertificate }) => {
+      const socket = req.socket as TLSSocket | null
+      if (https && socket && socket.authorized === false && socket.authorizationError) {
+        return reject(new TlsRejected(`${String(socket.authorizationError)}: ${e.message}`, e.cert ?? seen))
+      }
+      reject(e)
+    })
     req.end()
   })
 }
@@ -103,20 +130,18 @@ export async function probeDomain(domain: string, target: string, opts: ProbeOpt
     try {
       raw = await get(origin, domain, address, opts)
     } catch (e) {
+      if (e instanceof TlsRejected) {
+        const certificate = describe(e.cert)
+        const base = { domain, address, certificate }
+        if (/TRAEFIK DEFAULT CERT/i.test(certificate?.subject ?? "")) {
+          return { ...base, outcome: "edge_default_cert", detail: `the edge at ${address} has no certificate for ${domain} (TRAEFIK DEFAULT CERT): the edge config is not in place yet` }
+        }
+        return { ...base, outcome: "cert_mismatch", detail: `the certificate at ${address} is not valid for ${domain}: ${e.reason} (subject ${certificate?.subject ?? "none"})` }
+      }
       errors.push(`${address}: ${(e as Error).message}`)
       continue
     }
-    const certificate = describe(raw.cert)
-    const base = { domain, address, status: raw.status, certificate }
-    if (origin.protocol === "https:") {
-      if (raw.cert && /TRAEFIK DEFAULT CERT/i.test(certificate?.subject ?? "")) {
-        return { ...base, outcome: "edge_default_cert", detail: `the edge at ${address} has no certificate for ${domain} (TRAEFIK DEFAULT CERT): the edge config is not in place yet` }
-      }
-      const mismatch = raw.cert ? checkServerIdentity(domain, raw.cert) : new Error("no certificate")
-      if (mismatch || !raw.authorized) {
-        return { ...base, outcome: "cert_mismatch", detail: `the certificate at ${address} is not valid for ${domain}: ${mismatch?.message ?? raw.authorizationError ?? "untrusted"} (subject ${certificate?.subject ?? "none"})` }
-      }
-    }
+    const base = { domain, address, status: raw.status, certificate: describe(raw.cert) }
     if (raw.status !== 200) return { ...base, outcome: "http_error", detail: `GET /api/v1/channel on ${domain} answered ${raw.status}` }
     let baseLink = ""
     try {
@@ -124,7 +149,8 @@ export async function probeDomain(domain: string, target: string, opts: ProbeOpt
     } catch {
       return { ...base, outcome: "http_error", detail: `GET /api/v1/channel on ${domain} did not answer JSON` }
     }
-    const got = baseLink.replace(/^https?:\/\//, "").replace(/\/+$/, "").toLowerCase()
+    let got = baseLink.replace(/^https?:\/\//, "").toLowerCase()
+    while (got.endsWith("/")) got = got.slice(0, -1)
     // After the backend learns custom domains, baseLink may become the domain itself.
     if (got !== target && got !== domain) return { ...base, outcome: "wrong_blog", detail: `${domain} serves ${got || "an unknown blog"}, expected ${target}` }
     return { ...base, outcome: "ok", detail: origin.protocol === "https:" ? `${domain} serves ${target} with a valid certificate` : `${domain} serves ${target} (plain HTTP to ${origin.host}: TLS is the edge's job)` }

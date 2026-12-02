@@ -383,6 +383,16 @@ describe("the service, the proxy and the probe against the offline blog", () => 
     expect(rewriteLocation("https://my-shop.seomeow.com.evil.test/x", TARGET, "blog.example.com")).toBe("https://my-shop.seomeow.com.evil.test/x")
   })
 
+  it("rewriteLocation matches the blog host literally: a dot is a dot, not any character", () => {
+    expect(rewriteLocation("http://MY-SHOP.seomeow.com/post/1?x=1", TARGET, "blog.example.com")).toBe("https://blog.example.com/post/1?x=1")
+    // With the host turned into a regex, "." matched any character: my-shopXseomeow.com passed.
+    expect(rewriteLocation("https://my-shopXseomeowYcom/x", TARGET, "blog.example.com")).toBe("https://my-shopXseomeowYcom/x")
+    expect(rewriteLocation("https://my-shop.seomeow.comm/x", TARGET, "blog.example.com")).toBe("https://my-shop.seomeow.comm/x")
+    expect(rewriteLocation("https://evil.test/https://my-shop.seomeow.com/x", TARGET, "blog.example.com")).toBe("https://evil.test/https://my-shop.seomeow.com/x")
+    expect(rewriteLocation("/post/1", TARGET, "blog.example.com")).toBe("/post/1")
+    expect(rewriteLocation("ftp://my-shop.seomeow.com/x", TARGET, "blog.example.com")).toBe("ftp://my-shop.seomeow.com/x")
+  })
+
   it("the probe: ok through the proxy, http_error straight to a blog that does not know the domain", async () => {
     expect((await probeDomain(DOMAIN, FIXTURE_HOST, { origin: `http://127.0.0.1:${port(proxy)}` })).outcome).toBe("ok")
     expect((await probeDomain(DOMAIN, FIXTURE_HOST, { origin: blog.url })).outcome).toBe("http_error")
@@ -441,6 +451,70 @@ describe.skipIf(!hasOpenssl)("the HTTPS probe reads the certificate", () => {
         await closeServer(s)
       }
     }
+  })
+
+  it("verifies the certificate during the handshake: a bad one is refused before any request is sent", async () => {
+    const good = cert("good2", "/CN=blog.example.test", "DNS:blog.example.test")
+    const other = cert("other2", "/CN=blog.example.test", "DNS:blog.example.test")
+    const expired = (() => {
+      // A certificate that is already expired, trusted as its own CA: only the dates are wrong.
+      // `-not_before`/`-not_after` need OpenSSL 3.4+ (older ones and LibreSSL skip this case).
+      try {
+        execFileSync("openssl", ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes", "-subj", "/CN=blog.example.test", "-addext", "subjectAltName=DNS:blog.example.test", "-not_before", "20200101000000Z", "-not_after", "20200102000000Z", "-keyout", join(dir, "old.key"), "-out", join(dir, "old.crt")], { stdio: "ignore" })
+        return { key: readFileSync(join(dir, "old.key")), cert: readFileSync(join(dir, "old.crt"), "utf8") }
+      } catch {
+        return null
+      }
+    })()
+    let requests = 0
+    const serveCounting = (pair: { key: Buffer; cert: string }) =>
+      new Promise<Server>((resolve) => {
+        const s = createHttpsServer(pair, (_req, res) => {
+          requests++
+          res.writeHead(200, { "content-type": "application/json" })
+          res.end(JSON.stringify({ baseLink: `https://${TARGET}` }))
+        })
+        s.listen(0, "127.0.0.1", () => resolve(s as unknown as Server))
+      })
+    // [server certificate, trusted CA, why it must fail]
+    const cases: [typeof good, string | undefined, RegExp][] = [
+      [good, undefined, /SELF_SIGNED|self-signed/i], // not trusted by the system roots
+      [good, other.cert, /SELF_SIGNED|UNABLE_TO_VERIFY|self-signed|verify/i], // trusted CA is a different key with the same name
+      ...(expired ? [[expired, expired.cert, /CERT_HAS_EXPIRED|expired/i] as [typeof good, string, RegExp]] : []),
+    ]
+    for (const [pair, ca, why] of cases) {
+      const s = await serveCounting(pair)
+      try {
+        requests = 0
+        const r = await probeDomain("blog.example.test", TARGET, { origin: `https://127.0.0.1:${port(s)}`, ...(ca ? { ca } : {}) })
+        expect(r.outcome, r.detail).toBe("cert_mismatch")
+        expect(r.detail).toMatch(why)
+        expect(r.certificate?.subject).toContain("CN=blog.example.test")
+        expect(requests, "no HTTP request may cross a connection with a bad certificate").toBe(0)
+      } finally {
+        await closeServer(s)
+      }
+    }
+    // The same server with its own certificate trusted: the request goes through.
+    const s = await serveCounting(good)
+    try {
+      requests = 0
+      expect((await probeDomain("blog.example.test", TARGET, { origin: `https://127.0.0.1:${port(s)}`, ca: good.cert })).outcome).toBe("ok")
+      expect(requests).toBe(1)
+      // A trusted certificate for another name is refused by the name check, also before the request.
+      requests = 0
+      const wrongName = await probeDomain("shop.example.test", TARGET, { origin: `https://127.0.0.1:${port(s)}`, ca: good.cert })
+      expect(wrongName.outcome).toBe("cert_mismatch")
+      expect(wrongName.detail).toMatch(/ERR_TLS_CERT_ALTNAME_INVALID|altnames/i)
+      expect(requests).toBe(0)
+    } finally {
+      await closeServer(s)
+    }
+  })
+
+  it("the probe source never turns certificate verification off", () => {
+    const src = readFileSync(join(__dirname, "../src/probe.ts"), "utf8")
+    expect(src).not.toMatch(/rejectUnauthorized|NODE_TLS_REJECT_UNAUTHORIZED/)
   })
 })
 

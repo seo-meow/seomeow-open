@@ -32,9 +32,18 @@ export function hostOnly(header: string | undefined): string {
   return (header ?? "").toLowerCase().replace(/:\d+$/, "").replace(/\.$/, "")
 }
 
+/**
+ * A redirect from the blog's own host back to the custom domain: `http(s)://<target>` followed by
+ * the end or a `/`. Compared as text, not as a regex built from `target`, so no character of the
+ * host can act as a pattern.
+ */
 export function rewriteLocation(location: string, target: string, domain: string): string {
-  const prefix = new RegExp(`^https?://${target.replace(/\./g, "\\.")}(?=/|$)`, "i")
-  return location.replace(prefix, `https://${domain}`)
+  const scheme = /^https?:\/\//i.exec(location)?.[0]
+  if (!scheme) return location
+  const rest = location.slice(scheme.length)
+  if (rest.slice(0, target.length).toLowerCase() !== target.toLowerCase()) return location
+  const after = rest.slice(target.length)
+  return after === "" || after.startsWith("/") ? `https://${domain}${after}` : location
 }
 
 export function startProxy(opts: ProxyOptions, port = 8088, host = "127.0.0.1"): Promise<Server> {
