@@ -1,12 +1,13 @@
 import assert from "node:assert/strict"
-import { mkdtempSync, readFileSync, rmSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { pathToFileURL } from "node:url"
 import { test } from "node:test"
 import { parse } from "../bin/seomeow.js"
 import { renderContent } from "../dev/content.js"
 import { DEFAULT_LAYOUT, parseLayout } from "../dev/preview.js"
-import { PREVIEW_CSP, fileLeadStore, startDev } from "../dev/serve.js"
+import { DEV_ERROR_MESSAGE, PREVIEW_CSP, fileLeadStore, startDev } from "../dev/serve.js"
 import { BLOCKS } from "../src/blocks/index.js"
 import { FRAME_SANDBOX, MAX_FRAMES_PER_PAGE } from "../src/lib/frame-contract.js"
 
@@ -188,4 +189,47 @@ test("preview: a failed load shows the reason and a retry link to the same addre
   const { renderPreview } = await import("../dev/preview.js")
   const html = renderPreview({ channel: null, channelInput: "x", origin: "https://x.seomeow.com", posts: [], post: null, postSlug: null, layout: {}, blocks: BLOCKS, lang: "ru", outline: false, fixtures: false, warnings: [], error: "timed out after 5000 ms", hostPort: 1, blockPort: 2, query: {}, retryHref: "/?channel=x&post=a%22b" })
   assert.match(html, /Не удалось загрузить блог: timed out after 5000 ms <a class="retry" href="\/\?channel=x&amp;post=a%22b">Повторить<\/a>/)
+})
+
+test("dev server: a crash answers 500 without the stack on both servers; the stack goes to the terminal", async () => {
+  // A project whose app throws on every request, with a file path in the message.
+  const dir = mkdtempSync(join(tmpdir(), "seomeow-crash-"))
+  const secret = join(dir, "src", "app.js")
+  mkdirSync(join(dir, "src", "blocks"), { recursive: true })
+  mkdirSync(join(dir, "src", "lib"), { recursive: true })
+  writeFileSync(secret, `export function createApp() { return { handle: async () => { throw new Error(${JSON.stringify(`crashed in ${secret}`)}) } } }\n`)
+  writeFileSync(join(dir, "src", "blocks", "index.js"), "export const BLOCKS = []\n")
+  const api = pathToFileURL(join(import.meta.dirname, "..", "src", "lib", "seomeow-api.js")).href
+  writeFileSync(join(dir, "src", "lib", "seomeow-api.js"), `export * from ${JSON.stringify(api)}\n`)
+  const logged = []
+  const original = console.error
+  console.error = (...args) => logged.push(args)
+  const check = async (res) => {
+    assert.equal(res.status, 500)
+    const body = await res.text()
+    assert.equal(body, DEV_ERROR_MESSAGE)
+    assert.ok(!body.includes(dir) && !/\bat\s.+:\d+:\d+/.test(body), body)
+  }
+  try {
+    const port = 47000 + Math.floor(Math.random() * 1500) * 2
+    const two = await startDev({ fixtures: true, quiet: true, port, projectDir: dir, singleOrigin: false })
+    try {
+      await check(await fetch(`http://127.0.0.1:${port + 1}/block/x?channel=demo`))
+    } finally {
+      await two.close()
+      two.closeAll()
+    }
+    const one = await startDev({ fixtures: true, quiet: true, port: port + 2, projectDir: dir, singleOrigin: true })
+    try {
+      await check(await fetch(`http://127.0.0.1:${port + 2}/__blocks/block/x?channel=demo`))
+    } finally {
+      await one.close()
+      one.closeAll()
+    }
+  } finally {
+    console.error = original
+    rmSync(dir, { recursive: true, force: true })
+  }
+  assert.equal(logged.length, 2)
+  for (const [error] of logged) assert.match(String(error?.stack), /crashed in/)
 })

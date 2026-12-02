@@ -19,6 +19,9 @@ import { devFetch } from "./node-transport.js"
 import { DEFAULT_LAYOUT, parseLayout, renderPreview } from "./preview.js"
 import { makeFrameNonce } from "../src/lib/frame-contract.js"
 
+/** A failed request in the preview: the stack is printed here in the terminal, never sent to the page. */
+export const DEV_ERROR_MESSAGE = "internal error: the details are in the terminal running npm run dev"
+
 const HERE = dirname(fileURLToPath(import.meta.url))
 const PKG = join(HERE, "..")
 const BOOT = randomUUID()
@@ -281,8 +284,9 @@ export async function startDev(options = {}) {
       res.writeHead(404, previewHeaders("text/plain; charset=utf-8"))
       res.end("not found")
     } catch (error) {
+      console.error(error)
       res.writeHead(500, previewHeaders("text/plain; charset=utf-8"))
-      res.end(String(error?.stack ?? error))
+      res.end(DEV_ERROR_MESSAGE)
     }
   })
 
@@ -291,8 +295,9 @@ export async function startDev(options = {}) {
       const response = await app.handle(toWebRequest(req, `http://127.0.0.1:${blockPort}`))
       await sendWebResponse(res, response)
     } catch (error) {
+      console.error(error)
       res.writeHead(500, { "content-type": "text/plain; charset=utf-8" })
-      res.end(String(error?.stack ?? error))
+      res.end(DEV_ERROR_MESSAGE)
     }
   })
 

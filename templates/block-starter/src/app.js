@@ -28,6 +28,7 @@ class NotConfiguredError extends Error {
     this.name = "NotConfiguredError"
   }
 }
+export const DEV_ERROR_MESSAGE = "internal error: the details are in the terminal running npm run dev"
 const RATE_WINDOW_MS = 60_000
 const RATE_MAX = 5
 
@@ -231,7 +232,9 @@ export function createApp(options = {}) {
       if (error instanceof NotConfiguredError) return text(503, error.message)
       if (error instanceof ChannelError) return text(error.message.includes("not set up") ? 403 : 400, error.message)
       if (error instanceof SafeFetchError) return text(502, `upstream blocked: ${error.message}`)
-      return text(500, dev ? String(error?.stack ?? error) : "internal error")
+      // The stack goes to the terminal, never into the response: a preview link can be shared.
+      if (dev) console.error(error)
+      return text(500, dev ? DEV_ERROR_MESSAGE : "internal error")
     }
   }
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { originalRequest } from "../api/handler.js"
 import { demoFixtures } from "../fixtures/demo.js"
-import { MAX_FORM_BYTES, NOT_CONFIGURED_MESSAGE, createApp } from "../src/app.js"
+import { DEV_ERROR_MESSAGE, MAX_FORM_BYTES, NOT_CONFIGURED_MESSAGE, createApp } from "../src/app.js"
 import { BLOCKS } from "../src/blocks/index.js"
 import { validateLead } from "../src/blocks/lead-form.js"
 import { defineBlock } from "../src/lib/block.js"
@@ -45,7 +45,8 @@ test("every block renders in every slot it declares, with the strict CSP", async
       assert.equal(res.headers.get("referrer-policy"), "no-referrer")
       const body = await res.text()
       const nonce = c["script-src"].slice(7, -1)
-      for (const tag of body.match(/<script[^>]*>/g) ?? []) assert.ok(tag.includes(`nonce="${nonce}"`), tag)
+      // Case-insensitive, like the HTML parser: <SCRIPT> without the nonce must fail too.
+      for (const tag of body.match(/<script\b[^>]*>/gi) ?? []) assert.ok(tag.includes(`nonce="${nonce}"`), tag)
       assert.doesNotMatch(body, /\son[a-z]+=/i)
     }
   }
@@ -238,4 +239,36 @@ test("SEOMEOW_CHANNEL=* is an explicit choice to answer any *.seomeow.com channe
   assert.equal((await get(a, "/block/subscribe?channel=https://evil.example")).status, 400)
   // dev keeps answering any channel without configuration
   assert.equal((await get(createApp({ fixtures: demoFixtures(), env: {}, dev: true }), "/block/subscribe?channel=demo")).status, 200)
+})
+
+test("an unexpected error answers 500 without the stack, in dev too; the stack goes to the terminal", async () => {
+  const secret = "/home/dev/secret-project/src/blocks/explodes.js"
+  const explodes = defineBlock({
+    id: "explodes",
+    submit: async () => {
+      throw new Error(`cannot open ${secret}`)
+    },
+    render: () => html`x`,
+  })
+  const logged = []
+  const original = console.error
+  console.error = (...args) => logged.push(args)
+  try {
+    for (const dev of [false, true]) {
+      const res = await form(app({ blocks: [explodes], dev }), "/block/explodes?channel=demo", "email=a%40b.c")
+      assert.equal(res.status, 500)
+      const body = await res.text()
+      assert.equal(body, dev ? DEV_ERROR_MESSAGE : "internal error")
+      assert.ok(!body.includes(secret) && !/\bat\s.+:\d+:\d+/.test(body), body)
+    }
+  } finally {
+    console.error = original
+  }
+  assert.equal(logged.length, 1, "dev logs the error once, production stays quiet")
+  assert.match(String(logged[0][0]?.stack), /cannot open/)
+})
+
+test("the test helper finds script tags whatever their case", () => {
+  const tags = '<SCRIPT nonce="a">x</SCRIPT><script>y</script><Script\tsrc="z">'.match(/<script\b[^>]*>/gi)
+  assert.deepEqual(tags, ['<SCRIPT nonce="a">', "<script>", '<Script\tsrc="z">'])
 })
