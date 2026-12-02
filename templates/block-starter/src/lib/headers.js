@@ -18,7 +18,7 @@ export const DEV_FRAME_ANCESTORS = Object.freeze([
 ])
 
 /** Sandbox the block document gets even when someone opens its URL directly. */
-export const CSP_SANDBOX = "sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"
+export const CSP_SANDBOX = "sandbox allow-scripts allow-forms allow-popups"
 
 /** A source list entry is a scheme+host pattern without spaces, quotes or semicolons. */
 function sourceOk(value) {

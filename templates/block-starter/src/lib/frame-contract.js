@@ -6,8 +6,12 @@
  * sandbox flags. The page sets them, never the block. The block can only ask for a new height.
  */
 
-/** Sandbox flags of a block frame. No allow-same-origin: the block document has an opaque origin. */
-export const FRAME_SANDBOX = "allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"
+/**
+ * Sandbox flags of a block frame. No allow-same-origin: the block document has an opaque origin.
+ * allow-popups without allow-popups-to-escape-sandbox: a window the block opens is sandboxed the
+ * same way, so it cannot pass for an unsandboxed page (a fake sign-in) opened from a trusted blog.
+ */
+export const FRAME_SANDBOX = "allow-scripts allow-forms allow-popups"
 
 /** Flags a block frame must never get. */
 export const FORBIDDEN_SANDBOX_TOKENS = Object.freeze([
@@ -21,6 +25,7 @@ export const FORBIDDEN_SANDBOX_TOKENS = Object.freeze([
   "allow-downloads",
   "allow-orientation-lock",
   "allow-storage-access-by-user-activation",
+  "allow-popups-to-escape-sandbox",
 ])
 
 /** Permissions policy of a block frame: nothing (no camera, microphone, geolocation, payment). */

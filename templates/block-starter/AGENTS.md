@@ -6,7 +6,7 @@
 
 ## What a block is
 
-A blog page (a public SeoMeow blog, `https://<channel>.seomeow.com`) has slots. A block is shown in a slot as an `<iframe>` with `sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"` and no `allow-same-origin`: the block document has an opaque origin, cannot read the page DOM, storage or cookies, cannot navigate the page, and can only ask for a new height. The block service (this project) renders the block document on the server and serves it with a strict CSP.
+A blog page (a public SeoMeow blog, `https://<channel>.seomeow.com`) has slots. A block is shown in a slot as an `<iframe>` with `sandbox="allow-scripts allow-forms allow-popups"` and no `allow-same-origin` (a window the block opens stays sandboxed too): the block document has an opaque origin, cannot read the page DOM, storage or cookies, cannot navigate the page, and can only ask for a new height. The block service (this project) renders the block document on the server and serves it with a strict CSP.
 
 | Slot | Where | Max height |
 |---|---|---|

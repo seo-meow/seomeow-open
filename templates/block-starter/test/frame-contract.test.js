@@ -25,6 +25,9 @@ test("frame sandbox keeps scripts away from the page origin", () => {
   assert.ok(!tokens.includes("allow-same-origin"))
   assert.ok(!tokens.some((t) => t.startsWith("allow-top-navigation")))
   assert.ok(!tokens.includes("allow-modals"))
+  // A window the block opens stays sandboxed: no unsandboxed fake sign-in from a trusted blog
+  assert.ok(!tokens.includes("allow-popups-to-escape-sandbox"))
+  assert.equal(FRAME_SANDBOX, "allow-scripts allow-forms allow-popups")
   assert.equal(FRAME_ALLOW, "")
 })
 
