@@ -131,8 +131,9 @@ describe("the extension page", () => {
     // audio2text was the last planned extension; a planned copy of it keeps the «Подготовиться» check.
     const planned = { ...registry.extensions.find((e) => e.id === "audio2text")!, id: "planned-sample", status: "planned" as const }
     expect(renderDetail({ ...registry, extensions: [...registry.extensions, planned] }, "planned-sample", "ru")).toContain(">Подготовиться<")
-    expect(renderDetail(registry, "audio2text", "ru")).toContain(">Подключить<")
-    expect(renderDetail(registry, "comments", "ru")).toContain(">Подключить<")
+    // Developer-only extensions (a service in this repository, nothing in the dashboard yet).
+    expect(renderDetail(registry, "audio2text", "ru")).toContain(">Запустить у себя<")
+    expect(renderDetail(registry, "comments", "ru")).toContain(">Запустить у себя<")
     expect(renderDetail(registry, "sitemap", "ru")).toContain(">Уже работает<")
   })
 
@@ -207,11 +208,42 @@ describe("the extension page", () => {
     expect(renderConnect(byId("sitemap"), "ru", "")).toContain("Посмотреть на примере")
   })
 
-  it("auto-mode extensions say they are already on instead of «turn it on»", () => {
+  it("auto-mode extensions say they are already on instead of «turn it on», and that the switch is beta", () => {
     const html = renderConnect(byId("indexnow"), "ru", "alpha")
     expect(html).toContain("Настрой в кабинете")
     expect(html).toContain("Включено на твоём блоге по умолчанию.")
+    expect(html).toContain("заработают после запуска расширений (бета)")
+    expect(html).not.toContain("В кабинете можно поменять настройки или выключить.")
     expect(html).toContain("data-connect-dashboard")
+  })
+
+  it("developer-only: «Для разработчиков» next to «Бета», step 3 runs the service, no dashboard button", () => {
+    const ids = registry.extensions.filter((e) => guideFor(e).developer).map((e) => e.id).sort()
+    expect(ids).toEqual(["audio2text", "avatar", "book", "comments", "custom-domain", "site-sync", "translate"])
+    for (const id of ids) {
+      const ext = byId(id)
+      expect(ext.status, id).toBe("beta")
+      const html = renderConnect(ext, "ru", "alpha")
+      expect(html, id).toContain("Запустить у себя за 3 шага")
+      expect(html, id).toContain("<h3>Запусти у себя</h3>")
+      expect(html, id).toContain(`git clone -b feat/phase-0 https://github.com/seo-meow/seomeow-open &amp;&amp; cd seomeow-open &amp;&amp; npm install &amp;&amp; cd extensions/${id} &amp;&amp; `)
+      expect(html, id).toContain(`href="docs/extension-${id}.html" data-connect-doc`)
+      expect(html, id).toContain("В кабинете появится после запуска командой SeoMeow.")
+      expect(html, id).not.toContain("data-connect-dashboard")
+      expect(html, id).not.toContain("Включи в кабинете")
+      const page = renderDetail(registry, id, "ru")
+      const badges = page.slice(page.indexOf('<div class="badges">'), page.indexOf("</header>"))
+      expect(badges, id).toMatch(/<span class="pill status-beta">Бета<\/span><span class="pill pill-dev">Для разработчиков<\/span>/)
+      expect(renderDetail(registry, id, "en"), id).toContain('<span class="pill pill-dev">For developers</span>')
+    }
+    // The demo command is the one that works: comments and site-sync are off until enabled.
+    expect(renderConnect(byId("comments"), "ru", "")).toContain("cd extensions/comments &amp;&amp; npm run enable &amp;&amp; npm run demo")
+    expect(renderConnect(byId("book"), "ru", "")).toContain("cd extensions/book &amp;&amp; npm run demo")
+    // Everything else keeps the dashboard step and has no developer pill.
+    for (const id of ["max-export", "rss", "embed", "is-ai-ready", "indexnow"]) {
+      expect(renderConnect(byId(id), "ru", "alpha"), id).toContain("data-connect-dashboard")
+      expect(renderDetail(registry, id, "ru"), id).not.toContain("pill-dev")
+    }
   })
 })
 

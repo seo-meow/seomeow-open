@@ -1,6 +1,6 @@
 import type { ExtensionManifest, ExtensionStatus } from "@seomeow/sdk"
-import { displayName, guideFor, isCoreExtension } from "./guides.js"
-import { CATEGORY_NAMES, type Lang, STATUS_NAMES, STRINGS } from "./i18n.js"
+import { displayName, guideFor, isCoreExtension, isDeveloperOnly } from "./guides.js"
+import { CATEGORY_NAMES, type Lang, PRICING_NAMES, STATUS_NAMES, STRINGS } from "./i18n.js"
 
 /**
  * Catalog home: toolbar (installed filter, search, status and sort menus), topic tabs,
@@ -262,6 +262,24 @@ export function verifiedBadge(ext: ExtensionManifest, lang: Lang): string {
   return `<span class="verified" title="${esc(label)}">${UI_ICONS.verified}<span class="visually-hidden">, ${esc(label)}</span></span>`
 }
 
+/**
+ * The price pill: the manifest's pricing as it is, with "price to be confirmed" while the guide says
+ * the price is not decided (paid: «Платно, цена уточняется»; none: «Цена уточняется»). `all`: every
+ * pricing value (the extension page); the card shows only paid and undecided prices.
+ */
+export function priceLabel(ext: ExtensionManifest, lang: Lang, all = true): string | null {
+  const t = STRINGS[lang]
+  if (guideFor(ext).pricePending) return ext.pricing === "paid" ? t.pricePaidPending : ext.pricing ? null : t.pricePending
+  if (!ext.pricing) return null
+  if (ext.pricing === "paid") return t.paidLabel
+  return all ? PRICING_NAMES[lang][ext.pricing] : null
+}
+
+/** «Для разработчиков» next to «Бета»: the extension works today only as a service a developer runs. */
+export function developerPill(ext: ExtensionManifest, lang: Lang): string {
+  return isDeveloperOnly(ext) ? `<span class="pill pill-dev">${esc(STRINGS[lang].developerLabel)}</span>` : ""
+}
+
 export function renderCard(ext: ExtensionManifest, lang: Lang): string {
   const t = STRINGS[lang]
   const name = displayName(ext, lang)
@@ -271,7 +289,9 @@ export function renderCard(ext: ExtensionManifest, lang: Lang): string {
   const chip = topic ? topic.label[lang] : (CATEGORY_NAMES[lang][ext.categories[0]!] ?? ext.categories[0])
   const by = builtin ? `SeoMeow · ${t.builtinLabel}` : esc(ext.author.name)
   const status = ext.status === "beta" ? `<span class="pill pill-beta">${esc(STATUS_NAMES[lang].beta)}</span>` : ""
-  const price = ext.pricing === "paid" ? `<span class="pill pill-paid">${esc(t.paidLabel)}</span>` : ""
+  const priceText = priceLabel(ext, lang, false)
+  const price = priceText ? `<span class="pill pill-paid">${esc(priceText)}</span>` : ""
+  const dev = developerPill(ext, lang)
   const core = isCoreExtension(ext.id) ? `<span class="pill pill-core">${esc(t.coreLabel)}</span>` : ""
   const fork = ext.forked_from ? `<span class="pill pill-fork" title="${esc(`${t.forkOf} ${ext.forked_from}`)}">${esc(t.forkPill)}</span>` : ""
   return `<li class="card" data-ext-id="${esc(ext.id)}">
@@ -280,7 +300,7 @@ export function renderCard(ext: ExtensionManifest, lang: Lang): string {
     <div class="card-head">${iconTile(ext, "sm")}
       <div class="card-titles">
         <h3 class="card-title"><a class="card-link" href="${extHref(ext.id)}">${esc(name)}</a>${verifiedBadge(ext, lang)}</h3>
-        <p class="card-by">${builtin ? esc(by) : by}${status}${core}${price}${fork}</p>
+        <p class="card-by">${builtin ? esc(by) : by}${status}${dev}${core}${price}${fork}</p>
       </div>
     </div>
     <p class="card-desc">${esc(ext.description[lang])}</p>

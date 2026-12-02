@@ -168,7 +168,7 @@ describe("registry → site", () => {
     expect(ru).toContain("Работает само для каждого блога; выключение в кабинете - скоро")
     expect(ru).not.toContain("выключается в кабинете")
     expect(ru).toContain("Бета: переключатель заработает после запуска расширений в кабинете, а пока IndexNow работает для всех блогов.")
-    expect(ru).toContain("выключение в кабинете - скоро.")
+    expect(ru).toContain("выключение по каналу на ревью, пока работает у всех.")
     expect(ru).toContain("в Яндекс, Bing и другие поисковики по протоколу IndexNow")
     expect(ru).toContain("раздел «Расширения», и выключи «IndexNow»")
     expect(ru).toContain("задним числом не отправляются")
@@ -210,7 +210,7 @@ describe("registry → site", () => {
     expect(ru).toContain("Бета: переключатель заработает после запуска расширений в кабинете, а пока расшифровка работает для всех блогов.")
     expect(ru).toContain("если у видео их нет, расшифровки не будет")
     expect(ru).toContain("короткие youtu.be и m.youtube.com - нет")
-    expect(ru).toContain("выключение в кабинете - скоро.")
+    expect(ru).toContain("выключение по каналу на ревью, пока работает у всех.")
     // No claim that search engines read the transcript today: the blog shows it only after a click.
     expect(ru).not.toContain("содержание видео находят поисковики")
     expect(ru).not.toMatch(/гарантир|в топ|за минуту/i)
@@ -231,9 +231,32 @@ describe("registry → site", () => {
     expect(en).toContain("search engines do not see it")
   })
 
+  it("price pill: the manifest's pricing, never a bare «Платно» while the price is not decided", () => {
+    const get = (id: string) => registry.extensions.find((e) => e.id === id)!
+    // The manifests keep their value: the site only adds that the price is not final.
+    expect(get("youtube-transcript").pricing).toBe("paid")
+    expect(get("translate").pricing).toBe("paid")
+    for (const id of ["youtube-transcript", "translate"]) {
+      expect(renderCard(get(id), "ru"), id).toContain('<span class="pill pill-paid">Платно, цена уточняется</span>')
+      expect(renderDetail(registry, id, "ru"), id).toContain('<span class="pill pill-paid">Платно, цена уточняется</span>')
+      expect(renderDetail(registry, id, "en"), id).toContain('<span class="pill pill-paid">Paid, price to be confirmed</span>')
+      expect(renderDetail(registry, id, "ru"), id).not.toContain('<span class="pill pill-paid">Платно</span>')
+    }
+    for (const id of ["book", "avatar", "audio2text", "custom-domain"]) {
+      expect(get(id).pricing, id).toBeUndefined()
+      expect(renderCard(get(id), "ru"), id).toContain('<span class="pill pill-paid">Цена уточняется</span>')
+      expect(renderDetail(registry, id, "ru"), id).toContain('<span class="pill pill-paid">Цена уточняется</span>')
+    }
+    // No pricing and nothing pending: no pill at all.
+    expect(renderCard(get("rss"), "ru")).not.toContain("pill-paid")
+  })
+
   it("ai-alt page: beta, paused task said plainly, off hides not deletes, plain fallback alt, team authors, feedback", () => {
     const ru = renderDetail(registry, "ai-alt", "ru")
-    expect(ru).toContain("Работает само для каждого блога; создание новых описаний на паузе, выключение в кабинете - скоро")
+    expect(ru).toContain("Новые описания сейчас не создаются (пауза с января 2026): блог показывает только сделанные раньше.")
+    // Not «works on its own»: no new descriptions are made, so the page must not say it works by itself.
+    expect(ru).not.toContain("Работает само для каждого блога")
+    expect(ru).not.toContain("Включено на твоём блоге по умолчанию.")
     expect(ru).toContain("Бета: создание новых описаний сейчас на паузе.")
     expect(ru).toContain("общая подпись «Фотография поста»")
     expect(ru).toContain("Описания пропадут из блога, но не удалятся: включишь обратно - вернутся.")
@@ -255,13 +278,14 @@ describe("registry → site", () => {
     expect(ru).toMatch(/<input id="fb-telegram" name="telegram" required/)
     expect(ru).toContain('href="docs/extension-ai-alt.html"')
     const en = renderDetail(registry, "ai-alt", "en")
-    expect(en).toContain("making new descriptions is paused")
+    expect(en).toContain("New descriptions are not being made now")
     expect(en).toContain("are not deleted: turn it back on and they return")
   })
 
   it("insights page: beta, the report comes on its own, frequency and next date in the dashboard, /digest off wins, team authors, feedback", () => {
     const ru = renderDetail(registry, "insights", "ru")
-    expect(ru).toContain("Отчёт приходит в бота сам; частота и выключение - в кабинете. Бета: рассылка и подсказки запускаются")
+    expect(ru).toContain("Бета: отчёт пока не рассылается, подсказки выключены.")
+    expect(ru).toContain("Отчёт пока не рассылается: рассылка, подсказки и переключатель в кабинете заработают после запуска расширений (бета).")
     expect(ru).toContain("Там видна дата следующего отчёта")
     expect(ru).toContain("Команда в боте главнее кабинета")
     expect(ru).toContain("Выключение расширения ничего не удаляет")

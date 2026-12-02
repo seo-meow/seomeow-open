@@ -1,6 +1,7 @@
 import type { ExtensionManifest } from "@seomeow/sdk"
 import { IS_AI_READY_URL, MAX_BOT_URL } from "./config.js"
 import type { Lang } from "./i18n.js"
+import { STARTER_REF, STARTER_REPO } from "./quickstart.js"
 
 /**
  * Human copy the manifest does not carry: an English display name and the
@@ -43,6 +44,20 @@ export interface Guide {
   action?: { label: Text; href: string | null }
   /** Extra facts for the developer block (data source, privacy). */
   devNotes?: { label: Text; text: Text }[]
+  /**
+   * Works today only as a service in this repository that a developer runs; the dashboard has no
+   * part of it yet. The page shows «Для разработчиков» next to «Бета», and step 3 of the connect
+   * block runs the service (`demo`: the command inside extensions/<id>) instead of sending the
+   * author to the dashboard.
+   */
+  developer?: { demo: string }
+  /**
+   * The price is not decided yet. The pill shows the manifest's pricing with "price to be
+   * confirmed" (paid: «Платно, цена уточняется»; none: «Цена уточняется»), never a bare «Платно».
+   */
+  pricePending?: boolean
+  /** Step 3 line of an auto-mode extension when the generic "on by default" text is not true. */
+  step3Note?: Text
 }
 
 export { MAX_BOT_URL }
@@ -54,6 +69,14 @@ export const CONNECT_CHANNEL: Text = {
 const NOTHING_TO_DO: Text = {
   ru: "Больше ничего делать не нужно - расширение работает само для каждого поста.",
   en: "Nothing else to do: the extension works on its own for every post.",
+}
+/**
+ * The first step of every developer-only extension (Guide.developer): where the service comes from.
+ * The branch is STARTER_REF (feat/phase-0 until PR #1 is merged, then main).
+ */
+const GET_SERVICE: Text = {
+  ru: `Получи сервис из открытого репозитория (нужны git и Node.js 20+): git clone -b ${STARTER_REF} https://github.com/${STARTER_REPO}, cd seomeow-open, npm install. Пока сервис в ветке ${STARTER_REF} (PR #1 на ревью), а не в main. Дальше все команды - из папки extensions/<id> этого расширения.`,
+  en: `Get the service from the open repository (needs git and Node.js 20+): git clone -b ${STARTER_REF} https://github.com/${STARTER_REPO}, cd seomeow-open, npm install. For now the service is on the ${STARTER_REF} branch (PR #1 in review), not in main. Every command below runs in this extension's extensions/<id> folder.`,
 }
 const SOON_STEP: Text = {
   ru: "Расширение в разработке. Когда оно заработает, здесь появится инструкция, а статус сменится на «Работает».",
@@ -221,6 +244,7 @@ export const GUIDES: Record<string, Guide> = {
   "youtube-transcript": {
     nameEn: "YouTube transcripts",
     mode: "auto",
+    pricePending: true,
     modeLabel: { ru: "Работает само для каждого блога; выключение в кабинете - скоро", en: "Works on its own for every blog; turning it off in the dashboard is coming soon" },
     steps: [
       CONNECT_CHANNEL,
@@ -264,7 +288,14 @@ export const GUIDES: Record<string, Guide> = {
   "ai-alt": {
     nameEn: "AI alt text for images",
     mode: "auto",
-    modeLabel: { ru: "Работает само для каждого блога; создание новых описаний на паузе, выключение в кабинете - скоро", en: "Works on its own for every blog; making new descriptions is paused, turning it off in the dashboard is coming soon" },
+    modeLabel: {
+      ru: "Новые описания сейчас не создаются (пауза с января 2026): блог показывает только сделанные раньше. Выключение в кабинете - скоро",
+      en: "New descriptions are not being made now (paused since January 2026): the blog shows only the ones made earlier. Turning it off in the dashboard is coming soon",
+    },
+    step3Note: {
+      ru: "Новые описания сейчас не создаются: на блоге остаются только сделанные раньше. Переключатель в кабинете заработает после запуска расширений (бета).",
+      en: "New descriptions are not being made now: the blog keeps only the ones made earlier. The dashboard switch starts working once extensions launch (beta).",
+    },
     steps: [
       CONNECT_CHANNEL,
       {
@@ -378,8 +409,12 @@ export const GUIDES: Record<string, Guide> = {
     nameEn: "Analytics, hints and next steps",
     mode: "auto",
     modeLabel: {
-      ru: "Отчёт приходит в бота сам; частота и выключение - в кабинете. Бета: рассылка и подсказки запускаются",
-      en: "The report arrives in the bot on its own; the frequency and turning it off are in the dashboard. Beta: the report and the hints are launching",
+      ru: "Бета: отчёт пока не рассылается, подсказки выключены. После запуска отчёт будет приходить в бота сам, частота и выключение - в кабинете",
+      en: "Beta: the report is not sent yet, the hints are off. After launch the report arrives in the bot on its own; the frequency and turning it off are in the dashboard",
+    },
+    step3Note: {
+      ru: "Отчёт пока не рассылается: рассылка, подсказки и переключатель в кабинете заработают после запуска расширений (бета).",
+      en: "The report is not sent yet: the mailing, the hints and the dashboard switch start working once extensions launch (beta).",
     },
     steps: [
       CONNECT_CHANNEL,
@@ -523,6 +558,10 @@ export const GUIDES: Record<string, Guide> = {
         ru: "Опубликуй страницу. Лента появится на месте блока и будет сама показывать новые посты канала.",
         en: "Publish the page. The feed appears where the block is and shows new posts of the channel by itself.",
       },
+      {
+        ru: "Бета: код заработает на сайте после выхода виджета - пакет @seomeow/embed ещё не опубликован. До этого вставленный код ленту не покажет.",
+        en: "Beta: the code starts working on a site once the widget is released - the @seomeow/embed package is not published yet. Until then the pasted code shows no feed.",
+      },
     ],
     note: {
       ru: "Выключишь расширение в кабинете - на сайтах с этим кодом останется строка «Лента отключена автором» и ссылка на блог, без ошибок. Включишь снова - лента вернётся с теми же настройками. Ниже можно посмотреть, как лента будет выглядеть.",
@@ -618,12 +657,15 @@ export const GUIDES: Record<string, Guide> = {
   "custom-domain": {
     nameEn: "Custom domain",
     mode: "manual",
+    developer: { demo: "npm run demo" },
+    pricePending: true,
     modeLabel: {
       ru: "Бета: проверка домена и конфигурация края работают; на краю сети SeoMeow - после включения командой",
       en: "Beta: the domain check and the edge config work; at SeoMeow's edge - once the team turns it on",
     },
     steps: [
       CONNECT_CHANNEL,
+      GET_SERVICE,
       {
         ru: "Выбери адрес. Лучше поддомен своего сайта, например blog.example.com: на него ставится CNAME-запись. Проверь, что у тебя есть доступ к DNS этого домена (у регистратора, в Cloudflare или у хостинга).",
         en: "Pick the address. A subdomain of your site works best, for example blog.example.com: it takes a CNAME record. Check that you can edit this domain's DNS (at the registrar, in Cloudflare or at your host).",
@@ -683,6 +725,7 @@ export const GUIDES: Record<string, Guide> = {
   comments: {
     nameEn: "Comments on the blog",
     mode: "manual",
+    developer: { demo: "npm run enable && npm run demo" },
     modeLabel: {
       ru: "Бета: виджет обсуждения и сервис comments работают; в блоге SeoMeow - после включения командой",
       en: "Beta: the discussion widget and the comments service work; on the SeoMeow blog - once the team turns it on",
@@ -697,9 +740,10 @@ export const GUIDES: Record<string, Guide> = {
         ru: "Уже сейчас на своём сайте: вставь под пост официальный виджет Telegram - <script async src=\"https://telegram.org/js/telegram-widget.js?22\" data-telegram-discussion=\"<канал>/<номер поста>\" data-comments-limit=\"10\"></script>. Номер поста - первое число в адресе поста блога (у /post/205-... это 205).",
         en: "On your own site already: put the official Telegram widget under the post - <script async src=\"https://telegram.org/js/telegram-widget.js?22\" data-telegram-discussion=\"<channel>/<post number>\" data-comments-limit=\"10\"></script>. The post number is the first number in the blog post address (205 for /post/205-...).",
       },
+      GET_SERVICE,
       {
-        ru: "Нужны комментарии в самом HTML страницы, с разметкой для поисковиков и своими правилами имён? Разработчик запускает сервис comments из открытого репозитория (extensions/comments, ключ не нужен) - он отдаёт список и JSON-LD для каждого поста.",
-        en: "Want the comments in the page HTML itself, with markup for search engines and your own name rules? A developer runs the comments service from the open repository (extensions/comments, no key needed): it serves the list and JSON-LD for each post.",
+        ru: "Нужны комментарии в самом HTML страницы, с разметкой для поисковиков и своими правилами имён? Разработчик запускает сервис comments из открытого репозитория (ключ не нужен) - он отдаёт список и JSON-LD для каждого поста: в папке extensions/comments npm run enable, затем npm run demo (обсуждения последних постов в out/index.html) или npm run serve (HTTP-сервис на 127.0.0.1). Все команды и настройки - в документе расширения.",
+        en: "Want the comments in the page HTML itself, with markup for search engines and your own name rules? A developer runs the comments service from the open repository (no key needed): it serves the list and JSON-LD for each post. In the extensions/comments folder: npm run enable, then npm run demo (the discussions of the latest posts in out/index.html) or npm run serve (an HTTP service on 127.0.0.1). Every command and setting is in the extension doc.",
       },
       {
         ru: "В блоге SeoMeow виджет под каждым постом появится, когда команда SeoMeow включит расширение на своей стороне. Тогда в кабинете у карточки «Комментарии на сайте» будет переключатель; до этого она в разделе «Скоро».",
@@ -738,12 +782,15 @@ export const GUIDES: Record<string, Guide> = {
   audio2text: {
     nameEn: "Audio and video to text",
     mode: "manual",
+    developer: { demo: "npm run demo" },
+    pricePending: true,
     modeLabel: {
       ru: "Бета: открытый сервис расшифровывает голосовые, кружки и видео канала и готовит блок под пост; в самом блоге - после шагов команды",
       en: "Beta: an open service transcribes the channel's voice messages, round videos and videos and prepares the block for the post; on the blog itself - after the team's steps",
     },
     steps: [
       CONNECT_CHANNEL,
+      GET_SERVICE,
       {
         ru: "Посмотри, как это работает, без ключа и без сети: в открытом репозитории cd extensions/audio2text и npm run demo. Сервис пройдёт по выдуманному блогу, найдёт голосовое, кружок и видео и покажет блоки расшифровки в out/demo (вместо текста - заглушка с пометкой «Демо»).",
         en: "See how it works with no key and no network: in the open repository, cd extensions/audio2text and npm run demo. The service walks a made-up blog, finds a voice message, a round video and a video and shows the transcript blocks in out/demo (a placeholder marked “Демо” instead of text).",
@@ -817,12 +864,14 @@ export const GUIDES: Record<string, Guide> = {
   "site-sync": {
     nameEn: "Content to your own website",
     mode: "manual",
+    developer: { demo: "npm run enable && npm run demo" },
     modeLabel: {
       ru: "Бета: сервис доставки и приёмники для сайта работают; в кабинете SeoMeow - после включения командой",
       en: "Beta: the delivery service and the site receivers work; in the SeoMeow dashboard - once the team turns it on",
     },
     steps: [
       CONNECT_CHANNEL,
+      GET_SERVICE,
       {
         ru: "Поставь на сайт приёмник из открытого репозитория (extensions/site-sync/receivers): WordPress - плагин seomeow-site-sync, адрес вебхука https://<сайт>/wp-json/seomeow/v1/webhook; Next.js - готовый маршрут app/api/seomeow/route.ts; любой сервер на Node - один файл receiver.mjs без зависимостей. Приёмник проверяет подпись и сохраняет пост страницей.",
         en: "Put a receiver from the open repository (extensions/site-sync/receivers) on your site: WordPress - the seomeow-site-sync plugin, webhook address https://<site>/wp-json/seomeow/v1/webhook; Next.js - the ready route app/api/seomeow/route.ts; any Node server - one dependency-free file, receiver.mjs. The receiver checks the signature and saves the post as a page.",
@@ -875,19 +924,22 @@ export const GUIDES: Record<string, Guide> = {
   book: {
     nameEn: "Book from your Telegram channel",
     mode: "manual",
+    developer: { demo: "npm run demo" },
+    pricePending: true,
     modeLabel: {
       ru: "Бета: открытый сервис собирает книгу из постов канала (EPUB, PDF); в кабинете SeoMeow - после шага команды",
       en: "Beta: an open service builds a book from the channel's posts (EPUB, PDF); in the SeoMeow dashboard - after the team's step",
     },
     steps: [
       CONNECT_CHANNEL,
+      GET_SERVICE,
       {
         ru: "Реши, для чего книга (подарок читателям, лид-магнит, тираж в типографии) и из каких постов: за период, по тегам или все. Посты, которые SeoMeow отметил как рекламу, в книгу не попадут. Пересланные из других каналов сервис пока не отличает (в открытом API нет признака пересылки), такие посты проверь сам.",
         en: "Decide what the book is for (a gift for readers, a lead magnet, a print run) and which posts go in: a period, tags or all. Posts SeoMeow marked as ads never go in. The service cannot tell forwarded posts yet (the open API has no forward mark), so check those yourself.",
       },
       {
-        ru: "Запусти сервис из открытого репозитория github.com/seo-meow/seomeow-open (для пробы ключ не нужен). Пока сервис в ветке feat/phase-0 (PR #1 на ревью), а не в main: git clone https://github.com/seo-meow/seomeow-open, git checkout feat/phase-0, npm install, затем cd extensions/book, npm run enable, npm run cli -- set scope.from 2026-01-01 (или set scope.tags <тег>), npm run estimate -- --blog <канал>.seomeow.com - сколько постов, знаков и страниц, затем npm run build -- --blog <канал>.seomeow.com. Получишь book.epub (проходит EPUBCheck), book.html для печати, а если на компьютере есть Chrome или Chromium - book.pdf (A5) и book-print.pdf (с вылетами 3 мм). В книге не больше 400 постов (--max-posts), самых ранних: если подходящих больше, estimate и build напишут «warning: the book holds the first N of M matching posts» - в книге первые N из M, сузь период или теги.",
-        en: "Run the service from the open repository github.com/seo-meow/seomeow-open (no key needed to try it). For now the service is on the feat/phase-0 branch (PR #1 in review), not in main: git clone https://github.com/seo-meow/seomeow-open, git checkout feat/phase-0, npm install, then cd extensions/book, npm run enable, npm run cli -- set scope.from 2026-01-01 (or set scope.tags <tag>), npm run estimate -- --blog <channel>.seomeow.com - posts, characters and pages, then npm run build -- --blog <channel>.seomeow.com. You get book.epub (passes EPUBCheck), book.html for printing and, with Chrome or Chromium on the computer, book.pdf (A5) and book-print.pdf (3 mm bleed). A book holds at most 400 posts (--max-posts), the earliest ones: with more matching posts, estimate and build print \"warning: the book holds the first N of M matching posts\" - narrow the period or tags.",
+        ru: "Запусти сервис из открытого репозитория github.com/seo-meow/seomeow-open (для пробы ключ не нужен). cd extensions/book, npm run enable, npm run cli -- set scope.from 2026-01-01 (или set scope.tags <тег>), npm run estimate -- --blog <канал>.seomeow.com - сколько постов, знаков и страниц, затем npm run build -- --blog <канал>.seomeow.com. Получишь book.epub (проходит EPUBCheck), book.html для печати, а если на компьютере есть Chrome или Chromium - book.pdf (A5) и book-print.pdf (с вылетами 3 мм). В книге не больше 400 постов (--max-posts), самых ранних: если подходящих больше, estimate и build напишут «warning: the book holds the first N of M matching posts» - в книге первые N из M, сузь период или теги.",
+        en: "Run the service from the open repository github.com/seo-meow/seomeow-open (no key needed to try it). cd extensions/book, npm run enable, npm run cli -- set scope.from 2026-01-01 (or set scope.tags <tag>), npm run estimate -- --blog <channel>.seomeow.com - posts, characters and pages, then npm run build -- --blog <channel>.seomeow.com. You get book.epub (passes EPUBCheck), book.html for printing and, with Chrome or Chromium on the computer, book.pdf (A5) and book-print.pdf (3 mm bleed). A book holds at most 400 posts (--max-posts), the earliest ones: with more matching posts, estimate and build print \"warning: the book holds the first N of M matching posts\" - narrow the period or tags.",
       },
       {
         ru: "Редактура моделью - по желанию: ключ OPENAI_API_KEY (или любой совместимый адрес в OPENAI_BASE_URL, в том числе локальная модель на своём компьютере) либо ANTHROPIC_API_KEY. Без ключа это демо: убираются только лишние пробелы, главы - по тегам. С ключом сборка сначала скажет, сколько знаков уйдёт модели, и запустится только с --confirm. Модель старается сохранить голос автора, но правки перечитай: проверки ловят изменённые числа и новые ссылки, но не стиль - в пробном прогоне модель убирала разговорные слова и однажды поменяла смысл.",
@@ -940,15 +992,18 @@ export const GUIDES: Record<string, Guide> = {
   avatar: {
     nameEn: "Digital avatar",
     mode: "manual",
+    developer: { demo: "npm run demo" },
+    pricePending: true,
     modeLabel: {
       ru: "Бета: открытый сервис отвечает по постам канала и делает разбор на твоём компьютере; в кабинете SeoMeow - после шага команды",
       en: "Beta: an open service answers from the channel's posts and analyses the channel on your computer; in the SeoMeow dashboard - after the team's step",
     },
     steps: [
       CONNECT_CHANNEL,
+      GET_SERVICE,
       {
-        ru: "Запусти сервис из открытого репозитория github.com/seo-meow/seomeow-open (ключ для пробы не нужен). Пока сервис в ветке feat/phase-0 (PR #1 на ревью), а не в main: git clone https://github.com/seo-meow/seomeow-open, git checkout feat/phase-0, npm install, затем cd extensions/avatar, npm run enable, npm run index -- --blog <канал>.seomeow.com (посты сохраняются у тебя, реклама и скрытые модерацией не попадают; адрес блога запоминается, следующие команды берут его, без этого шага они остановятся и ничего не скачают). Спроси: npm run ask -- \"как продвигать блог\" - без ключа придут самые подходящие посты с лучшей фразой и ссылками; если ни один пост не подходит, сервис так и скажет. Или открой приватную страницу чата: npm run serve, затем http://127.0.0.1:8790 (открывается только на этом компьютере).",
-        en: "Run the service from the open repository github.com/seo-meow/seomeow-open (no key needed to try it). For now it is on the feat/phase-0 branch (PR #1 in review), not in main: git clone https://github.com/seo-meow/seomeow-open, git checkout feat/phase-0, npm install, then cd extensions/avatar, npm run enable, npm run index -- --blog <channel>.seomeow.com (the posts are saved on your computer; ads and posts hidden by moderation stay out; the blog is remembered and the next commands use it, without this step they stop and download nothing). Ask: npm run ask -- \"how to promote a blog\" - without a key you get the most relevant posts with their best sentence and links; if no post matches, the service says so. Or open the private chat page: npm run serve, then http://127.0.0.1:8790 (it opens on this computer only).",
+        ru: "Запусти сервис из открытого репозитория github.com/seo-meow/seomeow-open (ключ для пробы не нужен). cd extensions/avatar, npm run enable, npm run index -- --blog <канал>.seomeow.com (посты сохраняются у тебя, реклама и скрытые модерацией не попадают; адрес блога запоминается, следующие команды берут его, без этого шага они остановятся и ничего не скачают). Спроси: npm run ask -- \"как продвигать блог\" - без ключа придут самые подходящие посты с лучшей фразой и ссылками; если ни один пост не подходит, сервис так и скажет. Или открой приватную страницу чата: npm run serve, затем http://127.0.0.1:8790 (открывается только на этом компьютере).",
+        en: "Run the service from the open repository github.com/seo-meow/seomeow-open (no key needed to try it). cd extensions/avatar, npm run enable, npm run index -- --blog <channel>.seomeow.com (the posts are saved on your computer; ads and posts hidden by moderation stay out; the blog is remembered and the next commands use it, without this step they stop and download nothing). Ask: npm run ask -- \"how to promote a blog\" - without a key you get the most relevant posts with their best sentence and links; if no post matches, the service says so. Or open the private chat page: npm run serve, then http://127.0.0.1:8790 (it opens on this computer only).",
       },
       {
         ru: "Ответ словами - по ключу модели (в окружении или в файле extensions/avatar/.env по образцу .env.example): OPENAI_API_KEY (или любой совместимый адрес в OPENAI_BASE_URL, в том числе локальная модель на своём компьютере) либо ANTHROPIC_API_KEY. Модель получает только найденные посты (до 8) и отвечает только по ним; сервис проверяет, что источники из найденных постов, цитаты дословные и в тексте нет ссылок. Не прошло проверку - ответ не показывается, приходят посты. Режим «Как отвечать»: от лица автора или как ассистент.",
@@ -1009,12 +1064,15 @@ export const GUIDES: Record<string, Guide> = {
   translate: {
     nameEn: "Blog translation",
     mode: "manual",
+    developer: { demo: "npm run demo" },
+    pricePending: true,
     modeLabel: {
       ru: "Бета: открытый сервис переводит посты и собирает страницы с hreflang; в самом блоге SeoMeow - после шага команды",
       en: "Beta: an open service translates posts and builds pages with hreflang; on the SeoMeow blog itself - after the team's step",
     },
     steps: [
       CONNECT_CHANNEL,
+      GET_SERVICE,
       {
         ru: "Выбери 1-2 языка, на которых читают твои клиенты или читатели, и составь список того, что не переводить: название канала, бренды, продукты, имена.",
         en: "Pick 1-2 languages your customers or readers use, and list what must stay untranslated: the channel name, brands, products, names.",
@@ -1103,6 +1161,19 @@ export function guideFor(ext: ExtensionManifest): Guide {
     widget: ext.settings ? "settings-preview" : undefined,
     action: href ? { label: { ru: "Открыть расширение", en: "Open the extension" }, href } : undefined,
   }
+}
+
+/** Works today only as a service a developer runs (see {@link Guide.developer}). */
+export function isDeveloperOnly(ext: ExtensionManifest): boolean {
+  return Boolean(guideFor(ext).developer)
+}
+
+/**
+ * One command from nothing to the service's demo: clone the open repository on the branch the
+ * service is on (STARTER_REF: feat/phase-0 until PR #1 is merged), install, run the demo.
+ */
+export function developerRunCommand(id: string, demo: string): string {
+  return `git clone -b ${STARTER_REF} https://github.com/${STARTER_REPO} && cd seomeow-open && npm install && cd extensions/${id} && ${demo}`
 }
 
 export function displayName(ext: ExtensionManifest, lang: Lang): string {

@@ -214,6 +214,7 @@ create unique index channel_custom_domain_host on channel_custom_domain (host);
 |---|---|---|
 | `kind` | `builtin` | на краю SeoMeow домен обслуживает только встроенное расширение |
 | `status` | `beta` | рабочий минимум запускается и проверен (01.12.2026); `stable` - когда край SeoMeow и canonical на домене включены и проверены на канале команды |
+| `pricing` | не задано | цена и доступ (оплаченные каналы или все) не решены; витрина пишет «Цена уточняется» |
 | `scopes` | `channel:read` | читать канал (`/api/v1/channel`); постов и вебхуков не нужно |
 | `events` | нет | вебхуков нет |
 | `contributors` | `AleksandrPalchikov` | автор рабочего минимума |

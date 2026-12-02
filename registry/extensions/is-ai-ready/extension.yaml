@@ -4,8 +4,8 @@ name: Is AI Ready
 icon: site/assets/icons/is-ai-ready.svg
 media: [site/assets/media/is-ai-ready.svg]
 description:
-  ru: "Проверка готовности блога к ИИ-поиску - что видят ИИ-ассистенты и поисковики на главной странице блога (заголовки, описание, разметка, читаемость, robots.txt, sitemap, llms.txt) и что поправить. Запуск из кабинета блога кнопкой «Проверить блог»: проверка открывается на seomeow.com/is-ai-ready, страница пока в оформлении GolOps."
-  en: "Checks how ready the blog is for AI search - what AI assistants and search engines see on the blog's main page (headings, description, markup, readability, robots.txt, sitemap, llms.txt) and what to fix. Started from the blog dashboard with \"Проверить блог\" (check the blog): the audit opens at seomeow.com/is-ai-ready, a page still branded GolOps for now."
+  ru: "Проверка готовности блога к ИИ-поиску - что видят ИИ-ассистенты и поисковики на главной странице блога (заголовки, описание, разметка, читаемость, robots.txt, sitemap, llms.txt) и что поправить. Запуск из кабинета блога кнопкой «Проверить блог» (бета: кнопка появится после запуска; сама проверка работает по ссылке уже сейчас): проверка открывается на seomeow.com/is-ai-ready, страница пока в оформлении GolOps."
+  en: "Checks how ready the blog is for AI search - what AI assistants and search engines see on the blog's main page (headings, description, markup, readability, robots.txt, sitemap, llms.txt) and what to fix. Started from the blog dashboard with \"Проверить блог\" (check the blog; beta: the button appears after launch, the audit itself works by link today): the audit opens at seomeow.com/is-ai-ready, a page still branded GolOps for now."
 author:
   name: SeoMeow
   github: seo-meow

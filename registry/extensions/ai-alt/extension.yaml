@@ -4,8 +4,8 @@ name: AI-alt для картинок
 icon: site/assets/icons/ai-alt.svg
 media: [site/assets/media/ai-alt.svg]
 description:
-  ru: Описания картинок в постах (атрибут alt), написанные ИИ, - по ним картинки понимают поисковики, ИИ-ассистенты и программы экранного доступа. Бета - создание новых описаний сейчас на паузе, блог показывает уже готовые. Включено для каждого блога по умолчанию; выключение в кабинете - скоро.
-  en: AI-written descriptions of post images (the alt attribute), so search engines, AI assistants and screen readers understand the images. Beta - making new descriptions is paused for now, the blog shows the ones already made. On for every blog by default; turning it off in the dashboard is coming soon.
+  ru: 'Описания картинок в постах (атрибут alt), написанные ИИ, - по ним картинки понимают поисковики, ИИ-ассистенты и программы экранного доступа. Бета: новые описания сейчас не создаются (пауза с января 2026), блог показывает только сделанные раньше. Включено для каждого блога по умолчанию; выключение по каналу на ревью.'
+  en: 'AI-written descriptions of post images (the alt attribute), so search engines, AI assistants and screen readers understand the images. Beta: new descriptions are not being made now (paused since January 2026), the blog shows only the ones made earlier. On for every blog by default; turning it off per channel is in review.'
 author:
   name: SeoMeow
   github: seo-meow

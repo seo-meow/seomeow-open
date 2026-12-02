@@ -1,6 +1,6 @@
 import type { ChangelogEntry, ExtensionManifest } from "@seomeow/sdk"
 import { channelBaseUrl } from "@seomeow/sdk"
-import { assetUrl, esc, extHref, iconTile, verifiedBadge, previewHtml, type RegistryIndex, renderCard, sortExtensions, TOPICS, UI_ICONS } from "./catalog.js"
+import { assetUrl, developerPill, esc, extHref, iconTile, verifiedBadge, previewHtml, priceLabel, type RegistryIndex, renderCard, sortExtensions, TOPICS, UI_ICONS } from "./catalog.js"
 import { embedSnippet } from "../../packages/mcp/src/snippet.js"
 import { COMMUNITY_URL, DASHBOARD_EXTENSIONS_PATH, FEEDBACK_API_BASE, githubBlobUrl, LOGIN_URL, SHOW_GITHUB_LINKS } from "./config.js"
 import {
@@ -21,11 +21,10 @@ import {
 } from "./devprompt.js"
 import { distHref, docHref, extensionDocHref } from "./docs.js"
 import { renderQuickstart } from "./quickstart.js"
-import { displayName, type Guide, guideFor, isCoreExtension } from "./guides.js"
+import { developerRunCommand, displayName, type Guide, guideFor, isCoreExtension } from "./guides.js"
 import {
   CATEGORY_NAMES,
   type Lang,
-  PRICING_NAMES,
   SCOPE_NAMES,
   STATUS_NAMES,
   STRINGS,
@@ -68,8 +67,10 @@ export function manifestUrl(id: string): string {
 function badges(ext: ExtensionManifest, lang: Lang, registry?: RegistryIndex): string {
   const t = STRINGS[lang]
   const parts = [`<span class="pill status-${esc(ext.status)}">${esc(STATUS_NAMES[lang][ext.status])}</span>`]
+  parts.push(developerPill(ext, lang))
   if (isCoreExtension(ext.id)) parts.push(`<span class="pill pill-core">${esc(t.coreLabel)}</span>`)
-  if (ext.pricing) parts.push(`<span class="pill pill-paid">${esc(PRICING_NAMES[lang][ext.pricing])}</span>`)
+  const price = priceLabel(ext, lang)
+  if (price) parts.push(`<span class="pill pill-paid">${esc(price)}</span>`)
   // The version scrolls to the update history further down (a link to this page; the app scrolls, the hash route stays).
   if (ext.version && ext.changelog?.length) parts.push(`<a class="pill pill-version" href="${extHref(ext.id)}" data-changelog-jump title="${esc(t.changelogTitle)}">v${esc(ext.version)}</a>`)
   parts.push(`<span class="by">${ext.kind === "builtin" ? `SeoMeow · ${esc(t.builtinLabel)}` : esc(ext.author.name)}</span>`)
@@ -398,7 +399,8 @@ export function renderDetail(registry: RegistryIndex, id: string, lang: Lang, ch
 export function connectCtaLabel(ext: ExtensionManifest, lang: Lang): string {
   const t = STRINGS[lang]
   if (isCoreExtension(ext.id)) return t.connectCtaCore
-  return ext.status === "planned" ? t.connectCtaPlanned : t.connectCta
+  if (ext.status === "planned") return t.connectCtaPlanned
+  return guideFor(ext).developer ? t.connectCtaDeveloper : t.connectCta
 }
 
 /** The blog's dashboard, extensions page; the SeoMeow login when the channel is not known. */
@@ -471,13 +473,23 @@ export function renderConnect(ext: ExtensionManifest, lang: Lang, channel = ""):
     )
     .join("")
   const auto = guide.mode === "auto"
+  const developer = !planned ? guide.developer : undefined
+  const docHrefDev = developer ? extensionDocHref(ext.id) : null
+  // Developer-only (works today only as a service in this repository): step 3 runs it, the dashboard has nothing yet.
   const step3 = planned
     ? `<h3>${esc(t.connectStep3Planned)}</h3><p class="flow-line">${esc(t.connectStep3PlannedText)}</p>`
-    : `<h3>${esc(auto ? t.connectStep3Auto : t.connectStep3)}</h3>
-        <p class="flow-line">${esc(auto ? t.connectStep3AutoText : t.connectStep3Text)}</p>
+    : developer
+      ? `<h3>${esc(t.connectStep3Developer)}</h3>
+        <p class="flow-line">${esc(t.connectStep3DeveloperText)}</p>
+        ${copyBlock(developerRunCommand(ext.id, developer.demo), lang)}
+        ${docHrefDev ? `<div class="flow-actions"><a class="btn btn-lg" href="${esc(docHrefDev)}" data-connect-doc>${esc(t.connectStep3DeveloperDoc)}</a></div>` : ""}
+        <p class="flow-line" data-connect-later>${esc(t.connectStep3DeveloperLater)}</p>`
+      : `<h3>${esc(auto ? t.connectStep3Auto : t.connectStep3)}</h3>
+        <p class="flow-line">${esc(auto ? (guide.step3Note?.[lang] ?? t.connectStep3AutoText) : t.connectStep3Text)}</p>
         <div class="flow-actions"><a class="btn btn-lg" href="${esc(data.dashboard)}" target="_blank" rel="noopener" data-connect-dashboard><img class="flow-logo" src="assets/seomeow-logo.png" alt="" width="20" height="20">${esc(t.connectOpenDashboard)}</a></div>`
+  const title = planned ? t.connectTitlePlanned : developer ? t.connectTitleDeveloper : t.connectTitle
   return `<section class="panel connect-flow" id="connect" aria-labelledby="connect-title" data-connect data-ext="${esc(ext.id)}">
-  <h2 id="connect-title">${esc(planned ? t.connectTitlePlanned : t.connectTitle)}</h2>
+  <h2 id="connect-title">${esc(title)}</h2>
   <ol class="flow" role="list">
     <li class="flow-step" data-connect-step="1" data-state="active">
       ${flowMark(1)}

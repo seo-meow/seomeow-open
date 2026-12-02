@@ -4,8 +4,8 @@ name: Экспорт в MAX
 icon: site/assets/icons/max-export.svg
 media: [site/assets/media/max-export.svg]
 description:
-  ru: Разовый перенос истории Telegram-канала в канал MAX - текст с оформлением, фото, видео, документы, группы медиа и закреплённые сообщения. Запуск из кабинета блога кнопкой «Открыть бота в MAX». Новые посты сами в MAX не попадают - постоянный кросспостинг будет отдельным расширением.
-  en: One-time transfer of a Telegram channel's history to a MAX channel - formatted text, photos, videos, documents, media groups and pinned messages. Started from the blog dashboard with "Open the bot in MAX". New posts do not go to MAX on their own - continuous cross-posting will be a separate extension.
+  ru: 'Разовый перенос истории Telegram-канала в канал MAX - текст с оформлением, фото, видео, документы, группы медиа и закреплённые сообщения. Запуск из кабинета блога кнопкой «Открыть бота в MAX» (бета: кнопка появится после запуска, ссылки на бота пока нет). Новые посты сами в MAX не попадают - постоянный кросспостинг будет отдельным расширением.'
+  en: 'One-time transfer of a Telegram channel''s history to a MAX channel - formatted text, photos, videos, documents, media groups and pinned messages. Started from the blog dashboard with "Open the bot in MAX" (beta: the button appears after launch, the bot link is not public yet). New posts do not go to MAX on their own - continuous cross-posting will be a separate extension.'
 author:
   name: SeoMeow
   github: seo-meow

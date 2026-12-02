@@ -78,8 +78,8 @@
         "site/assets/media/ai-alt.svg"
       ],
       "description": {
-        "ru": "Описания картинок в постах (атрибут alt), написанные ИИ, - по ним картинки понимают поисковики, ИИ-ассистенты и программы экранного доступа. Бета - создание новых описаний сейчас на паузе, блог показывает уже готовые. Включено для каждого блога по умолчанию; выключение в кабинете - скоро.",
-        "en": "AI-written descriptions of post images (the alt attribute), so search engines, AI assistants and screen readers understand the images. Beta - making new descriptions is paused for now, the blog shows the ones already made. On for every blog by default; turning it off in the dashboard is coming soon."
+        "ru": "Описания картинок в постах (атрибут alt), написанные ИИ, - по ним картинки понимают поисковики, ИИ-ассистенты и программы экранного доступа. Бета: новые описания сейчас не создаются (пауза с января 2026), блог показывает только сделанные раньше. Включено для каждого блога по умолчанию; выключение по каналу на ревью.",
+        "en": "AI-written descriptions of post images (the alt attribute), so search engines, AI assistants and screen readers understand the images. Beta: new descriptions are not being made now (paused since January 2026), the blog shows only the ones made earlier. On for every blog by default; turning it off per channel is in review."
       },
       "author": {
         "name": "SeoMeow",
@@ -1273,8 +1273,8 @@
         "site/assets/media/indexnow.svg"
       ],
       "description": {
-        "ru": "Сообщает поисковикам о новых и изменённых постах по протоколу IndexNow (Яндекс, Bing и другие участники протокола), а Google получает обновлённую карту сайта, чтобы страницы индексировались быстрее. Включено для каждого блога по умолчанию; выключение в кабинете - скоро.",
-        "en": "Notifies search engines about new and updated posts via the IndexNow protocol (Yandex, Bing and other participating engines) and sends Google the updated sitemap, so pages get indexed faster. On for every blog by default; turning it off in the dashboard is coming soon."
+        "ru": "Сообщает поисковикам о новых и изменённых постах по протоколу IndexNow (Яндекс, Bing и другие участники протокола), а Google получает обновлённую карту сайта, чтобы страницы индексировались быстрее. Включено для каждого блога по умолчанию; выключение по каналу на ревью, пока работает у всех.",
+        "en": "Notifies search engines about new and updated posts via the IndexNow protocol (Yandex, Bing and other participating engines) and sends Google the updated sitemap, so pages get indexed faster. On for every blog by default; turning it off per channel is in review, for now it works for everyone."
       },
       "author": {
         "name": "SeoMeow",
@@ -1539,8 +1539,8 @@
         "site/assets/media/is-ai-ready.svg"
       ],
       "description": {
-        "ru": "Проверка готовности блога к ИИ-поиску - что видят ИИ-ассистенты и поисковики на главной странице блога (заголовки, описание, разметка, читаемость, robots.txt, sitemap, llms.txt) и что поправить. Запуск из кабинета блога кнопкой «Проверить блог»: проверка открывается на seomeow.com/is-ai-ready, страница пока в оформлении GolOps.",
-        "en": "Checks how ready the blog is for AI search - what AI assistants and search engines see on the blog's main page (headings, description, markup, readability, robots.txt, sitemap, llms.txt) and what to fix. Started from the blog dashboard with \"Проверить блог\" (check the blog): the audit opens at seomeow.com/is-ai-ready, a page still branded GolOps for now."
+        "ru": "Проверка готовности блога к ИИ-поиску - что видят ИИ-ассистенты и поисковики на главной странице блога (заголовки, описание, разметка, читаемость, robots.txt, sitemap, llms.txt) и что поправить. Запуск из кабинета блога кнопкой «Проверить блог» (бета: кнопка появится после запуска; сама проверка работает по ссылке уже сейчас): проверка открывается на seomeow.com/is-ai-ready, страница пока в оформлении GolOps.",
+        "en": "Checks how ready the blog is for AI search - what AI assistants and search engines see on the blog's main page (headings, description, markup, readability, robots.txt, sitemap, llms.txt) and what to fix. Started from the blog dashboard with \"Проверить блог\" (check the blog; beta: the button appears after launch, the audit itself works by link today): the audit opens at seomeow.com/is-ai-ready, a page still branded GolOps for now."
       },
       "author": {
         "name": "SeoMeow",
@@ -1746,8 +1746,8 @@
         "site/assets/media/max-export.svg"
       ],
       "description": {
-        "ru": "Разовый перенос истории Telegram-канала в канал MAX - текст с оформлением, фото, видео, документы, группы медиа и закреплённые сообщения. Запуск из кабинета блога кнопкой «Открыть бота в MAX». Новые посты сами в MAX не попадают - постоянный кросспостинг будет отдельным расширением.",
-        "en": "One-time transfer of a Telegram channel's history to a MAX channel - formatted text, photos, videos, documents, media groups and pinned messages. Started from the blog dashboard with \"Open the bot in MAX\". New posts do not go to MAX on their own - continuous cross-posting will be a separate extension."
+        "ru": "Разовый перенос истории Telegram-канала в канал MAX - текст с оформлением, фото, видео, документы, группы медиа и закреплённые сообщения. Запуск из кабинета блога кнопкой «Открыть бота в MAX» (бета: кнопка появится после запуска, ссылки на бота пока нет). Новые посты сами в MAX не попадают - постоянный кросспостинг будет отдельным расширением.",
+        "en": "One-time transfer of a Telegram channel's history to a MAX channel - formatted text, photos, videos, documents, media groups and pinned messages. Started from the blog dashboard with \"Open the bot in MAX\" (beta: the button appears after launch, the bot link is not public yet). New posts do not go to MAX on their own - continuous cross-posting will be a separate extension."
       },
       "author": {
         "name": "SeoMeow",
@@ -2485,8 +2485,8 @@
         "site/assets/media/youtube-transcript.svg"
       ],
       "description": {
-        "ru": "Если в посте есть ссылка на видео YouTube, под видео в блоге появляется его полная расшифровка текстом - видео можно прочитать, а не только посмотреть. Включено для каждого блога по умолчанию; выключение в кабинете - скоро.",
-        "en": "When a post links a YouTube video, the blog shows the video's full transcript as text under it, so the video can be read, not only watched. On for every blog by default; turning it off in the dashboard is coming soon."
+        "ru": "Если в посте есть ссылка на видео YouTube, под видео в блоге появляется его полная расшифровка текстом - видео можно прочитать, а не только посмотреть. Включено для каждого блога по умолчанию; выключение по каналу на ревью, пока работает у всех. Цена уточняется: сейчас работает бесплатно для всех блогов.",
+        "en": "When a post links a YouTube video, the blog shows the video's full transcript as text under it, so the video can be read, not only watched. On for every blog by default; turning it off per channel is in review, for now it works for everyone. Price to be confirmed: today it works free of charge for every blog."
       },
       "author": {
         "name": "SeoMeow",

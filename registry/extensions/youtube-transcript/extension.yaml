@@ -4,8 +4,8 @@ name: Расшифровка YouTube
 icon: site/assets/icons/youtube-transcript.svg
 media: [site/assets/media/youtube-transcript.svg]
 description:
-  ru: Если в посте есть ссылка на видео YouTube, под видео в блоге появляется его полная расшифровка текстом - видео можно прочитать, а не только посмотреть. Включено для каждого блога по умолчанию; выключение в кабинете - скоро.
-  en: When a post links a YouTube video, the blog shows the video's full transcript as text under it, so the video can be read, not only watched. On for every blog by default; turning it off in the dashboard is coming soon.
+  ru: 'Если в посте есть ссылка на видео YouTube, под видео в блоге появляется его полная расшифровка текстом - видео можно прочитать, а не только посмотреть. Включено для каждого блога по умолчанию; выключение по каналу на ревью, пока работает у всех. Цена уточняется: сейчас работает бесплатно для всех блогов.'
+  en: 'When a post links a YouTube video, the blog shows the video''s full transcript as text under it, so the video can be read, not only watched. On for every blog by default; turning it off per channel is in review, for now it works for everyone. Price to be confirmed: today it works free of charge for every blog.'
 author:
   name: SeoMeow
   github: seo-meow

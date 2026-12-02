@@ -241,6 +241,7 @@ main { flex: 1; min-width: 0; padding-bottom: var(--space-16); }
 .pill-paid { background: var(--color-accent-soft); color: var(--color-link); }
 /* Core extensions (sitemap, llms-txt, ads-erid): always on, no switch. */
 .pill-core { background: var(--color-accent-soft); color: var(--color-link); }
+.pill-dev { background: var(--color-neutral-soft); color: var(--color-text-secondary); }
 .status-stable { background: var(--color-success-soft); color: var(--color-success); }
 .status-planned { background: var(--color-neutral-soft); color: var(--color-text-secondary); box-shadow: inset 0 0 0 1px var(--color-border); }
 
