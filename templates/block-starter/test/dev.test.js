@@ -1,8 +1,7 @@
 import assert from "node:assert/strict"
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { pathToFileURL } from "node:url"
 import { test } from "node:test"
 import { parse } from "../bin/seomeow.js"
 import { renderContent } from "../dev/content.js"
@@ -192,15 +191,13 @@ test("preview: a failed load shows the reason and a retry link to the same addre
 })
 
 test("dev server: a crash answers 500 without the stack on both servers; the stack goes to the terminal", async () => {
-  // A project whose app throws on every request, with a file path in the message.
+  // A project whose app throws on every request, with its file path in the message. The stub is
+  // fixed text (it reads its own path from import.meta.url); the library is a copy of src/lib.
   const dir = mkdtempSync(join(tmpdir(), "seomeow-crash-"))
-  const secret = join(dir, "src", "app.js")
   mkdirSync(join(dir, "src", "blocks"), { recursive: true })
-  mkdirSync(join(dir, "src", "lib"), { recursive: true })
-  writeFileSync(secret, `export function createApp() { return { handle: async () => { throw new Error(${JSON.stringify(`crashed in ${secret}`)}) } } }\n`)
+  cpSync(join(import.meta.dirname, "..", "src", "lib"), join(dir, "src", "lib"), { recursive: true })
+  writeFileSync(join(dir, "src", "app.js"), 'export function createApp() { return { handle: async () => { throw new Error("crashed in " + import.meta.url) } } }\n')
   writeFileSync(join(dir, "src", "blocks", "index.js"), "export const BLOCKS = []\n")
-  const api = pathToFileURL(join(import.meta.dirname, "..", "src", "lib", "seomeow-api.js")).href
-  writeFileSync(join(dir, "src", "lib", "seomeow-api.js"), `export * from ${JSON.stringify(api)}\n`)
   const logged = []
   const original = console.error
   console.error = (...args) => logged.push(args)
@@ -208,7 +205,7 @@ test("dev server: a crash answers 500 without the stack on both servers; the sta
     assert.equal(res.status, 500)
     const body = await res.text()
     assert.equal(body, DEV_ERROR_MESSAGE)
-    assert.ok(!body.includes(dir) && !/\bat\s.+:\d+:\d+/.test(body), body)
+    assert.ok(!body.includes("crashed in") && !body.includes(dir) && !/\bat\s.+:\d+:\d+/.test(body), body)
   }
   try {
     const port = 47000 + Math.floor(Math.random() * 1500) * 2
