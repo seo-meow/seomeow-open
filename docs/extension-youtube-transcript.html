@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расширение youtube-transcript: расшифровка видео YouTube в посте · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html" aria-current="page">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">Расширение <code>youtube-transcript</code>: расшифровка видео YouTube в посте</h1>
+<blockquote>
+<p><strong>Что:</strong> документация расширения <code>youtube-transcript</code> для разработчика и его ИИ-агента: что оно делает, как устроено, где код, как сделать свою версию, проверить её и предложить правку.
+<strong>Дата:</strong> 2026-11-30, обновлено 2026-12-01 (повторы при временных сбоях). Статус: stable (работает в продакшене для всех блогов, сейчас бесплатно); выключение по каналу - на ревью, флаги выключены. В манифесте <code>pricing: paid</code>, цена уточняется: витрина пишет «Платно, цена уточняется».
+<strong>Главное:</strong> если в посте есть ссылка на видео YouTube, backend SeoMeow (приватный) берёт субтитры видео у сервиса <code>transcript</code> (Python, приватный репозиторий <code>seo-meow/transcript</code>) и хранит их рядом с постом, а блог показывает под видео блок «Полный транскрипт видео». Расширение включено по умолчанию; после запуска автор сможет выключить его в кабинете: новые расшифровки не делаются, готовые скрываются из блога и API, но не удаляются, а включение возвращает их сразу. Настроек нет. В открытом репозитории - манифест, страница каталога, MCP (<code>get_post</code> отдаёт расшифровку) и SDK; извлечение и хранение закрыты.</p>
+</blockquote>
+<h2 id="что-делает">Что делает<a class="anchor" href="#что-делает" aria-label="Ссылка на раздел: Что делает">#</a></h2>
+<p><strong>Автору канала.</strong> Ничего настраивать не нужно: автор публикует в Telegram пост со ссылкой на видео YouTube, и вскоре на странице поста в блоге <code>https://&lt;канал&gt;.seomeow.com/post/&lt;slug&gt;</code> под плеером появляется расшифровка. Это полезно, когда видео - главное в посте: текст можно прочитать, скопировать и процитировать. Если видео чужие или расшифровки не нужны, автор выключает «Расшифровка YouTube» в кабинете (<code>/dashboard/extensions</code>). <strong>Сегодня это бета:</strong> выключение заработает после мёржа backend#37 и blogs#63 и включения флагов (см. «Статус»), а пока расшифровка работает для всех блогов, и витрина пишет «выключение в кабинете - скоро».</p>
+<p><strong>Читателю.</strong> Под видео - свёрнутый блок «Полный транскрипт видео». Его можно раскрыть и прочитать видео вместо просмотра, найти нужное место поиском по странице, прочитать без звука.</p>
+<p><strong>Поисковикам и ИИ-ассистентам.</strong> ИИ-ассистент через MCP (<code>get_post</code>) получает расшифровку вместе с текстом поста. На странице блога сегодня текст расшифровки попадает в HTML <strong>только после раскрытия блока</strong> (компонент Radix Accordion не выводит закрытое содержимое), поэтому поисковики его не видят. В blogs#63 за флагом <code>EXTENSIONS_RENDER=1</code> блок сделан на <code>&lt;details&gt;</code>: текст в HTML сразу, свёрнутый, без JavaScript. Что и когда проиндексировать, решает поисковик.</p>
+<h2 id="статус-stable-выключение-по-каналу---на-ревью">Статус: stable, выключение по каналу - на ревью<a class="anchor" href="#статус-stable-выключение-по-каналу---на-ревью" aria-label="Ссылка на раздел: Статус: stable, выключение по каналу - на ревью">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Часть</th>
+<th>Где</th>
+<th>Что работает в коде и покрыто тестами</th>
+<th>Флаг (по умолчанию)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Поиск ссылок YouTube в посте</td>
+<td>backend (приватный), <code>modules/post/resource</code> (<code>PostResourceProcessor</code>)</td>
+<td>работает в продакшене: ссылка <code>http(s)://youtube.com/...</code> или <code>http(s)://www.youtube.com/...</code> в посте становится записью <code>posts_resources</code> типа <code>YOUTUBE_VIDEO</code>; голые адреса в тексте тоже (их превращает в ссылку <code>UrlResolverContentPreProcessor</code>)</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Получение расшифровки</td>
+<td>backend <code>modules/post/resource-youtube-video-transcript</code> + сервис <code>seo-meow/transcript</code></td>
+<td>работает в продакшене: задача раз в 10 с берёт видео без расшифровки и без ошибки и вызывает <code>POST /api/transcript</code>; окончательная ошибка сервиса (нет субтитров, видео закрыто или не найдено) пишется в <code>error_reason</code>, видео больше не запрашивается; временный сбой (нет связи, таймаут, 429, 5xx) с 01.12.2026 повторяется, и только после 36 сбоев подряд (около 6 часов) видео получает <code>error_reason</code> (backend master, PR #44)</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Краткое содержание видео (<code>content</code>)</td>
+<td>backend <code>modules/post/resource-youtube-video-content</code></td>
+<td>код есть, задача <strong>не запускается</strong> (регистрация закомментирована) и разрешена одному каналу; поле <code>content</code> сейчас пустое</td>
+<td>закомментировано в коде</td>
+</tr>
+<tr>
+<td>Показ в блоге</td>
+<td>blogs (приватный), <code>components/content-block/ContentBlock.tsx</code>, <code>YouTubeVideoDetails.tsx</code></td>
+<td>работает в продакшене: под плеером блок «Полный транскрипт видео» (свёрнут, текст в HTML только после раскрытия)</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Текст расшифровки в HTML сразу</td>
+<td>blogs, PR #63 (<code>TranscriptDetails</code>, <code>lib/youtubeTranscript.ts</code>)</td>
+<td><code>&lt;details&gt;</code> вместо аккордеона, абзацы те же, без клиентского JavaScript</td>
+<td><code>EXTENSIONS_RENDER=1</code> (выключен)</td>
+</tr>
+<tr>
+<td>Выключение по каналу</td>
+<td>backend, PR #37 (<code>YoutubeTranscriptSwitch</code>, <code>YoutubeTranscriptExtensionSwitch</code>, <code>ExtensionService.isOn</code>)</td>
+<td>выключено: сервис расшифровок не вызывается, видео ждёт в очереди без ошибки; <code>GET /api/v1/posts/{slug}/resources</code> отдаёт видео с <code>transcript: null</code> и <code>content: null</code>; описание поста (ИИ) ведёт себя как до расширений, переключатель на него не влияет; включение снова показывает сохранённое и дозапрашивает пропущенное</td>
+<td><code>SEOMEOW_EXTENSIONS_ENABLED</code> выключен, <code>youtube-transcript</code> должен быть в <code>SEOMEOW_EXTENSIONS_AVAILABLE</code></td>
+</tr>
+<tr>
+<td>Включено по умолчанию</td>
+<td>backend, PR #37</td>
+<td><code>seomeow.extensions.default-on=indexnow,youtube-transcript</code>: канал без строки включён, выключение пишет строку и историю, «Удалить данные» снова включает</td>
+<td>как выше</td>
+</tr>
+<tr>
+<td>Карточка в кабинете</td>
+<td>blogs, PR #63</td>
+<td>тумблер, текст «Включено» или «Выключено» (скрыты, не удалены, вернутся); без «Удалить данные расширения»</td>
+<td><code>NEXT_PUBLIC_EXTENSIONS_API</code> выключен</td>
+</tr>
+<tr>
+<td>Строка в боте (<code>/extensions</code>)</td>
+<td>post-bot (приватный), PR #36</td>
+<td>«Расшифровка YouTube» в списке включённых, пока расширение включено; кода под расширение нет, бот берёт состояние у backend</td>
+<td><code>EXTENSIONS_SYNC_ENABLED</code> выключен</td>
+</tr>
+<tr>
+<td>Манифест, страница каталога, промпт ИИ-чата, MCP, SDK</td>
+<td>seomeow-open (открытый)</td>
+<td>«Как подключить», блок разработчика, <code>get_extension_setup</code>, <code>get_post</code> с расшифровкой, <code>getPostResources</code> в SDK</td>
+<td>нет</td>
+</tr>
+</tbody></table></div>
+<p>Что <strong>не</strong> работает сегодня: короткие ссылки <code>youtu.be/...</code> и <code>m.youtube.com/...</code> не распознаются (backend сравнивает начало адреса); краткое содержание не создаётся; разметки <code>VideoObject</code> (JSON-LD) с расшифровкой на странице поста нет.</p>
+<h2 id="архитектура">Архитектура<a class="anchor" href="#архитектура" aria-label="Ссылка на раздел: Архитектура">#</a></h2>
+<p class="hint" data-mermaid-note>Схема в формате Mermaid: GitHub и редакторы с поддержкой Mermaid рисуют её картинкой, здесь показан её текст.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>flowchart LR
+  tg[&quot;Telegram-канал&quot;] --&gt; bot[&quot;post-bot / crawl-bot&quot;]
+  bot -- &quot;Pulsar seomeow/tg/message&quot; --&gt; backend[(&quot;backend: posts, posts_resources, extension_installation&quot;)]
+  backend -- &quot;PostResourceProcessor: ссылка YouTube в посте -&gt; строка YOUTUBE_VIDEO&quot; --&gt; backend
+  task[&quot;задача раз в 10 с: PostResourceYoutubeVideoTranscriptService&quot;] -- &quot;видео без transcript и error_reason&quot; --&gt; backend
+  task -- &quot;канал выключил? YoutubeTranscriptSwitch -&gt; ExtensionService.isOn&quot; --&gt; backend
+  task -- &quot;POST /api/transcript {url}&quot; --&gt; tr[&quot;сервис transcript: субтитры YouTube, выбор языка&quot;]
+  tr -- &quot;{video_id, language, transcript}&quot; --&gt; task
+  blogs[&quot;blogs: страница поста&quot;] -- &quot;GET /api/v1/posts/{slug}/resources (Host канала)&quot; --&gt; backend
+  mcp[&quot;MCP get_post, SDK getPostResources&quot;] -- &quot;тот же публичный адрес&quot; --&gt; backend
+  owner[&quot;Автор: кабинет /dashboard/extensions&quot;] -- &quot;PUT /api/v1/admin/extensions/youtube-transcript&quot; --&gt; backend
+  reader[&quot;Читатель&quot;] --&gt; blogs</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Поток данных:</p>
+<ol>
+<li>Пост пришёл из Telegram или изменился. <code>PostResourceProcessor</code> (backend) обходит содержимое поста и для каждой ссылки, которая начинается с <code>http(s)://youtube.com</code> или <code>http(s)://www.youtube.com</code>, создаёт строку <code>posts_resources</code> (<code>resource_type = YOUTUBE_VIDEO</code>, <code>resource_id</code> = адрес ссылки). Строка создаётся всегда, включено расширение или нет: это очередь.</li>
+<li>Задача <code>PostResourceYoutubeVideoTranscriptService</code> раз в 10 с выбирает строки без <code>transcript</code> и без <code>error_reason</code>. Одним запросом узнаёт каналы их постов и по одному чтению на канал спрашивает переключатель. Видео выключивших каналов пропускаются и остаются в очереди без ошибки.</li>
+<li>Для остальных backend вызывает сервис <code>transcript</code>: <code>POST /api/transcript {&quot;url&quot;: &quot;&lt;адрес&gt;&quot;}</code>. Сервис берёт субтитры YouTube (авторские или автоматические), язык выбирается по цепочке: язык видео, английский, русский, перевод. Ответ <code>{video_id, language, transcript, length}</code>; текст сохраняется в <code>transcript</code>. Окончательная ошибка (нет субтитров, видео закрыто или не найдено) сохраняется в <code>error_reason</code>, повторного запроса нет. Временный сбой сервиса (нет связи, таймаут, 408, 429, 5xx) не пишет ошибку: видео остаётся в очереди, сбои считаются в <code>ai_job_claims.failure_count</code>, и только после 36 сбоев подряд (около 6 часов) сохраняется <code>error_reason</code> (backend master, PR #44, 01.12.2026).</li>
+<li>Блог на странице поста читает <code>GET /api/v1/posts/{slug}/resources</code> с хостом канала (кэш 60 с) и показывает расшифровку под плеером той же ссылки (сопоставление по id видео).</li>
+<li>Выключено: тот же адрес отдаёт видео с <code>transcript: null</code> и <code>content: null</code>. Блог видит пустую расшифровку и блок не рисует; плеер ссылки из поста остаётся (это часть поста, не расширения). MCP <code>get_post</code> отдаёт <code>transcript: null</code>.</li>
+<li>Состояние: в backend <code>youtube-transcript</code> в <code>seomeow.extensions.default-on</code>, поэтому канал, который ничего не сохранял, включён. Пока <code>SEOMEOW_EXTENSIONS_ENABLED=false</code> или id нет в <code>SEOMEOW_EXTENSIONS_AVAILABLE</code>, переключатель не активен: ни одного лишнего запроса, всё как до расширений. Состояние читается в отдельной транзакции только для чтения (<code>ExtensionService.isOn</code>, <code>REQUIRES_NEW</code>); ошибка чтения не ломает транзакцию вызывающего кода и считается «включено».</li>
+</ol>
+<p><strong>События.</strong> В манифесте <code>events</code> нет: это поле означает вебхуки, а встроенное расширение работает внутри ядра на своей таблице. Сторонняя версия со второй волной (ключи, установки, вебхуки) подпишется на <code>post.changed</code> и будет писать свой текст через API: тогда в её манифесте будут <code>events: [post.changed]</code>, право <code>webhooks</code> и, когда появится, <code>posts:write</code>.</p>
+<h2 id="где-живёт-код">Где живёт код<a class="anchor" href="#где-живёт-код" aria-label="Ссылка на раздел: Где живёт код">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Что</th>
+<th>Репозиторий</th>
+<th>Путь</th>
+<th>Контрибьютор может менять</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Манифест</td>
+<td>seomeow-open (открытый)</td>
+<td><code>registry/extensions/youtube-transcript/extension.yaml</code></td>
+<td>да, через PR с ревью</td>
+</tr>
+<tr>
+<td>Страница в каталоге, «Как подключить», блок разработчика</td>
+<td>seomeow-open</td>
+<td><code>site/src/guides.ts</code>, <code>site/src/render.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Промпт «Настроить через свой ИИ-чат»</td>
+<td>seomeow-open</td>
+<td><code>site/src/devprompt.ts</code> (<code>youtubeTranscriptSetupPrompt</code>)</td>
+<td>да</td>
+</tr>
+<tr>
+<td>MCP: <code>get_post</code> с расшифровкой, <code>get_extension_setup</code></td>
+<td>seomeow-open</td>
+<td><code>packages/mcp/src/server.ts</code>, <code>packages/mcp/src/setup.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>SDK: <code>getPostResources</code>, тип <code>YoutubeVideoResource</code></td>
+<td>seomeow-open</td>
+<td><code>packages/sdk/src/client.ts</code>, <code>packages/sdk/src/types.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Тесты каталога, промпта, MCP</td>
+<td>seomeow-open</td>
+<td><code>site/test/site.test.ts</code>, <code>site/test/platform.test.ts</code>, <code>packages/mcp/test/server.test.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Поиск ссылок, хранение, публичный адрес ресурсов, переключатель</td>
+<td>backend (приватный)</td>
+<td><code>modules/post/resource</code> (<code>PostResourceProcessor</code>, <code>PostResourceService</code>, <code>YoutubeTranscriptSwitch</code>, <code>PostResourceController</code>)</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Задача расшифровки и клиент сервиса</td>
+<td>backend</td>
+<td><code>modules/post/resource-youtube-video-transcript</code>, <code>modules/transcript/client</code></td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Краткое содержание (выключено)</td>
+<td>backend</td>
+<td><code>modules/post/resource-youtube-video-content</code></td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Связка с расширениями, default-on</td>
+<td>backend</td>
+<td><code>src/main/java/com/seomeow/backend/extension/YoutubeTranscriptExtensionSwitch.kt</code>, <code>modules/extension</code></td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Сервис субтитров</td>
+<td>seo-meow/transcript (приватный)</td>
+<td><code>app.py</code>, <code>src/</code></td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Показ в блоге, карточка кабинета</td>
+<td>blogs (приватный)</td>
+<td><code>components/content-block/graphics/video-player/YouTubeVideoDetails.tsx</code> (аккордеон, сейчас в продакшене), <code>components/content-block/graphics/video-player/TranscriptDetails.tsx</code> (<code>&lt;details&gt;</code>, за <code>EXTENSIONS_RENDER=1</code>), <code>lib/youtubeTranscript.ts</code>, <code>lib/extensions/channel.ts</code> (<code>youtubeTranscriptCardView</code>)</td>
+<td>нет</td>
+</tr>
+<tr>
+<td><code>/extensions</code> в боте</td>
+<td>post-bot (приватный)</td>
+<td><code>services/bot/src/extensions.rs</code></td>
+<td>нет</td>
+</tr>
+</tbody></table></div>
+<p>Правку извлечения или показа (новый формат ссылок, другой язык, разметка) предлагайте через форму «Обратная связь и идеи» на странице расширения или PR к манифесту и документации с описанием: команда сделает свою часть.</p>
+<h2 id="манифест">Манифест<a class="anchor" href="#манифест" aria-label="Ссылка на раздел: Манифест">#</a></h2>
+<p>Файл: <code>registry/extensions/youtube-transcript/extension.yaml</code>.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Значение</th>
+<th>Зачем</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code></td>
+<td><code>youtube-transcript</code></td>
+<td>имя папки, ключ в API расширений</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td><code>builtin</code></td>
+<td>встроенный модуль SeoMeow</td>
+</tr>
+<tr>
+<td><code>categories</code></td>
+<td><code>content</code>, <code>seo</code>, <code>geo</code></td>
+<td>разделы каталога</td>
+</tr>
+<tr>
+<td><code>sources</code></td>
+<td><code>telegram</code></td>
+<td>откуда посты</td>
+</tr>
+<tr>
+<td><code>scopes</code></td>
+<td><code>posts:read</code></td>
+<td>расширение читает посты; своё хранит в ядре</td>
+</tr>
+<tr>
+<td><code>events</code></td>
+<td>нет</td>
+<td><code>events</code> - это вебхуки; встроенное расширение работает внутри ядра</td>
+</tr>
+<tr>
+<td><code>settings</code></td>
+<td>нет</td>
+<td>настраивать нечего, только включить или выключить</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>stable</code></td>
+<td>работает в продакшене</td>
+</tr>
+<tr>
+<td><code>pricing</code></td>
+<td><code>paid</code></td>
+<td>цена уточняется (решение команды SeoMeow): сейчас работает бесплатно для всех блогов, ограничения оплатой в продакшене нет; витрина пишет «Платно, цена уточняется»</td>
+</tr>
+<tr>
+<td><code>author</code></td>
+<td>SeoMeow (<code>seo-meow</code>)</td>
+<td>встроенное расширение</td>
+</tr>
+<tr>
+<td><code>contributors</code></td>
+<td>alesharik, AlexanderAbramovPav, AleksandrPalchikov</td>
+<td>по числу коммитов в <code>seo-meow/transcript</code> и модулях backend; внешних коммитов там нет</td>
+</tr>
+</tbody></table></div>
+<h3 id="настройки-settings">Настройки (<code>settings</code>)<a class="anchor" href="#настройки-settings" aria-label="Ссылка на раздел: Настройки (settings)">#</a></h3>
+<p>Нет. Состояние «включено или выключено» хранит backend в <code>extension_installation</code> (<code>enabled</code>). Расшифровки хранятся в <code>posts_resources</code> (<code>transcript</code>, <code>content</code>, <code>error_reason</code>) и от состояния не зависят.</p>
+<h3 id="публичный-ответ">Публичный ответ<a class="anchor" href="#публичный-ответ" aria-label="Ссылка на раздел: Публичный ответ">#</a></h3>
+<p><code>GET https://&lt;канал&gt;.seomeow.com/api/v1/posts/&lt;slug&gt;/resources</code> (через блог) или <code>GET /api/v1/posts/&lt;slug&gt;/resources</code> с заголовком <code>X-Host: &lt;канал&gt;.seomeow.com</code>:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>{ &quot;resources&quot;: [
+  { &quot;type&quot;: &quot;YoutubeVideoResource&quot;, &quot;id&quot;: &quot;https://www.youtube.com/watch?v=abc&quot;, &quot;transcript&quot;: &quot;Привет, это видео...&quot;, &quot;content&quot;: null },
+  { &quot;type&quot;: &quot;ImageResource&quot;, &quot;id&quot;: &quot;img-1&quot;, &quot;alt&quot;: &quot;Кот&quot; }
+] }</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Выключено - то же, но <code>&quot;transcript&quot;: null</code> и <code>&quot;content&quot;: null</code> (поле <code>content</code> сейчас пустое у всех, но и заполненное скрывается).</p>
+<h2 id="включение-выключение-повторное-включение">Включение, выключение, повторное включение<a class="anchor" href="#включение-выключение-повторное-включение" aria-label="Ссылка на раздел: Включение, выключение, повторное включение">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Действие</th>
+<th>Что происходит</th>
+<th>Через сколько видно</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>По умолчанию</td>
+<td>строки нет, канал включён: кабинет показывает тумблер включённым, бот - «Расшифровка YouTube» в списке</td>
+<td>сразу</td>
+</tr>
+<tr>
+<td>Выключить</td>
+<td>backend пишет строку <code>enabled=false</code> и строку истории <code>disable</code>; задача не запрашивает новые расшифровки канала; API и блог отдают видео без расшифровки</td>
+<td>API сразу; блог до 60 с (кэш ресурсов поста) плюс кэш страницы</td>
+</tr>
+<tr>
+<td>Пока выключено</td>
+<td>новые видео копятся в очереди без ошибки; описание поста (ИИ) не меняется: оно, как и до расширений, ждёт краткое содержание видео или ошибку, поэтому выключение не запускает генерацию заголовков, описаний и тегов у старых постов</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Включить снова</td>
+<td><code>enabled=true</code>, строка истории <code>enable</code>; сохранённые расшифровки снова в API и блоге; видео, опубликованные пока было выключено, получают расшифровку следующими циклами задачи</td>
+<td>API сразу, блог до 60 с</td>
+</tr>
+<tr>
+<td>«Удалить данные расширения»</td>
+<td>в кабинете кнопки нет: удаление строки снова включает расширение, а сами расшифровки лежат в другой таблице. Через API <code>DELETE /api/v1/admin/extensions/youtube-transcript/data</code> - канал снова включён</td>
+<td>сразу</td>
+</tr>
+</tbody></table></div>
+<p>След выключения: в блоге нет блока расшифровки, в API <code>transcript: null</code>, в кабинете «Выключено», бот не пишет «Расшифровка YouTube». Плеер видео из поста остаётся: это ссылка автора, не расширение. Данные не удаляются.</p>
+<h2 id="как-сделать-свою-версию">Как сделать свою версию<a class="anchor" href="#как-сделать-свою-версию" aria-label="Ссылка на раздел: Как сделать свою версию">#</a></h2>
+<p>Встроенная расшифровка живёт в ядре, поэтому своя версия - это отдельный сервис: он получает пост, находит ссылки на видео и делает что-то своё (другой источник текста, перевод, конспект, таймкоды). Свой текст он показывает у себя или, со второй волной, добавляет к посту через API.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npx create-seomeow-extension my-youtube-transcript --from youtube-transcript --github ваш-логин</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Что получится (проверено на этой ветке): папка <code>my-youtube-transcript</code> с <code>extension.yaml</code>, где <code>forked_from: youtube-transcript</code>, <code>kind: service</code>, права <code>posts:read</code> и <code>webhooks</code>, событие <code>post.changed</code>, <code>endpoints.webhook_url</code>, <code>status: planned</code>, и сервис на Node (<code>src/server.js</code>) с проверкой подписи вебхуков и тестами; <code>npm install</code> и <code>npm test</code> проходят. Описание копируется из встроенного вместе с фразой «Включено для каждого блога по умолчанию; выключение в кабинете - скоро»: её нужно переписать под свою версию (см. задачу 1 ниже).</p>
+<p>Логика - в <code>onEvent</code>: взять из события slug поста, прочитать пост через SDK (<code>client.getPost(slug)</code>), найти ссылки YouTube (<code>TextLink</code> в содержимом), получить текст своим способом. Что повторить из встроенного: не запрашивать повторно видео, для которого уже была ошибка; не делать работу для канала, где автор выключил версию; ограничить размер ответа (backend ограничивает ответ сервиса 128 МБ). Вебхуки от SeoMeow придут со второй волной; до неё событие можно проверить локально: <code>npm run send-test-event -- 42-test</code>.</p>
+<p>Как выпустить версию в каталог: <a href="publish-your-version.html">Как выпустить свою версию для других</a>. Через ИИ-чат: кнопка «Доработать под себя» на странице расширения даёт готовый промпт.</p>
+<h2 id="как-проверить-локально">Как проверить локально<a class="anchor" href="#как-проверить-локально" aria-label="Ссылка на раздел: Как проверить локально">#</a></h2>
+<p>Открытая часть (Node 20.19 или новее):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npm install
+npx vitest run site packages/mcp registry   # страница youtube-transcript, промпт ИИ-чата, MCP get_post и get_extension_setup, манифест
+npm run site:build &amp;&amp; python3 -m http.server 8787
+# каталог: http://127.0.0.1:8787/site/  -&gt;  карточка «Расшифровка YouTube»
+npm run typecheck &amp;&amp; npm run registry:validate &amp;&amp; npm test &amp;&amp; npm run check:emoji   # перед PR</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Мок публичного ответа для своей версии, MCP или теста - JSON из раздела «Публичный ответ»: включено - с <code>transcript</code>, выключено - <code>transcript: null</code>. Так тесты MCP подменяют <code>fetch</code> (<code>packages/mcp/test/server.test.ts</code>).</p>
+<p>Сервис <code>transcript</code> (только для команды, нужен доступ к <code>seo-meow/transcript</code>): <code>pip install -r requirements-dev.txt &amp;&amp; pytest</code>; запросы к YouTube в тестах замоканы.</p>
+<p>Backend (только для команды): модули тестируются без сети, переключатель и база - подделки и Testcontainers:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>./gradlew :post-resource:test :post-resource-youtube-video-transcript:test :extension-service:test
+# Testcontainers через colima: DOCKER_HOST=unix://$HOME/.colima/default/docker.sock TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<h2 id="безопасность">Безопасность<a class="anchor" href="#безопасность" aria-label="Ссылка на раздел: Безопасность">#</a></h2>
+<ul>
+<li>Адрес видео приходит из поста автора. Backend передаёт его только сервису <code>transcript</code> по адресу из своей конфигурации (<code>transcript.client.base-url</code>), сам по ссылке не ходит. Сервис тоже не ходит по ссылке: он извлекает из адреса только id видео (<code>youtube.com</code>, <code>youtu.be</code>, <code>m.youtube.com</code>, <code>/embed/</code>) и запрашивает субтитры у YouTube по этому id; адрес без id - ошибка.</li>
+<li>Ответ сервиса ограничен 128 МБ (<code>transcript.client.max-response-size</code>). Текст ошибки сервиса сохраняется в <code>error_reason</code> и наружу не отдаётся: публичный ответ содержит только <code>id</code>, <code>transcript</code>, <code>content</code>.</li>
+<li>Блог выводит расшифровку как текст (React экранирует), без HTML из расшифровки.</li>
+<li>Выключение не удаляет данные: это сделано намеренно, чтобы включение возвращало всё. Если автору нужно стереть расшифровки совсем, это сейчас делает команда вручную; кнопки нет.</li>
+<li>Ошибка чтения состояния считается «включено» (как до расширений): сбой базы не прячет расшифровки, но на время сбоя выключивший канал может получить новые расшифровки (они будут скрыты, когда чтение вернётся). Чтение идёт в своей транзакции (<code>REQUIRES_NEW</code>, только чтение): упавшее чтение откатывает только себя, поэтому публичный <code>/resources</code> и задача расшифровок не получают <code>UnexpectedRollbackException</code>. Цена - второе соединение из пула на время чтения. Проверено тестом на Postgres (<code>ExtensionIsOnTransactionTest</code>: таблица переименована на время чтения).</li>
+<li>Выключение не трогает описание поста (ИИ): готовность поста к описанию от переключателя не зависит. Иначе первое выключение запустило бы генерацию заголовка, описания и тегов у всех старых постов канала с видео (сейчас все они ждут краткое содержание, задача которого выключена), а включение не вернуло бы прежние.</li>
+<li>Если <code>youtube-transcript</code> есть в <code>SEOMEOW_EXTENSIONS_AVAILABLE</code>, но нет в <code>SEOMEOW_EXTENSIONS_DEFAULT_ON</code>, у всех каналов без строки расширение выключено и расшифровки пропадут из блогов. Backend пишет об этом предупреждение при старте; переменная заменяет весь список, поэтому в ней должны быть <code>indexnow,youtube-transcript</code>.</li>
+</ul>
+<p>Уязвимость - по <a href="security.html">правилам безопасности</a>, не в открытом issue.</p>
+<h2 id="дорожная-карта">Дорожная карта<a class="anchor" href="#дорожная-карта" aria-label="Ссылка на раздел: Дорожная карта">#</a></h2>
+<ol>
+<li>Ревью и мёрж: backend#37 (переключатель, default-on), blogs#63 (карточка, текст расшифровки в HTML), затем <code>youtube-transcript</code> в <code>SEOMEOW_EXTENSIONS_AVAILABLE</code> и включение флагов на стенде.</li>
+<li>Короткие ссылки <code>youtu.be</code> и <code>m.youtube.com</code> в <code>PostResourceProcessor</code> (backend), с тем же id видео, чтобы не было дублей.</li>
+<li>Разметка <code>VideoObject</code> (JSON-LD) с <code>transcript</code> на странице поста, чтобы поисковики связывали текст с видео.</li>
+<li>Краткое содержание видео (<code>content</code>) для всех каналов: сейчас задача выключена; нужна оценка стоимости ИИ.</li>
+<li>Кнопка «Удалить расшифровки» с подтверждением, которая стирает <code>transcript</code> канала, а не только строку установки.</li>
+<li>Повторный запрос расшифровки по кнопке автора, если субтитры появились позже ошибки.</li>
+</ol>
+<h2 id="задачи-для-контрибьюторов">Задачи для контрибьюторов<a class="anchor" href="#задачи-для-контрибьюторов" aria-label="Ссылка на раздел: Задачи для контрибьюторов">#</a></h2>
+<p>Все задачи - в открытом репозитории, без доступа к ядру. Перед PR: <code>npm run typecheck &amp;&amp; npm test &amp;&amp; npm run check:emoji</code>, коммит с <code>git commit -s</code>.</p>
+<ol>
+<li><strong>Описание своей версии без фраз встроенного.</strong> <code>--from youtube-transcript</code> копирует «Включено для каждого блога по умолчанию; выключение в кабинете - скоро», что неверно для чужого сервиса.
+Готово, когда: генератор (<code>packages/mcp/src/scaffold.ts</code>, <code>scaffoldExtension</code>: там описание копируется из встроенного; <code>forkDefaults</code> отдаёт только <code>id</code> и <code>name</code>) убирает из описания форка предложения про «по умолчанию» и «в кабинете» (или ставит заглушку «Опишите, что делает ваша версия»), тест в <code>packages/create-extension/test</code> на <code>--from youtube-transcript</code> и <code>--from indexnow</code>.</li>
+<li><strong>Id видео из любой ссылки YouTube в SDK.</strong> Своим версиям и MCP нужен один разбор ссылок.
+Готово, когда: в <code>packages/sdk/src</code> есть <code>youtubeVideoId(url)</code>: <code>youtube.com/watch?v=</code>, <code>youtu.be/</code>, <code>m.youtube.com</code>, <code>/embed/</code>, <code>/shorts/</code> дают id, чужой хост и мусор - <code>null</code>; тесты в <code>packages/sdk/test</code> на каждый вид и на <code>https://evil.example/watch?v=abc</code>.</li>
+<li><strong>MCP: расшифровка видео поста целиком по частям.</strong> Сейчас <code>get_post</code> обрезает расшифровку до 8000 знаков.
+Готово, когда: тул <code>get_post_transcript</code> (канал, slug, <code>offset</code>, <code>limit</code> до 8000) отдаёт кусок расшифровки и общий размер, только хосты <code>*.seomeow.com</code>, тест с моком fetch: два куска подряд склеиваются в исходный текст, выключенное расширение (<code>transcript: null</code>) - понятный ответ «расшифровки нет».</li>
+<li><strong>Пример своей версии с таймкодами.</strong> Пример в <code>examples/</code> на шаблоне: вебхук <code>post.changed</code> → чтение поста через SDK → ссылки YouTube → текст с таймкодами из своего источника (в примере - фикстура).
+Готово, когда: пример запускается одной командой без ключей SeoMeow и без сети, тест проверяет, что для поста без видео ничего не делается, а для поста с двумя видео - два результата; эта страница ссылается на пример.</li>
+<li><strong>Английская версия этой страницы.</strong>
+Готово, когда: <code>docs/extensions/youtube-transcript.en.md</code> повторяет разделы, сайт собирает её и ссылается со страницы на английском, проверка ссылок проходит.</li>
+</ol>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#что-делает">Что делает</a></li><li><a href="#статус-stable-выключение-по-каналу---на-ревью">Статус: stable, выключение по каналу - на ревью</a></li><li><a href="#архитектура">Архитектура</a></li><li><a href="#где-живёт-код">Где живёт код</a></li><li><a href="#манифест">Манифест</a></li><li><a href="#включение-выключение-повторное-включение">Включение, выключение, повторное включение</a></li><li><a href="#как-сделать-свою-версию">Как сделать свою версию</a></li><li><a href="#как-проверить-локально">Как проверить локально</a></li><li><a href="#безопасность">Безопасность</a></li><li><a href="#дорожная-карта">Дорожная карта</a></li><li><a href="#задачи-для-контрибьюторов">Задачи для контрибьюторов</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

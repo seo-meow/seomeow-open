@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расширения SeoMeow</title>
+<meta name="description" content="Каталог расширений SeoMeow для Telegram-каналов: индексация, лента канала на сайте, перенос в MAX, перевод блога, комментарии и другое.">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="assets/seomeow-logo.png">
+<link rel="preload" href="fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="styles.css?v=dd788adf">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<script>
+  // Theme before first paint: ?theme=light|dark, then a saved choice, else the system theme.
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="app.js?v=99206c87" defer></script>
+<link rel="canonical" href="https://seo-meow.github.io/seomeow-open/">
+<meta property="og:url" content="https://seo-meow.github.io/seomeow-open/">
+</head>
+<body>
+<a class="skip" href="#app" data-i18n="skip">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню" data-i18n-label="nav-label">
+    <a class="brand" href="#/" title="SeoMeow">
+      <img class="brand-mark" src="assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="#/" data-nav="catalog" data-i18n="nav-catalog">Каталог</a>
+      <a href="#/build" data-nav="build" data-i18n="nav-build">Сделать своё</a>
+      <a href="docs/index.html" data-docs data-i18n="nav-docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+      </a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему">
+        <svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <button type="button" class="hdr-icon hdr-lang" data-lang-toggle lang="en" aria-label="EN: switch to English" title="English">EN</button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>
+        <span class="btn-login-text" data-i18n="nav-login">Войти</span>
+      </a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span><span data-i18n="nav-cta">Подключить</span><span class="btn-cta-tail" data-i18n="nav-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      </button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="#/" data-nav="catalog" data-i18n="nav-catalog">Каталог</a>
+    <a href="#/build" data-nav="build" data-i18n="nav-build">Сделать своё</a>
+    <a href="docs/index.html" data-docs data-i18n="nav-docs">Документация</a>
+    <button type="button" class="mobile-lang" data-lang-toggle="full" lang="en">English</button>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle data-i18n="theme-full">Переключить тему</button>
+  </div>
+</header>
+<main id="app" class="wrap" tabindex="-1">
+  <p class="loading">Загружаем каталог…</p>
+  <noscript><p>Для каталога нужен JavaScript. Список расширений есть в репозитории: <a href="registry.json">registry.json</a>.</p></noscript>
+</main>
+<dialog id="dev-modal" class="modal" aria-labelledby="dev-modal-title" aria-modal="true">
+  <div class="modal-body" data-dev-modal-body></div>
+</dialog>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span data-i18n="footer">SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="llms.txt" data-llms>llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

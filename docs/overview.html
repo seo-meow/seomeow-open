@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SeoMeow Open · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html" aria-current="page">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">SeoMeow Open</h1>
+<blockquote>
+<p><strong>Что:</strong> открытая часть SeoMeow: каталог расширений, SDK, MCP-сервер, виджет «канал на вашем сайте» и шаблон расширения.
+<strong>Дата:</strong> 2026-11-30, фаза 0 (только чтение публичного API, ядро SeoMeow не меняется).
+<strong>Главное:</strong></p>
+<ul>
+<li>SeoMeow превращает Telegram-канал в блог с SEO. Этот репозиторий даёт разработчикам и ИИ-агентам доступ к публичным данным канала и способ добавить своё расширение.</li>
+<li>Расширение работает как внешний сервис или виджет через публичный API. Чужой код в ядре SeoMeow не исполняется.</li>
+<li>Добавить расширение в каталог = pull request с файлом <code>registry/extensions/&lt;id&gt;/extension.yaml</code>.</li>
+</ul>
+</blockquote>
+<p><a href="overview-en.html">English version</a></p>
+<h2 id="что-внутри">Что внутри<a class="anchor" href="#что-внутри" aria-label="Ссылка на раздел: Что внутри">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Путь</th>
+<th>Что это</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>registry/</code></td>
+<td>каталог расширений: JSON Schema манифеста, манифесты, валидатор, сборка <code>registry/index.json</code></td>
+</tr>
+<tr>
+<td><code>packages/sdk</code></td>
+<td><code>@seomeow/sdk</code>: типизированный клиент публичного API (<code>/api/v1</code>), типы манифеста, проверка подписи вебхука</td>
+</tr>
+<tr>
+<td><code>packages/embed</code></td>
+<td><code>@seomeow/embed</code>: лента канала на любом сайте (<code>&lt;seomeow-feed&gt;</code>, <code>&lt;script&gt;</code>, iframe)</td>
+</tr>
+<tr>
+<td><code>packages/mcp</code></td>
+<td><code>@seomeow/mcp</code>: MCP-сервер для Claude, Cursor и других агентов (stdio)</td>
+</tr>
+<tr>
+<td><code>packages/create-extension</code></td>
+<td><code>npx create-seomeow-extension &lt;id&gt;</code>: проект расширения одной командой</td>
+</tr>
+<tr>
+<td><code>templates/extension</code></td>
+<td>шаблон расширения: манифест и минимальный сервис на Node</td>
+</tr>
+<tr>
+<td><code>site/</code></td>
+<td>витрина маркетплейса: каталог, страницы расширений, «Сделать своё» (<code>npm run site:build</code>); адрес после деплоя: <a href="https://extensions.seomeow.com" target="_blank" rel="noopener">https://extensions.seomeow.com</a> (не утверждён)</td>
+</tr>
+<tr>
+<td><code>docs/</code></td>
+<td>инструкции: эмбед, MCP, как сделать расширение</td>
+</tr>
+</tbody></table></div>
+<h2 id="публичный-api">Публичный API<a class="anchor" href="#публичный-api" aria-label="Ссылка на раздел: Публичный API">#</a></h2>
+<p>У каждого канала есть блог на поддомене <code>https://&lt;канал&gt;.seomeow.com</code>. Имя поддомена — имя канала в Telegram в нижнем регистре, <code>_</code> заменяется на <code>-</code> (<code>Alexandr_Palchikov</code> → <code>alexandr-palchikov</code>). Публичное API блога доступно без ключа, CORS <code>*</code>:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>curl https://alexandr-palchikov.seomeow.com/api/v1/channel
+curl &quot;https://alexandr-palchikov.seomeow.com/api/v1/posts?page=0&amp;size=5&quot;</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Пути картинок (<code>/cdn/...</code>) считаются от адреса блога. Страница поста: <code>https://&lt;канал&gt;.seomeow.com/post/&lt;slug&gt;</code>.</p>
+<h2 id="быстрый-старт">Быстрый старт<a class="anchor" href="#быстрый-старт" aria-label="Ссылка на раздел: Быстрый старт">#</a></h2>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npm install
+npm run build
+npm test</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<ul>
+<li>Лента канала на сайте: <a href="embed.html">docs/embed.md</a></li>
+<li>MCP-сервер в Claude Code, Claude Desktop, Cursor: <a href="mcp.html">docs/mcp.md</a></li>
+<li>Своё расширение за 15 минут: <a href="extension-guide.html">templates/extension/README.md</a> или одной командой <code>npx create-seomeow-extension &lt;id&gt;</code></li>
+<li>Дизайн-система витрины (токены, компоненты, правила доступности): <a href="design-system.html">docs/design-system.md</a></li>
+<li>Витрина маркетплейса: <code>npm run site:build</code>, затем <code>python3 -m http.server 8787</code> и <a href="http://127.0.0.1:8787/site/" target="_blank" rel="noopener">http://127.0.0.1:8787/site/</a></li>
+<li>С чего начать контрибьютору (с ИИ-агентом): <a href="start-here.html">docs/oss/START-HERE.md</a>; все расширения со статусом и документами: <a href="extensions.html">docs/extensions/README.md</a></li>
+<li>Для ИИ-агентов: <a href="agents.html">AGENTS.md</a>; для веб-чатов с ИИ: <a href="../llms.txt">site/llms.txt</a></li>
+</ul>
+<h2 id="как-устроены-расширения">Как устроены расширения<a class="anchor" href="#как-устроены-расширения" aria-label="Ссылка на раздел: Как устроены расширения">#</a></h2>
+<ul>
+<li><strong>builtin</strong> — модули самого SeoMeow (RSS, индексация, sitemap…). Описаны тем же манифестом, чтобы каталог показывал их рядом со сторонними.</li>
+<li><strong>service</strong> — внешний сервис разработчика. Сейчас читает публичное API; позже получит ключ со scope на канал и вебхуки о событиях (подпись <code>X-SeoMeow-Signature</code>, HMAC-SHA256).</li>
+<li><strong>widget</strong> — виджет на сайте владельца канала.</li>
+</ul>
+<p>Статус в каталоге честный: <code>stable</code> — работает, <code>beta</code> — работает с ограничениями, <code>planned</code> — в планах.</p>
+<h2 id="участие">Участие<a class="anchor" href="#участие" aria-label="Ссылка на раздел: Участие">#</a></h2>
+<p>См. <a href="contributing.html">CONTRIBUTING.md</a>. Вклад принимаем по DCO (<code>git commit -s</code>). Уязвимости — по <a href="security.html">SECURITY.md</a>, не в открытых issues.</p>
+<h2 id="лицензия">Лицензия<a class="anchor" href="#лицензия" aria-label="Ссылка на раздел: Лицензия">#</a></h2>
+<p><span class="doc-file">Apache-2.0</span>.</p>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#что-внутри">Что внутри</a></li><li><a href="#публичный-api">Публичный API</a></li><li><a href="#быстрый-старт">Быстрый старт</a></li><li><a href="#как-устроены-расширения">Как устроены расширения</a></li><li><a href="#участие">Участие</a></li><li><a href="#лицензия">Лицензия</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

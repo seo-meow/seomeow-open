@@ -1,0 +1,159 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+# Replaces the earlier komment-bot idea: comments come natively from the channel's discussion group.
+id: comments
+name: Комментарии на сайте
+icon: site/assets/icons/comments.svg
+media: [site/assets/media/comments.svg]
+description:
+  ru: "Обсуждение поста из Telegram (ответы в группе обсуждений канала) под этим постом на сайте: официальным виджетом Telegram или списком в HTML страницы с разметкой schema.org Comment внутри BlogPosting. Бета: сервис в открытом репозитории работает без ключа; в блогах SeoMeow включается после решения команды."
+  en: "The post's Telegram discussion (replies in the channel's linked discussion group) under that post on the site: as the official Telegram widget or as a list in the page HTML with schema.org Comment markup inside BlogPosting. Beta: the service in the open repository works without a key; on SeoMeow blogs it turns on after a team decision."
+author:
+  name: SeoMeow
+  github: seo-meow
+  url: https://seomeow.com
+# Contributors: GitHub logins by commits to seomeow-open extensions/comments, as of 2026-12-01.
+contributors: [AleksandrPalchikov]
+version: 0.2.0
+changelog:
+  - version: 0.2.0
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/4
+    changes:
+      ru:
+        - "Список в стиле блога SeoMeow: карточки, монограммы, метка «Автор», светлая и тёмная тема по переключателю блога"
+        - "У каждого комментария кнопка «Ответить»: открывает в Telegram именно эту ветку"
+        - "Ветка, где ответил автор, стоит первой с пометкой «Ответ автора»"
+        - "Фото комментаторов из Telegram по умолчанию (настройка «Фото комментаторов»): сервис хранит копию у себя, временные ссылки Telegram на страницу не попадают"
+        - "Счётчик комментариев в заголовке; вёрстка проверена на ширинах от 280 до 2560 px"
+        - "Исправлено: на светлой странице список больше не становится тёмным из-за системной темы"
+      en:
+        - "The list in the SeoMeow blog style: cards, monograms, an Author badge, light and dark by the blog's switch"
+        - "Every comment has Reply: it opens that very thread in Telegram"
+        - "A thread the author answered goes first, marked Author's answer"
+        - "Commenters' Telegram photos by default (Commenter photos setting): the service keeps its own copy, Telegram's temporary links never reach the page"
+        - "A comment count in the header; the layout is checked at widths from 280 to 2560 px"
+        - "Fixed: on a light page the list no longer turns dark because of the system theme"
+  - version: 0.1.0
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Первая версия: обсуждение поста из Telegram под постом, виджетом Telegram или списком в HTML с разметкой schema.org Comment"
+        - "Настройки имён, ссылок, модерации и лимита; скрытие комментария вместе с ответами"
+      en:
+        - "First version: the post's Telegram discussion under the post, as the Telegram widget or a list in the HTML with schema.org Comment markup"
+        - "Name, link, moderation and limit settings; hiding a comment hides its replies"
+kind: builtin
+categories: [content, seo, geo]
+sources: [telegram]
+scopes: [posts:read, channel:read]
+# Read by extensions/comments (settings.ts keeps the same keys and defaults, a test checks it) and
+# by the blog's renderer (view, max_per_post). The switch is the installation's own `enabled`
+# (backend extension_installation), so there is no `enabled` setting here. Names are cut before
+# output: a hidden last name never reaches the page. Doc: docs/extensions/comments.md.
+settings:
+  type: object
+  properties:
+    view:
+      type: string
+      title: Как показывать обсуждение
+      x-en:
+        title: How the discussion is shown
+      default: telegram_widget
+      oneOf:
+        - const: telegram_widget
+          title: Виджет Telegram
+          description: Официальный виджет обсуждения от Telegram. Имена и аватары показывает Telegram, настройки имён и модерации к нему не применяются.
+          x-en:
+            title: Telegram widget
+            description: The official Telegram discussion widget. Telegram shows the names and avatars; the name and moderation settings do not apply to it.
+        - const: list
+          title: Список в HTML страницы
+          description: Комментарии в самой странице, с разметкой для поисковиков и настройками имён, ссылок и модерации ниже.
+          x-en:
+            title: List in the page HTML
+            description: Comments in the page itself, with markup for search engines and the name, link and moderation settings below.
+    show_names:
+      type: string
+      title: Имена комментаторов
+      x-en:
+        title: Commenter names
+      default: first_name
+      oneOf:
+        - const: full
+          title: Полное имя
+          description: Имя и фамилия, как в Telegram.
+          x-en:
+            title: Full name
+            description: First and last name, as in Telegram.
+        - const: first_name
+          title: Только имя
+          description: Без фамилии.
+          x-en:
+            title: First name only
+            description: Without the last name.
+        - const: anonymous
+          title: Анонимно
+          description: «Читатель» вместо имени.
+          x-en:
+            title: Anonymous
+            description: “Reader” instead of a name.
+    min_length:
+      type: integer
+      title: Минимальная длина комментария
+      description: Короткие реплики вроде «+» и «спасибо» не показываются.
+      x-en:
+        title: Minimum comment length
+        description: Short replies such as “+” or “thanks” are hidden.
+      minimum: 0
+      maximum: 500
+      default: 10
+    hide_links:
+      type: boolean
+      title: Скрывать ссылки в комментариях
+      description: Если выключить, ссылки останутся с пометкой rel="ugc nofollow".
+      x-en:
+        title: Hide links in comments
+        description: When off, links stay with rel="ugc nofollow".
+      default: true
+    moderation:
+      type: string
+      title: Модерация
+      x-en:
+        title: Moderation
+      default: auto_spam_filter
+      oneOf:
+        - const: auto_spam_filter
+          title: Автоматический спам-фильтр
+          description: Комментарий виден сразу; правила скрывают очевидный спам (ссылки-приглашения, повторы одного текста, слишком короткие реплики), владелец может скрыть любой вместе с ответами на него.
+          x-en:
+            title: Automatic spam filter
+            description: A comment shows at once; rules hide obvious spam (invite links, the same text repeated, replies that are too short), and the owner can hide any comment together with its replies.
+        - const: manual
+          title: Вручную
+          description: Комментарий появляется на сайте после одобрения владельцем канала.
+          x-en:
+            title: Manual
+            description: A comment appears on the blog after the channel owner approves it.
+    max_per_post:
+      type: integer
+      title: Комментариев под постом, не больше
+      x-en:
+        title: Maximum comments per post
+      minimum: 1
+      maximum: 500
+      default: 50
+    show_avatars:
+      type: boolean
+      title: Фото комментаторов
+      description: Фото профиля из Telegram рядом с именем. Сервис хранит копию у себя. В режиме «Анонимно» фото не показывается.
+      x-en:
+        title: Commenter photos
+        description: The Telegram profile photo next to the name. The service keeps its own copy. With anonymous names no photo is shown.
+      default: true
+homepage: https://seomeow.com
+# beta: extensions/comments runs against real blogs (public API + Telegram's public discussion
+# widget page); the blog renderer waits for review; the backend does not list the id yet.
+status: beta

@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расширение insights: отчёт о блоге в боте и подсказки в аналитике · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html" aria-current="page">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">Расширение <code>insights</code>: отчёт о блоге в боте и подсказки в аналитике</h1>
+<blockquote>
+<p><strong>Что:</strong> документация расширения <code>insights</code> для разработчика и его ИИ-агента: что оно делает, как устроено, где код, как сделать свою версию, проверить её и предложить правку.
+<strong>Дата:</strong> 2026-12-01. Статус: beta. Весь код написан и покрыт тестами, но всё на ревью и за флагами: ни одному автору отчёт ещё не отправлялся, подсказки в аналитике выключены.
+<strong>Главное:</strong> раз в два месяца (или раз в месяц) бот SeoMeow присылает владельцу канала короткий отчёт о блоге: просмотры, заходы из поисковиков, переходы в Telegram, лучшие посты и два-три шага «Что сделать дальше». Текст собирает и проверяет блог (<code>/front-api/insights-digest</code>), расписание и отправку делает бот, включение и настройки хранит backend. Расширение включено по умолчанию: отчёт получает каждый автор, пока не выключит его в кабинете или командой <code>/digest off</code>. В кабинете у карточки видна дата следующего отчёта, в аналитике - подсказки рядом с цифрами. Читателям блога расширение ничего не показывает. В открытом репозитории - манифест, страница каталога, промпт ИИ-чата и эта документация; данные, текст, расписание и отправка закрыты.</p>
+</blockquote>
+<h2 id="что-делает">Что делает<a class="anchor" href="#что-делает" aria-label="Ссылка на раздел: Что делает">#</a></h2>
+<p><strong>Автору канала.</strong> Ничего включать не нужно. Раз в два месяца в бота приходит сообщение длиной в один экран:</p>
+<ul>
+<li>сколько просмотров у блога за период и как это соотносится с прошлым периодом (рост, ровно или падение, честно и один раз);</li>
+<li>до трёх самых сильных фактов: лучший пост, заходы из поисковиков, переходы в Telegram, рекорд;</li>
+<li>до трёх шагов «Что сделать дальше», каждый опирается на число из статистики блога (например, «Новых постов не было 3 недели…»);</li>
+<li>как отключить: <code>/digest off</code>.</li>
+</ul>
+<p>В кабинете (<code>/dashboard/extensions</code>) у карточки «Аналитика, подсказки и следующие шаги» видно, как часто приходит отчёт и когда следующий («Следующий отчёт: около 27 декабря 2026, после 12:00 по Москве»), а в «Настройках» - частота (раз в два месяца, раз в месяц, не присылать), подсказки в аналитике и блок «Что сделать дальше». В аналитике кабинета («Управление SEO контента») рядом с цифрой появляется подсказка, например при низкой доле поиска - что IndexNow и sitemap уже работают или что IndexNow выключен.</p>
+<p><strong>Читателю.</strong> Ничего: расширение работает только для автора, на блоге его не видно.</p>
+<p><strong>Поисковикам и ИИ-ассистентам.</strong> Напрямую ничего. Подсказки ведут автора к расширениям, которые помогают поиску (IndexNow, sitemap), а шаги отчёта - к действиям, которые растят трафик (регулярные посты, ссылка на блог в описании канала).</p>
+<h2 id="статус-beta">Статус: beta<a class="anchor" href="#статус-beta" aria-label="Ссылка на раздел: Статус: beta">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Часть</th>
+<th>Где</th>
+<th>Что работает в коде и покрыто тестами</th>
+<th>Флаг (по умолчанию)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Текст отчёта</td>
+<td>blogs (приватный), PR #62: <code>app/front-api/insights-digest/route.ts</code>, <code>lib/insights/*</code></td>
+<td>собирает цифры из ежедневной выгрузки Яндекс Метрики и списка постов, пишет текст по правилам <code>docs/insights-digest-skill.md</code>, проверяет каждое число по данным (<code>checkDigest</code>), длину (900 видимых знаков), эмодзи (не больше одного), длинные тире; `?days=30</td>
+<td>60<code>, </code>?steps=0` убирает «Что сделать дальше». Тексты утверждены 30.11.2026</td>
+</tr>
+<tr>
+<td>Расписание и отправка</td>
+<td>post-bot (приватный), PR #34: <code>services/bot/src/digest.rs</code></td>
+<td>раз в час проверяет, у кого сегодня день отчёта, захватывает период в SQLite (дважды не уходит), берёт текст у блога, отправляет; `/digest off</td>
+<td>on</td>
+</tr>
+<tr>
+<td>Связь с настройками расширения</td>
+<td>post-bot PR #34 (через PR #36), backend PR #37</td>
+<td>бот раз в проход читает сохранённые строки <code>insights</code>: выключено или <code>digest_frequency: off</code> - отчёта нет; <code>monthly</code> - цикл 30 дней; <code>recommendations: false</code> - текст без шагов; канала нет в списке - по умолчанию раз в 2 месяца</td>
+<td><code>EXTENSIONS_SYNC_ENABLED=false</code>; backend <code>SEOMEOW_EXTENSIONS_ENABLED</code> выключен</td>
+</tr>
+<tr>
+<td>Включено по умолчанию</td>
+<td>backend PR #37</td>
+<td><code>insights</code> в <code>seomeow.extensions.default-on</code>: канал без строки показывается в кабинете включённым, как его видит бот</td>
+<td>как выше</td>
+</tr>
+<tr>
+<td>Карточка в кабинете</td>
+<td>blogs PR #63: <code>lib/extensions/insights.ts</code>, <code>components/cms/extensions/ExtensionsOverview.tsx</code></td>
+<td>частота, дата следующего отчёта (та же формула, что у бота), подсказки и шаги из настроек; выключено - «настройки сохранены»; без «Удалить данные расширения»</td>
+<td><code>NEXT_PUBLIC_EXTENSIONS_API</code> выключен; дата появится, когда <code>INSIGHTS_DIGEST_LIVE = true</code></td>
+</tr>
+<tr>
+<td>Подсказки в аналитике</td>
+<td>blogs PR #61 (<code>lib/extensions/hints.ts</code>, <code>ExtensionHints.tsx</code>) + PR #63 (<code>insightsHintsOn</code>)</td>
+<td>до двух подсказок на странице, скрываются крестиком; выключенный <code>insights</code> или <code>dashboard_hints: false</code> прячет все. Карточка в кабинете пишет «включены» только при включенном флаге; без него - «пока не показываются, появятся после запуска»</td>
+<td><code>NEXT_PUBLIC_EXTENSION_HINTS</code> выключен</td>
+</tr>
+<tr>
+<td>Строка в боте</td>
+<td>post-bot PR #36, PR #34</td>
+<td><code>/extensions</code> пишет «Аналитика и подсказки», пока включено; <code>/digest</code> отвечает про состояние этого владельца: частота его канала, без «что сделать дальше» при <code>recommendations=false</code>, «выключен в кабинете» со ссылкой при <code>enabled=false</code> или <code>digest_frequency: off</code>, «ты их отключил» после <code>/digest off</code>; <code>/digest</code> и <code>/digest on</code> называют дату следующего отчёта (только когда отправка включена и владелец не отписан)</td>
+<td><code>EXTENSIONS_SYNC_ENABLED</code>, <code>INSIGHTS_DIGEST_ENABLED</code></td>
+</tr>
+<tr>
+<td>Манифест, страница каталога, промпт ИИ-чата</td>
+<td>seomeow-open (открытый)</td>
+<td>«Как подключить», блок разработчика, <code>get_extension_setup</code>, <code>draft_extension_settings</code> проверяет настройки</td>
+<td>нет</td>
+</tr>
+</tbody></table></div>
+<p>Что <strong>не</strong> работает сегодня: отчёт никому не отправлялся (флаги выключены, ветки не смёржены). Число подписчиков канала из блога в отчёт не входит: нужен внутренний эндпоинт backend (<code>channel_member_stats</code>), правило в тексте уже есть. Шлифовки текста языковой моделью нет: текст собирается по шаблонам. Шаг «включи расширение X» пока не предлагается (<code>availableExtensions: []</code> в маршруте).</p>
+<h2 id="архитектура">Архитектура<a class="anchor" href="#архитектура" aria-label="Ссылка на раздел: Архитектура">#</a></h2>
+<p class="hint" data-mermaid-note>Схема в формате Mermaid: GitHub и редакторы с поддержкой Mermaid рисуют её картинкой, здесь показан её текст.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>flowchart LR
+  owner[&quot;Автор: кабинет /dashboard/extensions&quot;] -- &quot;PUT /api/v1/admin/extensions/insights (вкл/выкл, settings)&quot; --&gt; backend[(&quot;backend: extension_installation, история&quot;)]
+  bot[&quot;post-bot: digest.rs, раз в час&quot;] -- &quot;GET /internal-api/v1/extensions/installations?extensionId=insights&quot; --&gt; backend
+  bot -- &quot;информация о канале: адрес блога (baseLink)&quot; --&gt; backend
+  bot -- &quot;GET https://&lt;канал&gt;.seomeow.com/front-api/insights-digest?days=60[&amp;steps=0], Bearer&quot; --&gt; blogs[&quot;blogs: маршрут отчёта&quot;]
+  blogs -- &quot;ежедневная выгрузка Метрики (T403/T404), список постов&quot; --&gt; store[(&quot;хранилище blogs, Метрика&quot;)]
+  blogs -- &quot;текст HTML Telegram, проверенные числа&quot; --&gt; bot
+  bot -- &quot;sendMessage, период в insights_digest_sends&quot; --&gt; tg[&quot;Telegram: владелец канала&quot;]
+  tg -- &quot;/digest off|on&quot; --&gt; bot
+  cabinet[&quot;blogs: карточка insights&quot;] -- &quot;GET /api/v1/admin/extensions (строка insights)&quot; --&gt; backend
+  cabinet -- &quot;nextDigestAt: та же формула FNV-1a&quot; --&gt; cabinet
+  hints[&quot;blogs: подсказки в аналитике&quot;] -- &quot;insightsHintsOn: enabled и dashboard_hints&quot; --&gt; backend</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Поток данных:</p>
+<ol>
+<li><strong>Включение и настройки.</strong> backend хранит строку <code>insights</code> в <code>extension_installation</code> (<code>enabled</code>, <code>settings</code>). Строки нет - расширение включено (<code>seomeow.extensions.default-on</code>). Кабинет сохраняет настройки целиком: <code>{&quot;digest_frequency&quot;: &quot;monthly&quot;, &quot;dashboard_hints&quot;: true, &quot;recommendations&quot;: true}</code>.</li>
+<li><strong>Расписание.</strong> У каждого канала свой день цикла: FNV-1a (64 бита) от 16 байт id канала по модулю 60 (или 30) дней. В этот день, не раньше 12:00 по Москве, отчёт «должен» (<code>due_period</code>); если бот лежал, он догоняет ещё 3 дня тем же номером периода. Период - строка <code>60:&lt;номер&gt;</code>, её захватывают в SQLite до отправки, поэтому перезапуск или второй проход не шлют дважды.</li>
+<li><strong>Кто получает.</strong> Раз в проход бот читает все сохранённые строки <code>insights</code> (вкл. и выкл.). Порядок решений: локальная отписка (<code>/digest off</code>, заблокированный бот) главнее всего; затем строка: <code>enabled=false</code> или <code>digest_frequency: off</code> - нет отчёта; <code>monthly</code> - 30 дней; иначе 60. Канала нет в списке - 60 дней (opt-out). Если backend не ответил, проход пропускается целиком: лучше не прислать, чем прислать тому, кто выключил. Пока у backend выключены расширения (404), все получают цикл по умолчанию.</li>
+<li><strong>Текст.</strong> Бот просит текст у блога канала: только https и только хост <code>*.seomeow.com</code> (или внутренний адрес <code>INSIGHTS_DIGEST_BLOGS_URL</code> с заголовком <code>Host</code>), редиректы не выполняются, в заголовке <code>Authorization: Bearer &lt;INSIGHTS_DIGEST_TOKEN&gt;</code>. Блог собирает цифры за период и прошлый период, пишет текст и проверяет: каждое число в тексте должно быть в данных, иначе 500 и отчёт не уходит. Нет просмотров - <code>skip</code>; хранилище ещё не набрало историю - 503, бот попробует позже.</li>
+<li><strong>Отправка.</strong> Бот отправляет HTML в личку владельца. Заблокирован - запись в <code>insights_digest_optout</code>. Ошибка Telegram, при которой сообщение могло дойти, - период закрыт, без повтора.</li>
+<li><strong>Кабинет.</strong> Карточка берёт строку <code>insights</code> из того же admin API и считает дату следующего отчёта той же формулой (<code>nextDigestAt</code> в <code>lib/extensions/insights.ts</code>). Тесты блога и бота закрепляют одни и те же значения (<code>slot = 54</code> для <code>4e76c929-…</code> при 60 днях, следующий отчёт <code>2026-12-27T09:00Z</code> для момента <code>2026-12-01T09:00Z</code>).</li>
+<li><strong>Подсказки.</strong> Страница аналитики показывает подсказки, только если <code>insights</code> включён и <code>dashboard_hints</code> не <code>false</code>; пока состояние грузится или не загрузилось - не показывает.</li>
+</ol>
+<p><strong>События.</strong> В манифесте <code>events</code> нет: это поле означает вебхуки, а встроенное расширение работает внутри SeoMeow. Сторонняя версия (свой отчёт, своя рассылка) будет читать статистику через API второй волны.</p>
+<h2 id="где-живёт-код">Где живёт код<a class="anchor" href="#где-живёт-код" aria-label="Ссылка на раздел: Где живёт код">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Что</th>
+<th>Репозиторий</th>
+<th>Путь</th>
+<th>Контрибьютор может менять</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Манифест</td>
+<td>seomeow-open (открытый)</td>
+<td><code>registry/extensions/insights/extension.yaml</code></td>
+<td>да, через PR с ревью</td>
+</tr>
+<tr>
+<td>Страница каталога, «Как подключить», блок разработчика</td>
+<td>seomeow-open</td>
+<td><code>site/src/guides.ts</code> (<code>insights</code>), <code>site/src/render.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Промпт «Настроить через свой ИИ-чат»</td>
+<td>seomeow-open</td>
+<td><code>site/src/devprompt.ts</code> (<code>insightsSetupPrompt</code>)</td>
+<td>да</td>
+</tr>
+<tr>
+<td>MCP: <code>get_extension_setup</code>, <code>draft_extension_settings</code></td>
+<td>seomeow-open</td>
+<td><code>packages/mcp/src/server.ts</code>, <code>packages/mcp/src/setup.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Тесты каталога и промпта</td>
+<td>seomeow-open</td>
+<td><code>site/test/site.test.ts</code>, <code>site/test/platform.test.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Текст отчёта, проверка чисел, правила подачи</td>
+<td>blogs (приватный)</td>
+<td><code>lib/insights/digest.ts</code>, <code>lib/insights/digestStats.ts</code>, <code>lib/insights/digestAccess.ts</code>, <code>app/front-api/insights-digest/route.ts</code>, <code>docs/insights-digest-skill.md</code>, <code>scripts/insights-digest-preview.ts</code></td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Карточка кабинета, дата следующего отчёта, подсказки</td>
+<td>blogs</td>
+<td><code>lib/extensions/insights.ts</code>, <code>lib/extensions/hints.ts</code>, <code>components/cms/extensions/ExtensionsOverview.tsx</code>, <code>components/cms/extensions/ExtensionHints.tsx</code></td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Расписание, отправка, <code>/digest</code></td>
+<td>post-bot (приватный)</td>
+<td><code>services/bot/src/digest.rs</code>, <code>crates/tg-dialogue-storage/src/digest.rs</code>, миграция <code>2026-11-30-120000_insights-digest</code></td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Чтение расширений ботом, <code>/extensions</code></td>
+<td>post-bot</td>
+<td><code>crates/client-backend/src/client/extensions.rs</code>, <code>services/bot/src/extensions.rs</code></td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Включение, настройки, default-on, внутренний API</td>
+<td>backend (приватный)</td>
+<td><code>modules/extension</code> (<code>ExtensionService</code>, <code>ExtensionProperties</code>)</td>
+<td>нет</td>
+</tr>
+</tbody></table></div>
+<p>Правку текста отчёта, шагов или подсказок предлагайте через форму «Обратная связь и идеи» на странице расширения или PR к манифесту и документации с описанием: команда сделает свою часть.</p>
+<h2 id="манифест">Манифест<a class="anchor" href="#манифест" aria-label="Ссылка на раздел: Манифест">#</a></h2>
+<p>Файл: <code>registry/extensions/insights/extension.yaml</code>.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Значение</th>
+<th>Зачем</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code></td>
+<td><code>insights</code></td>
+<td>имя папки, ключ в API расширений</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td><code>builtin</code></td>
+<td>встроенный модуль SeoMeow</td>
+</tr>
+<tr>
+<td><code>categories</code></td>
+<td><code>analytics</code>, <code>content</code></td>
+<td>разделы каталога</td>
+</tr>
+<tr>
+<td><code>sources</code></td>
+<td><code>telegram</code></td>
+<td>откуда посты</td>
+</tr>
+<tr>
+<td><code>scopes</code></td>
+<td><code>channel:read</code>, <code>posts:read</code>, <code>stats:read</code></td>
+<td>канал, посты и статистика блога; запись не нужна</td>
+</tr>
+<tr>
+<td><code>events</code></td>
+<td>нет</td>
+<td><code>events</code> - это вебхуки; встроенное расширение работает внутри SeoMeow</td>
+</tr>
+<tr>
+<td><code>settings</code></td>
+<td>три поля, см. ниже</td>
+<td>частота отчёта, подсказки, шаги</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>beta</code></td>
+<td>код готов и проверен тестами, на ревью и за флагами</td>
+</tr>
+<tr>
+<td><code>author</code></td>
+<td>SeoMeow (<code>seo-meow</code>)</td>
+<td>встроенное расширение</td>
+</tr>
+<tr>
+<td><code>contributors</code></td>
+<td>AleksandrPalchikov</td>
+<td>по коммитам в blogs#62, #61, #63, post-bot#34, backend#37; внешних коммитов там нет</td>
+</tr>
+</tbody></table></div>
+<h3 id="настройки-settings">Настройки (<code>settings</code>)<a class="anchor" href="#настройки-settings" aria-label="Ссылка на раздел: Настройки (settings)">#</a></h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Тип</th>
+<th>По умолчанию</th>
+<th>Кто читает</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>digest_frequency</code></td>
+<td><code>every_2_months</code> | <code>monthly</code> | <code>off</code></td>
+<td><code>every_2_months</code></td>
+<td>post-bot</td>
+<td>цикл 60 или 30 дней; <code>off</code> - отчёт не приходит, а расширение остаётся включённым (подсказки работают)</td>
+</tr>
+<tr>
+<td><code>dashboard_hints</code></td>
+<td>boolean</td>
+<td><code>true</code></td>
+<td>кабинет (blogs)</td>
+<td>подсказки в аналитике кабинета</td>
+</tr>
+<tr>
+<td><code>recommendations</code></td>
+<td>boolean</td>
+<td><code>true</code></td>
+<td>post-bot -&gt; blogs (<code>?steps=0</code>)</td>
+<td>блок «Что сделать дальше» в отчёте</td>
+</tr>
+</tbody></table></div>
+<p>Неизвестное или битое значение читается как значение по умолчанию (и в боте, и в кабинете). Ни одно поле не помечено <code>x-public</code>: публичный <code>GET /api/v1/extensions</code> блога их не отдаёт.</p>
+<h3 id="ответ-маршрута-отчёта">Ответ маршрута отчёта<a class="anchor" href="#ответ-маршрута-отчёта" aria-label="Ссылка на раздел: Ответ маршрута отчёта">#</a></h3>
+<p><code>GET https://&lt;канал&gt;.seomeow.com/front-api/insights-digest?days=60</code> с <code>Authorization: Bearer &lt;токен&gt;</code> (только для бота):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>{ &quot;status&quot;: &quot;ok&quot;, &quot;text&quot;: &quot;&lt;b&gt;Твой блог за 2 месяца&lt;/b&gt; · 1 окт - 29 ноя\n\n...&quot;, &quot;period&quot;: { &quot;from&quot;: &quot;2026-10-01&quot;, &quot;to&quot;: &quot;2026-11-29&quot;, &quot;days&quot;: 60 } }</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Другие ответы: <code>{&quot;status&quot;: &quot;skip&quot;, &quot;reason&quot;: &quot;no-data&quot;}</code> (нечего показать), 503 <code>collecting</code> (хранилище набирает историю), 502 (список постов недоступен), 401 (токен), 404 (маршрут выключен), 400 (<code>days</code> не 30/60, <code>steps</code> не 0/1, <code>to</code> не дата).</p>
+<h2 id="включение-выключение-повторное-включение">Включение, выключение, повторное включение<a class="anchor" href="#включение-выключение-повторное-включение" aria-label="Ссылка на раздел: Включение, выключение, повторное включение">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Действие</th>
+<th>Что происходит</th>
+<th>Через сколько видно</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>По умолчанию</td>
+<td>строки нет, канал включён: кабинет показывает «Включено» и частоту, бот присылает отчёт раз в 2 месяца, подсказки показываются (когда включен <code>NEXT_PUBLIC_EXTENSION_HINTS</code>)</td>
+<td>сразу</td>
+</tr>
+<tr>
+<td>Сменить частоту</td>
+<td>кабинет сохраняет <code>digest_frequency</code>; бот читает её в следующем часовом проходе; карточка сразу показывает новую дату</td>
+<td>до часа</td>
+</tr>
+<tr>
+<td>«Не присылать»</td>
+<td><code>digest_frequency: off</code>: отчёта нет, подсказки остаются</td>
+<td>до часа</td>
+</tr>
+<tr>
+<td>Выключить</td>
+<td>строка <code>enabled=false</code> и строка истории <code>disable</code>; бот перестаёт присылать отчёт, подсказки пропадают; настройки остаются</td>
+<td>бот до часа, подсказки при следующей загрузке страницы</td>
+</tr>
+<tr>
+<td>Включить снова</td>
+<td><code>enabled=true</code>, история <code>enable</code>; частота и остальные настройки возвращаются; следующий отчёт - в ближайший день цикла канала</td>
+<td>до часа</td>
+</tr>
+<tr>
+<td><code>/digest off</code> в боте</td>
+<td>локальная отписка в SQLite бота, главнее кабинета; кабинет об этом не знает и пишет на карточке, что команда в боте главнее</td>
+<td>сразу</td>
+</tr>
+<tr>
+<td><code>/digest on</code> в боте</td>
+<td>снимает только локальную отписку; если в кабинете отчёт выключен, бот так и отвечает и даёт ссылку на «Расширения»</td>
+<td>сразу</td>
+</tr>
+<tr>
+<td><code>/digest</code> в боте</td>
+<td>ничего не меняет, называет текущее состояние по тем же правилам, что и проход: отписан - «ты их отключил»; выключено в кабинете - «выключен в кабинете» и ссылка; иначе частота канала и дата</td>
+<td>сразу</td>
+</tr>
+<tr>
+<td>«Удалить данные расширения»</td>
+<td>в кабинете кнопки нет: удаление строки снова включило бы отчёт по умолчанию. Через API <code>DELETE /api/v1/admin/extensions/insights/data</code> - канал снова включён</td>
+<td>сразу</td>
+</tr>
+</tbody></table></div>
+<p>След выключения: отчёт в бота не приходит, подсказок в аналитике нет, карточка «Выключено: …настройки сохранены», в <code>/extensions</code> бота нет строки «Аналитика и подсказки». Блог читателям ничего не показывал и не показывает. Данные Метрики и история отправок не удаляются.</p>
+<p>Известное ограничение: период называется <code>&lt;цикл&gt;:&lt;номер&gt;</code>, поэтому смена частоты (60 на 30 и обратно) может дать два отчёта с небольшим промежутком: у двух циклов разные дни.</p>
+<h2 id="как-сделать-свою-версию">Как сделать свою версию<a class="anchor" href="#как-сделать-свою-версию" aria-label="Ссылка на раздел: Как сделать свою версию">#</a></h2>
+<p>Встроенный отчёт живёт в закрытых частях SeoMeow, поэтому своя версия - отдельный сервис: он читает посты и статистику канала и шлёт свой отчёт (другая частота, другой мессенджер, почта, свои метрики).</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npx create-seomeow-extension my-insights --from insights --github ваш-логин</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Что получится (проверено 01.12.2026 на этой ветке, генератор собран из рабочей копии): папка <code>my-insights</code> с <code>extension.yaml</code>, где <code>forked_from: insights</code>, <code>kind: service</code>, права <code>posts:read</code>, <code>channel:read</code>, <code>stats:read</code> и <code>webhooks</code>, событие <code>post.changed</code>, те же три настройки, и сервис на Node (<code>src/server.js</code>) с проверкой подписи вебхуков и тестами; <code>npm test</code> проходит (6 из 6). Из рабочей копии генератор ставит <code>@seomeow/sdk</code> из неё же (<code>file:</code>); пока SDK не опубликован в npm, при запуске через <code>npx</code> поставьте его вручную: <code>npm install ../seomeow-open/packages/sdk</code>. Описание копируется из встроенного вместе с фразами «Бета - рассылка и подсказки запускаются…» и «включено для каждого блога»: их нужно переписать под свою версию.</p>
+<p>Логика - в <code>onEvent</code> или в своём расписании. Что повторить из встроенного: каждое число в тексте брать из данных и проверять перед отправкой; один экран (до 900 знаков); падение говорить один раз и сразу давать шаг; не слать дважды за период (захват до отправки); не слать тем, кто отписался или выключил версию; день отчёта разносить по каналам (хэш id), а не слать всем в один час. Правила подачи - в разделе «Статус» и в образцах на странице каталога. Вебхуки от SeoMeow придут со второй волной; до неё событие можно проверить локально: <code>npm run send-test-event -- 42-test</code>.</p>
+<p>Как выпустить версию в каталог: <a href="publish-your-version.html">Как выпустить свою версию для других</a>. Через ИИ-чат: кнопка «Доработать под себя» на странице расширения даёт готовый промпт.</p>
+<h2 id="как-проверить-локально">Как проверить локально<a class="anchor" href="#как-проверить-локально" aria-label="Ссылка на раздел: Как проверить локально">#</a></h2>
+<p>Открытая часть (Node 20.19 или новее):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npm install
+npx vitest run site packages/mcp registry   # страница insights, промпт ИИ-чата, MCP get_extension_setup и draft_extension_settings, манифест
+npm run site:build &amp;&amp; python3 -m http.server 8787
+# каталог: http://127.0.0.1:8787/site/  -&gt;  карточка «Аналитика, подсказки и следующие шаги»
+npm run typecheck &amp;&amp; npm run registry:validate &amp;&amp; npm test &amp;&amp; npm run check:emoji   # перед PR</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Проверить настройки без кабинета: MCP-тул <code>draft_extension_settings</code> с <code>id: &quot;insights&quot;</code> и, например, <code>{&quot;digest_frequency&quot;: &quot;monthly&quot;, &quot;recommendations&quot;: false}</code> вернёт проверенный JSON; <code>{&quot;digest_frequency&quot;: &quot;weekly&quot;}</code> - ошибку схемы.</p>
+<p>Закрытые части (только для команды):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code># blogs (Node 22): текст отчёта, карточка, дата, подсказки
+yarn test   # tests/insightsDigest.test.ts, tests/insightsExtension.test.ts, tests/extensionHints.test.ts
+node scripts/insights-digest-preview.ts --host &lt;канал&gt;.seomeow.com   # текст по живому публичному списку постов и фикстурам трафика
+# post-bot (Rust; локально через Docker, если нет cargo)
+cargo test -p bot digest   # расписание, совпадение дат с кабинетом, захват периода, opt-out, ?steps=0, токен только на *.seomeow.com
+# backend (Testcontainers через colima)
+./gradlew :extension-service:test --tests '*ExtensionLifecycleTest*insights*'</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Моки: в blogs маршрут проверяется на фикстурах статистики (<code>stats(&#39;growth&#39; | &#39;flat&#39; | &#39;decline&#39; | &#39;new&#39; | &#39;tiny&#39;)</code>), без Метрики; в post-bot отправка и blogs подменяются замыканиями и локальным TCP-сервером, база - временный SQLite; в backend - Postgres в Testcontainers.</p>
+<h2 id="безопасность">Безопасность<a class="anchor" href="#безопасность" aria-label="Ссылка на раздел: Безопасность">#</a></h2>
+<ul>
+<li>Маршрут отчёта закрыт двумя флагами и общим секретом (<code>INSIGHTS_DIGEST_TOKEN</code>, не короче 16 знаков, сравнение за постоянное время); без них - 404, как будто маршрута нет. Ответ <code>Cache-Control: private, no-store</code>.</li>
+<li>Бот отправляет секрет только на https-адрес блога в домене <code>seomeow.com</code> (или на внутренний адрес, заданный оператором), не ходит по редиректам и не использует прокси. Свой домен канала секрет не получает.</li>
+<li>Текст с числом, которого нет в данных, длинным тире или вторым эмодзи не выходит из блога. Названия постов экранируются для HTML Telegram.</li>
+<li>Отчёт получает только владелец канала в личке бота; allowlist и dry run - для поэтапного запуска (сначала один владелец, <code>/digest now</code>).</li>
+<li>Ошибка чтения расширений - проход пропущен (никто не получает отчёт, который мог выключить). Бот никогда не пишет настройки расширения: admin API требует токен владельца и заменяет весь объект.</li>
+<li>Выключение не удаляет данные: включение возвращает всё. Кнопки «Удалить данные» нет намеренно.</li>
+<li>Если <code>insights</code> есть в <code>SEOMEOW_EXTENSIONS_AVAILABLE</code>, но нет в <code>SEOMEOW_EXTENSIONS_DEFAULT_ON</code>, кабинет покажет каналы без строки выключенными, а бот будет слать им отчёт. Переменная заменяет весь список: в ней должны быть <code>indexnow,youtube-transcript,ai-alt,insights</code>.</li>
+</ul>
+<p>Уязвимость - по <a href="security.html">правилам безопасности</a>, не в открытом issue.</p>
+<h2 id="дорожная-карта">Дорожная карта<a class="anchor" href="#дорожная-карта" aria-label="Ссылка на раздел: Дорожная карта">#</a></h2>
+<ol>
+<li>Ревью и мёрж: backend#37, post-bot#36 и #34, blogs#59, #61, #63, #62; <code>insights</code> в <code>SEOMEOW_EXTENSIONS_AVAILABLE</code>.</li>
+<li>Запуск по шагам: dry run на всех (логи текстов), затем allowlist из одного владельца и <code>/digest now</code>, затем все; после этого <code>INSIGHTS_DIGEST_LIVE = true</code> в кабинете и статус <code>stable</code>.</li>
+<li>Подписчики канала из блога в отчёте (внутренний эндпоинт <code>channel_member_stats</code>).</li>
+<li>Шаг «включи расширение» по данным: передавать в маршрут расширения, которые канал может включить (<code>availableExtensions</code>).</li>
+<li><code>/digest off</code> в боте виден в кабинете (сейчас кабинет только предупреждает).</li>
+<li>Шлифовка текста языковой моделью с той же проверкой чисел.</li>
+</ol>
+<h2 id="задачи-для-контрибьюторов">Задачи для контрибьюторов<a class="anchor" href="#задачи-для-контрибьюторов" aria-label="Ссылка на раздел: Задачи для контрибьюторов">#</a></h2>
+<p>Все задачи - в открытом репозитории, без доступа к закрытым частям. Перед PR: <code>npm run typecheck &amp;&amp; npm test &amp;&amp; npm run check:emoji</code>, коммит с <code>git commit -s</code>.</p>
+<ol>
+<li><strong>SDK: расписание отчёта.</strong> Своим версиям нужен тот же день цикла, что у встроенного, чтобы не слать всем в один час.
+Готово, когда: в <code>packages/sdk/src</code> есть <code>digestSlot(channelId, cycleDays)</code> и <code>nextDigestAt(channelId, now, cycleDays, hourMsk = 12)</code> с той же формулой (FNV-1a 64 бита по 16 байтам id, дни по Москве); тесты в <code>packages/sdk/test</code> закрепляют значения из раздела «Архитектура» (<code>4e76c929-b497-47bd-b85c-c01f1cfeaf94</code>: 54 при 60 днях, 24 при 30; следующий отчёт <code>2026-12-27T09:00:00Z</code> для <code>2026-12-01T09:00:00Z</code>) и случай «сегодня до 12:00».</li>
+<li><strong>SDK: проверка чисел в тексте.</strong> Главное правило отчёта - ни одного числа, которого нет в данных.
+Готово, когда: <code>checkNumbers(text, allowed: number[])</code> в <code>packages/sdk/src</code> находит числа в тексте (с пробелами-разделителями тысяч и процентами) и возвращает те, которых нет в <code>allowed</code>; тесты: «1 234 просмотра» при <code>[1234]</code> - чисто, «на 15% больше» при <code>[14]</code> - замечание, даты вида «1 окт» не считаются.</li>
+<li><strong>Промпт ИИ-чата на английском без русских названий.</strong> Английский промпт <code>insights</code> называет карточку по-русски.
+Готово, когда: <code>insightsSetupPrompt</code> на английском пишет название и по-русски, и по-английски («Аналитика, подсказки и следующие шаги» / «Analytics, hints and next steps»), тест в <code>site/test/platform.test.ts</code>.</li>
+<li><strong>Описание своей версии без фраз встроенного.</strong> <code>--from insights</code> копирует «Бета - рассылка и подсказки запускаются…».
+Готово, когда: генератор (<code>packages/mcp/src/scaffold.ts</code>, <code>scaffoldExtension</code>: там описание копируется из встроенного; <code>forkDefaults</code> отдаёт только <code>id</code> и <code>name</code>) убирает из описания форка предложения про «Бета», «по умолчанию» и «в кабинете» или ставит заглушку; тест на <code>--from insights</code> в <code>packages/create-extension/test</code>.</li>
+<li><strong>Английская версия этой страницы.</strong>
+Готово, когда: <code>docs/extensions/insights.en.md</code> повторяет разделы, сайт собирает её и ссылается со страницы на английском, проверка ссылок проходит.</li>
+</ol>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#что-делает">Что делает</a></li><li><a href="#статус-beta">Статус: beta</a></li><li><a href="#архитектура">Архитектура</a></li><li><a href="#где-живёт-код">Где живёт код</a></li><li><a href="#манифест">Манифест</a></li><li><a href="#включение-выключение-повторное-включение">Включение, выключение, повторное включение</a></li><li><a href="#как-сделать-свою-версию">Как сделать свою версию</a></li><li><a href="#как-проверить-локально">Как проверить локально</a></li><li><a href="#безопасность">Безопасность</a></li><li><a href="#дорожная-карта">Дорожная карта</a></li><li><a href="#задачи-для-контрибьюторов">Задачи для контрибьюторов</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

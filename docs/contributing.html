@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contributing / Участие · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html" aria-current="page">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">Contributing / Участие</h1>
+<p>Русский ниже, English below.</p>
+<h2 id="по-русски">По-русски<a class="anchor" href="#по-русски" aria-label="Ссылка на раздел: По-русски">#</a></h2>
+<h3 id="правила">Правила<a class="anchor" href="#правила" aria-label="Ссылка на раздел: Правила">#</a></h3>
+<ul>
+<li>Каждый коммит подписан по <a href="https://developercertificate.org/" target="_blank" rel="noopener">DCO</a>: <code>git commit -s</code> добавляет строку <code>Signed-off-by: Имя &lt;email&gt;</code>. Этой строкой вы подтверждаете, что имеете право отдать код под Apache-2.0. CI не пропустит PR без неё.</li>
+<li>Перед PR: <code>npm install &amp;&amp; npm run typecheck &amp;&amp; npm run registry:validate &amp;&amp; npm test</code>.</li>
+<li>Одна тема — один PR. Новое поведение — с тестом.</li>
+<li>Не добавляйте зависимости без нужды: эмбед должен оставаться меньше 15 КБ gzip.</li>
+</ul>
+<h3 id="как-добавить-расширение-в-каталог">Как добавить расширение в каталог<a class="anchor" href="#как-добавить-расширение-в-каталог" aria-label="Ссылка на раздел: Как добавить расширение в каталог">#</a></h3>
+<ol>
+<li>Создайте проект из шаблона: скопируйте <code>templates/extension</code> или вызовите MCP-тул <code>scaffold_extension</code>.</li>
+<li>Заполните <code>extension.yaml</code>: <code>id</code> (латиница, цифры, дефис), <code>name</code>, <code>description.ru</code> и <code>description.en</code>, <code>author</code>, <code>kind: service</code> или <code>widget</code>, <code>categories</code>, <code>scopes</code>, <code>status</code>, <code>license</code>, <code>repo</code>.</li>
+<li>Положите манифест в <code>registry/extensions/&lt;id&gt;/extension.yaml</code> (папка = <code>id</code>).</li>
+<li>Проверьте: <code>npm run registry:validate</code>, затем <code>npm run registry:build</code> и закоммитьте обновлённый <code>registry/index.json</code>.</li>
+<li>Откройте PR. Команда SeoMeow проверит манифест и ссылки, после ревью расширение получает метку <code>verified</code>.</li>
+</ol>
+<p>Что важно:</p>
+<ul>
+<li>Статус честный: <code>planned</code>, пока сервис не работает; <code>beta</code>, пока есть известные ограничения.</li>
+<li>Запрашивайте только нужные <code>scopes</code>.</li>
+<li>Код расширения живёт в вашем репозитории и на ваших серверах. В этот репозиторий попадает только манифест.</li>
+<li>На странице встроенного расширения («Контрибьюторы» и история обновлений) показаны все, у кого есть коммиты в репозиториях seo-meow этого расширения: этот репозиторий и сервис расширения, команда и внешние разработчики. Авторы сторонних открытых проектов, из которых взят код или шаблон, и боты не показываются. Логины и источники - в <code>registry/contributors.json</code>.</li>
+</ul>
+<h3 id="как-сообщить-об-уязвимости">Как сообщить об уязвимости<a class="anchor" href="#как-сообщить-об-уязвимости" aria-label="Ссылка на раздел: Как сообщить об уязвимости">#</a></h3>
+<p>Не в открытых issues. См. <a href="security.html">SECURITY.md</a>.</p>
+<h2 id="in-english">In English<a class="anchor" href="#in-english" aria-label="Ссылка на раздел: In English">#</a></h2>
+<h3 id="rules">Rules<a class="anchor" href="#rules" aria-label="Ссылка на раздел: Rules">#</a></h3>
+<ul>
+<li>Sign off every commit under the <a href="https://developercertificate.org/" target="_blank" rel="noopener">DCO</a>: <code>git commit -s</code> adds <code>Signed-off-by: Name &lt;email&gt;</code>. CI rejects PRs without it.</li>
+<li>Before opening a PR: <code>npm install &amp;&amp; npm run typecheck &amp;&amp; npm run registry:validate &amp;&amp; npm test</code>.</li>
+<li>One topic per PR. New behaviour comes with a test.</li>
+<li>Avoid new dependencies: the embed must stay under 15 KB gzip.</li>
+</ul>
+<h3 id="adding-an-extension-to-the-catalog">Adding an extension to the catalog<a class="anchor" href="#adding-an-extension-to-the-catalog" aria-label="Ссылка на раздел: Adding an extension to the catalog">#</a></h3>
+<ol>
+<li>Start from the template: copy <code>templates/extension</code> or call the MCP tool <code>scaffold_extension</code>.</li>
+<li>Fill in <code>extension.yaml</code>: <code>id</code> (lowercase letters, digits, hyphens), <code>name</code>, <code>description.ru</code> and <code>description.en</code>, <code>author</code>, <code>kind: service</code> or <code>widget</code>, <code>categories</code>, <code>scopes</code>, <code>status</code>, <code>license</code>, <code>repo</code>.</li>
+<li>Put the manifest at <code>registry/extensions/&lt;id&gt;/extension.yaml</code> (folder name = <code>id</code>).</li>
+<li>Run <code>npm run registry:validate</code>, then <code>npm run registry:build</code>, and commit the updated <code>registry/index.json</code>.</li>
+<li>Open a PR. The SeoMeow team reviews the manifest and links; after review the extension gets the <code>verified</code> label.</li>
+</ol>
+<p>Keep the status honest, request only the scopes you need. Your extension&#39;s code stays in your repository and on your servers; only the manifest lands here.</p>
+<p>A built-in extension&#39;s page (Contributors and the update history) credits everyone with commits in that extension&#39;s seo-meow repositories: this one and the extension&#39;s service, team and outside developers alike. Authors of third-party open source projects the code or a template came from, and bots, are not shown. Logins and their sources: <code>registry/contributors.json</code>.</p>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#по-русски">По-русски</a></li><li><a href="#in-english">In English</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

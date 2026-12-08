@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: rss
+name: RSS
+icon: site/assets/icons/rss.svg
+media: [site/assets/media/rss.svg]
+description:
+  ru: "Лента новых постов блога для RSS-читалок, Telegram-ботов и рассылок. В ленте полный текст поста или только его начало со ссылкой на блог."
+  en: "A feed of new blog posts for feed readers, Telegram bots and newsletters. Each entry carries the full post or just its opening with a link to the blog."
+author:
+  name: SeoMeow
+  github: seo-meow
+  url: https://seomeow.com
+# Contributors: everyone with commits in seo-meow/rss, most commits first, including the open PR #8
+# (2026-12-01: P40b0s 21, AleksandrPalchikov 6, alesharik 3, AlexanderAbramovPav 1). Allowed logins
+# and their sources: registry/contributors.json (decision 2026-12-01).
+contributors: [P40b0s, AleksandrPalchikov, alesharik, AlexanderAbramovPav]
+# Update history: Dates and authors: seo-meow/rss commits (first 2025-10-27, tag v0.1.0-beta), rss PR #8 (in review), seomeow-open PR #1.
+version: 0.2.0
+changelog:
+  - version: 0.2.0
+    date: 2026-11-30
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Ленты RSS, Atom и JSON Feed проходят валидатор W3C и работают с текущим API блога (на ревью, не развёрнуто)"
+        - "Настройки: сколько постов в ленте, полный текст или начало со ссылкой на блог"
+        - "Ссылки на ленты в блоге за флагом; страница расширения на витрине и документ для разработчиков"
+      en:
+        - "RSS, Atom and JSON Feed pass the W3C validator and work with the current blog API (in review, not deployed)"
+        - "Settings: how many posts in the feed, full text or the start with a link to the blog"
+        - "Feed links on the blog are behind a flag; the extension page in the catalog and a developer doc"
+  - version: 0.1.0
+    date: 2025-10-31
+    by: [P40b0s, alesharik]
+    changes:
+      ru:
+        - "Первая версия сервиса лент: RSS, Atom и JSON Feed из постов блога; в продукте не развёрнута"
+      en:
+        - "First version of the feed service: RSS, Atom and JSON Feed from the blog's posts; not deployed in the product"
+kind: builtin
+categories: [content, seo]
+sources: [telegram]
+# Public read API of the blog only (/api/v1/channel, /api/v1/posts, /api/v1/extensions): no key, no cookies, no events.
+scopes: [posts:read, channel:read]
+# The dashboard keeps these per channel; turning the extension off and on again keeps them.
+# x-public: the dashboard also copies the value into settings.public, the only part of the settings the
+# backend's public GET /api/v1/extensions returns, so the rss service (seo-meow/rss) can read it by Host.
+settings:
+  type: object
+  properties:
+    limit:
+      type: integer
+      title: Сколько последних постов в ленте
+      x-en:
+        title: Number of latest posts in the feed
+      minimum: 1
+      maximum: 50
+      default: 20
+      x-public: true
+    full_content:
+      type: boolean
+      title: Полный текст постов
+      description: Если выключено, в ленте только начало поста и ссылка «Читать в блоге».
+      x-en:
+        title: Full text of posts
+        description: When off, the feed carries only the opening of each post and a "Read on the blog" link.
+      default: true
+      x-public: true
+homepage: https://seomeow.com
+status: beta

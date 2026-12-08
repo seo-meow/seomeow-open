@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Блок на блоге SeoMeow за минуту · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html" aria-current="page">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">Блок на блоге SeoMeow за минуту</h1>
+<blockquote>
+<p><strong>Что:</strong> стартовый проект блоков для страниц блога SeoMeow: «Подписаться на канал» с живым числом подписчиков, «Похожие посты» по тегам и форма заявки. Открывается в браузере без установки, показывает настоящий публичный блог с твоими блоками в слотах и разворачивается одной кнопкой на Cloudflare Workers или Vercel.
+<strong>Дата:</strong> 2026-12-01.
+<strong>Главное:</strong> блок всегда живёт в изолированном iframe с другого домена (контракт <a href="rfc-0002.html">RFC 0002</a>): он не видит ни кабинет, ни данные читателей, ни другие каналы. У проекта нет зависимостей, <code>npm run dev</code> сразу показывает живой блог. На блоге канала блоки появятся, когда команда SeoMeow включит слоты; до этого они работают в песочнице и на твоём сервисе.</p>
+</blockquote>
+<p>English summary: a zero-dependency starter for SeoMeow blog blocks. <code>npm run dev</code> shows a real public SeoMeow blog post with your blocks in the slots, each block in a sandboxed iframe served from another origin, with hot reload. The same code deploys as a Cloudflare Worker or a Vercel function that serves the block documents with a strict CSP. Links: <a href="https://stackblitz.com/github/seo-meow/seomeow-open/tree/feat/phase-0/templates/block-starter?file=src%2Fblocks%2Fsubscribe.js" target="_blank" rel="noopener">open in StackBlitz</a>, <a href="https://bolt.new/~/github.com/seo-meow/seomeow-open/tree/feat/phase-0/templates/block-starter" target="_blank" rel="noopener">open with AI in bolt.new</a>, <a href="https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fseo-meow%2Fseomeow-open%2Ftree%2Ffeat%2Fphase-0%2Ftemplates%2Fblock-starter" target="_blank" rel="noopener">deploy to Cloudflare</a>, <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fseo-meow%2Fseomeow-open%2Ftree%2Ffeat%2Fphase-0%2Ftemplates%2Fblock-starter&amp;project-name=seomeow-blocks&amp;env=SEOMEOW_CHANNEL&amp;envDescription=Telegram%20username%20of%20your%20channel" target="_blank" rel="noopener">deploy with Vercel</a>.</p>
+<h2 id="за-60-секунд">За 60 секунд<a class="anchor" href="#за-60-секунд" aria-label="Ссылка на раздел: За 60 секунд">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Шаг</th>
+<th>Что нажать</th>
+<th>Что увидишь</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><a href="https://stackblitz.com/github/seo-meow/seomeow-open/tree/feat/phase-0/templates/block-starter?file=src%2Fblocks%2Fsubscribe.js" target="_blank" rel="noopener">Открыть в StackBlitz</a></td>
+<td>редактор с <code>src/blocks/subscribe.js</code> и превью: настоящий пост публичного блога SeoMeow, сверху полоса «Песочница разработчика. Это не сайт канала»</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ничего</td>
+<td>в слотах уже стоят три блока: подписка в шапке, похожие посты и форма заявки под постом; каждый в рамке с подписью слота</td>
+</tr>
+<tr>
+<td>3</td>
+<td>поменяй текст кнопки в <code>subscribe.js</code> и сохрани</td>
+<td>блок перезагрузится сам, страница блога останется на месте</td>
+</tr>
+<tr>
+<td>4</td>
+<td>в полосе сверху впиши свой канал (<code>?channel=имя_канала</code>)</td>
+<td>твой публичный блог с теми же блоками</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fseo-meow%2Fseomeow-open%2Ftree%2Ffeat%2Fphase-0%2Ftemplates%2Fblock-starter" target="_blank" rel="noopener">Развернуть на Cloudflare</a> или <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fseo-meow%2Fseomeow-open%2Ftree%2Ffeat%2Fphase-0%2Ftemplates%2Fblock-starter&amp;project-name=seomeow-blocks&amp;env=SEOMEOW_CHANNEL&amp;envDescription=Telegram%20username%20of%20your%20channel" target="_blank" rel="noopener">на Vercel</a></td>
+<td>свой сервис блоков по адресу <code>https://&lt;имя&gt;.workers.dev</code> или <code>https://&lt;имя&gt;.vercel.app</code>; впиши свой канал в <code>SEOMEOW_CHANNEL</code> (Vercel спросит сам, на Cloudflare - в переменных проекта), без него сервис отвечает <code>503</code> и не обслуживает ни один канал</td>
+</tr>
+</tbody></table></div>
+<p>Время на шагах - цель, а не замер. Если StackBlitz завис на «Cloning repo from GitHub», обнови страницу. Если не открылся совсем (старый браузер, блокировка сторонних cookies), работает тот же путь локально, ниже.</p>
+<h2 id="с-ии-за-2-минуты">С ИИ за 2 минуты<a class="anchor" href="#с-ии-за-2-минуты" aria-label="Ссылка на раздел: С ИИ за 2 минуты">#</a></h2>
+<p>ИИ-ассистент сразу знает контракт блока и правила безопасности: они лежат в стартере в <span class="doc-file">AGENTS.md</span> (его читают bolt.new, Codex и Cursor), <code>CLAUDE.md</code> (Claude Code), <code>.cursor/rules/seomeow-block.mdc</code> (Cursor) и <code>.bolt/prompt</code>. Время - цель, а не замер.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Путь</th>
+<th>Что сделать</th>
+<th>Что получится</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>bolt.new в браузере</td>
+<td><a href="https://bolt.new/~/github.com/seo-meow/seomeow-open/tree/feat/phase-0/templates/block-starter" target="_blank" rel="noopener">Открыть с ИИ в bolt.new</a> (или в <a href="https://stackblitz.com/github/seo-meow/seomeow-open/tree/feat/phase-0/templates/block-starter?file=src%2Fblocks%2Fsubscribe.js" target="_blank" rel="noopener">StackBlitz</a> кнопка «Open in bolt.new» слева), войти в bolt.new, вставить запрос в чат</td>
+<td>bolt.new правит <code>src/blocks/</code> и показывает превью с блоками</td>
+</tr>
+<tr>
+<td>Cursor или Claude Code локально</td>
+<td><code>git clone https://github.com/seo-meow/seomeow-open.git</code>, открыть папку <code>templates/block-starter</code>, <code>npm run dev</code>, написать запрос агенту</td>
+<td>агент пишет блок по <code>AGENTS.md</code>, превью на <code>http://localhost:4300</code> перезагружается само</td>
+</tr>
+<tr>
+<td>ChatGPT или Claude в чате</td>
+<td>на витрине «Создать расширение» нажать «Скопировать промпт для ИИ-чата», вставить в чат вместе с запросом</td>
+<td>готовый файл блока: вставь его в <code>src/blocks/</code> и добавь в <code>src/blocks/index.js</code></td>
+</tr>
+</tbody></table></div>
+<p>Готовые запросы есть в самой песочнице: кнопка «Попросить ИИ» в полосе сверху. Например:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>Сделай блок &quot;Лучшие посты месяца&quot; для боковой колонки (sidebar): до 5 постов канала за последние 30 дней со ссылками, добавь его в src/blocks/index.js.</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Что получится: новый файл <code>src/blocks/&lt;id&gt;.js</code> на <code>defineBlock</code>, строка в <code>src/blocks/index.js</code>, блок в слоте <code>sidebar</code> (отметь его в «Блоки в слотах»). Проверка: <code>npm test</code> и «Показать слоты». В публичном API нет числа просмотров, поэтому «лучшие» - это свежие или по тегу; ИИ знает это из <code>AGENTS.md</code>.</p>
+<p>bolt.new открывает папку стартера по ссылке без входа (проверено 01.12.2026); чат и запуск в bolt.new идут под твоим аккаунтом bolt.new.</p>
+<h2 id="локально">Локально<a class="anchor" href="#локально" aria-label="Ссылка на раздел: Локально">#</a></h2>
+<p>Нужен Node 20.19 или новее. Зависимостей нет, <code>npm install</code> не нужен.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>git clone https://github.com/seo-meow/seomeow-open.git
+cd seomeow-open/templates/block-starter
+npm run dev                                   # http://localhost:4300, живой демо-канал
+npm run dev -- --channel &lt;имя_канала&gt;         # любой публичный канал SeoMeow
+npm run dev -- --post &lt;slug&gt;                  # конкретный пост
+npm run dev:offline                           # без сети: выдуманный демо-канал из fixtures/demo.js
+npm run dev -- --single-origin                # один порт, как в StackBlitz и bolt.new
+npm test                                      # тесты контракта фрейма, SSRF, CSP, блоков, dev-сервера</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Через генератор (после публикации пакетов в npm): <code>npx create-seomeow-extension my-blocks --template block</code>. До публикации: <code>node packages/create-extension/dist/index.js my-blocks --template block</code> из корня репозитория после <code>npm run build</code>. Команда <code>seomeow dev</code> - это <code>bin/seomeow.js</code> этого проекта: <code>node bin/seomeow.js dev --fixtures</code>.</p>
+<p class="hint" data-mermaid-note>Схема в формате Mermaid: GitHub и редакторы с поддержкой Mermaid рисуют её картинкой, здесь показан её текст.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>flowchart LR
+  E[src/blocks/*.js] --&gt;|сохранение| S[dev-сервер перезапускается]
+  S --&gt; P[&quot;превью localhost:4300: публичный блог из API&quot;]
+  S --&gt; B[&quot;сервис блоков 127.0.0.1:4301&quot;]
+  P --&gt;|&quot;iframe sandbox без allow-same-origin&quot;| B
+  B --&gt;|публичный API| A[&quot;https://канал.seomeow.com/api/v1&quot;]
+  B --&gt;|&quot;seomeow:resize, только высота&quot;| P</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<h2 id="как-устроено">Как устроено<a class="anchor" href="#как-устроено" aria-label="Ссылка на раздел: Как устроено">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Путь</th>
+<th>Что</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>src/blocks/*.js</code></td>
+<td>блоки: <code>load()</code> берёт данные из публичного API на сервере, <code>render()</code> отдаёт экранированный HTML, <code>css</code> и <code>script</code> попадают в документ фрейма с nonce</td>
+</tr>
+<tr>
+<td><code>src/blocks/index.js</code></td>
+<td>список блоков сервиса</td>
+</tr>
+<tr>
+<td><code>src/app.js</code></td>
+<td>один обработчик <code>Request -&gt; Response</code> для Worker, Vercel и dev-сервера</td>
+</tr>
+<tr>
+<td><code>src/lib/frame-contract.js</code></td>
+<td>атрибуты <code>sandbox</code>, слоты и пределы высоты, протокол <code>seomeow:resize</code> с nonce фрейма</td>
+</tr>
+<tr>
+<td><code>src/lib/single-origin.js</code></td>
+<td>режим одного происхождения для StackBlitz и bolt.new: блоки по пути <code>/__blocks/</code>, фреймы через <code>srcdoc</code></td>
+</tr>
+<tr>
+<td><code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>.bolt/prompt</code>, <code>.cursor/rules/</code></td>
+<td>инструкции для ИИ-ассистентов: контракт блока, <code>api</code>, правила</td>
+</tr>
+<tr>
+<td><code>src/lib/safe-fetch.js</code></td>
+<td>защита от SSRF для всех запросов сервиса</td>
+</tr>
+<tr>
+<td><code>src/lib/headers.js</code></td>
+<td>CSP документа блока и заголовки JSON</td>
+</tr>
+<tr>
+<td><code>src/worker.js</code>, <code>wrangler.jsonc</code></td>
+<td>Cloudflare Workers</td>
+</tr>
+<tr>
+<td><code>api/handler.js</code>, <code>vercel.json</code></td>
+<td>функция Vercel</td>
+</tr>
+<tr>
+<td><code>dev/</code></td>
+<td>превью и <code>seomeow dev</code>: два порта (или один в StackBlitz), горячая перезагрузка</td>
+</tr>
+<tr>
+<td><code>fixtures/demo.js</code></td>
+<td>данные для офлайн-режима и тестов</td>
+</tr>
+</tbody></table></div>
+<p>Адреса сервиса:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Метод и путь</th>
+<th>Что отдаёт</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET /block/&lt;id&gt;?channel=&amp;post=&amp;slot=&amp;lang=&amp;theme=</code></td>
+<td>документ блока для iframe</td>
+</tr>
+<tr>
+<td><code>POST /block/&lt;id&gt;?...</code></td>
+<td>отправка формы изнутри фрейма</td>
+</tr>
+<tr>
+<td><code>GET /block?slot=&amp;channel=&amp;post=</code></td>
+<td>контракт RFC 0002: <code>{ &quot;mode&quot;: &quot;frame&quot;, &quot;min_height&quot;: 96, &quot;frame_url&quot;: &quot;...&quot; }</code></td>
+</tr>
+<tr>
+<td><code>GET /api/blocks</code></td>
+<td>список блоков</td>
+</tr>
+<tr>
+<td><code>GET /.well-known/seomeow-extension.yaml</code></td>
+<td>манифест для будущего «Добавить по ссылке»</td>
+</tr>
+<tr>
+<td><code>GET /health</code></td>
+<td>проверка живости</td>
+</tr>
+</tbody></table></div>
+<p>Свой блок: скопируй <code>subscribe.js</code>, поменяй <code>id</code>, добавь в <code>src/blocks/index.js</code>, сохрани. Превью покажет его в списке блоков полосы «Блоки в слотах».</p>
+<h2 id="безопасность">Безопасность<a class="anchor" href="#безопасность" aria-label="Ссылка на раздел: Безопасность">#</a></h2>
+<ul>
+<li><strong>Изоляция.</strong> Страница ставит блок только так: <code>&lt;iframe sandbox=&quot;allow-scripts allow-forms allow-popups&quot; allow=&quot;&quot; referrerpolicy=&quot;no-referrer&quot;&gt;</code> с другого происхождения. Без <code>allow-same-origin</code> у документа блока нет доступа к хранилищу, cookies и DOM страницы; без <code>allow-top-navigation*</code> блок не уводит читателя; без <code>allow-modals</code> нет <code>alert</code>; окно, которое открывает блок, тоже в песочнице (нет <code>allow-popups-to-escape-sandbox</code>), поэтому не может выдать себя за обычную страницу входа. В dev разные порты и разные имена (<code>localhost</code> и <code>127.0.0.1</code>) дают другое происхождение и другой сайт.</li>
+<li><strong>StackBlitz и bolt.new.</strong> Там каждый порт - отдельное имя хоста за service worker, и браузер с блокировкой сторонних данных показывает во фрейме со второго порта заглушку «Enable Storage Partitioning». Поэтому в WebContainers (и с флагом <code>--single-origin</code>) сервис блоков отвечает тем же сервером по пути <code>/__blocks/</code>, а страница кладёт документ блока во фрейм через <code>srcdoc</code>. Атрибуты <code>sandbox</code> те же, без <code>allow-same-origin</code>: происхождение непрозрачное, доступа к странице нет. CSP блока приходит тегом <code>&lt;meta&gt;</code>, плюс CSP страницы с nonce каждого фрейма и <code>frame-src &#39;none&#39;</code>. Форма из <code>srcdoc</code> не может уйти навигацией, поэтому страница песочницы пересылает её тело на адрес этого же блока и показывает ответ в том же фрейме. Этот мост есть только в песочнице.</li>
+<li><strong>Высота.</strong> Страница даёт каждому фрейму свой случайный nonce (параметр <code>frame=</code> в адресе) и принимает только <code>{ type: &quot;seomeow:resize&quot;, height, nonce }</code>: только от окна этого фрейма (<code>event.source</code>), только с этим nonce, только с непрозрачным происхождением <code>null</code>, и обрезает высоту до 0-1200 px (шапка до 120 px). У непрозрачного происхождения <code>origin</code> всегда <code>&quot;null&quot;</code> и ничего не доказывает, поэтому решают окно и nonce. Других сообщений нет, данные во фрейм не передаются (кроме моста форм в режиме одного происхождения).</li>
+<li><strong>CSP документа блока.</strong> <code>default-src &#39;none&#39;</code>, скрипты и стили только с nonce, картинки только с блога канала, <code>connect-src</code> и <code>form-action</code> только к своему сервису, <code>frame-ancestors https://*.seomeow.com</code> (в dev - локальное превью и StackBlitz), директива <code>sandbox</code> на случай прямого открытия адреса.</li>
+<li><strong>SSRF.</strong> Сервис ходит только на <code>https://&lt;канал&gt;.seomeow.com</code> (и домены из <code>SEOMEOW_ALLOWED_HOSTS</code>), только https и порт 443, без логина в адресе. Адреса из частных, loopback, link-local, CGNAT и metadata-диапазонов запрещены в любой записи (<code>2130706433</code>, <code>[::ffff:127.0.0.1]</code> и т.д.). Редиректы - не больше 3, каждый проходит те же проверки. Лимиты: 5 секунд и 1 МБ. В Node имя резолвится один раз внутри соединения и все адреса проверяются до подключения. На Cloudflare Workers и Vercel имя резолвит платформа: там защищает список разрешённых хостов (<code>*.seomeow.com</code> и <code>SEOMEOW_ALLOWED_HOSTS</code>), привязки к адресу нет.</li>
+<li><strong>Канал.</strong> Развёрнутый сервис отвечает только для каналов из <code>SEOMEOW_CHANNEL</code> (через запятую), на чужой канал - <code>403</code>. Пока переменная пустая (так в <code>wrangler.jsonc</code> по умолчанию), сервис не обслуживает ни один канал и на запрос блока отвечает <code>503</code> с подсказкой, что заполнить. Значение <code>*</code> - осознанный выбор отвечать любому каналу <code>*.seomeow.com</code> (это публичные данные).</li>
+<li><strong>Заявки.</strong> Это персональные данные: форма просит согласие, в dev пишет в <code>.data/leads.jsonl</code> (в git не попадает), на Cloudflare - в KV <code>LEADS</code> со сроком 90 дней. Без настроенного хранилища форма честно пишет, что заявка не сохранена. Никуда дальше заявки не уходят.</li>
+</ul>
+<h2 id="развернуть">Развернуть<a class="anchor" href="#развернуть" aria-label="Ссылка на раздел: Развернуть">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Где</th>
+<th>Как</th>
+<th>Что настроить</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cloudflare Workers</td>
+<td>кнопка выше или <code>npm run deploy:cloudflare</code> (нужен вход <code>npx wrangler login</code>)</td>
+<td><code>SEOMEOW_CHANNEL</code> в <code>wrangler.jsonc</code> или в панели; для заявок KV с привязкой <code>LEADS</code></td>
+</tr>
+<tr>
+<td>Vercel</td>
+<td>кнопка выше: импорт папки <code>templates/block-starter</code></td>
+<td>переменная <code>SEOMEOW_CHANNEL</code>; хранилище заявок подключается в <code>src/lib/stores.js</code></td>
+</tr>
+</tbody></table></div>
+<p>Проверка сборки без развёртывания: <code>npm run build</code> (рендерит каждый блок в каждом слоте и проверяет заголовки) и <code>npx wrangler@4 deploy --dry-run --outdir /tmp/worker</code>.</p>
+<p>После развёртывания у сервиса есть адрес манифеста <code>https://&lt;сервис&gt;/.well-known/seomeow-extension.yaml</code>. Кнопка «Добавить на мой канал по ссылке» в кабинете появится вместе с этапом 2 RFC 0002; в каталог расширение попадает как обычно, через PR в <code>registry/</code> и ревью.</p>
+<h2 id="что-работает-сегодня-и-чего-ещё-нет">Что работает сегодня и чего ещё нет<a class="anchor" href="#что-работает-сегодня-и-чего-ещё-нет" aria-label="Ссылка на раздел: Что работает сегодня и чего ещё нет">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Что</th>
+<th>Состояние</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>превью живого блога, три блока, горячая перезагрузка, офлайн-режим</td>
+<td>работает локально (<code>npm run dev</code>)</td>
+</tr>
+<tr>
+<td>StackBlitz и bolt.new по ссылке</td>
+<td>режим одного происхождения: в StackBlitz три блока рисуются (браузер Orca), форма через мост проверена локально (<code>--single-origin</code>); Chrome с блокировкой сторонних данных и запуск в bolt.new под аккаунтом не проверялись</td>
+</tr>
+<tr>
+<td>сборка Worker и локальный <code>wrangler dev</code></td>
+<td>проверены локально; развёртывание в аккаунт Cloudflare не проверялось</td>
+</tr>
+<tr>
+<td>функция Vercel</td>
+<td>покрыта тестами обработчика; <code>vercel build</code> и развёртывание не проверялись</td>
+</tr>
+<tr>
+<td>блоки на настоящем блоге канала</td>
+<td>нет: нужны слоты в ядре (этапы 1-2 RFC 0002, решение команды SeoMeow)</td>
+</tr>
+</tbody></table></div>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#за-60-секунд">За 60 секунд</a></li><li><a href="#с-ии-за-2-минуты">С ИИ за 2 минуты</a></li><li><a href="#локально">Локально</a></li><li><a href="#как-устроено">Как устроено</a></li><li><a href="#безопасность">Безопасность</a></li><li><a href="#развернуть">Развернуть</a></li><li><a href="#что-работает-сегодня-и-чего-ещё-нет">Что работает сегодня и чего ещё нет</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

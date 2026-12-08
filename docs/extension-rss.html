@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расширение rss: лента блога для читалок, ботов и рассылок · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html" aria-current="page">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">Расширение <code>rss</code>: лента блога для читалок, ботов и рассылок</h1>
+<blockquote>
+<p><strong>Что:</strong> документация расширения <code>rss</code> для разработчика и его ИИ-агента: что оно делает, как устроено, где код, как сделать свою версию, проверить её и предложить правку.
+<strong>Дата:</strong> 2026-11-30. Статус: beta, код на ревью, в продакшене ещё не включено.
+<strong>Главное:</strong> ленты RSS 2.0, Atom 1.0 и JSON Feed 1.1 по адресам <code>https://&lt;канал&gt;.seomeow.com/rss</code>, <code>/atom</code>, <code>/feed.json</code> отдаёт отдельный сервис <code>rss-server</code> (Rust, приватный репозиторий <code>seo-meow/rss</code>). Лента есть только у канала, где автор включил расширение; выключено - все адреса отвечают 404, ссылок в блоге нет, настройки сохраняются. В открытом репозитории - манифест, страница каталога, MCP и SDK; своя версия ленты строится на публичном API блога.</p>
+</blockquote>
+<h2 id="что-делает">Что делает<a class="anchor" href="#что-делает" aria-label="Ссылка на раздел: Что делает">#</a></h2>
+<p><strong>Автору канала.</strong> Включает «RSS» в кабинете (<code>/dashboard/extensions</code>), выбирает число постов в ленте и полный текст или только начало, копирует адрес <code>https://&lt;канал&gt;.seomeow.com/rss</code>. Адрес вставляется в Feedly или Inoreader («Добавить ленту», «Follow»), в любой Telegram-бот для RSS, в RSS-кампанию Mailchimp, в Zapier или Make. Без полного текста читатель видит начало поста и ссылку «Читать в блоге» и приходит в блог.</p>
+<p><strong>Читателю.</strong> Новые посты блога в привычной читалке или рассылке. Если открыть адрес ленты в браузере, вместо XML показывается страница в стиле блога: что это за адрес, куда его вставить и последние посты.</p>
+<p><strong>Поисковикам и ИИ.</strong> У включившего блога в <code>&lt;head&gt;</code> каждой страницы три <code>&lt;link rel=&quot;alternate&quot;&gt;</code> (RSS, Atom, JSON Feed), в подвале ссылка «RSS». Ссылки в лентах канонические: <code>&lt;baseLink канала&gt;/post/&lt;slug&gt;</code>.</p>
+<h2 id="статус-beta">Статус: beta<a class="anchor" href="#статус-beta" aria-label="Ссылка на раздел: Статус: beta">#</a></h2>
+<p>Ничего из этого ещё не смёржено и не выкатано: PR на ревью, флаги выключены, сервис не развёрнут.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Часть</th>
+<th>Где</th>
+<th>Что работает в коде и покрыто тестами</th>
+<th>Флаг (по умолчанию)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Сервис лент <code>rss-server</code></td>
+<td>seo-meow/rss (приватный), PR #8</td>
+<td>три формата, включение по каналу, настройки <code>limit</code> и <code>full_content</code>, страница для браузера, кэш и поведение при сбое backend; ленты проверены валидатором W3C: valid, 0 ошибок</td>
+<td><code>APP_SERVICE__REQUIRE_EXTENSION=true</code> (лента только у включивших)</td>
+</tr>
+<tr>
+<td>Включение по каналу, хранение настроек</td>
+<td>backend (приватный), модуль <code>extension</code></td>
+<td><code>PUT /api/v1/admin/extensions/rss</code>, публичный <code>GET /api/v1/extensions</code> с <code>settings.public</code></td>
+<td><code>SEOMEOW_EXTENSIONS_ENABLED</code> выключен</td>
+</tr>
+<tr>
+<td>Ссылки в блоге (<code>alternate</code>, «RSS» в подвале)</td>
+<td>blogs (приватный)</td>
+<td>только у канала с включённым <code>rss</code>, выключено - страница байт в байт как без расширений</td>
+<td><code>EXTENSIONS_RENDER</code> выключен</td>
+</tr>
+<tr>
+<td>Карточка в кабинете</td>
+<td>blogs (приватный)</td>
+<td>адрес, «Скопировать адрес», шаги, сохранённые настройки, копия полей <code>x-public</code> в <code>settings.public</code></td>
+<td>тумблер: <code>NEXT_PUBLIC_EXTENSIONS_API</code>; пометка «Бета» до <code>RSS_LIVE = true</code></td>
+</tr>
+<tr>
+<td>Адрес ленты в боте (<code>/extensions</code>)</td>
+<td>post-bot (приватный)</td>
+<td><code>RSS: https://&lt;канал&gt;.seomeow.com/rss</code>, пока <code>rss</code> включён</td>
+<td><code>EXTENSIONS_SYNC_ENABLED</code> выключен</td>
+</tr>
+<tr>
+<td>Манифест, страница каталога, промпт ИИ-чата, MCP</td>
+<td>seomeow-open (открытый)</td>
+<td>настройки с <code>x-public</code>, «Как подключить», блок разработчика, <code>get_extension_setup</code> для <code>rss</code></td>
+<td>нет</td>
+</tr>
+</tbody></table></div>
+<p>Пока <code>SEOMEOW_EXTENSIONS_ENABLED</code> выключен, сервис с настройками по умолчанию отвечает 404 на все ленты: так и задумано. Запустить ленты раньше расширений можно <code>APP_SERVICE__REQUIRE_EXTENSION=false</code> - тогда лента у всех каналов с настройками по умолчанию.</p>
+<h2 id="архитектура">Архитектура<a class="anchor" href="#архитектура" aria-label="Ссылка на раздел: Архитектура">#</a></h2>
+<p class="hint" data-mermaid-note>Схема в формате Mermaid: GitHub и редакторы с поддержкой Mermaid рисуют её картинкой, здесь показан её текст.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>flowchart LR
+  owner[&quot;Автор: кабинет blogs, /dashboard/extensions&quot;] -- &quot;PUT /api/v1/admin/extensions/rss (enabled, settings + settings.public)&quot; --&gt; backend[(&quot;backend: extension_installation&quot;)]
+  reader[&quot;Читалка, Telegram-бот, Mailchimp&quot;] -- &quot;GET /rss, /atom, /feed.json&quot; --&gt; edge[&quot;edge *.seomeow.com&quot;]
+  edge --&gt; rss[&quot;rss-server (seo-meow/rss)&quot;]
+  rss -- &quot;GET /api/v1/extensions, X-Host, кэш 60 с&quot; --&gt; backend
+  rss -- &quot;GET /api/v1/channel, /posts, /posts/slug&quot; --&gt; backend
+  blogs[&quot;Блог (blogs): alternate и ссылка в подвале&quot;] -- &quot;GET /api/v1/extensions, кэш 60 с&quot; --&gt; backend
+  bot[&quot;post-bot: /extensions&quot;] -- &quot;внутренний API&quot; --&gt; backend</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Поток данных:</p>
+<ol>
+<li>Автор включает «RSS» в кабинете. Кабинет пишет <code>enabled</code> и <code>settings</code>; поля манифеста с <code>x-public: true</code> (<code>limit</code>, <code>full_content</code>) он копирует ещё и в <code>settings.public</code>.</li>
+<li>Публичный <code>GET /api/v1/extensions</code> для хоста блога отдаёт только включённые расширения и только их <code>public</code>: <code>{ &quot;rss&quot;: { &quot;enabled&quot;: true, &quot;public&quot;: { &quot;limit&quot;: 20, &quot;full_content&quot;: true } } }</code>. Ключ не нужен.</li>
+<li>Запрос ленты приходит на edge и идёт в <code>rss-server</code> с исходным <code>Host</code>. Сервис по хосту спрашивает <code>/api/v1/extensions</code> (кэш 60 с на хост, не больше 2000 хостов). Есть <code>rss</code> - читает канал и посты и собирает ленту с настройками автора. Нет <code>rss</code> или 404 - отвечает 404 <code>application/problem+json</code>, посты не читает.</li>
+<li>Сбой backend: сервис берёт последний ответ по этому хосту, если ему меньше 10 минут; иначе 502 без кэша. Хост, который сервис ни разу не читал, ленту не получает: «включено» по умолчанию не бывает.</li>
+<li>Блог по тому же публичному ответу рисует или не рисует <code>alternate</code> и ссылку «RSS».</li>
+</ol>
+<p><strong>События.</strong> Вебхуков у расширения нет (<code>events</code> в манифесте нет): сервис читает публичный API по запросу ленты. Свежесть ленты задаёт кэш: 60 с у сервиса, <code>s-maxage=300</code> и <code>stale-while-revalidate=60</code> на edge.</p>
+<h2 id="где-живёт-код">Где живёт код<a class="anchor" href="#где-живёт-код" aria-label="Ссылка на раздел: Где живёт код">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Что</th>
+<th>Репозиторий</th>
+<th>Путь</th>
+<th>Контрибьютор может менять</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Манифест</td>
+<td>seomeow-open (открытый)</td>
+<td><code>registry/extensions/rss/extension.yaml</code></td>
+<td>да, через PR с ревью</td>
+</tr>
+<tr>
+<td>Страница в каталоге, «Как подключить», блок разработчика, промпт ИИ-чата</td>
+<td>seomeow-open</td>
+<td><code>site/src/guides.ts</code>, <code>site/src/render.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Шаги настройки через MCP (<code>get_extension_setup</code>, <code>draft_extension_settings</code>)</td>
+<td>seomeow-open</td>
+<td><code>packages/mcp/src/setup.ts</code>, <code>packages/mcp/src/server.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Клиент публичного API</td>
+<td>seomeow-open</td>
+<td><code>packages/sdk/src/client.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Тесты каталога и MCP по <code>rss</code></td>
+<td>seomeow-open</td>
+<td><code>site/test/site.test.ts</code>, <code>site/test/platform.test.ts</code>, <code>packages/mcp/test/server.test.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Сервис лент: маршруты, форматы, кэш, страница для браузера</td>
+<td>seo-meow/rss (приватный)</td>
+<td><code>services/rss-server/src/</code> (<code>service.rs</code>, <code>extensions.rs</code>, <code>builders/</code>, <code>html_view.rs</code>, <code>tests.rs</code>)</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Хранение установок, публичный API расширений</td>
+<td>backend (приватный)</td>
+<td>модуль <code>modules/extension</code></td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Ссылки в блоге, карточка кабинета</td>
+<td>blogs (приватный)</td>
+<td><code>lib/extensions/render/rss.ts</code>, <code>components/cms/extensions/</code></td>
+<td>нет</td>
+</tr>
+<tr>
+<td><code>/extensions</code> в боте</td>
+<td>post-bot (приватный)</td>
+<td></td>
+<td>нет</td>
+</tr>
+</tbody></table></div>
+<p>Сервис лент закрыт. Правки самой ленты (новый формат, другое поле в записи) предлагайте через форму «Обратная связь и идеи» на странице расширения или в PR к манифесту с описанием: команда сделает свою часть. Всё, что видит автор в каталоге и в ИИ-чате, - в открытом репозитории.</p>
+<h2 id="манифест">Манифест<a class="anchor" href="#манифест" aria-label="Ссылка на раздел: Манифест">#</a></h2>
+<p>Файл: <code>registry/extensions/rss/extension.yaml</code>.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Значение</th>
+<th>Зачем</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code></td>
+<td><code>rss</code></td>
+<td>имя папки и ключ в <code>/api/v1/extensions</code></td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td><code>builtin</code></td>
+<td>встроенное расширение SeoMeow</td>
+</tr>
+<tr>
+<td><code>categories</code></td>
+<td><code>content</code>, <code>seo</code></td>
+<td>разделы каталога</td>
+</tr>
+<tr>
+<td><code>sources</code></td>
+<td><code>telegram</code></td>
+<td>откуда посты</td>
+</tr>
+<tr>
+<td><code>scopes</code></td>
+<td><code>posts:read</code>, <code>channel:read</code></td>
+<td>только публичный API: <code>/api/v1/channel</code>, <code>/api/v1/posts</code>, <code>/api/v1/posts/&lt;slug&gt;</code>, <code>/api/v1/extensions</code></td>
+</tr>
+<tr>
+<td><code>events</code></td>
+<td>нет</td>
+<td>вебхуки не нужны</td>
+</tr>
+<tr>
+<td><code>settings</code></td>
+<td><code>limit</code>, <code>full_content</code></td>
+<td>форма настроек в кабинете, см. ниже</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>beta</code></td>
+<td>работает, есть известные ограничения</td>
+</tr>
+</tbody></table></div>
+<h3 id="настройки-settings">Настройки (<code>settings</code>)<a class="anchor" href="#настройки-settings" aria-label="Ссылка на раздел: Настройки (settings)">#</a></h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Тип</th>
+<th>Значения</th>
+<th>По умолчанию</th>
+<th><code>x-public</code></th>
+<th>Что меняет</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>limit</code></td>
+<td>integer</td>
+<td>1-50</td>
+<td>20</td>
+<td>да</td>
+<td>сколько последних постов в ленте; <code>?limit=</code> в адресе может попросить другое число, до 50</td>
+</tr>
+<tr>
+<td><code>full_content</code></td>
+<td>boolean</td>
+<td><code>true</code>, <code>false</code></td>
+<td><code>true</code></td>
+<td>да</td>
+<td><code>false</code>: в записи начало поста до 300 знаков и ссылка «Читать в блоге», картинки поста не запрашиваются</td>
+</tr>
+</tbody></table></div>
+<p><strong>Соглашение <code>x-public</code>.</strong> Поле с <code>x-public: true</code> кабинет при сохранении копирует в <code>settings.public</code>. Публичный <code>GET /api/v1/extensions</code> отдаёт только <code>public</code>, поэтому сервис читает настройки без токена. Значения видит любой, кто знает адрес блога: помечайте так только то, что и так видно в ленте. Плохое значение в <code>public</code> сервис заменяет значением по умолчанию. В JSON Schema реестра это поле пока не описано (задача ниже).</p>
+<h2 id="включение-выключение-повторное-включение">Включение, выключение, повторное включение<a class="anchor" href="#включение-выключение-повторное-включение" aria-label="Ссылка на раздел: Включение, выключение, повторное включение">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Действие</th>
+<th>Что происходит</th>
+<th>Через сколько видно</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Включить</td>
+<td><code>enabled=true</code>; ленты отвечают 200; в блоге появляются <code>alternate</code> и «RSS»; в боте - адрес ленты</td>
+<td>до 60 с кэша сервиса и блога; 404 до этого кэшировался на 60 с</td>
+</tr>
+<tr>
+<td>Выключить</td>
+<td><code>enabled=false</code>, настройки остаются; все адреса ленты 404; ссылок в блоге нет; в кабинете вместо адреса - как включить</td>
+<td>около 6 минут: 60 с сервиса + <code>s-maxage</code> 300 с на edge + до 60 с <code>stale-while-revalidate</code></td>
+</tr>
+<tr>
+<td>Включить снова</td>
+<td>та же строка с прежними <code>limit</code> и <code>full_content</code>; лента совпадает с прежней байт в байт</td>
+<td>как при включении</td>
+</tr>
+<tr>
+<td>«Удалить данные расширения»</td>
+<td>отдельная кнопка с подтверждением, <code>DELETE /api/v1/admin/extensions/rss/data</code>: строка и настройки удаляются</td>
+<td>сразу</td>
+</tr>
+</tbody></table></div>
+<p>Посты, которые читалки уже забрали, остаются у них: их не удаляет ни один сервис.</p>
+<h2 id="как-сделать-свою-версию">Как сделать свою версию<a class="anchor" href="#как-сделать-свою-версию" aria-label="Ссылка на раздел: Как сделать свою версию">#</a></h2>
+<p>Сервис <code>rss-server</code> закрыт, поэтому своя версия - это свой сервис на публичном API блога. Например: лента по одному тегу (<code>/api/v1/posts/by-tag/&lt;тег&gt;</code>), дайджест за неделю, другой формат записи.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npx create-seomeow-extension my-rss --from rss --github ваш-логин</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Что получится (проверено на этой ветке): папка <code>my-rss</code> с <code>extension.yaml</code>, где <code>forked_from: rss</code>, <code>kind: service</code>, настройки <code>limit</code> и <code>full_content</code> скопированы вместе с <code>x-public</code>, и сервис на Node (<code>src/server.js</code>) с проверкой подписи вебхуков и тестами. Из шаблона в манифест попадают право <code>webhooks</code>, событие <code>post.changed</code> и <code>endpoints.webhook_url</code>. Вебхуки от SeoMeow придут со второй волной; ленте они не нужны - удалите их из манифеста, если не планируете реагировать на новые посты.</p>
+<p>Чтение постов через SDK:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>import { SeoMeowClient } from &quot;@seomeow/sdk&quot;
+
+const blog = new SeoMeowClient({ channel: &quot;alexandr-palchikov.seomeow.com&quot; })
+const page = await blog.listPostsByTag(&quot;news&quot;, { size: 20 })   // slug тега из blog.listTags()
+for (const post of page.posts) console.log(post.title, blog.postUrl(post.slug))</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Что важно повторить из встроенной ленты: канонические ссылки на пост (<code>postUrl</code>), экранирование текста, предел числа постов, кэш ответов, ответ 404, когда автор выключил версию. Своя версия появится в кабинете автора, только когда команда добавит её id в список доступных на backend; до второй волны (ключи, установки, вебхуки) настройки своей версии живут в её конфигурации.</p>
+<p>Как выпустить версию в каталог: <a href="publish-your-version.html">Как выпустить свою версию для других</a>. Через ИИ-чат: кнопка «Доработать под себя» на странице расширения даёт готовый промпт.</p>
+<h2 id="как-проверить-локально">Как проверить локально<a class="anchor" href="#как-проверить-локально" aria-label="Ссылка на раздел: Как проверить локально">#</a></h2>
+<p>Открытая часть (Node 20.19 или новее):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npm install
+npx vitest run site packages/mcp registry   # страница rss, промпт ИИ-чата, MCP get_extension_setup, манифест
+npm run site:build &amp;&amp; python3 -m http.server 8787
+# каталог: http://127.0.0.1:8787/site/  -&gt;  карточка RSS
+npm run typecheck &amp;&amp; npm run registry:validate &amp;&amp; npm test &amp;&amp; npm run check:emoji   # перед PR</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Мок публичного ответа для своей версии: сервис должен отдавать ленту только при таком ответе <code>GET /api/v1/extensions</code> для хоста блога</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>{ &quot;rss&quot;: { &quot;enabled&quot;: true, &quot;public&quot;: { &quot;limit&quot;: 7, &quot;full_content&quot;: false } } }</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>и 404 при ответе без <code>rss</code> (<code>{}</code>) или при 404 самого <code>/api/v1/extensions</code>. Сейчас на проде этот адрес отвечает 404: расширения на backend не включены.</p>
+<p>Сервис лент (только для команды, нужен доступ к <code>seo-meow/rss</code>):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>cargo test --workspace                       # без сети: backend заменён wiremock, фикстуры в services/rss-server/fixtures
+cargo clippy --workspace --all-targets -- -D warnings
+APP_SERVICE__DEFAULT_HOST=alexandr-palchikov.seomeow.com APP_SERVICE__REQUIRE_EXTENSION=false cargo run -p rss-server
+curl localhost:8080/rss</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<h2 id="безопасность">Безопасность<a class="anchor" href="#безопасность" aria-label="Ссылка на раздел: Безопасность">#</a></h2>
+<ul>
+<li>Сервис ходит только на backend из своей конфигурации; хост блога идёт в заголовок <code>X-Host</code> после проверки на символы имени хоста, ответ <code>/api/v1/extensions</code> больше 64 КБ отбрасывается. SSRF через <code>Host</code> нет.</li>
+<li>Текст поста экранируется, затем XML или JSON экранирует его ещё раз; управляющие символы выбрасываются (XML 1.0 их не допускает); ссылки <code>javascript:</code> становятся текстом.</li>
+<li>Страница для браузера: без скриптов, CSP <code>default-src &#39;none&#39;</code>, <code>X-Frame-Options: DENY</code>, <code>X-Robots-Tag: noindex, follow</code>, <code>Cache-Control: private, no-store</code>.</li>
+<li>Нагрузка: не больше 32 одновременных запросов в backend на сервер, не больше 2000 хостов в кэше включений, <code>limit</code> не больше 50.</li>
+<li>В настройки с <code>x-public</code> не кладите ничего секретного: их отдаёт публичный API.</li>
+</ul>
+<p>Уязвимость - по <a href="security.html">правилам безопасности</a>, не в открытом issue.</p>
+<h2 id="дорожная-карта">Дорожная карта<a class="anchor" href="#дорожная-карта" aria-label="Ссылка на раздел: Дорожная карта">#</a></h2>
+<ol>
+<li>Ревью и мёрж PR, деплой <code>rss-server</code> и маршрута <code>/rss</code>, <code>/atom</code>, <code>/feed.json</code> на edge, затем <code>RSS_LIVE = true</code> в кабинете.</li>
+<li>Включение флагов на стенде, затем в продакшене; проверка нагрузки после снижения <code>s-maxage</code> до 300 с.</li>
+<li><code>x-public</code> в JSON Schema реестра и в документации манифеста.</li>
+<li>Адрес ленты в <code>llms.txt</code> блога у включивших <code>rss</code>.</li>
+<li>Ленты по тегу на встроенном сервисе - по отзывам авторов.</li>
+</ol>
+<h2 id="задачи-для-контрибьюторов">Задачи для контрибьюторов<a class="anchor" href="#задачи-для-контрибьюторов" aria-label="Ссылка на раздел: Задачи для контрибьюторов">#</a></h2>
+<p>Все задачи - в открытом репозитории, без доступа к ядру. Перед PR: <code>npm run typecheck &amp;&amp; npm test &amp;&amp; npm run check:emoji</code>, коммит с <code>git commit -s</code>.</p>
+<ol>
+<li><strong>Описать <code>x-public</code> в схеме.</strong> Сейчас ключ проходит как неизвестный.
+Готово, когда: в <code>registry/schema/extension.schema.json</code> у свойств настроек описан <code>x-public</code> (boolean, с описанием), <code>packages/sdk/src/manifest.ts</code> повторяет это, тест в <code>registry/test/registry.test.ts</code>: <code>x-public: &quot;yes&quot;</code> - ошибка, <code>x-public: true</code> у <code>rss</code> - проходит.</li>
+<li><strong>Поле с <code>x-public</code> обязано иметь <code>default</code>.</strong> Сервис подставляет значение по умолчанию, когда в <code>public</code> пусто или плохое значение.
+Готово, когда: <code>npm run registry:validate</code> падает на манифесте с <code>x-public</code> без <code>default</code> и с понятным текстом ошибки; тест в <code>registry/test/registry.test.ts</code>.</li>
+<li><strong>Метод SDK для <code>/api/v1/extensions</code>.</strong>
+Готово, когда: в <code>packages/sdk</code> есть <code>getEnabledExtensions()</code> с типом <code>Record&lt;string, { enabled: boolean; public: Record&lt;string, unknown&gt; }&gt;</code>, тест на 200, 404 и кривой ответ, строка в README SDK.</li>
+<li><strong>Адреса лент в SDK.</strong> Свои версии и боты собирают <code>https://&lt;канал&gt;.seomeow.com/rss</code> руками.
+Готово, когда: <code>feedUrls(channel)</code> в <code>packages/sdk/src/url.ts</code> возвращает <code>{ rss, atom, json }</code> для имени канала, ссылки <code>t.me</code> и адреса блога; тест в <code>packages/sdk/test</code>.</li>
+<li><strong>Пример своей версии: лента по тегу.</strong> Пример в <code>examples/</code> на SDK: RSS 2.0 по одному тегу с каноническими ссылками и экранированием.
+Готово, когда: пример запускается одной командой без ключей, есть тест, который проверяет экранирование <code>&lt;</code> и <code>&amp;</code> в заголовке, раздел в этой странице ссылается на пример.</li>
+</ol>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#что-делает">Что делает</a></li><li><a href="#статус-beta">Статус: beta</a></li><li><a href="#архитектура">Архитектура</a></li><li><a href="#где-живёт-код">Где живёт код</a></li><li><a href="#манифест">Манифест</a></li><li><a href="#включение-выключение-повторное-включение">Включение, выключение, повторное включение</a></li><li><a href="#как-сделать-свою-версию">Как сделать свою версию</a></li><li><a href="#как-проверить-локально">Как проверить локально</a></li><li><a href="#безопасность">Безопасность</a></li><li><a href="#дорожная-карта">Дорожная карта</a></li><li><a href="#задачи-для-контрибьюторов">Задачи для контрибьюторов</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расширение embed: канал на вашем сайте · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html" aria-current="page">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">Расширение <code>embed</code>: канал на вашем сайте</h1>
+<blockquote>
+<p><strong>Что:</strong> документация расширения <code>embed</code> для разработчика и его ИИ-агента: что оно делает, как устроено, где код, как его доработать, проверить и предложить правку.
+<strong>Дата:</strong> 2026-11-30. Статус: beta, код на ревью, в продакшене ещё не включено.
+<strong>Главное:</strong> <code>embed</code> - это виджет <code>&lt;seomeow-feed&gt;</code> из пакета <code>@seomeow/embed</code> (код открыт, <code>packages/embed</code>) плюс включение по каналу в приватном ядре (backend, кабинет и страница <code>/embed</code> в blogs). Виджет читает только публичный API блога, ключей и событий нет. Выключил автор - вставленный виджет показывает «Лента отключена автором.» и ссылку на блог, настройки сохраняются до повторного включения.</p>
+</blockquote>
+<p>Как вставить виджет на сайт (HTML, Tilda, WordPress, iframe): <a href="embed.html">Канал на вашем сайте</a>. Эта страница - про устройство расширения и работу с его кодом.</p>
+<h2 id="что-делает">Что делает<a class="anchor" href="#что-делает" aria-label="Ссылка на раздел: Что делает">#</a></h2>
+<p><strong>Автору канала.</strong> В кабинете (<code>/dashboard/extensions</code>) он включает «Канал на вашем сайте», выбирает число постов, тему и язык подписей и копирует готовый код. Код вставляется в Tilda (блок T123), WordPress («Произвольный HTML») или любой конструктор, где есть блок «HTML», «Код» или «Embed». Посты в виджете ведут на страницы его блога <code>https://&lt;канал&gt;.seomeow.com/post/&lt;slug&gt;</code>: это обычные ссылки, их видят поисковики.</p>
+<p><strong>Читателю сайта.</strong> Свежие посты канала прямо на сайте: заголовок, дата, описание, картинка, ссылка на пост и кнопка «Подписаться в Telegram». Без cookies и трекеров, виджет грузится, только когда подходит к экрану. Если автор выключил расширение, вместо пустого места - строка «Лента отключена автором.» и ссылка «Открыть блог».</p>
+<h2 id="статус-beta">Статус: beta<a class="anchor" href="#статус-beta" aria-label="Ссылка на раздел: Статус: beta">#</a></h2>
+<p>Ничего из этого ещё не смёржено и не выкатано: PR на ревью, флаги выключены, пакет <code>@seomeow/embed</code> в npm не опубликован (адрес jsDelivr пока отвечает 404).</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Часть</th>
+<th>Где</th>
+<th>Что работает в коде и покрыто тестами</th>
+<th>Флаг (по умолчанию выключен)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Виджет <code>&lt;seomeow-feed&gt;</code>, тег <code>&lt;script&gt;</code>, <code>iframe.html</code></td>
+<td>seomeow-open, <code>packages/embed</code></td>
+<td>лента канала, темы, язык, <code>limit</code> 1-20, кнопка «Повторить» при сбое сети, состояние «выключено» по <code>GET /api/v1/extensions</code></td>
+<td>нет: пакет просто не опубликован</td>
+</tr>
+<tr>
+<td>Манифест и страница в каталоге</td>
+<td>seomeow-open, <code>registry/extensions/embed</code>, <code>site/</code></td>
+<td>настройки <code>limit</code>, <code>theme</code>, <code>lang</code>; «Как подключить»; промпт «Настроить через ИИ-чат»; форма обратной связи</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>MCP-тул <code>embed_snippet</code></td>
+<td>seomeow-open, <code>packages/mcp</code></td>
+<td>код вставки для HTML, web component, iframe, Next.js с <code>&lt;noscript&gt;</code>-ссылкой</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Включение по каналу, хранение настроек</td>
+<td>backend (приватный), модуль <code>extension</code></td>
+<td><code>PUT /api/v1/admin/extensions/embed</code>, публичный <code>GET /api/v1/extensions</code> с CORS <code>*</code></td>
+<td><code>SEOMEOW_EXTENSIONS_ENABLED</code></td>
+</tr>
+<tr>
+<td>Карточка в кабинете</td>
+<td>blogs (приватный)</td>
+<td>код из сохранённых настроек, скрыт при выключении, шаги для Tilda и WordPress, галочка <code>&lt;noscript&gt;</code>-ссылок</td>
+<td>тумблер и сохранение настроек: <code>NEXT_PUBLIC_EXTENSIONS_API</code></td>
+</tr>
+<tr>
+<td>Страница <code>/embed</code> на хосте блога</td>
+<td>blogs (приватный)</td>
+<td>iframe-вариант только для своего <code>*.seomeow.com</code> хоста и только при включённом <code>embed</code>; выключено - 404 «Лента отключена автором»</td>
+<td><code>EMBED_ROUTE</code></td>
+</tr>
+</tbody></table></div>
+<p>Не сделано: <code>integrity</code> (SRI) в коде вставки появится после первой публикации пакета; свой домен блога страница <code>/embed</code> не обслуживает (виджет для своего домена работает); карточку кабинета в браузере ещё не смотрели, она покрыта тестами чистых функций.</p>
+<h2 id="архитектура">Архитектура<a class="anchor" href="#архитектура" aria-label="Ссылка на раздел: Архитектура">#</a></h2>
+<p class="hint" data-mermaid-note>Схема в формате Mermaid: GitHub и редакторы с поддержкой Mermaid рисуют её картинкой, здесь показан её текст.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>flowchart LR
+  owner[&quot;Автор: кабинет blogs, /dashboard/extensions&quot;] -- &quot;PUT /api/v1/admin/extensions/embed (enabled, settings)&quot; --&gt; backend[(&quot;backend: таблица extension_installation&quot;)]
+  owner -- &quot;копирует код с limit, theme, lang&quot; --&gt; site[&quot;Сайт автора: Tilda, WordPress, свой HTML&quot;]
+  site --&gt; widget[&quot;Виджет seomeow-feed (packages/embed)&quot;]
+  widget -- &quot;GET /api/v1/channel, /posts&quot; --&gt; api[&quot;Публичный API блога: https://канал.seomeow.com/api/v1&quot;]
+  widget -- &quot;GET /api/v1/extensions&quot; --&gt; api
+  api --&gt; backend
+  embedpage[&quot;Страница /embed на хосте блога (blogs)&quot;] -- &quot;GET /api/v1/extensions, кэш 60 с&quot; --&gt; backend
+  widget -- &quot;ссылки на посты&quot; --&gt; blog[&quot;Блог канала: /post/slug&quot;]</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Поток данных:</p>
+<ol>
+<li>Автор включает расширение в кабинете. Кабинет пишет строку установки в backend: <code>enabled</code> и <code>settings</code> (<code>limit</code>, <code>theme</code>, <code>lang</code>).</li>
+<li>Кабинет собирает код вставки из сохранённых настроек: тег <code>&lt;script&gt;</code> с адресом jsDelivr и атрибутами <code>data-channel</code>, <code>data-limit</code>, <code>data-theme</code>, <code>data-lang</code> плюс блок <code>&lt;noscript&gt;</code> со ссылками на последние посты.</li>
+<li>На сайте автора виджет параллельно запрашивает у блога канала <code>/api/v1/channel</code>, <code>/api/v1/posts</code> и <code>/api/v1/extensions</code>. Все три - публичные, без ключа и cookies, CORS <code>*</code>.</li>
+<li>Ответ <code>/api/v1/extensions</code> - объект только включённых расширений: <code>{ &quot;&lt;id&gt;&quot;: { &quot;enabled&quot;: true, &quot;public&quot;: { ... } } }</code>. Нет <code>embed</code> в корректном ответе - виджет показывает «выключено». 404 (расширения на сервере не запущены), сбой сети или кривой ответ - виджет показывает ленту как раньше (fail-open: посты и так публичные).</li>
+<li>Страница <code>/embed</code> в blogs - тот же виджет в iframe для конструкторов, где нельзя вставить <code>&lt;script&gt;</code>. Она, наоборот, fail-closed: без явного включения отвечает 404.</li>
+</ol>
+<p><strong>События.</strong> Расширение не получает и не шлёт вебхуков (<code>events</code> в манифесте нет). Наружу виджет сообщает DOM-события на элементе <code>&lt;seomeow-feed&gt;</code>:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Событие</th>
+<th>Когда</th>
+<th><code>detail</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>seomeow:load</code></td>
+<td>посты показаны</td>
+<td><code>{ posts: &lt;число&gt; }</code></td>
+</tr>
+<tr>
+<td><code>seomeow:disabled</code></td>
+<td>автор выключил расширение</td>
+<td>нет</td>
+</tr>
+<tr>
+<td><code>seomeow:error</code></td>
+<td>посты не загрузились</td>
+<td><code>{ error }</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="где-живёт-код">Где живёт код<a class="anchor" href="#где-живёт-код" aria-label="Ссылка на раздел: Где живёт код">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Что</th>
+<th>Репозиторий</th>
+<th>Путь</th>
+<th>Контрибьютор может менять</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Виджет, стили, автозапуск по <code>&lt;script&gt;</code></td>
+<td>seomeow-open (открытый)</td>
+<td><code>packages/embed/src/feed.ts</code>, <code>styles.ts</code>, <code>auto.ts</code>, <code>index.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Страница для iframe</td>
+<td>seomeow-open</td>
+<td><code>packages/embed/public/iframe.html</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Тесты виджета</td>
+<td>seomeow-open</td>
+<td><code>packages/embed/test/feed.test.ts</code>, <code>iframe.test.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Манифест</td>
+<td>seomeow-open</td>
+<td><code>registry/extensions/embed/extension.yaml</code></td>
+<td>да, через PR с ревью</td>
+</tr>
+<tr>
+<td>Страница в каталоге, «Как подключить», промпт ИИ-чата</td>
+<td>seomeow-open</td>
+<td><code>site/src/guides.ts</code>, <code>site/src/render.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Код вставки через MCP</td>
+<td>seomeow-open</td>
+<td><code>packages/mcp/src/snippet.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>SRI при релизе</td>
+<td>seomeow-open</td>
+<td><code>scripts/release/embed-integrity.mjs</code>, <code>.github/workflows/release.yml</code></td>
+<td>да, с ревью команды</td>
+</tr>
+<tr>
+<td>Хранение установок, публичный и админский API расширений</td>
+<td>backend (приватный)</td>
+<td>модуль <code>modules/extension</code></td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Карточка кабинета, страница <code>/embed</code></td>
+<td>blogs (приватный)</td>
+<td><code>components/cms/extensions/</code>, <code>lib/embed/page.ts</code>, <code>app/embed/route.ts</code></td>
+<td>нет</td>
+</tr>
+</tbody></table></div>
+<p>Приватную часть меняет команда SeoMeow. Если правке виджета нужен новый ответ API или новое поле в кабинете, опишите это в PR или в форме «Обратная связь и идеи» на странице расширения: команда сделает свою часть.</p>
+<p>Копия <code>iframe.html</code> лежит в blogs байт в байт (тест сравнивает файлы). Правка <code>iframe.html</code> в seomeow-open дойдёт до <code>/embed</code> после того, как команда обновит копию.</p>
+<h2 id="манифест">Манифест<a class="anchor" href="#манифест" aria-label="Ссылка на раздел: Манифест">#</a></h2>
+<p>Файл: <code>registry/extensions/embed/extension.yaml</code>.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Значение</th>
+<th>Зачем</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code></td>
+<td><code>embed</code></td>
+<td>имя папки и ключ в <code>/api/v1/extensions</code></td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td><code>builtin</code></td>
+<td>встроенное расширение SeoMeow</td>
+</tr>
+<tr>
+<td><code>categories</code></td>
+<td><code>embed</code>, <code>seo</code></td>
+<td>разделы каталога</td>
+</tr>
+<tr>
+<td><code>sources</code></td>
+<td><code>telegram</code></td>
+<td>откуда посты</td>
+</tr>
+<tr>
+<td><code>scopes</code></td>
+<td><code>posts:read</code>, <code>channel:read</code></td>
+<td>только публичный API: <code>/api/v1/channel</code>, <code>/api/v1/posts</code>, <code>/api/v1/extensions</code></td>
+</tr>
+<tr>
+<td><code>events</code></td>
+<td>нет</td>
+<td>вебхуки не нужны</td>
+</tr>
+<tr>
+<td><code>settings</code></td>
+<td><code>limit</code>, <code>theme</code>, <code>lang</code></td>
+<td>форма настроек в кабинете, см. ниже</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>beta</code></td>
+<td>работает, есть известные ограничения</td>
+</tr>
+<tr>
+<td><code>license</code></td>
+<td><code>Apache-2.0</code></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<h3 id="настройки-settings">Настройки (<code>settings</code>)<a class="anchor" href="#настройки-settings" aria-label="Ссылка на раздел: Настройки (settings)">#</a></h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Тип</th>
+<th>Значения</th>
+<th>По умолчанию</th>
+<th>Куда попадает</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>limit</code></td>
+<td>integer</td>
+<td>1-20</td>
+<td>5</td>
+<td><code>data-limit</code> в коде вставки, число постов</td>
+</tr>
+<tr>
+<td><code>theme</code></td>
+<td>string</td>
+<td><code>auto</code>, <code>light</code>, <code>dark</code></td>
+<td><code>auto</code></td>
+<td><code>data-theme</code>; <code>auto</code> следует теме устройства читателя</td>
+</tr>
+<tr>
+<td><code>lang</code></td>
+<td>string</td>
+<td><code>ru</code>, <code>en</code></td>
+<td><code>ru</code></td>
+<td><code>data-lang</code>, язык подписей виджета</td>
+</tr>
+</tbody></table></div>
+<p>Настройки <code>embed</code> не помечены <code>x-public</code>: они нужны только кабинету, чтобы собрать код, а не сервису. Публичный <code>GET /api/v1/extensions</code> их не отдаёт.</p>
+<h2 id="включение-выключение-повторное-включение">Включение, выключение, повторное включение<a class="anchor" href="#включение-выключение-повторное-включение" aria-label="Ссылка на раздел: Включение, выключение, повторное включение">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Действие</th>
+<th>Что происходит</th>
+<th>Через сколько видно</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Включить</td>
+<td>строка установки <code>enabled=true</code>; кабинет показывает код; <code>/embed</code> на хосте блога начинает отвечать</td>
+<td>кэш blogs 60 с и edge 60 с</td>
+</tr>
+<tr>
+<td>Выключить</td>
+<td><code>enabled=false</code>, настройки остаются; код в кабинете скрыт; вставленные виджеты показывают «Лента отключена автором.» и ссылку на блог; <code>/embed</code> отвечает 404</td>
+<td>виджет - со следующей загрузки страницы; <code>/embed</code> - до 2 минут</td>
+</tr>
+<tr>
+<td>Включить снова</td>
+<td>та же строка <code>enabled=true</code> с прежними <code>limit</code>, <code>theme</code>, <code>lang</code></td>
+<td>так же</td>
+</tr>
+<tr>
+<td>«Удалить данные расширения»</td>
+<td>отдельная кнопка с подтверждением, <code>DELETE /api/v1/admin/extensions/embed/data</code>: строка и настройки удаляются</td>
+<td>сразу</td>
+</tr>
+</tbody></table></div>
+<p>Код вставки на чужом сайте никто не удаляет: он остаётся у автора сайта. Поэтому виджет сам проверяет включение и мягко показывает «выключено», а не ошибку.</p>
+<h2 id="как-сделать-свою-версию">Как сделать свою версию<a class="anchor" href="#как-сделать-свою-версию" aria-label="Ссылка на раздел: Как сделать свою версию">#</a></h2>
+<p>Два пути, выбирайте по цели.</p>
+<p><strong>1. Улучшить встроенный виджет для всех.</strong> Форк <code>seo-meow/seomeow-open</code>, правка в <code>packages/embed</code>, тесты, PR. После ревью и релиза новую версию получают все каналы.</p>
+<p><strong>2. Свой виджет под свой сайт или для других.</strong> Начните с манифеста <code>embed</code>:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npx create-seomeow-extension my-embed --from embed --kind widget --github ваш-логин</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Что получится (проверено на этой ветке): папка <code>my-embed</code> с <code>extension.yaml</code>, где <code>forked_from: embed</code>, <code>kind: widget</code>, права <code>posts:read</code> и <code>channel:read</code>, настройки <code>limit</code>, <code>theme</code>, <code>lang</code> скопированы. Без <code>--kind widget</code> встроенное расширение превращается в <code>service</code> с вебхуками: для виджета это лишнее.</p>
+<p>Код шаблона пока серверный (Node, <code>src/server.js</code>): заготовки виджета в генераторе нет, это задача для контрибьюторов ниже. Сейчас код виджета берут из <code>packages/embed</code>: скопируйте <code>src/</code> и <code>build.mjs</code> в свой проект или подключите пакет и меняйте вид через CSS-переменные (<code>--seomeow-accent</code>, <code>--seomeow-radius</code>, <code>--seomeow-font</code> и другие, список в <a href="embed.html">Канал на вашем сайте</a>). Данные - только публичный API блога, например через <code>@seomeow/sdk</code>.</p>
+<p>Как выпустить версию в каталог: <a href="publish-your-version.html">Как выпустить свою версию для других</a>. Через ИИ-чат: кнопка «Доработать под себя» на странице расширения в каталоге даёт готовый промпт.</p>
+<h2 id="как-проверить-локально">Как проверить локально<a class="anchor" href="#как-проверить-локально" aria-label="Ссылка на раздел: Как проверить локально">#</a></h2>
+<p>Нужен Node 20.19 или новее.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npm install
+npx vitest run packages/embed                # тесты виджета: happy-dom и заглушка fetch, сеть не нужна
+npm run build -w @seomeow/embed              # packages/embed/dist: seomeow-embed.js, iframe.html
+python3 -m http.server 8787                  # из корня репозитория</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<ul>
+<li>Демо трёх способов вставки: <code>http://127.0.0.1:8787/examples/embed-demo.html</code>.</li>
+<li>Страница iframe: <code>http://127.0.0.1:8787/packages/embed/dist/iframe.html?channel=alexandr-palchikov.seomeow.com&amp;limit=3</code>.</li>
+<li>Перед PR: <code>npm run typecheck &amp;&amp; npm run registry:validate &amp;&amp; npm test &amp;&amp; npm run check:emoji</code>.</li>
+</ul>
+<p>Как устроены моки: <code>packages/embed/test/feed.test.ts</code> подменяет <code>fetch</code> ответами <code>/channel</code>, <code>/posts</code>, <code>/extensions</code>. Готовые сценарии: два канала (каждый виджет ходит только на свой хост), «выключено автором», 404 и сбой сети у <code>/extensions</code> (лента остаётся), цикл выкл/вкл/выкл, обычные <code>&lt;a href&gt;</code> без <code>nofollow</code>. Новый сценарий - новый тест в том же файле.</p>
+<p>Живой канал без моков: демо и страница iframe выше ходят в настоящий публичный API канала (нужна сеть). Пока на проде нет <code>/api/v1/extensions</code> (404), виджет показывает ленту: так и задумано. Живые тесты публичного API есть только у SDK: <code>npm run test:live</code>.</p>
+<h2 id="безопасность">Безопасность<a class="anchor" href="#безопасность" aria-label="Ссылка на раздел: Безопасность">#</a></h2>
+<ul>
+<li>Виджет работает в Shadow DOM, весь текст постов выводится как текст, ссылки только <code>http(s)</code>.</li>
+<li>Запросы только на хост канала из атрибута <code>channel</code>, без ключей и cookies.</li>
+<li><code>iframe.html</code> принимает только каналы SeoMeow (<code>*.seomeow.com</code>, имя канала или ссылка <code>t.me</code>); чужой адрес не показывается. Для блога на своём домене, если вы размещаете <code>iframe.html</code> у себя, хост добавляется в <code>ALLOWED_HOSTS</code> в самой странице.</li>
+<li>Страница <code>/embed</code> в blogs: sandbox без <code>allow-same-origin</code> (origin <code>null</code>, токены кабинета недоступны), CSP с хешем единственного inline-скрипта, только свой хост, без включения - закрытый 404.</li>
+<li>Скрипт с jsDelivr подключается по фиксированной версии. Релиз печатает <code>sha384</code> опубликованного файла; после сверки с jsDelivr его вписывают в код вставки как <code>integrity</code>. До публикации пакета поле пустое.</li>
+<li>В <code>site/</code> и <code>packages/embed</code> нет трекеров, cookies и внешних скриптов. Размер виджета - до 15 КБ gzip (сейчас около 4 КБ).</li>
+</ul>
+<p>Уязвимость - по <a href="security.html">правилам безопасности</a>, не в открытом issue.</p>
+<h2 id="дорожная-карта">Дорожная карта<a class="anchor" href="#дорожная-карта" aria-label="Ссылка на раздел: Дорожная карта">#</a></h2>
+<ol>
+<li>Ревью и мёрж PR, публикация <code>@seomeow/embed</code> в npm, <code>integrity</code> в коде вставки.</li>
+<li>Включение флагов на стенде, затем в продакшене.</li>
+<li>Заготовка виджета в <code>create-seomeow-extension --kind widget</code>.</li>
+<li><code>/embed</code> для своего домена блога (после расширения <code>custom-domain</code>).</li>
+<li>Предпросмотр в кабинете тем же виджетом, а не отдельным компонентом.</li>
+</ol>
+<h2 id="задачи-для-контрибьюторов">Задачи для контрибьюторов<a class="anchor" href="#задачи-для-контрибьюторов" aria-label="Ссылка на раздел: Задачи для контрибьюторов">#</a></h2>
+<p>Все задачи - в открытом репозитории, без доступа к ядру. Перед PR: <code>npm run typecheck &amp;&amp; npm test &amp;&amp; npm run check:emoji</code>, коммит с <code>git commit -s</code>.</p>
+<ol>
+<li><strong>Заготовка виджета в генераторе.</strong> <code>create-seomeow-extension --kind widget</code> (и <code>--from embed --kind widget</code>) создаёт серверный шаблон и печатает «Logic goes into onEvent in src/server.js». Нужно: для <code>widget</code> - статическая заготовка (HTML и скрипт, который читает <code>/api/v1/posts</code> через <code>@seomeow/sdk</code>) и подсказки про сборку и просмотр вместо вебхуков.
+Готово, когда: тест в <code>packages/create-extension</code> проверяет файлы заготовки и текст подсказок для <code>widget</code>; для <code>service</code> всё как раньше.</li>
+<li><strong>Промпт «Доработать под себя» для виджета.</strong> Для <code>embed</code> промпт в каталоге предлагает <code>npm run send-test-event</code> и <code>onEvent</code>, которых у виджета нет.
+Готово, когда: <code>site/src/devprompt.ts</code> даёт для <code>kind: widget</code> и для <code>embed</code> шаги сборки и просмотра; тест в <code>site/test/platform.test.ts</code>: в промпте нет <code>send-test-event</code>, строк не больше 12.</li>
+<li><strong>Метод SDK для <code>/api/v1/extensions</code>.</strong> Виджет разбирает ответ сам (<code>embedEnabled</code> в <code>feed.ts</code>).
+Готово, когда: в <code>packages/sdk</code> есть <code>getEnabledExtensions()</code> с типом <code>Record&lt;string, { enabled: boolean; public: Record&lt;string, unknown&gt; }&gt;</code> и тестом на 200, 404 и кривой ответ; виджет может не переходить на него в этом же PR.</li>
+<li><strong>Пример реакции на <code>seomeow:disabled</code>.</strong> Показать, как сайт прячет блок целиком, когда автор выключил ленту.
+Готово, когда: раздел в <a href="embed.html">Канал на вашем сайте</a> и рабочий пример в <code>examples/embed-demo.html</code>; <code>npm run check:emoji</code> проходит.</li>
+<li><strong>Английская версия этой страницы.</strong> <code>docs/extensions/embed.en.md</code> и запись в <code>site/src/docs.ts</code>.
+Готово, когда: страница собирается (<code>npm run site:build</code>), проверка ссылок в <code>site/test/platform.test.ts</code> проходит.</li>
+</ol>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#что-делает">Что делает</a></li><li><a href="#статус-beta">Статус: beta</a></li><li><a href="#архитектура">Архитектура</a></li><li><a href="#где-живёт-код">Где живёт код</a></li><li><a href="#манифест">Манифест</a></li><li><a href="#включение-выключение-повторное-включение">Включение, выключение, повторное включение</a></li><li><a href="#как-сделать-свою-версию">Как сделать свою версию</a></li><li><a href="#как-проверить-локально">Как проверить локально</a></li><li><a href="#безопасность">Безопасность</a></li><li><a href="#дорожная-карта">Дорожная карта</a></li><li><a href="#задачи-для-контрибьюторов">Задачи для контрибьюторов</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

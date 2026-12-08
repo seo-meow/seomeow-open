@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: embed
+name: Канал на вашем сайте
+icon: site/assets/icons/embed.svg
+media: [site/assets/media/embed.svg]
+description:
+  ru: "Лента последних постов канала на любом сайте: готовый код из кабинета вставляется в Tilda, WordPress или любой конструктор. Посты ведут на страницы блога."
+  en: "The channel's latest posts on any website: the ready-made code from the dashboard goes into Tilda, WordPress or any site builder. Posts link to the blog's pages."
+author:
+  name: SeoMeow
+  github: seo-meow
+  url: https://seomeow.com
+# Contributors: GitHub logins by number of commits to seo-meow/seomeow-open packages/embed, as of 2026-11-30.
+contributors: [AleksandrPalchikov]
+# Update history: Dates and authors: seomeow-open packages/embed commits (first 2026-11-30), PR #1.
+version: 0.1.0
+changelog:
+  - version: 0.1.0
+    date: 2026-11-30
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Первая версия (бета): виджет <seomeow-feed> с лентой последних постов канала для любого сайта, посты ведут на страницы блога"
+        - "Если автор выключил расширение, на месте ленты надпись «выключено автором»"
+        - "Пакет в npm пока не опубликован; включение по каналу и страница с кодом в кабинете на ревью"
+      en:
+        - "First version (beta): the <seomeow-feed> widget with the channel's latest posts for any site; posts link to the blog pages"
+        - "When the author turns the extension off, the widget says it is turned off by the author"
+        - "The npm package is not published yet; the per-channel switch and the code page in the dashboard are in review"
+kind: builtin
+categories: [embed, seo]
+sources: [telegram]
+# Public read API of the blog only (/api/v1/channel, /api/v1/posts, /api/v1/extensions): no key, no cookies, no events.
+scopes: [posts:read, channel:read]
+# The dashboard keeps these per channel and puts them into the code; turning the extension off and on again keeps them.
+settings:
+  type: object
+  properties:
+    limit:
+      type: integer
+      title: Сколько постов показывать
+      x-en:
+        title: Number of posts
+      minimum: 1
+      maximum: 20
+      default: 5
+    theme:
+      type: string
+      title: Тема
+      x-en:
+        title: Theme
+      default: auto
+      oneOf:
+        - const: auto
+          title: Как на устройстве читателя
+          x-en:
+            title: Follows the reader's device
+        - const: light
+          title: Светлая
+          x-en:
+            title: Light
+        - const: dark
+          title: Тёмная
+          x-en:
+            title: Dark
+    lang:
+      type: string
+      title: Язык подписей
+      x-en:
+        title: Language of the labels
+      default: ru
+      oneOf:
+        - const: ru
+          title: Русский
+          x-en:
+            title: Russian
+        - const: en
+          title: Английский
+          x-en:
+            title: English
+homepage: https://seomeow.com
+license: Apache-2.0
+status: beta

@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расширение llms-txt: файл llms.txt для ИИ-ассистентов · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html" aria-current="page">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">Расширение <code>llms-txt</code>: файл llms.txt для ИИ-ассистентов</h1>
+<blockquote>
+<p><strong>Что:</strong> документация расширения <code>llms-txt</code> для разработчика и его ИИ-агента: что оно делает, как устроено, где код, что можно доработать в открытой части, как проверить и предложить правку.
+<strong>Дата:</strong> 2026-12-01. Статус: stable, основа (всегда включено, выключить нельзя). Работает в продакшене на каждом поддомене блога.
+<strong>Главное:</strong> каждый блог <code>https://&lt;канал&gt;.seomeow.com</code> отдаёт <code>/llms.txt</code>: Markdown-файл с названием и описанием канала, ссылкой на Telegram, числом подписчиков и постов, разделами блога, подборками и до 200 последних постов, открытых для поиска, со ссылками и описаниями. ИИ-ассистенты и ИИ-поиск, которые читают llms.txt, быстрее понимают, о чём блог. Файл строит приватный репозиторий <code>blogs</code> (Next.js) из публичных данных канала. Расширение - основа: API расширений отдаёт его с <code>core: true</code>, выключение - 409, в кабинете и на витрине метка «Основа, всегда включено».</p>
+</blockquote>
+<h2 id="что-делает">Что делает<a class="anchor" href="#что-делает" aria-label="Ссылка на раздел: Что делает">#</a></h2>
+<p><strong>Автору канала.</strong> Ничего настраивать не нужно: файл есть у каждого блога. Описание в файле берётся из описания Telegram-канала, поэтому точное описание канала = точный llms.txt. Посты, закрытые от поиска, в файл не попадают, как и в карту сайта.</p>
+<p><strong>Читателю.</strong> Напрямую ничего. Читатель, который спрашивает ИИ-ассистента о теме канала, чаще получает ссылку на нужный пост.</p>
+<p><strong>ИИ-ассистентам и ИИ-поиску.</strong> Один небольшой текстовый файл вместо обхода всего блога: кто автор, о чём канал, где список постов и подборок. Формат - предложение llmstxt.org (заголовок <code>#</code>, цитата <code>&gt;</code>, разделы <code>##</code> со списками ссылок). Учитывать файл или нет, решает каждый ИИ-сервис сам: это не стандарт поисковиков.</p>
+<h2 id="статус-stable-основа">Статус: stable, основа<a class="anchor" href="#статус-stable-основа" aria-label="Ссылка на раздел: Статус: stable, основа">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Часть</th>
+<th>Где</th>
+<th>Что работает</th>
+<th>Флаг</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/llms.txt</code> на каждом хосте блога</td>
+<td>blogs (приватный), <code>app/llms.txt/route.ts</code></td>
+<td>работает в продакшене. Проверено 01.12.2026 на 4 блогах (<code>alexandr-palchikov</code>, <code>themistervo</code>, <code>whrdata</code>, <code>digitalvc</code>): 200, <code>text/plain; charset=utf-8</code>, все внутренние ссылки на хосте своего блога; несуществующий поддомен - 404</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>«Основа»: всегда включено, 409 на выключение</td>
+<td>backend (приватный), модуль <code>extension</code>, PR #37</td>
+<td><code>seomeow.extensions.core=sitemap,llms-txt,ads-erid</code>: в списке у каждого канала <code>core: true</code>, <code>enabled: true</code>; выключение - 409 <code>extension-core-always-enabled</code></td>
+<td><code>SEOMEOW_EXTENSIONS_ENABLED</code> выключен</td>
+</tr>
+<tr>
+<td>Метка в кабинете</td>
+<td>blogs, PR #63 (<code>lib/extensions/core.ts</code>)</td>
+<td>«Основа, всегда включено» вместо переключателя, текст и ссылка на <code>llms.txt</code> своего блога; без «Удалить данные»</td>
+<td>метка видна всегда</td>
+</tr>
+<tr>
+<td>Манифест, витрина, промпт ИИ-чата, MCP</td>
+<td>seomeow-open (открытый)</td>
+<td>метка на карточке и странице, шаги, ссылка «Проверь на своём канале», промпт ИИ-чата</td>
+<td>нет</td>
+</tr>
+</tbody></table></div>
+<p>Что <strong>не</strong> работает сегодня: полной версии с текстами постов (<code>llms-full.txt</code>) нет; язык файла всегда русский.</p>
+<h2 id="архитектура">Архитектура<a class="anchor" href="#архитектура" aria-label="Ссылка на раздел: Архитектура">#</a></h2>
+<p class="hint" data-mermaid-note>Схема в формате Mermaid: GitHub и редакторы с поддержкой Mermaid рисуют её картинкой, здесь показан её текст.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>flowchart LR
+  tg[&quot;Telegram-канал: название, описание&quot;] --&gt; backend[(&quot;backend: канал, посты, подборки&quot;)]
+  ai[&quot;ИИ-ассистент или ИИ-поиск&quot;] -- &quot;GET /llms.txt (Host = блог)&quot; --&gt; blogs[&quot;blogs: Next.js, один инстанс на все хосты&quot;]
+  blogs -- &quot;GET /api/v1/channel, /posts?page=1&amp;size=200, /tags&quot; --&gt; backend
+  owner[&quot;Кабинет /dashboard/extensions&quot;] -- &quot;метка «Основа», ссылка на файл&quot; --&gt; blogs
+  ext[&quot;API расширений backend&quot;] -. &quot;core: true, 409 на выключение; blogs файл по нему не проверяет&quot; .-&gt; owner</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Поток данных:</p>
+<ol>
+<li>Запрос <code>GET /llms.txt</code> на <code>https://&lt;канал&gt;.seomeow.com</code>. blogs берёт хост из запроса (<code>getHost</code>); все ссылки файла строятся от <code>https://&lt;хост&gt;</code>.</li>
+<li>Нет блога на этом хосте - 404.</li>
+<li>Параллельно: канал, первая страница постов (200 штук), подборки. Посты фильтруются тем же правилом, что и карта сайта (<code>isRealPost</code>: короткие, анонсы, реклама, розыгрыши, ручной noindex - не попадают).</li>
+<li>Сбой backend (5xx или таймаут) - 503 с <code>Retry-After: 600</code> и <code>no-store</code>, а не файл-заглушка «Блог» без постов.</li>
+<li>Ответ: <code>Cache-Control: public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400</code>.</li>
+</ol>
+<p>Формат (сокращённо, реальный блог 01.12.2026):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code># Aleksandr Palchikov
+
+&gt; Строю мосты между СНГ и EU. Живу между Кёльном и Москвой.
+
+Блог на русском языке. Telegram-канал: https://t.me/Alexandr_Palchikov. Подписчиков: 263. Всего постов: 122.
+
+## Навигация
+
+- [Главная](https://alexandr-palchikov.seomeow.com): описание канала, избранные и последние посты
+- [Все посты](https://alexandr-palchikov.seomeow.com/blog): полный список постов с пагинацией
+- [Подборки](https://alexandr-palchikov.seomeow.com/tags): посты, сгруппированные по темам
+
+## Подборки
+- [&lt;тема&gt;](https://&lt;хост&gt;/tags/&lt;slug&gt;): подборка постов по теме
+
+## Посты
+- [&lt;заголовок&gt;](https://&lt;хост&gt;/post/&lt;slug&gt;): &lt;описание&gt;</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p><strong>Почему основа.</strong> Файл отдаёт маршрут блога, а не слот расширения: blogs не спрашивает API расширений перед ответом, настройка backend его не отключит (тест <code>tests/coreExtensions.test.ts</code> в blogs). Рендерер <code>llms-txt</code> в blogs ничего не добавляет в слоты страниц.</p>
+<p><strong>События.</strong> В манифесте <code>events</code> нет: файл строится по запросу.</p>
+<h2 id="где-живёт-код">Где живёт код<a class="anchor" href="#где-живёт-код" aria-label="Ссылка на раздел: Где живёт код">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Что</th>
+<th>Репозиторий</th>
+<th>Путь</th>
+<th>Контрибьютор может менять</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Манифест</td>
+<td>seomeow-open (открытый)</td>
+<td><code>registry/extensions/llms-txt/extension.yaml</code></td>
+<td>да, через PR с ревью</td>
+</tr>
+<tr>
+<td>Страница каталога, метка «Основа», блок разработчика</td>
+<td>seomeow-open</td>
+<td><code>site/src/guides.ts</code> (<code>CORE_IDS</code>, <code>GUIDES[&quot;llms-txt&quot;]</code>), <code>site/src/render.ts</code>, <code>site/src/catalog.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Промпт «Настроить через свой ИИ-чат»</td>
+<td>seomeow-open</td>
+<td><code>site/src/devprompt.ts</code> (<code>coreSetupPrompt</code>)</td>
+<td>да</td>
+</tr>
+<tr>
+<td>Шаги через MCP (<code>get_extension_setup</code>)</td>
+<td>seomeow-open</td>
+<td><code>packages/mcp/src/setup.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Свой <code>llms.txt</code> витрины расширений</td>
+<td>seomeow-open</td>
+<td><code>site/llms.txt</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Маршрут <code>/llms.txt</code>, описание канала для SEO</td>
+<td>blogs (приватный)</td>
+<td><code>app/llms.txt/route.ts</code>, <code>lib/channelDescription.ts</code>, <code>lib/thinPost.ts</code></td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Метка в кабинете</td>
+<td>blogs (приватный)</td>
+<td><code>lib/extensions/core.ts</code>, <code>components/cms/extensions/*.tsx</code></td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Список основы, 409</td>
+<td>backend (приватный)</td>
+<td><code>modules/extension</code> (<code>seomeow.extensions.core</code>)</td>
+<td>нет</td>
+</tr>
+</tbody></table></div>
+<h2 id="манифест">Манифест<a class="anchor" href="#манифест" aria-label="Ссылка на раздел: Манифест">#</a></h2>
+<p>Файл: <code>registry/extensions/llms-txt/extension.yaml</code>.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Значение</th>
+<th>Зачем</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code></td>
+<td><code>llms-txt</code></td>
+<td>имя папки, ключ в API расширений</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td><code>builtin</code></td>
+<td>встроенный модуль SeoMeow</td>
+</tr>
+<tr>
+<td><code>categories</code></td>
+<td><code>geo</code>, <code>seo</code></td>
+<td>ИИ-поиск и обычный поиск</td>
+</tr>
+<tr>
+<td><code>sources</code></td>
+<td><code>telegram</code></td>
+<td>откуда посты</td>
+</tr>
+<tr>
+<td><code>scopes</code></td>
+<td><code>posts:read</code>, <code>channel:read</code></td>
+<td>посты и данные канала из публичного API</td>
+</tr>
+<tr>
+<td><code>events</code></td>
+<td>нет</td>
+<td>вебхуки не нужны</td>
+</tr>
+<tr>
+<td><code>settings</code></td>
+<td>нет</td>
+<td>настраивать нечего</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>stable</code></td>
+<td>работает в продакшене</td>
+</tr>
+<tr>
+<td><code>author</code></td>
+<td>SeoMeow (<code>seo-meow</code>)</td>
+<td>встроенное расширение</td>
+</tr>
+<tr>
+<td><code>contributors</code></td>
+<td>AlexanderAbramovPav</td>
+<td>по коммитам в <code>app/llms.txt</code>; внешних коммитов там нет</td>
+</tr>
+</tbody></table></div>
+<p>«Основа» - не поле манифеста, а список в конфигурации backend (<code>seomeow.extensions.core</code>), в витрине (<code>CORE_IDS</code> в <code>site/src/guides.ts</code>) и в кабинете (<code>CORE_IDS</code> в <code>lib/extensions/core.ts</code> blogs).</p>
+<h3 id="настройки-settings">Настройки (<code>settings</code>)<a class="anchor" href="#настройки-settings" aria-label="Ссылка на раздел: Настройки (settings)">#</a></h3>
+<p>Нет.</p>
+<h2 id="включение-выключение-повторное-включение">Включение, выключение, повторное включение<a class="anchor" href="#включение-выключение-повторное-включение" aria-label="Ссылка на раздел: Включение, выключение, повторное включение">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Действие</th>
+<th>Что происходит</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>По умолчанию</td>
+<td>включено у каждого канала; <code>GET /api/v1/admin/extensions</code> отдаёт <code>{ &quot;id&quot;: &quot;llms-txt&quot;, &quot;enabled&quot;: true, &quot;core&quot;: true }</code></td>
+</tr>
+<tr>
+<td>Выключить</td>
+<td>нельзя: переключателя нет; <code>PUT /api/v1/admin/extensions/llms-txt {&quot;enabled&quot;: false}</code> - 409 <code>extension-core-always-enabled</code>, ничего не сохраняется</td>
+</tr>
+<tr>
+<td>Включить снова</td>
+<td>не нужно: всегда включено</td>
+</tr>
+<tr>
+<td>«Удалить данные расширения»</td>
+<td>в кабинете кнопки нет (настроек нет); через API сбрасывает строку, расширение остаётся включённым</td>
+</tr>
+</tbody></table></div>
+<p>След выключения: не бывает. Даже если backend настроен без <code>llms-txt</code> в списке основы, кабинет показывает метку, а блог отдаёт файл.</p>
+<h2 id="как-сделать-свою-версию">Как сделать свою версию<a class="anchor" href="#как-сделать-свою-версию" aria-label="Ссылка на раздел: Как сделать свою версию">#</a></h2>
+<p>Файл на хосте <code>*.seomeow.com</code> принадлежит SeoMeow. Своя версия полезна для своего сайта автора или как дополнительный файл, например <code>llms-full.txt</code> с полными текстами постов на своём домене.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npx create-seomeow-extension my-llms-txt --from llms-txt --github ваш-логин</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Что получится (проверено 01.12.2026): папка <code>my-llms-txt</code> с <code>extension.yaml</code>, где <code>forked_from: llms-txt</code>, <code>kind: service</code>, <code>status: planned</code>, права из шаблона (<code>posts:read</code>, <code>webhooks</code>), событие <code>post.changed</code>, и сервис на Node с проверкой подписи вебхуков и тестами. Логика: по <code>post.changed</code> или по расписанию прочитать <code>GET /api/v1/channel</code> и <code>GET /api/v1/posts</code>, собрать Markdown в том же формате и отдать его со своего домена. Что повторить из встроенного файла: не включать посты, закрытые от поиска; 503 вместо пустого файла при сбое API; ограничить размер (встроенный - 200 постов).</p>
+<p>Как выпустить версию в каталог: <a href="publish-your-version.html">Как выпустить свою версию для других</a>.</p>
+<h2 id="как-проверить-локально">Как проверить локально<a class="anchor" href="#как-проверить-локально" aria-label="Ссылка на раздел: Как проверить локально">#</a></h2>
+<p>Открытая часть (Node 20.19 или новее):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npm install
+npx vitest run site packages/mcp registry
+npm run site:build &amp;&amp; python3 -m http.server 8787
+# каталог: http://127.0.0.1:8787/site/  -&gt;  карточка llms.txt (метка «Основа, всегда включено»)
+npm run typecheck &amp;&amp; npm run registry:validate &amp;&amp; npm test &amp;&amp; npm run check:emoji   # перед PR</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Проверка на живом блоге (только чтение):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>curl -s https://alexandr-palchikov.seomeow.com/llms.txt | head -12
+curl -s https://alexandr-palchikov.seomeow.com/llms.txt | grep -c '^- \['
+curl -sI https://alexandr-palchikov.seomeow.com/llms.txt | grep -i cache-control</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Мок ответа API расширений (так backend отдаёт основу):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>[{ &quot;id&quot;: &quot;llms-txt&quot;, &quot;enabled&quot;: true, &quot;settings&quot;: {}, &quot;updatedAt&quot;: null, &quot;core&quot;: true }]</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<h2 id="безопасность">Безопасность<a class="anchor" href="#безопасность" aria-label="Ссылка на раздел: Безопасность">#</a></h2>
+<ul>
+<li>Файл строится только из публичных данных канала: в нём нет ничего, чего нет на открытых страницах блога. Модерируемые посты (реклама с erid) API не отдаёт.</li>
+<li>Текст постов и описания канала вставляется в Markdown как есть, переводы строк схлопываются. Файл отдаётся как <code>text/plain</code> с <code>X-Content-Type-Options: nosniff</code>, браузер не исполняет его как HTML.</li>
+<li>Хост - только как имя блога: для хоста без блога 404.</li>
+<li>Нет параметров и записи: поверхность атаки - чтение.</li>
+</ul>
+<p>Уязвимость - по <a href="security.html">правилам безопасности</a>, не в открытом issue.</p>
+<h2 id="дорожная-карта">Дорожная карта<a class="anchor" href="#дорожная-карта" aria-label="Ссылка на раздел: Дорожная карта">#</a></h2>
+<ol>
+<li>Ревью и мёрж: backend#37 (список основы, 409), blogs#63 (метка в кабинете), seomeow-open#1 (метка на витрине).</li>
+<li><code>llms-full.txt</code> с полными текстами последних постов - после решения команды о размере.</li>
+<li>Язык файла по языку канала - вместе с расширением <code>translate</code>.</li>
+</ol>
+<h2 id="задачи-для-контрибьюторов">Задачи для контрибьюторов<a class="anchor" href="#задачи-для-контрибьюторов" aria-label="Ссылка на раздел: Задачи для контрибьюторов">#</a></h2>
+<p>Все задачи - в открытом репозитории, без доступа к ядру. Перед PR: <code>npm run typecheck &amp;&amp; npm test &amp;&amp; npm run check:emoji</code>, коммит с <code>git commit -s</code>.</p>
+<ol>
+<li><strong>Разбор llms.txt в SDK.</strong> Своим версиям и MCP нужно читать файл как данные.
+Готово, когда: в <code>packages/sdk/src/content.ts</code> есть <code>parseLlmsTxt(text)</code> → <code>{ title, summary, sections: [{ name, links: [{ title, url, description }] }] }</code>; тесты на образец из этой страницы, на файл без разделов и на строку с <code>](</code> внутри заголовка.</li>
+<li><strong>Тул MCP <code>get_llms_txt</code>.</strong> ИИ-чат автора показывает, как блог видят ИИ-ассистенты.
+Готово, когда: тул в <code>packages/mcp</code> читает <code>https://&lt;канал&gt;.seomeow.com/llms.txt</code> (только хосты <code>*.seomeow.com</code>), возвращает разобранный файл (задача 1) и число постов; тест с моком fetch, тест на чужой хост и на 503.</li>
+<li><strong>Пример <code>llms-full.txt</code> для своего домена.</strong> Пример в <code>examples/</code>: публичный API → Markdown с полными текстами последних N постов.
+Готово, когда: пример запускается одной командой без ключей SeoMeow, тест с моком API проверяет формат, лимит N и 503 при сбое API; эта страница ссылается на пример.</li>
+<li><strong>Английская версия этой страницы.</strong>
+Готово, когда: <code>docs/extensions/llms-txt.en.md</code> повторяет разделы, сайт собирает её, проверка ссылок проходит.</li>
+</ol>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#что-делает">Что делает</a></li><li><a href="#статус-stable-основа">Статус: stable, основа</a></li><li><a href="#архитектура">Архитектура</a></li><li><a href="#где-живёт-код">Где живёт код</a></li><li><a href="#манифест">Манифест</a></li><li><a href="#включение-выключение-повторное-включение">Включение, выключение, повторное включение</a></li><li><a href="#как-сделать-свою-версию">Как сделать свою версию</a></li><li><a href="#как-проверить-локально">Как проверить локально</a></li><li><a href="#безопасность">Безопасность</a></li><li><a href="#дорожная-карта">Дорожная карта</a></li><li><a href="#задачи-для-контрибьюторов">Задачи для контрибьюторов</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

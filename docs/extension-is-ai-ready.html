@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расширение is-ai-ready: проверка готовности блога к ИИ-поиску · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html" aria-current="page">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">Расширение <code>is-ai-ready</code>: проверка готовности блога к ИИ-поиску</h1>
+<blockquote>
+<p><strong>Что:</strong> документация расширения <code>is-ai-ready</code> для разработчика и его ИИ-агента: что оно делает, как устроено, где код, как сделать свою версию, проверить её и предложить правку.
+<strong>Дата:</strong> 2026-12-01. Статус: beta. Сама проверка работает уже сейчас как открытая страница <code>https://seomeow.com/is-ai-ready</code> (отдельное приложение, репозиторий is-ai-ready; страница пока в оформлении GolOps): 01.12.2026 один прогон по блогу <code>alexandr-palchikov.seomeow.com</code> дал 200 и оценку 99 из 100. Карточка в кабинете блога, переключатель и заполнение адреса по ссылке написаны и покрыты тестами, но всё на ревью и за флагами.
+<strong>Главное:</strong> владелец канала включает «Is AI Ready» в кабинете блога и нажимает «Проверить блог». Открывается проверка с адресом его блога: она смотрит главную страницу (заголовки, описание, разметку, читаемость, доступность) и файлы robots.txt, sitemap.xml и llms.txt и к каждой проблеме пишет, что поправить. Ссылка только заполняет поле, анализ запускает сам человек. Выключение убирает адрес и кнопку из кабинета, на блоге ничего не меняется. В открытом репозитории - манифест, страница каталога, промпт ИИ-чата и эта документация; приложение проверки, backend и кабинет закрыты.</p>
+</blockquote>
+<h2 id="что-делает">Что делает<a class="anchor" href="#что-делает" aria-label="Ссылка на раздел: Что делает">#</a></h2>
+<p><strong>Для автора.</strong> Отвечает на вопрос «что видят ИИ-ассистенты и поисковики на моём блоге и что поправить» без SEO-специалиста. В карточке кабинета адрес блога, кнопка «Скопировать адрес» и кнопка «Проверить блог». Через минуту после нажатия «Анализировать» на странице проверки - общая оценка и пункты:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Пункт</th>
+<th>Что проверяется</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Иерархия заголовков</td>
+<td>один H1, логичная структура H2-H6</td>
+</tr>
+<tr>
+<td>Читаемость</td>
+<td>индекс читаемости текста страницы</td>
+</tr>
+<tr>
+<td>Качество метаданных</td>
+<td>title, description, Open Graph, canonical, автор</td>
+</tr>
+<tr>
+<td>Семантический HTML</td>
+<td><code>article</code>, <code>main</code>, <code>nav</code> и другие элементы HTML5</td>
+</tr>
+<tr>
+<td>Доступность</td>
+<td>alt у картинок, ARIA-метки</td>
+</tr>
+<tr>
+<td>Robots.txt</td>
+<td>файл есть, есть ссылка на sitemap, директивы</td>
+</tr>
+<tr>
+<td>Sitemap</td>
+<td>корректный XML, указан в robots.txt</td>
+</tr>
+<tr>
+<td>llms.txt</td>
+<td>файл есть и описывает сайт для ИИ</td>
+</tr>
+</tbody></table></div>
+<p>Плюс ИИ-разбор страницы (отдельный запрос к модели после базовой проверки) по рубрике в <code>app/api/ai-analysis/rubric.ts</code>: ясность ответа, свежесть, разметка Schema.org (JSON-LD) и другое, с рекомендациями. Скорость загрузки проверка не меряет. У блогов SeoMeow robots.txt, sitemap.xml и llms.txt делает ядро (расширения-основа <code>sitemap</code> и <code>llms-txt</code>), поэтому эти три пункта обычно зелёные с первого дня, а полезное для автора - заголовки, описание канала и текст постов.</p>
+<p><strong>Для читателя.</strong> Ничего не показывает: значок «готово к ИИ» на блоге был бы обещанием, которого проверка не даёт. Польза читателю косвенная - автор правит заголовки и описания, и блог легче находить.</p>
+<p><strong>Чего не делает.</strong> Не меняет ничего на блоге. Не проверяет страницы постов (только адрес, который передан, - главную блога). Не обещает место в поиске или в ответах ИИ: оценка - проверка признаков страницы. Не хранит историю проверок по каналу в SeoMeow.</p>
+<p><strong>Как выглядит страница проверки.</strong> Она открывается на <code>seomeow.com/is-ai-ready</code>, но пока оформлена как «GolOps ИИ-Аудит»: шапка GolOps, ссылки на golops.ru (<code>config.ts</code> приложения). Решения команды о бренде для авторов SeoMeow ещё нет (см. «Дорожная карта»). На той же странице есть рекламные фразы GolOps, например «Ваш бизнес теряет 60% аудитории, даже если находится в ТОПе выдачи». К оценке они не относятся, и ни карточка, ни страница каталога, ни промпт ИИ-чата их не повторяют.</p>
+<h2 id="статус-beta">Статус: beta<a class="anchor" href="#статус-beta" aria-label="Ссылка на раздел: Статус: beta">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Часть</th>
+<th>Что есть сегодня</th>
+<th>Где</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Проверка</td>
+<td>работает в проде, открыта всем, <code>https://seomeow.com/is-ai-ready</code></td>
+<td>репозиторий is-ai-ready (закрытый)</td>
+</tr>
+<tr>
+<td>Адрес по ссылке <code>?url=</code></td>
+<td>написано и покрыто тестами, флаг <code>AI_READY_URL_PREFILL</code>, по умолчанию выключен</td>
+<td>is-ai-ready PR #55</td>
+</tr>
+<tr>
+<td>Карточка в кабинете</td>
+<td>написана и покрыта тестами, за флагом <code>NEXT_PUBLIC_EXTENSIONS_API=1</code></td>
+<td>blogs PR #63</td>
+</tr>
+<tr>
+<td>Переключатель на канал</td>
+<td>общий механизм расширений, opt-in (нет строки = выключено)</td>
+<td>backend PR #37, id <code>is-ai-ready</code> в <code>SEOMEOW_EXTENSIONS_AVAILABLE</code></td>
+</tr>
+<tr>
+<td>Строка в <code>/extensions</code> бота</td>
+<td>«Is AI Ready», пока расширение включено</td>
+<td>post-bot PR #36</td>
+</tr>
+<tr>
+<td>Страница каталога, промпт ИИ-чата, этот документ</td>
+<td>готово</td>
+<td>этот репозиторий</td>
+</tr>
+</tbody></table></div>
+<p>Что проверено в браузере (01.12.2026, локально): кабинет blogs на <code>next dev</code> с <code>NEXT_PUBLIC_EXTENSIONS_API=1</code>, backend и вход Keycloak подменены моком (живого входа и живого backend не было). Выключено - в карточке нет ни адреса, ни ссылки на проверку; включение уходит в backend как <code>PUT /api/v1/admin/extensions/is-ai-ready</code> <code>{&quot;enabled&quot;:true}</code>, и карточка показывает адрес блога и «Проверить блог» со ссылкой <code>https://seomeow.com/is-ai-ready?url=https%3A%2F%2F&lt;канал&gt;.seomeow.com</code> (новая вкладка, <code>rel=&quot;noopener&quot;</code>); выключение и повторное включение работают, после перезагрузки состояние то же. Сквозной прогон «кабинет -&gt; проверка» сделан тоже локально: строка запроса из ссылки карточки открыта на <code>next dev</code> приложения проверки с <code>AI_READY_URL_PREFILL=true</code> - в поле адрес блога. «Анализировать» не нажимали (это тратит Firecrawl и модель). Чего нет: прогона с настоящим входом, backend и выкаткой - оба флага выключены. <code>stable</code> - после запуска расширений и первого прогона из кабинета.</p>
+<h2 id="архитектура">Архитектура<a class="anchor" href="#архитектура" aria-label="Ссылка на раздел: Архитектура">#</a></h2>
+<p class="hint" data-mermaid-note>Схема в формате Mermaid: GitHub и редакторы с поддержкой Mermaid рисуют её картинкой, здесь показан её текст.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>flowchart LR
+  owner([Владелец канала]) --&gt;|включает is-ai-ready| cab[Кабинет блога&lt;br/&gt;blogs, /dashboard/extensions]
+  cab --&gt;|PUT /api/v1/admin/extensions/is-ai-ready| be[(backend&lt;br/&gt;extension_installation)]
+  cab --&gt;|&quot;«Проверить блог»: новая вкладка&lt;br/&gt;seomeow.com/is-ai-ready?url=https://канал.seomeow.com&quot;| app[Приложение is-ai-ready&lt;br/&gt;Next.js, basePath /is-ai-ready]
+  app --&gt;|GET /api/check-config: urlPrefill| app
+  owner --&gt;|«Анализировать»| app
+  app --&gt;|POST /api/ai-readiness| scrape[Firecrawl: страница]
+  app --&gt;|robots.txt, sitemap.xml, llms.txt&lt;br/&gt;pinnedFetch по проверенному адресу| blog[Блог&lt;br/&gt;канал.seomeow.com]
+  app --&gt;|POST /api/ai-analysis| llm[Модель через Baseten]
+  app --&gt;|адрес и оценка| db[(ingest, своя база)]
+  app -.-&gt;|&quot;адрес страницы с ?url=,&lt;br/&gt;«Анализировать» с адресом, итог с оценкой&quot;| ana[Google Analytics 4,&lt;br/&gt;Яндекс Метрика с Вебвизором]
+  bot[post-bot /extensions] --&gt;|GET /internal-api/v1/extensions| be</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Поток данных:</p>
+<ol>
+<li>Владелец включает расширение в кабинете. backend пишет строку <code>enabled: true</code> (по умолчанию строки нет - выключено). Настроек нет.</li>
+<li>Карточка берёт адрес блога из <code>baseLink</code> канала (свой домен тоже подходит), оставляет только origin и строит <code>https://seomeow.com/is-ai-ready?url=&lt;origin в URL-кодировке&gt;</code>. Запросов к backend ради ссылки нет: она строится в браузере.</li>
+<li>Страница проверки спрашивает <code>GET /is-ai-ready/api/check-config</code>. Если там <code>urlPrefill: true</code>, она кладёт адрес из <code>?url=</code> в поле (только https, хост с точкой, без логина и пароля, до 2048 символов; путь без завершающего <code>/</code>, без query и fragment). Иначе поле остаётся пустым, и автор вставляет адрес из карточки.</li>
+<li>Автор нажимает «Анализировать». <code>POST /api/ai-readiness</code> проверяет адрес (<code>vetOrigin</code>: DNS, никаких внутренних сетей), считает лимиты, скачивает страницу через Firecrawl, а robots.txt, sitemap.xml и llms.txt - прямыми запросами к проверенному адресу, и считает пункты. Затем страница сама зовёт <code>POST /api/ai-analysis</code> (модель через Baseten) с очищенным HTML.</li>
+<li>Адрес и оценка сохраняются в базе приложения через сервис ingest. В SeoMeow ничего не пишется.</li>
+<li>На странице проверки работают Google Analytics 4 и Яндекс Метрика (с Вебвизором и картой кликов, <code>app/layout.tsx</code>). Им уходят адрес страницы вместе с <code>?url=</code> (просмотр страницы), событие <code>analysis_submit</code> с проверяемым адресом при нажатии «Анализировать» и <code>analysis_complete</code> с адресом, оценкой и длительностью (<code>libs/analytics/index.ts</code>, <code>trackAnalysisSubmit</code>, <code>trackAnalysisComplete</code>).</li>
+</ol>
+<p>События: нет. Вебхуков нет. Бот SeoMeow видит только включено/выключено через внутренний API backend.</p>
+<h2 id="где-живёт-код">Где живёт код<a class="anchor" href="#где-живёт-код" aria-label="Ссылка на раздел: Где живёт код">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Что</th>
+<th>Где</th>
+<th>Открыто?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Манифест</td>
+<td><code>registry/extensions/is-ai-ready/extension.yaml</code></td>
+<td>да, этот репозиторий</td>
+</tr>
+<tr>
+<td>Страница каталога: шаги, заметки, кнопка «Открыть проверку»</td>
+<td><code>site/src/guides.ts</code> (<code>&quot;is-ai-ready&quot;</code>), адрес в <code>site/src/config.ts</code> (<code>IS_AI_READY_URL</code>)</td>
+<td>да</td>
+</tr>
+<tr>
+<td>Промпт «Настроить через свой ИИ-чат»</td>
+<td><code>site/src/devprompt.ts</code> (<code>isAiReadySetupPrompt</code>)</td>
+<td>да</td>
+</tr>
+<tr>
+<td>Тесты страницы, промпта, документа</td>
+<td><code>site/test/site.test.ts</code>, <code>site/test/platform.test.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Шаги для MCP (<code>get_extension_setup</code>)</td>
+<td><code>packages/mcp/src/setup.ts</code> берёт их из <code>site/src/guides.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Приложение проверки (страница, роуты, лимиты, <code>?url=</code>)</td>
+<td>репозиторий is-ai-ready: <code>app/page.tsx</code>, <code>app/api/*</code>, <code>utils/urlPrefill.ts</code>, <code>utils/safeOrigin.ts</code>, <code>utils/abuseLimits.ts</code></td>
+<td>нет, только команда</td>
+</tr>
+<tr>
+<td>Карточка кабинета</td>
+<td>репозиторий blogs: <code>lib/extensions/isAiReady.ts</code>, <code>components/cms/extensions/ExtensionsOverview.tsx</code> (<code>IsAiReadyCard</code>), <code>tests/isAiReadyExtension.test.ts</code></td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Переключатель на канал</td>
+<td>репозиторий backend, модуль <code>extension-service</code> (общий для всех расширений)</td>
+<td>нет</td>
+</tr>
+<tr>
+<td><code>/extensions</code> в боте</td>
+<td>репозиторий post-bot, <code>services/bot/src/extensions.rs</code></td>
+<td>нет</td>
+</tr>
+</tbody></table></div>
+<p>Что может контрибьютор снаружи: тексты страницы каталога и промпта, манифест, этот документ, тесты сайта, своя версия проверки как отдельный сервис (ниже). Что не может: менять приложение проверки, кабинет и backend - это закрытые репозитории; предложения туда - через форму обратной связи на странице расширения или issue в этом репозитории.</p>
+<h2 id="манифест">Манифест<a class="anchor" href="#манифест" aria-label="Ссылка на раздел: Манифест">#</a></h2>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>id: is-ai-ready
+kind: builtin
+categories: [geo, seo]
+sources: [telegram]
+scopes: [channel:read]
+status: beta
+contributors: [AlexanderAbramovPav, alesharik, AleksandrPalchikov]</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<ul>
+<li><code>scopes: [channel:read]</code> - карточке нужен только адрес блога канала. Сама проверка API SeoMeow не вызывает и читает открытые страницы, как любой поисковик.</li>
+<li><code>events</code> - нет. <code>settings</code> - нет: в карточке переключатель, адрес и кнопка.</li>
+<li><code>contributors</code> - логины по числу коммитов в is-ai-ready (с веткой PR #55). Коммиты шаблона, из которого репозиторий импортирован в seo-meow, и боты не считаются (<code>registry/contributors.json</code>).</li>
+<li><code>status: beta</code> - до ревью и запуска флагов. <code>stable</code> - после первого прогона из кабинета.</li>
+</ul>
+<h2 id="включение-выключение-повторное-включение">Включение, выключение, повторное включение<a class="anchor" href="#включение-выключение-повторное-включение" aria-label="Ссылка на раздел: Включение, выключение, повторное включение">#</a></h2>
+<ul>
+<li><strong>Включить.</strong> Кабинет пишет строку <code>enabled: true</code>. В карточке появляются адрес блога, «Скопировать адрес», «Проверить блог» и три шага.</li>
+<li><strong>Выключить.</strong> Строка остаётся, <code>enabled: false</code>. В кабинете нет ни адреса, ни кнопки, ни ссылки на проверку, только строка «Включите расширение, и здесь появится кнопка…». На блоге ничего не меняется (расширение там ничего не показывало). Сама проверка остаётся открытой страницей, как и до расширений: выключение не мешает никому открыть её по прямой ссылке.</li>
+<li><strong>Включить снова.</strong> Сохранять нечего (нет настроек и прогресса), поэтому карточка выглядит так же, как в первый раз.</li>
+<li><strong>Удалить данные.</strong> Кнопки нет: настроек нет, а адрес и оценка, которые сохранила проверка, лежат в базе приложения is-ai-ready, куда кнопка кабинета не достаёт. Убрать их - запрос команде.</li>
+</ul>
+<h2 id="как-сделать-свою-версию">Как сделать свою версию<a class="anchor" href="#как-сделать-свою-версию" aria-label="Ссылка на раздел: Как сделать свою версию">#</a></h2>
+<p>Встроенная проверка закрыта, поэтому своя версия - отдельный сервис. Пример честной своей версии: проверять не главную, а каждую страницу поста после публикации или правки (событие <code>post.changed</code>, вторая волна) и присылать автору короткий список проблем.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npx create-seomeow-extension my-is-ai-ready --from is-ai-ready --github ваш-логин</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Что получится (проверено 01.12.2026 на этой ветке, генератор из рабочей копии): папка <code>my-is-ai-ready</code> с <code>extension.yaml</code>, где <code>forked_from: is-ai-ready</code>, <code>kind: service</code>, права <code>posts:read</code>, <code>channel:read</code>, <code>webhooks</code>, событие <code>post.changed</code>, <code>status: planned</code>, и сервис на Node (<code>src/server.js</code>) с проверкой подписи вебхуков и тестами; <code>npm test</code> проходит (6 из 6, SDK из рабочей копии: <code>npm install ../seomeow-open/packages/sdk</code>, пока он не опубликован в npm). Описание копируется из встроенного («Запуск из кабинета блога кнопкой «Проверить блог»…»): перепишите под свою версию. Лишние права уберите: для проверки открытых страниц достаточно <code>posts:read</code> (адреса постов) и <code>webhooks</code>.</p>
+<p>Что повторить из встроенного:</p>
+<ul>
+<li>проверять адрес перед каждым запросом: только https, DNS-ответ без внутренних и служебных сетей, тот же проверенный IP для всех запросов и редиректов (иначе сервис станет прокси во внутреннюю сеть, SSRF);</li>
+<li>лимиты на адрес и общий потолок, если вы платите за скрейп или модель;</li>
+<li>не запускать платную проверку по одной ссылке без действия человека;</li>
+<li>не обещать место в поиске: писать, что поправить, а не «попадёте в топ».</li>
+</ul>
+<p>Логика своей версии - в <code>onEvent</code> на <code>post.changed</code>; до второй волны событие проверяется локально: <code>npm run send-test-event -- 42-test</code>.</p>
+<p>Как выпустить версию в каталог: <a href="publish-your-version.html">Как выпустить свою версию для других</a>. Через ИИ-чат: кнопка «Доработать под себя» на странице расширения даёт готовый промпт.</p>
+<h2 id="как-проверить-локально">Как проверить локально<a class="anchor" href="#как-проверить-локально" aria-label="Ссылка на раздел: Как проверить локально">#</a></h2>
+<p>Открытая часть (Node 20.19 или новее):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npm install
+npx vitest run site packages/mcp registry   # страница is-ai-ready, промпт ИИ-чата, документ, манифест
+npm run site:build &amp;&amp; python3 -m http.server 8787
+# каталог: http://127.0.0.1:8787/site/#/ext/is-ai-ready
+npm run typecheck &amp;&amp; npm run registry:validate &amp;&amp; npm test &amp;&amp; npm run check:emoji   # перед PR</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Закрытые части (только для команды):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code># is-ai-ready (Node 22; npm ci, lockfile не трогать на macOS)
+npm test            # utils/urlPrefill.test.mjs, app/api/check-config/route.test.mjs и остальные
+npx tsc --noEmit &amp;&amp; npx eslint .
+AI_READY_URL_PREFILL=true npx next dev
+# открыть http://localhost:3000/is-ai-ready?url=https%3A%2F%2Fexample.com - в поле example.com
+# blogs (Node 22)
+npm test            # tests/isAiReadyExtension.test.ts</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Моки: в is-ai-ready тесты подменяют Firecrawl (<code>scripts/test/firecrawl-stub.mjs</code>), DNS и запросы к сайту (<code>scripts/test/safe-origin-stub.mjs</code>, каждый запрос считается, наружу ничего не уходит) и <code>globalThis.fetch</code> для модели; Prisma - заглушка. В blogs - чистые функции карточки и снимок каталога. Настоящий прогон по блогу тратит скрейп Firecrawl и запрос к модели: делайте его вручную и редко.</p>
+<h2 id="безопасность">Безопасность<a class="anchor" href="#безопасность" aria-label="Ссылка на раздел: Безопасность">#</a></h2>
+<ul>
+<li><strong>Ссылка не тратит деньги.</strong> <code>?url=</code> только заполняет поле, анализ запускается кнопкой. Встроить ссылку на чужом сайте и сжечь лимит скрейпов нельзя.</li>
+<li><strong>Что принимает <code>?url=</code>.</strong> Только https, хост с точкой, без <code>user:pass@</code>, без управляющих символов и пробелов, до 2048 символов; <code>javascript:</code>, <code>data:</code>, <code>http:</code> - пустое поле. Значение попадает в <code>value</code> поля ввода React, не в HTML.</li>
+<li><strong>SSRF.</strong> Проверка ходит только по адресам, прошедшим <code>vetOrigin</code> (никаких частных и служебных сетей), и держит проверенный IP на всех запросах и редиректах (<code>pinnedFetch</code>).</li>
+<li><strong>Лимиты.</strong> На IP 10 проверок за 10 минут (IP берётся из <code>x-real-ip</code>, а это адрес узла edge, а не посетителя: ключ общий для всех, кто пришёл через один узел, <code>clientIpKey</code> в <code>utils/abuseLimits.ts</code>), общий потолок 25 в час и 100 в сутки на весь сервис; ИИ-разбор - 6 за 10 минут на IP, 20 в час, 100 в сутки. Это общий бюджет с посетителями лендинга: при запуске для всех блогов его стоит пересмотреть.</li>
+<li><strong>Данные и третьи стороны.</strong> В базе приложения сохраняются проверенный адрес и оценка. Адрес уходит ещё четырём сервисам: Firecrawl (скачивает страницу), модели через Baseten (очищенный текст страницы для ИИ-разбора), Google Analytics 4 и Яндекс Метрике (адрес страницы с <code>?url=</code>, события «Анализировать» и итог с оценкой; у Метрики включён Вебвизор). Адрес блога и так публичный, поэтому риск низкий, но открытие ссылки из кабинета уже передаёт адрес блога в обе системы аналитики, даже без нажатия «Анализировать». Почта появляется, только если человек сам оставит её в форме отчёта на странице проверки.</li>
+<li><strong>Кабинет.</strong> Ссылка строится из <code>baseLink</code> канала владельца; не http(s) - ссылки нет. Открывается в новой вкладке с <code>rel=&quot;noopener&quot;</code>.</li>
+</ul>
+<h2 id="дорожная-карта">Дорожная карта<a class="anchor" href="#дорожная-карта" aria-label="Ссылка на раздел: Дорожная карта">#</a></h2>
+<ol>
+<li>Запуск: релиз is-ai-ready с <code>AI_READY_URL_PREFILL=true</code>, <code>is-ai-ready</code> в <code>SEOMEOW_EXTENSIONS_AVAILABLE</code> у backend, <code>NEXT_PUBLIC_EXTENSIONS_API=1</code> в кабинете.</li>
+<li>Лимиты под всех авторов: отдельный бюджет для запусков из кабинета или кэш результата на адрес на сутки.</li>
+<li>Последняя оценка в карточке: проверка возвращает оценку кабинету (нужен API между приложениями), карточка показывает «последняя проверка: дата, оценка».</li>
+<li>Проверка страниц постов, а не только главной.</li>
+<li>Брендинг: страница проверки сейчас оформлена как «GolOps ИИ-Аудит» и несёт рекламные фразы GolOps про выдачу; решение команды не принято: оставить, сделать вид SeoMeow для <code>?url=</code> из кабинета или отдельную страницу.</li>
+<li>Аналитика: решить, нужны ли GA4 и Метрика с Вебвизором на запусках из кабинета, и если да, не передавать <code>?url=</code> в адресе просмотра.</li>
+</ol>
+<h2 id="задачи-для-контрибьюторов">Задачи для контрибьюторов<a class="anchor" href="#задачи-для-контрибьюторов" aria-label="Ссылка на раздел: Задачи для контрибьюторов">#</a></h2>
+<ol>
+<li><strong>Ссылка «Проверить блог» на странице каталога для своего канала.</strong> Сейчас кнопка «Открыть проверку» ведёт на пустую форму.
+Готово, когда: на странице <code>#/ext/is-ai-ready</code> форма имени канала (как блок <code>channelLinks</code> в <code>site/src/render.ts</code>, <code>channelLinksBlock</code>) строит ссылку <code>https://seomeow.com/is-ai-ready?url=https%3A%2F%2F&lt;канал&gt;.seomeow.com</code> через <code>channelBaseUrl</code> из SDK; тест в <code>site/test/site.test.ts</code> на ссылку и на неправильное имя канала.</li>
+<li><strong>Промпт ИИ-чата разбирает отчёт по пунктам.</strong> Сейчас промпт просит объяснить отчёт в общем.
+Готово, когда: в <code>isAiReadySetupPrompt</code> перечислены восемь пунктов из таблицы «Что делает» с тем, что автор SeoMeow может поправить сам (описание канала, заголовки постов), и что закрыто ядром; промпт не длиннее 12 строк; тест в <code>site/test/platform.test.ts</code>.</li>
+<li><strong>Описание своей версии без фраз встроенного.</strong> <code>--from is-ai-ready</code> копирует «Запуск из кабинета блога кнопкой «Проверить блог»…».
+Готово, когда: генератор убирает из описания форка предложения про кабинет или ставит заглушку. Описание копируется в <code>scaffoldExtension</code> (<code>packages/mcp/src/scaffold.ts</code>, ветка <code>if (from)</code>: <code>description.ru</code> и <code>description.en</code> из встроенного), а <code>forkDefaults</code> отдаёт только <code>id</code> и <code>name</code>. Тест на <code>--from is-ai-ready</code> в <code>packages/create-extension/test</code>.</li>
+<li><strong>Права форка по смыслу.</strong> Форк проверки получает <code>channel:read</code>, который проверке страниц постов не нужен.
+Готово, когда: генератор для <code>--from is-ai-ready</code> предлагает <code>posts:read</code> и <code>webhooks</code> без <code>channel:read</code>, а README форка объясняет почему; тест в <code>packages/create-extension/test</code>.</li>
+<li><strong>Английский текст страницы.</strong> Английские шаги на странице каталога оставляют русские названия кнопок в скобках.
+Готово, когда: у английских шагов единый формат «“Проверить блог” (check the blog)» во всех упоминаниях, тест в <code>site/test/site.test.ts</code> проверяет, что у каждой русской кнопки в английском тексте есть перевод в скобках.</li>
+</ol>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#что-делает">Что делает</a></li><li><a href="#статус-beta">Статус: beta</a></li><li><a href="#архитектура">Архитектура</a></li><li><a href="#где-живёт-код">Где живёт код</a></li><li><a href="#манифест">Манифест</a></li><li><a href="#включение-выключение-повторное-включение">Включение, выключение, повторное включение</a></li><li><a href="#как-сделать-свою-версию">Как сделать свою версию</a></li><li><a href="#как-проверить-локально">Как проверить локально</a></li><li><a href="#безопасность">Безопасность</a></li><li><a href="#дорожная-карта">Дорожная карта</a></li><li><a href="#задачи-для-контрибьюторов">Задачи для контрибьюторов</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

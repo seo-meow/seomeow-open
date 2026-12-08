@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расширения SeoMeow: статус и документы · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html" aria-current="page">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">Расширения SeoMeow: статус и документы</h1>
+<blockquote>
+<p><strong>Что:</strong> список всех 18 расширений каталога: что каждое делает, статус в каталоге, что из него работает сегодня, где живёт код, ссылка на документ и сколько в документе задач для контрибьюторов.
+<strong>Дата:</strong> 2026-12-01.
+<strong>Главное:</strong> в продакшене работают 5 расширений (sitemap, llms-txt, ads-erid, indexnow, youtube-transcript). У тринадцати в статусе beta код написан и покрыт тестами, но лежит на ревью и выключен флагами (семь из них - comments, site-sync, custom-domain, translate, book, avatar и audio2text - сегодня работают только как сервисы из этого репозитория, которые запускает разработчик; в кабинете их нет, на витрине у них метка «Для разработчиков»). Запланированных без кода не осталось. Статусы в каталоге: stable 5, beta 13, planned 0 (числа сверяет с манифестами тест <code>site/test/platform.test.ts</code>). Ничего из новых частей ещё не смёржено и не выкатано. Начать работу: <a href="start-here.html">С чего начать</a>.</p>
+</blockquote>
+<p>English summary: 18 extensions. 5 run in production today, 13 are beta (code written and tested, under review, behind flags that are off; comments, site-sync, custom-domain, translate, book, avatar and audio2text work today only as services a developer runs from this repository, marked &quot;For developers&quot; on the showcase; the dashboard does not have them yet), 0 are planned. Every doc has &quot;Задачи для контрибьюторов&quot; with acceptance criteria.</p>
+<h2 id="как-читать-таблицы">Как читать таблицы<a class="anchor" href="#как-читать-таблицы" aria-label="Ссылка на раздел: Как читать таблицы">#</a></h2>
+<ul>
+<li><strong>Статус в каталоге</strong> - поле <code>status</code> манифеста: <code>stable</code> - работает в продакшене; <code>beta</code> - работает с известными ограничениями или ещё не выкатано; <code>planned</code> - кода нет.</li>
+<li><strong>Сегодня</strong> - что из расширения на самом деле доступно авторам на 01.12.2026, а не что написано в коде.</li>
+<li><strong>Код</strong> - где живёт реализация. Открытое - этот репозиторий (<code>seomeow-open</code>); остальное - приватные репозитории SeoMeow, их меняет только команда. Общее для всех встроенных: включение по каналу и настройки - backend, карточка в кабинете - blogs, строка в <code>/extensions</code> бота - post-bot.</li>
+<li><strong>Задач</strong> - число задач в разделе «Задачи для контрибьюторов» документа; каждую можно сделать в открытом репозитории.</li>
+</ul>
+<h2 id="основа-всегда-включено">Основа: всегда включено<a class="anchor" href="#основа-всегда-включено" aria-label="Ссылка на раздел: Основа: всегда включено">#</a></h2>
+<p>Выключить нельзя: без карт сайта и llms.txt блог теряет индексацию, а маркировка рекламы - требование закона.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Расширение</th>
+<th>Что делает</th>
+<th>Статус</th>
+<th>Сегодня</th>
+<th>Код</th>
+<th>Документ</th>
+<th>Задач</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>sitemap</code> - Sitemap</td>
+<td>карты сайта <code>/sitemap.xml</code> и <code>/sitemap-archive.xml</code> для поисковиков</td>
+<td>stable</td>
+<td>работает в продакшене на каждом блоге</td>
+<td>blogs (приватный)</td>
+<td><a href="extension-sitemap.html">sitemap</a></td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>llms-txt</code> - llms.txt</td>
+<td><code>/llms.txt</code>: канал и последние посты в Markdown для ИИ-ассистентов и ИИ-поиска</td>
+<td>stable</td>
+<td>работает в продакшене на каждом блоге</td>
+<td>blogs (приватный)</td>
+<td><a href="extension-llms-txt.html">llms-txt</a></td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>ads-erid</code> - Маркировка рекламы</td>
+<td>находит рекламную маркировку (erid, ИНН) и не публикует такие посты в блоге</td>
+<td>stable</td>
+<td>работает в продакшене для каждого канала</td>
+<td>backend (приватный)</td>
+<td><a href="extension-ads-erid.html">ads-erid</a></td>
+<td>4</td>
+</tr>
+</tbody></table></div>
+<h2 id="работают-в-продакшене-выключение-по-каналу-на-ревью">Работают в продакшене, выключение по каналу на ревью<a class="anchor" href="#работают-в-продакшене-выключение-по-каналу-на-ревью" aria-label="Ссылка на раздел: Работают в продакшене, выключение по каналу на ревью">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Расширение</th>
+<th>Что делает</th>
+<th>Статус</th>
+<th>Сегодня</th>
+<th>Код</th>
+<th>Документ</th>
+<th>Задач</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>indexnow</code> - IndexNow</td>
+<td>отправляет новые и изменённые посты в Яндекс, Bing и другие поисковики по IndexNow</td>
+<td>stable</td>
+<td>работает в продакшене для всех блогов; выключение по каналу написано и на ревью, флаги выключены</td>
+<td>сервис indexnow (приватный)</td>
+<td><a href="extension-indexnow.html">indexnow</a></td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>youtube-transcript</code> - Расшифровка YouTube</td>
+<td>берёт субтитры видео YouTube из поста и показывает расшифровку под видео</td>
+<td>stable, платное, цена уточняется</td>
+<td>работает в продакшене для всех блогов, сейчас бесплатно; распознаются ссылки youtube.com/watch, youtu.be и m.youtube.com - нет; выключение по каналу и текст расшифровки сразу в HTML - на ревью, за флагами</td>
+<td>backend и сервис transcript (приватные)</td>
+<td><a href="extension-youtube-transcript.html">youtube-transcript</a></td>
+<td>5</td>
+</tr>
+</tbody></table></div>
+<h2 id="beta-код-написан-на-ревью-за-флагами">Beta: код написан, на ревью, за флагами<a class="anchor" href="#beta-код-написан-на-ревью-за-флагами" aria-label="Ссылка на раздел: Beta: код написан, на ревью, за флагами">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Расширение</th>
+<th>Что делает</th>
+<th>Статус</th>
+<th>Сегодня</th>
+<th>Код</th>
+<th>Документ</th>
+<th>Задач</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>embed</code> - Канал на вашем сайте</td>
+<td>виджет <code>&lt;seomeow-feed&gt;</code>: лента канала на любом сайте (Tilda, WordPress, свой код)</td>
+<td>beta</td>
+<td>виджет написан и покрыт тестами, пакет в npm не опубликован; включение по каналу и страница <code>/embed</code> на ревью</td>
+<td>виджет открыт (<code>packages/embed</code>); включение - backend, blogs</td>
+<td><a href="extension-embed.html">embed</a></td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>rss</code> - RSS</td>
+<td>ленты RSS, Atom и JSON Feed блога для читалок, ботов и рассылок</td>
+<td>beta</td>
+<td>сервис лент написан и проверен валидатором W3C, не развёрнут; ссылки в блоге за флагом</td>
+<td>сервис rss (приватный), blogs</td>
+<td><a href="extension-rss.html">rss</a></td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>ai-alt</code> - AI-alt для картинок</td>
+<td>описание картинки от ИИ в атрибуте <code>alt</code> для поиска и экранного доступа</td>
+<td>beta</td>
+<td>раньше сделанные описания показываются; новые не создаются ни у кого с 04.01.2026 (задача в ядре выключена); выключение по каналу на ревью</td>
+<td>backend (приватный)</td>
+<td><a href="extension-ai-alt.html">ai-alt</a></td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>insights</code> - Аналитика, подсказки и следующие шаги</td>
+<td>отчёт о блоге в Telegram раз в 1-2 месяца и подсказки в аналитике</td>
+<td>beta</td>
+<td>код написан и покрыт тестами, отчёт никому не отправлялся, подсказки выключены</td>
+<td>blogs, post-bot, backend (приватные)</td>
+<td><a href="extension-insights.html">insights</a></td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>max-export</code> - Экспорт в MAX</td>
+<td>переносит историю Telegram-канала в канал MAX</td>
+<td>beta</td>
+<td>бот переноса существует отдельно; связь с кабинетом (ссылка владельца, переключатель) на ревью, ссылка на бота ещё не известна</td>
+<td>tg-to-max-bot, backend, blogs (приватные)</td>
+<td><a href="extension-max-export.html">max-export</a></td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>is-ai-ready</code> - Is AI Ready</td>
+<td>проверка готовности блога к ИИ-поиску с советами по каждому пункту</td>
+<td>beta</td>
+<td>сама проверка работает в продакшене на <code>seomeow.com/is-ai-ready</code>; карточка в кабинете и адрес по ссылке на ревью</td>
+<td>is-ai-ready, blogs (приватные)</td>
+<td><a href="extension-is-ai-ready.html">is-ai-ready</a></td>
+<td>5</td>
+</tr>
+</tbody></table></div>
+<h2 id="beta-для-разработчиков-сервисы-в-этом-репозитории">Beta, для разработчиков: сервисы в этом репозитории<a class="anchor" href="#beta-для-разработчиков-сервисы-в-этом-репозитории" aria-label="Ссылка на раздел: Beta, для разработчиков: сервисы в этом репозитории">#</a></h2>
+<p>Работают сегодня только как сервисы из этого репозитория: их запускает разработчик (git, Node.js 20+, терминал; демо без ключа - <code>npm run demo</code> в папке <code>extensions/&lt;id&gt;</code>, у comments и site-sync сначала <code>npm run enable</code>). В кабинете SeoMeow их нет: появятся после запуска командой SeoMeow. На витрине у них метка «Для разработчиков» рядом с «Бета», а шаг 3 блока «Запустить у себя за 3 шага» ведёт к команде и документу, а не в кабинет. Цена: где в манифесте <code>pricing</code> не задано или цена не решена, витрина пишет «Цена уточняется» или «Платно, цена уточняется».</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Расширение</th>
+<th>Что делает</th>
+<th>Статус</th>
+<th>Сегодня</th>
+<th>Код</th>
+<th>Документ</th>
+<th>Задач</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>comments</code> - Комментарии на сайте</td>
+<td>обсуждение поста из группы обсуждения канала под постом: виджет Telegram или список в HTML с разметкой <code>Comment</code></td>
+<td>beta</td>
+<td>сервис <code>extensions/comments</code> работает на живых блогах без ключа (<code>npm run demo</code>, <code>npm run serve</code>); виджет в блоге за флагом ждёт ревью; в блогах не включено: нужно решение команды о данных комментаторов и <code>SEOMEOW_EXTENSIONS_AVAILABLE</code></td>
+<td>seomeow-open <code>extensions/comments</code>, blogs; дальше crawl-bot</td>
+<td><a href="extension-comments.html">comments</a></td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>site-sync</code> - Контент на свой сайт</td>
+<td>каждый новый или изменённый пост целиком на сайт автора подписанным вебхуком; canonical или 301 только после подтверждения домена</td>
+<td>beta</td>
+<td>сервис <code>extensions/site-sync</code> работает на живых блогах без ключа (<code>npm run demo</code>, <code>npm run sync</code>, <code>npm run watch</code>): опрос публичного API, вебхук с HMAC, повторы, журнал доставок; приёмники для Node, Express, Next.js и плагин WordPress (проверен на настоящем WordPress в Docker); подтверждение домена TXT или мета-тегом; в кабинете не включается, canonical и 301 блог пока не применяет</td>
+<td>seomeow-open <code>extensions/site-sync</code>; дальше backend, blogs</td>
+<td><a href="extension-site-sync.html">site-sync</a></td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>custom-domain</code> - Свой домен</td>
+<td>блог на своём домене: проверка DNS (CNAME на поддомен канала или A-записи с TXT-кодом), сертификат только для проверенного домена</td>
+<td>beta</td>
+<td>сервис <code>extensions/custom-domain</code> работает без ключа (<code>npm run demo</code>, <code>npm run check</code>, <code>npm run serve</code>): проверка домена, ask-эндпоинт для on-demand TLS, конфигурации Caddy, Traefik и nginx, прокси; Caddy и Traefik проверены в Docker перед живым блогом; на краю сети SeoMeow не включено (решение и выкладка - Арсеньев), canonical пока на поддомене (blogs, за флагом)</td>
+<td>seomeow-open <code>extensions/custom-domain</code>; дальше край сети, blogs, backend</td>
+<td><a href="extension-custom-domain.html">custom-domain</a></td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>translate</code> - Перевод блога на другие языки</td>
+<td>переводы постов с адаптацией и глоссарием: страницы <code>/&lt;язык&gt;/post/&lt;slug&gt;</code>, hreflang, карта сайта и llms.txt на каждый язык</td>
+<td>beta, платное, цена уточняется</td>
+<td>сервис <code>extensions/translate</code> работает (<code>npm run demo</code>, <code>npm run translate</code>, <code>npm run serve</code>): посты через публичный API, провайдер модели по ключу (без ключа - помеченное демо), проверен на живом блоге с локальной моделью; адресов <code>/en/</code> в самом блоге нет (хранение в backend и маршрут в blogs - команда), цена не решена (Алекс)</td>
+<td>seomeow-open <code>extensions/translate</code>; дальше backend, blogs, indexnow</td>
+<td><a href="extension-translate.html">translate</a></td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>book</code> - Книга из Telegram-канала</td>
+<td>книга из постов за период или по тегам: главы, редактура моделью по желанию, обложка из названия и аватара канала; EPUB, PDF A5 и PDF с вылетами</td>
+<td>beta</td>
+<td>сервис <code>extensions/book</code> работает без ключа (<code>npm run demo</code>, <code>npm run estimate</code>, <code>npm run build</code>): посты через публичный API без рекламы, EPUB проходит EPUBCheck, PDF через headless Chromium, проверен на всём архиве живого блога; редактура по ключу (проверена локальной моделью); кнопки и хранения файлов в кабинете нет, пересланные не отличаются (B1), больше 400 постов - «первые N из M» с предупреждением; цена не решена</td>
+<td>seomeow-open <code>extensions/book</code>; дальше backend, blogs, post-bot</td>
+<td><a href="extension-book.html">book</a></td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>avatar</code> - Цифровой аватар: поговорить с собой</td>
+<td>вопросы к постам своего канала: ответ только по найденным постам со ссылками; разбор канала: теги, тон, месяцы, что заходит, идеи</td>
+<td>beta</td>
+<td>сервис <code>extensions/avatar</code> работает без ключа (<code>npm run demo</code>, <code>npm run ask</code>, <code>npm run report</code>, <code>npm run serve</code>): посты через публичный API без рекламы, локальный поиск BM25, ответ моделью по ключу с проверкой источников и цитат (проверен локальной моделью), без ключа - подходящие посты; просмотры из <code>t.me/s</code>; инструменты MCP за <code>SEOMEOW_MCP_AVATAR=1</code>; экрана в кабинете нет, цена не решена</td>
+<td>seomeow-open <code>extensions/avatar</code>, <code>packages/mcp</code>; дальше backend, blogs</td>
+<td><a href="extension-avatar.html">avatar</a></td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>audio2text</code> - Аудио и видео в текст</td>
+<td>расшифровка голосовых, кружков и видео канала в текст под постом: блок <code>&lt;details&gt;</code>, разметка <code>AudioObject</code> / <code>VideoObject</code> с <code>transcript</code></td>
+<td>beta</td>
+<td>сервис <code>extensions/audio2text</code> работает (<code>npm run demo</code> без ключа, <code>npm run scan</code>, <code>npm run transcribe</code>): записи находит через публичный API и CDN блога, движок - локальный whisper.cpp или OpenAI-совместимый адрес, без движка демо; проверен на двух живых блогах (9 записей); в блоге блока нет (V4), хранения в backend нет (V1-V3), движок для продукта и цена не решены</td>
+<td>seomeow-open <code>extensions/audio2text</code>; дальше backend, transcript, blogs</td>
+<td><a href="extension-audio2text.html">audio2text</a></td>
+<td>8</td>
+</tr>
+</tbody></table></div>
+<h2 id="planned-кода-нет">Planned: кода нет<a class="anchor" href="#planned-кода-нет" aria-label="Ссылка на раздел: Planned: кода нет">#</a></h2>
+<p>Нет: у каждого расширения каталога есть код. Новое <code>planned</code> расширение получает документ - план сборки (модель данных, API и события, приёмочные тесты, риски, задачи для открытого репозитория), а включить его нельзя, пока backend не знает его id.</p>
+<h2 id="добавить-строку">Добавить строку<a class="anchor" href="#добавить-строку" aria-label="Ссылка на раздел: Добавить строку">#</a></h2>
+<p>Новое встроенное расширение или новый документ: строка в нужной таблице выше (id, что делает, статус из манифеста, что работает сегодня, где код, ссылка на <code>&lt;id&gt;.md</code>, число задач). Тест <code>site/test/platform.test.ts</code> проверяет, что каждое расширение каталога есть в этой таблице со ссылкой на свой документ. Требования к самому документу - в разделе «Правила» гайда <a href="start-here.html">С чего начать</a>.</p>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#как-читать-таблицы">Как читать таблицы</a></li><li><a href="#основа-всегда-включено">Основа: всегда включено</a></li><li><a href="#работают-в-продакшене-выключение-по-каналу-на-ревью">Работают в продакшене, выключение по каналу на ревью</a></li><li><a href="#beta-код-написан-на-ревью-за-флагами">Beta: код написан, на ревью, за флагами</a></li><li><a href="#beta-для-разработчиков-сервисы-в-этом-репозитории">Beta, для разработчиков: сервисы в этом репозитории</a></li><li><a href="#planned-кода-нет">Planned: кода нет</a></li><li><a href="#добавить-строку">Добавить строку</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

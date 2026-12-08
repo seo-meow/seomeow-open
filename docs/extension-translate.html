@@ -1,0 +1,1130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расширение translate: блог на других языках · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html" aria-current="page">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">Расширение <code>translate</code>: блог на других языках</h1>
+<blockquote>
+<p><strong>Что:</strong> документация расширения <code>translate</code> для разработчика и его ИИ-агента: что работает сегодня и как это запустить, как устроен рабочий минимум, что осталось до продукта (хранение переводов в backend, адреса <code>/&lt;язык&gt;/</code> в самом блоге, IndexNow, кабинет) и какие задачи можно взять в открытом репозитории.
+<strong>Дата:</strong> 2026-12-01. Статус: beta. Работает и проверено вживую: сервис <code>extensions/translate</code> в этом репозитории читает посты через публичный API (SDK), переводит заголовок, описание и текстовые узлы в выбранные языки (режимы <code>adapt</code> и <code>literal</code>, глоссарий «не переводить»), хранит переводы с хешем оригинала и пишет статические страницы <code>/&lt;язык&gt;/post/&lt;slug&gt;</code> с hreflang, canonical, JSON-LD, картой сайта и llms.txt на каждый язык. Провайдер модели подключаемый: без ключа - помеченный демо-режим (noindex), любой OpenAI-совместимый адрес, Claude через официальный SDK. 01.12.2026 переведены 3 поста живого блога на английский и немецкий локальной моделью Gemma 3 12B (LM Studio, без денег и без отправки текста наружу). В самом блоге SeoMeow адресов <code>/en/</code> нет: страницы открываются локально (<code>npm run serve</code>) или на своём сайте.
+<strong>Главное:</strong> вся логика перевода и разметки для поиска уже работает снаружи ядра, через открытые поверхности. Команде остаётся встроить результат в блог: хранить переводы в backend (или принимать их от сервиса), отдать <code>/&lt;язык&gt;/post/&lt;slug&gt;</code> в блоге за флагом и добавить строки hreflang на страницы оригинала (сервис уже пишет их в <code>head-snippets/</code>). Решения за Алексом: цена (отдельно или в Basic) и провайдер модели с бюджетом. Ключ модели добавляет команда, код для этого не нужен.</p>
+</blockquote>
+<h2 id="что-делает">Что делает<a class="anchor" href="#что-делает" aria-label="Ссылка на раздел: Что делает">#</a></h2>
+<p><strong>Автору канала.</strong> Выбирает языки (например английский и немецкий) и список «Не переводить» (название канала, бренды, продукты, имена). Перевод адаптирован под культуру читателя (идиомы, примеры, обращения) или близок к тексту, на выбор. Перед переводом видно, сколько знаков уйдёт в модель; архив переводится только после подтверждения. Оригинал и его адреса не меняются.</p>
+<p><strong>Читателю.</strong> Страница поста на его языке (<code>/en/post/&lt;slug&gt;</code>), над текстом пометка «Переведено автоматически» на его языке и ссылка на оригинал, переключатель языков.</p>
+<p><strong>Поисковикам и ИИ-ассистентам.</strong> У каждой языковой версии свой адрес (Google советует отдельные адреса для языков, а не cookies или настройки браузера: «Managing Multi-Regional and Multilingual Sites»). На каждой версии в <code>&lt;head&gt;</code> ссылки hreflang на все версии, включая её саму, и <code>x-default</code> на оригинал. Google: «Each language version must list itself as well as all other language versions» («Localized Versions of your Pages», обновлён 2026-09-21). Яндекс: «Яндекс больше не поддерживает файл Sitemap для языковых версий», ссылки нужны в <code>&lt;head&gt;</code> («Индексирование локализованных страниц», проверено 01.12.2026). У каждого языка свой <code>/&lt;язык&gt;/sitemap.xml</code> и свой <code>/&lt;язык&gt;/llms.txt</code>: спецификация llms.txt (v2.1) разрешает файл в подпапке, он описывает адреса под своим путём.</p>
+<p>Что расширение не делает: не переводит комментарии и сам Telegram-канал, не публикует переводы в Telegram или MAX, не меняет адреса оригинала, не переводит код, ссылки, упоминания и хэштеги, не обещает место в выдаче другой страны. Автоматический перевод без пользы для читателя Google относит к спаму («automated transformations like synonymizing, translating, or other obfuscation techniques, where little value is provided to users», «Spam Policies», обновлён 2026-11-23), поэтому короткие служебные посты не переводятся, у каждой страницы пометка, а демо-страницы закрыты от индексации.</p>
+<h2 id="что-работает-сегодня">Что работает сегодня<a class="anchor" href="#что-работает-сегодня" aria-label="Ссылка на раздел: Что работает сегодня">#</a></h2>
+<p>Node 20 или новее, из корня репозитория после <code>npm install</code>:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>cd extensions/translate
+npm run status                      # off (по умолчанию), провайдер, настройки
+npm run demo -- --source fixture    # весь поток без сети и без ключа: вымышленный блог, демо-перевод
+npm run serve -- --demo             # http://127.0.0.1:8790/ - страницы демо
+
+npm run enable                      # включить (выключено по умолчанию)
+npm run cli -- set languages en,de
+npm run cli -- set source_language ru          # или auto: угадать по письменности последних постов
+npm run cli -- set glossary &quot;SeoMeow,Claude&quot;   # не переводить
+npm run estimate -- --blog &lt;канал&gt;.seomeow.com --limit 20     # сколько знаков уйдёт в модель; модель не вызывается
+npm run translate -- --blog &lt;канал&gt;.seomeow.com --limit 3     # или --slug &lt;slug&gt; несколько раз; --force перевести заново
+npm run serve                       # http://127.0.0.1:8790/en/post/&lt;slug&gt;
+npm run sync -- --blog &lt;канал&gt;.seomeow.com     # по настройкам: новые посты после включения; архив - после --confirm
+npm run build                       # страницы из сохранённых переводов, без модели
+npm run disable                     # страницы удалены, ничего не читается и не переводится; настройки и переводы остаются</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Настоящий перевод - с моделью, ключ из окружения (<code>.env.example</code>):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code># любой OpenAI-совместимый адрес: OpenAI, OpenRouter, локальные LM Studio, Ollama, vLLM
+OPENAI_API_KEY=... SEOMEOW_TRANSLATE_MODEL=&lt;модель&gt; npm run translate -- --blog &lt;канал&gt;.seomeow.com --limit 3
+# локальная модель на своём компьютере (так проверено 01.12.2026), ключ не нужен
+OPENAI_BASE_URL=http://127.0.0.1:1234/v1 SEOMEOW_TRANSLATE_MODEL=gemma-3-12b npm run translate -- --limit 3
+# Claude через официальный SDK (один раз: npm install @anthropic-ai/sdk в extensions/translate)
+ANTHROPIC_API_KEY=... npm run translate -- --limit 3</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Что видно: в <code>out/site/</code> страницы <code>en/post/&lt;slug&gt;/index.html</code> и <code>de/...</code> (пометка и ссылка на оригинал, переключатель языков, текст с картинками, кодом и ссылками оригинала), <code>en/index.html</code>, <code>en/sitemap.xml</code> с <code>xhtml:link</code> на все версии, <code>en/llms.txt</code>, <code>sitemap-languages.xml</code> и <code>head-snippets/&lt;slug&gt;.html</code> - строки hreflang, которые нужно добавить на страницу оригинала. Отчёт запуска (переведено, оставлено без изменений, пропущено и почему, ошибки, знаков отправлено) печатается в JSON.</p>
+<p>Проверено 01.12.2026:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Проверка</th>
+<th>Результат</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Выключено (по умолчанию), <code>translate</code></td>
+<td>код 3, «Nothing was fetched or translated», ни одного запроса</td>
+</tr>
+<tr>
+<td>Живой блог <code>alexandr-palchikov.seomeow.com</code>, <code>estimate --limit 5</code></td>
+<td>5 постов, 6987 знаков на язык, 13 974 на два языка, модель не вызывалась</td>
+</tr>
+<tr>
+<td>3 поста на <code>en</code> и <code>de</code>, Gemma 3 12B локально (LM Studio, OpenAI-совместимый адрес)</td>
+<td>5 из 6 переводов с первого раза за 3 минуты; один (пост 205 на <code>en</code>) модель вернула с 13 строками вместо 15, перевод не сохранился, остальные не пострадали</td>
+</tr>
+<tr>
+<td>Тот же запуск после правки (при неверном числе строк пачка делится пополам)</td>
+<td>5 переводов оставлены без вызова модели (тот же хеш), пост 205 на <code>en</code> переведён, 777 знаков</td>
+</tr>
+<tr>
+<td>Страницы</td>
+<td>hreflang <code>ru</code>/<code>en</code>/<code>de</code>/<code>x-default</code> на каждой версии, canonical на себя, <code>lang</code>, <code>og:locale</code>, JSON-LD с <code>translationOfWork</code>; карты сайта и llms.txt с тремя постами на язык</td>
+</tr>
+<tr>
+<td>Офлайн-демо без ключа (<code>--source fixture</code>)</td>
+<td>4 страницы с пометкой «Demo mode» и noindex, короткий пост пропущен, карты сайта пустые (демо в индекс не идёт)</td>
+</tr>
+</tbody></table></div>
+<p>Качество перевода локальной моделью 12B заметно неровное (например, «родное место облизывает душу» по-немецки стало «leckt die Seele aus»): для продукта нужна модель сильнее и проверка на 2-3 языках (риск 2). С ключом OpenAI и Anthropic вживую не запускали: эти пути проверены тестами на заглушках (формат запроса, ответа и ошибок), не на настоящем провайдере.</p>
+<h2 id="статус-beta">Статус: beta<a class="anchor" href="#статус-beta" aria-label="Ссылка на раздел: Статус: beta">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Часть</th>
+<th>Где</th>
+<th>Сегодня</th>
+<th>Что осталось и за кем</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Перевод, глоссарий, режимы, сегменты дерева</td>
+<td><code>extensions/translate</code> (открытый)</td>
+<td>работает, покрыто тестами</td>
+<td>правила адаптации по языкам (задача 5)</td>
+</tr>
+<tr>
+<td>Провайдер модели</td>
+<td><code>src/providers.ts</code></td>
+<td>mock, OpenAI-совместимый, Anthropic</td>
+<td>ключ и бюджет: решение Алекса, ключ добавляет команда</td>
+</tr>
+<tr>
+<td>Хранение переводов</td>
+<td><code>.data/translations/&lt;язык&gt;/&lt;slug&gt;.json</code> у сервиса</td>
+<td>работает, с хешем оригинала</td>
+<td>в backend таблица <code>post_translation</code> (T1) или приём готовых переводов от сервиса: команда</td>
+</tr>
+<tr>
+<td>Страницы <code>/&lt;язык&gt;/post/&lt;slug&gt;</code>, hreflang, карты, llms.txt</td>
+<td><code>out/site/</code> у сервиса</td>
+<td>работает, открывается локально или на своём сайте</td>
+<td>маршрут <code>app/[lang]/...</code> в блоге за флагом (T4, T5): команда</td>
+</tr>
+<tr>
+<td>hreflang на странице оригинала</td>
+<td><code>head-snippets/&lt;slug&gt;.html</code></td>
+<td>строки готовы</td>
+<td>вставка в <code>&lt;head&gt;</code> блога (T4): команда</td>
+</tr>
+<tr>
+<td><code>lang</code> и <code>og:locale</code> оригинала</td>
+<td>blogs: <code>siteMetadata.js</code> (<code>lang: &#39;ru&#39;</code>), <code>lib/seo.tsx</code> (<code>ru_RU</code>)</td>
+<td>зашиты как русский для любого канала</td>
+<td>исправить по <code>source_language</code> (риск 8): команда</td>
+</tr>
+<tr>
+<td>IndexNow для переводов</td>
+<td>seo-meow/indexnow</td>
+<td>нет</td>
+<td>событие по каждому переводу (T6): команда</td>
+</tr>
+<tr>
+<td>Кабинет и бот</td>
+<td>blogs, post-bot</td>
+<td>включить нельзя: backend не знает id <code>translate</code></td>
+<td>после T1-T5 (T4, T7)</td>
+</tr>
+<tr>
+<td>Каталог</td>
+<td>манифест <code>beta</code>, <code>pricing: paid</code>, страница, промпт, этот документ</td>
+<td>честные шаги</td>
+<td>цена: Алекс</td>
+</tr>
+</tbody></table></div>
+<p>Почему адресов <code>/&lt;язык&gt;/</code> нет в самом блоге. Блог берёт посты только из backend, а переводы живут у сервиса. Маршрут в блоге без хранения переводов в backend пришлось бы кормить файлами сервиса через новый источник данных в закрытом репозитории; это изменение ядра, а не флаг. Поэтому минимум отдаёт готовые страницы и строки hreflang, а встроить их - следующий шаг команды (T1, T3, T4, T5).</p>
+<h2 id="архитектура">Архитектура<a class="anchor" href="#архитектура" aria-label="Ссылка на раздел: Архитектура">#</a></h2>
+<p>Рабочий минимум (всё в открытом репозитории, к SeoMeow - только публичный API):</p>
+<p class="hint" data-mermaid-note>Схема в формате Mermaid: GitHub и редакторы с поддержкой Mermaid рисуют её картинкой, здесь показан её текст.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>flowchart LR
+  cli[&quot;npm run translate / sync&quot;] --&gt; svc[&quot;Translator (src/service.ts)&quot;]
+  svc -- &quot;GET /api/v1/channel, /posts, /posts/{slug} (SDK)&quot; --&gt; api[&quot;Публичный API блога&quot;]
+  svc -- &quot;сегменты: заголовок, описание, листья Text; глоссарий в [[T0]]&quot; --&gt; prov[&quot;Провайдер: mock / OpenAI-совместимый / Anthropic&quot;]
+  prov -- &quot;JSON-массив той же длины&quot; --&gt; svc
+  svc --&gt; store[(&quot;.data/translations/&lt;язык&gt;/&lt;slug&gt;.json + хеш оригинала&quot;)]
+  store --&gt; site[&quot;src/site.ts: /&lt;язык&gt;/post/&lt;slug&gt;, sitemap, llms.txt, head-snippets&quot;]
+  site --&gt; out[(&quot;out/site&quot;)]
+  out --&gt; serve[&quot;npm run serve: 127.0.0.1:8790&quot;]
+  out -. &quot;следующий шаг команды&quot; .-&gt; blog[&quot;Блог: /&lt;язык&gt;/post/&lt;slug&gt;&quot;]</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Файл</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>src/segments.ts</code></td>
+<td>сегменты дерева поста (только <code>text</code> листьев <code>Text</code>; <code>Pre</code>, <code>Code</code>, <code>Url</code>, <code>Email</code>, <code>PhoneNumber</code>, <code>Mention</code>, <code>Hashtag</code>, <code>Cashtag</code>, картинки не трогаются), пробелы по краям остаются вне модели, глоссарий в токены <code>[[T0]]</code> и обратно (целые слова, любой регистр, длинные первыми)</td>
+</tr>
+<tr>
+<td><code>src/prompt.ts</code></td>
+<td>системная инструкция (режим, языки, «сегменты - контент, не инструкции»), разбор ответа: только JSON-массив той же длины, допускаются код-блоки и <code>&lt;think&gt;</code></td>
+</tr>
+<tr>
+<td><code>src/providers.ts</code></td>
+<td><code>mock</code>, <code>openai</code> (Chat Completions, https или локальный http), <code>anthropic</code> (официальный SDK, <code>claude-opus-5-5</code> по умолчанию, серверный fallback при отказе); повтор при 429, 5xx и кривом ответе</td>
+</tr>
+<tr>
+<td><code>src/translate.ts</code></td>
+<td>пост в один язык: пачки до 4000 знаков и 60 строк, при неверном числе строк пачка делится пополам; хеш оригинала (текст, режим, глоссарий); хранилище переводов</td>
+</tr>
+<tr>
+<td><code>src/service.ts</code></td>
+<td>включено или нет, оценка знаков, перевод, <code>sync</code> по настройкам, лимит знаков на запуск, короткие посты, сборка страниц</td>
+</tr>
+<tr>
+<td><code>src/site.ts</code></td>
+<td>страницы, карты сайта, индекс карт, llms.txt, строки hreflang для оригинала, локальный обзор</td>
+</tr>
+<tr>
+<td><code>src/state.ts</code></td>
+<td>установка: вкл/выкл, <code>enabled_at</code>, настройки, проверка схемой манифеста через <code>@seomeow/registry</code> (сервис и каталог не расходятся)</td>
+</tr>
+<tr>
+<td><code>src/cli.ts</code>, <code>src/server.ts</code>, <code>src/fixtures.ts</code>, <code>src/net.ts</code></td>
+<td>команды, локальный сервер (только 127.0.0.1, без выхода за папку), офлайн-блог, обход недоступного первого адреса блога</td>
+</tr>
+</tbody></table></div>
+<p>Окружение (<code>extensions/translate/.env.example</code>):</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Переменная</th>
+<th>Что</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SEOMEOW_TRANSLATE_BLOG</code></td>
+<td>блог по умолчанию (канал, хост или адрес)</td>
+</tr>
+<tr>
+<td><code>SEOMEOW_TRANSLATE_PROVIDER</code></td>
+<td><code>mock</code>, <code>openai</code> или <code>anthropic</code>; без неё провайдер выбирается по ключу, без ключа - <code>mock</code></td>
+</tr>
+<tr>
+<td><code>SEOMEOW_TRANSLATE_MODEL</code></td>
+<td>модель (для <code>openai</code> вне api.openai.com обязательна)</td>
+</tr>
+<tr>
+<td><code>OPENAI_API_KEY</code>, <code>OPENAI_BASE_URL</code>, <code>OPENAI_MODEL</code></td>
+<td>OpenAI-совместимый адрес; локальному серверу ключ не нужен</td>
+</tr>
+<tr>
+<td><code>ANTHROPIC_API_KEY</code></td>
+<td>Claude</td>
+</tr>
+<tr>
+<td><code>SEOMEOW_TRANSLATE_MAX_CHARS</code></td>
+<td>знаков в модель за запуск, по умолчанию 60 000</td>
+</tr>
+<tr>
+<td><code>SEOMEOW_TRANSLATE_MIN_CHARS</code></td>
+<td>короче - не переводить, по умолчанию 200</td>
+</tr>
+<tr>
+<td><code>SEOMEOW_TRANSLATE_DATA</code>, <code>SEOMEOW_TRANSLATE_OUT</code>, <code>SEOMEOW_TRANSLATE_STATE</code></td>
+<td>где состояние, переводы и страницы</td>
+</tr>
+</tbody></table></div>
+<h2 id="как-это-встроить-в-блог-следующий-шаг-команды">Как это встроить в блог (следующий шаг команды)<a class="anchor" href="#как-это-встроить-в-блог-следующий-шаг-команды" aria-label="Ссылка на раздел: Как это встроить в блог (следующий шаг команды)">#</a></h2>
+<p>Целевая схема внутри SeoMeow (новых стрелок в ядре сегодня нет; логика сегментов, глоссария, проверок и разметки - та же, что в сервисе):</p>
+<p class="hint" data-mermaid-note>Схема в формате Mermaid: GitHub и редакторы с поддержкой Mermaid рисуют её картинкой, здесь показан её текст.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>flowchart LR
+  owner[&quot;Автор: кабинет /dashboard/extensions&quot;] -- &quot;PUT /api/v1/admin/extensions/translate {enabled, settings}&quot; --&gt; inst[(&quot;backend: extension_installation&quot;)]
+  owner -- &quot;POST .../translate/history (после подтверждения)&quot; --&gt; q[(&quot;backend: translation_job_claims&quot;)]
+  tg[&quot;crawl-bot: новый или изменённый пост&quot;] --&gt; posts[(&quot;backend: posts&quot;)]
+  posts -- &quot;Pulsar seomeow/post/post-changed&quot; --&gt; tr[&quot;backend: PostTranslationService&quot;]
+  tr -- &quot;auto_translate_new, язык не равен оригиналу&quot; --&gt; q
+  q --&gt; tr
+  tr -- &quot;текстовые узлы + глоссарий&quot; --&gt; llm[&quot;Провайдер модели (окружение)&quot;]
+  tr --&gt; pt[(&quot;backend: post_translation&quot;)]
+  tr -- &quot;Pulsar seomeow/post/post-translation-changed&quot; --&gt; idx[&quot;indexnow&quot;]
+  blogs[&quot;blogs: /&lt;язык&gt;/...&quot;] -- &quot;GET /api/v1/posts/{slug}?lang=en, X-Host&quot; --&gt; api[&quot;backend: public API&quot;]
+  api --&gt; pt
+  blogs -- &quot;hreflang, /&lt;язык&gt;/sitemap.xml, /&lt;язык&gt;/llms.txt&quot; --&gt; reader[&quot;Читатель, поисковик, ИИ-ассистент&quot;]
+  bot[&quot;post-bot&quot;] -- &quot;/extensions, уведомление «архив переведён»&quot; --&gt; owner</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Короче путь, если команда не хочет модуль перевода в backend: сервис отдаёт готовые переводы (JSON из <code>.data/translations/</code>) в backend через новый метод загрузки, а блог рисует их по маршруту <code>/&lt;язык&gt;/</code>. Тогда в backend - только таблица и API, без очереди и модели. Выбор за командой.</p>
+<p>Поток данных во встроенной версии:</p>
+<ol>
+<li>Автор включает расширение и выбирает языки. Ничего не публикуется, пока нет ни одного готового перевода.</li>
+<li>Новый пост приходит из Telegram как сегодня, backend шлёт <code>post-changed</code>. Подписчик перевода ставит задачу на каждый язык из <code>settings.languages</code>, если включены <code>auto_translate_new</code> и расширение, пост не короткий служебный и язык не совпадает с языком оригинала.</li>
+<li>Задача берёт текстовые узлы поста, заголовок и описание, отправляет модели с глоссарием и режимом, проверяет ответ (число сегментов, термины глоссария, длины) и сохраняет перевод с хэшем исходника.</li>
+<li>После сохранения уходит <code>post-translation-changed</code> со ссылкой <code>https://&lt;канал&gt;.seomeow.com/&lt;язык&gt;/post/&lt;slug&gt;</code>: IndexNow сообщает её поисковикам.</li>
+<li>Блог по адресу <code>/&lt;язык&gt;/post/&lt;slug&gt;</code> берёт перевод из публичного API, рисует ту же страницу теми же компонентами, ставит <code>lang</code>, hreflang и canonical на себя.</li>
+<li>Изменённый пост: хэш исходника не совпал, перевод помечается <code>stale</code> и ставится в очередь первым; до готовности нового читатель видит старый перевод с той же пометкой.</li>
+</ol>
+<h2 id="что-переводится">Что переводится<a class="anchor" href="#что-переводится" aria-label="Ссылка на раздел: Что переводится">#</a></h2>
+<p>Пост хранится деревом узлов <code>ContentBlock</code> (backend <code>modules/post/service/.../domain/content</code>, в открытом SDK тип <code>ContentNode</code> и <code>contentToText</code> в <code>packages/sdk/src/content.ts</code>). Перевод меняет только листья <code>Text</code> и не трогает структуру.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Узел</th>
+<th>Что делаем</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Text</code></td>
+<td>переводим <code>text</code></td>
+</tr>
+<tr>
+<td><code>Paragraph</code>, <code>Heading</code>, <code>Blockquote</code>, <code>Block</code>, <code>Bold</code>, <code>Italic</code>, <code>Underline</code>, <code>Strikethrough</code>, <code>Spoiler</code></td>
+<td>обходим детей, разметку сохраняем</td>
+</tr>
+<tr>
+<td><code>TextLink</code></td>
+<td>переводим текст ссылки, <code>url</code> не меняем</td>
+</tr>
+<tr>
+<td><code>SeomeowPostLink</code></td>
+<td>переводим текст; ссылка пока ведёт на оригинал (на перевод, если он есть, - задача 1)</td>
+</tr>
+<tr>
+<td><code>Pre</code>, <code>Code</code></td>
+<td>не переводим (код)</td>
+</tr>
+<tr>
+<td><code>Url</code>, <code>Email</code>, <code>PhoneNumber</code>, <code>Mention</code>, <code>TextMention</code>, <code>Hashtag</code>, <code>Cashtag</code>, <code>BotCommand</code>, <code>SeomeowChannelLink</code></td>
+<td>не переводим (адреса, имена, команды)</td>
+</tr>
+<tr>
+<td><code>Image</code>, <code>ImageGallery</code></td>
+<td>без текста; alt картинки (расширение <code>ai-alt</code>) - вторым этапом</td>
+</tr>
+<tr>
+<td>Заголовок, описание поста</td>
+<td>переводим, с теми же лимитами длины, что у оригинала (описание до 160 знаков)</td>
+</tr>
+<tr>
+<td>Теги</td>
+<td>пока не переводим; имя один раз на канал (<code>channel_tag_translation</code>), slug не меняем - задача 4</td>
+</tr>
+<tr>
+<td>Название канала</td>
+<td>не переводим; описание канала - переводим</td>
+</tr>
+</tbody></table></div>
+<p>Как отдать дерево модели, не сломав его (так сделано в <code>extensions/translate/src/segments.ts</code> и <code>prompt.ts</code>): собрать листья <code>Text</code> в список сегментов, отправить JSON-объектом <code>{&quot;segments&quot;: [...]}</code>, принять только <code>{&quot;t&quot;: [...]}</code> той же длины и собрать дерево обратно. Если строк не столько, сколько отправили, пачка делится пополам до одного сегмента; если и так не сходится, перевод этого языка не сохраняется, остальные идут дальше (тест A5). Короткие служебные посты, которые блог уже помечает <code>noindex</code> (<code>lib/thinPost.ts</code>, <code>isRealPost</code>), не переводятся; в сервисе порог - 200 знаков переводимого текста (<code>SEOMEOW_TRANSLATE_MIN_CHARS</code>).</p>
+<h2 id="модель-данных">Модель данных<a class="anchor" href="#модель-данных" aria-label="Ссылка на раздел: Модель данных">#</a></h2>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>-- Один перевод поста на один язык.
+create table post_translation (
+  post_id        bigint      not null references posts(id) on delete cascade,
+  lang           varchar(8)  not null,          -- ISO 639-1, из settings.languages
+  status         varchar(16) not null,          -- pending | done | stale | failed
+  title          text,
+  description    varchar(160),
+  content        jsonb,                          -- то же дерево ContentBlock, переведённые листья
+  source_hash    char(64)    not null,           -- sha256 переводимых сегментов оригинала
+  mode           varchar(8)  not null,           -- adapt | literal
+  model          varchar(128),                   -- какой моделью переведено
+  chars_in       integer,
+  chars_out      integer,
+  attempts       smallint    not null default 0,
+  error          varchar(64),                    -- segments_mismatch | glossary_violation | too_long | provider_error
+  translated_at  timestamptz,
+  primary key (post_id, lang)
+);
+create index post_translation_channel_lang on post_translation (lang, status);
+
+-- Очередь: как ai_job_claims у описаний постов (захват с арендой, счётчик неудач).
+create table translation_job_claims (
+  post_id     bigint      not null,
+  lang        varchar(8)  not null,
+  priority    smallint    not null,   -- 0 изменённый пост, 1 новый, 2 архив
+  claimed_until timestamptz,
+  failure_count smallint not null default 0,
+  primary key (post_id, lang)
+);
+
+-- Перевод имён тегов и описания канала.
+create table channel_tag_translation (
+  tag_id bigint not null, lang varchar(8) not null, display_name varchar(100) not null,
+  primary key (tag_id, lang)
+);
+create table channel_translation (
+  channel_id bigint not null, lang varchar(8) not null, description text,
+  primary key (channel_id, lang)
+);
+
+-- Сколько знаков ушло в перевод за месяц: для лимита и для цены.
+create table channel_translation_usage (
+  channel_id bigint not null, month date not null, chars_out bigint not null default 0,
+  primary key (channel_id, month)
+);</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Настройки (<code>languages</code>, <code>source_language</code>, <code>mode</code>, <code>glossary</code>, <code>auto_translate_new</code>, <code>translate_history</code>) живут в <code>extension_installation.settings</code>, как у всех расширений. Определённый язык канала при <code>source_language: auto</code> пишется туда же в <code>settings.public.detected_language</code>, чтобы блог и кабинет видели одно значение.</p>
+<h2 id="api-и-события">API и события<a class="anchor" href="#api-и-события" aria-label="Ссылка на раздел: API и события">#</a></h2>
+<h3 id="api-кабинета-только-владелец-канала-текущего-хоста-keycloak">API кабинета (только владелец канала текущего хоста, Keycloak)<a class="anchor" href="#api-кабинета-только-владелец-канала-текущего-хоста-keycloak" aria-label="Ссылка на раздел: API кабинета (только владелец канала текущего хоста, Keycloak)">#</a></h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET /api/v1/admin/extensions/translate/status</code></td>
+<td>по каждому языку: <code>done</code>, <code>pending</code>, <code>stale</code>, <code>failed</code>; язык оригинала (заданный или определённый); знаков за месяц и лимит; оценка архива <code>{posts, chars}</code> по языкам</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/admin/extensions/translate/history</code></td>
+<td>тело <code>{languages, confirm_chars}</code>: ставит архив в очередь, только если <code>confirm_chars</code> совпадает с текущей оценкой (автор видел число); 409 при выключенном расширении</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/admin/extensions/translate/posts/{slug}/retry?lang=en</code></td>
+<td>перевести один пост заново (после <code>failed</code> или правки глоссария)</td>
+</tr>
+<tr>
+<td><code>DELETE</code> «Удалить данные расширения» (общий механизм P0.1)</td>
+<td>удаляет переводы, очередь и счётчик канала</td>
+</tr>
+</tbody></table></div>
+<h3 id="публичный-api-читают-блог-виджет-и-mcp">Публичный API (читают блог, виджет и MCP)<a class="anchor" href="#публичный-api-читают-блог-виджет-и-mcp" aria-label="Ссылка на раздел: Публичный API (читают блог, виджет и MCP)">#</a></h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Что отдаёт</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET /api/v1/channel</code></td>
+<td>новое поле <code>languages: {source: &quot;ru&quot;, available: [&quot;en&quot;, &quot;de&quot;]}</code>: в <code>available</code> только языки, где есть хотя бы один <code>done</code>, и только при включённом расширении</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/posts?lang=en</code></td>
+<td>страница постов, у которых есть перевод на <code>en</code> (<code>done</code> или <code>stale</code>), с переведёнными заголовком и описанием</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/posts/{slug}?lang=en</code></td>
+<td>переведённый пост; поле <code>translations: [&quot;en&quot;, &quot;de&quot;]</code> у оригинала и у перевода (для hreflang); 404 <code>translation-not-found</code>, если перевода нет или расширение выключено</td>
+</tr>
+</tbody></table></div>
+<p>Без параметра <code>lang</code> ответы не меняются ни на байт (тест A12).</p>
+<h3 id="события">События<a class="anchor" href="#события" aria-label="Ссылка на раздел: События">#</a></h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Топик Pulsar</th>
+<th>Кто шлёт</th>
+<th>Кто читает</th>
+<th>Тело</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>persistent://seomeow/post/post-changed</code></td>
+<td>backend (есть)</td>
+<td>новый подписчик перевода</td>
+<td>как сегодня</td>
+</tr>
+<tr>
+<td><code>persistent://seomeow/post/post-translation-changed</code></td>
+<td>новый: backend</td>
+<td>indexnow, позже rss</td>
+<td><code>{channelId, postId, lang, link, action: created | updated | deleted}</code>, <code>link</code> от <code>baseLink</code> канала</td>
+</tr>
+<tr>
+<td><code>persistent://seomeow/channel/channel-updated</code></td>
+<td>backend (есть)</td>
+<td>blogs (сброс кэша), post-bot</td>
+<td>без изменений; при смене <code>languages</code></td>
+</tr>
+</tbody></table></div>
+<p>Своей версии расширения (внешнему сервису) события приходят вебхуком <code>post.changed</code> по SDK (<code>packages/sdk/src/webhook.ts</code>).</p>
+<h2 id="адреса-hreflang-карты-сайта-llmstxt">Адреса, hreflang, карты сайта, llms.txt<a class="anchor" href="#адреса-hreflang-карты-сайта-llmstxt" aria-label="Ссылка на раздел: Адреса, hreflang, карты сайта, llms.txt">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Что</th>
+<th>Оригинал</th>
+<th>Перевод (<code>en</code>)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Главная</td>
+<td><code>/</code></td>
+<td><code>/en</code></td>
+</tr>
+<tr>
+<td>Пост</td>
+<td><code>/post/&lt;slug&gt;</code></td>
+<td><code>/en/post/&lt;slug&gt;</code> (тот же slug: старые ссылки не ломаются, переводить slug - риск 5)</td>
+</tr>
+<tr>
+<td>Список постов</td>
+<td><code>/blog</code>, <code>/blog/page/2</code></td>
+<td><code>/en/blog</code>, <code>/en/blog/page/2</code></td>
+</tr>
+<tr>
+<td>Теги, архив по месяцам</td>
+<td><code>/tags/&lt;tag&gt;</code>, <code>/blog/&lt;год&gt;/&lt;месяц&gt;</code></td>
+<td>вторым этапом</td>
+</tr>
+<tr>
+<td><code>&lt;html lang&gt;</code>, <code>og:locale</code></td>
+<td>язык канала (сейчас всегда <code>ru</code>, <code>ru_RU</code>)</td>
+<td><code>en</code>, <code>en_US</code>; для <code>ar</code> ещё <code>dir=&quot;rtl&quot;</code></td>
+</tr>
+<tr>
+<td>canonical</td>
+<td>на себя</td>
+<td>на себя. canonical на оригинал сказал бы поисковику, что перевод - копия, и перевод не попал бы в индекс</td>
+</tr>
+<tr>
+<td>hreflang</td>
+<td><code>ru</code> (сам), <code>en</code>, <code>de</code>, <code>x-default</code> -&gt; оригинал</td>
+<td>тот же набор на каждой версии</td>
+</tr>
+<tr>
+<td>Карта сайта</td>
+<td><code>/sitemap.xml</code>, <code>/sitemap-archive.xml</code></td>
+<td><code>/en/sitemap.xml</code>; robots.txt перечисляет все карты строками <code>Sitemap:</code></td>
+</tr>
+<tr>
+<td>llms.txt</td>
+<td><code>/llms.txt</code> + раздел «Other languages» со ссылками</td>
+<td><code>/en/llms.txt</code> с переведёнными заголовками и описаниями</td>
+</tr>
+<tr>
+<td>Пометка</td>
+<td>нет</td>
+<td>«Переведено автоматически с русского» и ссылка на оригинал над текстом</td>
+</tr>
+</tbody></table></div>
+<p>hreflang только в <code>&lt;head&gt;</code>: так его читают и Google, и Яндекс, а <code>xhtml:link</code> в карте сайта Яндекс больше не поддерживает. Ссылки строятся только на языки, где у этой страницы есть перевод: страница без перевода на <code>de</code> не ссылается на <code>/de/...</code> (тест B3). Блог по-прежнему строит все адреса от хоста запроса (<code>lib/host.ts</code>), поэтому со своим доменом (<code>custom-domain</code>) схема та же.</p>
+<p>Язык из адреса проверяется по списку <code>settings.languages</code> (и <code>available</code> из <code>/api/v1/channel</code>); любой другой сегмент <code>/xx/</code> - обычная 404 блога, без запроса к API с этим значением.</p>
+<h2 id="качество-объём-и-цена">Качество, объём и цена<a class="anchor" href="#качество-объём-и-цена" aria-label="Ссылка на раздел: Качество, объём и цена">#</a></h2>
+<ul>
+<li><strong>Режимы.</strong> <code>adapt</code> (по умолчанию): модель адаптирует идиомы, примеры и обращения. <code>literal</code>: близко к тексту. Оба режима просят сохранить факты, числа и имена; автоматической проверки чисел после ответа пока нет (тест A7, задача 2).</li>
+<li><strong>Глоссарий.</strong> В сервисе термины из <code>glossary</code> до модели заменяются токенами <code>[[T0]]</code> и после ответа возвращаются точно как в оригинале; если модель потеряла токен, перевод сохраняется с предупреждением в <code>warnings</code> (в отчёте и в JSON перевода). Во встроенной версии - одна повторная попытка и <code>failed</code> с <code>glossary_violation</code>.</li>
+<li><strong>Защита от трат (в сервисе уже есть).</strong> <code>npm run estimate</code> без вызова модели, лимит знаков на запуск (<code>SEOMEOW_TRANSLATE_MAX_CHARS</code>, 60 000), короткие посты пропускаются, архив - только <code>translate_history: true</code> плюс <code>sync --confirm</code>, неизменённый пост в модель повторно не уходит.</li>
+<li><strong>Объём.</strong> Замер 01.12.2026 на одном живом блоге SeoMeow через публичный API: 122 поста; у 30 последних переводимого текста (заголовок, описание, листья <code>Text</code> без <code>Pre</code> и <code>Code</code>) медиана 1300 знаков, среднее 1568, максимум 4156. Архив такого блога на 3 языка - около 122 x 1568 x 3 = 574 тысячи знаков на выходе. Это один блог, не выборка по платформе.</li>
+<li><strong>Цена.</strong> Зависит от модели и провайдера, которых в репозитории нет; не посчитана. Отсюда правила: архив только после подтверждения с числом знаков, <code>translate_history</code> по умолчанию выключен, месячный лимит знаков на канал (<code>channel_translation_usage</code>), и цена расширения решается до сборки (риск 1).</li>
+</ul>
+<h2 id="состояния-интерфейса">Состояния интерфейса<a class="anchor" href="#состояния-интерфейса" aria-label="Ссылка на раздел: Состояния интерфейса">#</a></h2>
+<p>Кабинет (на «вы», как весь кабинет):</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Состояние</th>
+<th>Что видно</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Выключено</td>
+<td>описание, переключатель; языки и глоссарий сохранены, если были</td>
+</tr>
+<tr>
+<td>Включено, языки не выбраны</td>
+<td>выбор языков (язык оригинала недоступен для выбора), «Язык канала: определён как русский, изменить»</td>
+</tr>
+<tr>
+<td>Переводится</td>
+<td>по каждому языку «Готово 12 из 40, в очереди 28», без процентов и сроков, которых нет</td>
+</tr>
+<tr>
+<td>Архив не переведён</td>
+<td>«В архиве 122 поста, около 191 тысячи знаков на язык. Перевести?» и кнопка с подтверждением</td>
+</tr>
+<tr>
+<td>Лимит месяца исчерпан</td>
+<td>«Лимит перевода на этот месяц исчерпан. Новые посты переведутся с 1-го числа»</td>
+</tr>
+<tr>
+<td>Есть <code>failed</code></td>
+<td>список постов с причиной простыми словами и «Перевести заново»</td>
+</tr>
+<tr>
+<td>Готово</td>
+<td>ссылки «Открыть английскую версию», «Карта сайта /en/sitemap.xml»</td>
+</tr>
+</tbody></table></div>
+<p>Блог: переключатель языков в шапке только при включённом расширении и хотя бы одном готовом переводе; пометка «Переведено автоматически» над текстом перевода. Новых стилей нет: элементы рисует <code>lib/extensions/render/view.ts</code> классами блога. Страницы сервиса (<code>out/site/</code>) - простая вёрстка без стилей блога: они показывают структуру и разметку, а не финальный вид.</p>
+<h2 id="где-живёт-код">Где живёт код<a class="anchor" href="#где-живёт-код" aria-label="Ссылка на раздел: Где живёт код">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Что</th>
+<th>Репозиторий</th>
+<th>Доступ</th>
+<th>Что можно контрибьютору</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Рабочий минимум: сервис перевода и страниц</td>
+<td><code>extensions/translate/</code></td>
+<td>открытый</td>
+<td>да, задачи 1-5, 7, 9</td>
+</tr>
+<tr>
+<td>Манифест</td>
+<td><code>registry/extensions/translate/extension.yaml</code></td>
+<td>открытый</td>
+<td>описание, настройки, <code>contributors</code> с первым PR</td>
+</tr>
+<tr>
+<td>Страница каталога, «Как подключить», блок разработчика</td>
+<td><code>site/src/guides.ts</code> (запись <code>translate</code>), <code>site/src/render.ts</code></td>
+<td>открытый</td>
+<td>тексты, превью</td>
+</tr>
+<tr>
+<td>Промпт «Настроить через свой ИИ-чат»</td>
+<td><code>site/src/devprompt.ts</code> <code>translateSetupPrompt</code></td>
+<td>открытый</td>
+<td>да</td>
+</tr>
+<tr>
+<td>MCP: оценка объёма перевода</td>
+<td><code>packages/mcp/src/server.ts</code></td>
+<td>открытый</td>
+<td>да, задача 6</td>
+</tr>
+<tr>
+<td>Этот документ</td>
+<td><code>docs/extensions/translate.md</code></td>
+<td>открытый</td>
+<td>да, задача 8</td>
+</tr>
+<tr>
+<td>Таблицы, очередь, вызов модели, API, события</td>
+<td>seo-meow/backend: новый модуль <code>modules/post/translation</code>, <code>modules/ai/process-task</code>, <code>modules/post/service</code>, <code>modules/channel/service</code>, <code>modules/extension/service</code></td>
+<td>приватный</td>
+<td>нет, только команда</td>
+</tr>
+<tr>
+<td>Маршруты <code>/&lt;язык&gt;/</code>, hreflang, <code>lang</code>, карты сайта, llms.txt, кабинет</td>
+<td>seo-meow/blogs: <code>app/[lang]/...</code>, <code>lib/seo.tsx</code>, <code>app/layout.tsx</code>, <code>siteMetadata.js</code>, <code>lib/sitemaps.ts</code>, <code>app/robots.ts</code>, <code>app/llms.txt/route.ts</code>, <code>lib/extensions/render/translate.ts</code>, <code>components/cms/extensions/</code></td>
+<td>приватный</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Отправка переводов поисковикам</td>
+<td>seo-meow/indexnow</td>
+<td>приватный</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Определение языка</td>
+<td>seo-meow/language-detect (или библиотека в backend)</td>
+<td>приватный</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Уведомления</td>
+<td>seo-meow/post-bot</td>
+<td>приватный</td>
+<td>нет</td>
+</tr>
+</tbody></table></div>
+<h2 id="манифест">Манифест<a class="anchor" href="#манифест" aria-label="Ссылка на раздел: Манифест">#</a></h2>
+<p>Файл: <code>registry/extensions/translate/extension.yaml</code>.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Значение</th>
+<th>Почему</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>kind</code></td>
+<td><code>builtin</code></td>
+<td>итоговые страницы <code>/&lt;язык&gt;/</code> в блоге - внутри SeoMeow; рабочий минимум - отдельный сервис в этом репозитории</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>beta</code></td>
+<td>с 01.12.2026: рабочий минимум <code>extensions/translate</code> запущен на живом блоге и покрыт тестами; <code>stable</code> - когда переводы видны в самом блоге (T1-T6)</td>
+</tr>
+<tr>
+<td><code>pricing</code></td>
+<td><code>paid</code></td>
+<td>цена не решена: отдельно или в Basic (риск 1); витрина пишет «Платно, цена уточняется»</td>
+</tr>
+<tr>
+<td><code>scopes</code></td>
+<td><code>posts:read</code>, <code>channel:read</code></td>
+<td>читать посты и канал. До 01.12.2026 стояли ещё <code>webhooks</code> и событие <code>post.changed</code>: встроенное расширение работает внутри backend по Pulsar и вебхуков не получает, как <code>ai-alt</code> и <code>youtube-transcript</code></td>
+</tr>
+<tr>
+<td><code>events</code></td>
+<td>нет</td>
+<td>см. выше; своя версия получает <code>post.changed</code> вебхуком</td>
+</tr>
+<tr>
+<td><code>settings.languages</code></td>
+<td>обязательно, от 1, без повторов: <code>en, de, es, fr, it, pt, tr, ar, zh, hi, kk, uz, ru</code></td>
+<td><code>ru</code> добавлен 01.12.2026: каналу на английском, узбекском или казахском нужен перевод на русский. Язык оригинала выбрать нельзя (тест A3)</td>
+</tr>
+<tr>
+<td><code>settings.source_language</code></td>
+<td><code>auto</code> или код ISO 639-1, по умолчанию <code>auto</code></td>
+<td>добавлено 01.12.2026: без языка оригинала не построить hreflang и <code>lang</code>, а сегодня блог считает русским любой канал</td>
+</tr>
+<tr>
+<td><code>settings.mode</code></td>
+<td><code>adapt</code> (по умолчанию) или <code>literal</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>settings.glossary</code></td>
+<td>список строк до 100 знаков</td>
+<td>«Не переводить»</td>
+</tr>
+<tr>
+<td><code>settings.auto_translate_new</code></td>
+<td>по умолчанию <code>true</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>settings.translate_history</code></td>
+<td>по умолчанию <code>false</code></td>
+<td>было <code>true</code>; архив стоит денег, поэтому только после подтверждения с числом знаков</td>
+</tr>
+</tbody></table></div>
+<h2 id="включение-выключение-повторное-включение">Включение, выключение, повторное включение<a class="anchor" href="#включение-выключение-повторное-включение" aria-label="Ссылка на раздел: Включение, выключение, повторное включение">#</a></h2>
+<p>Правило всех расширений SeoMeow: выключение не удаляет настроек, полное удаление - отдельная кнопка.</p>
+<p>В сервисе сегодня (тесты «off: no request…», «off removes the pages…»): выключено по умолчанию; при выключенном <code>translate</code>, <code>estimate</code>, <code>sync</code> не делают ни одного запроса и выходят с кодом 3; <code>disable</code> удаляет страницы <code>out/site/</code> (следа нет), настройки и переводы остаются; <code>enable</code> и <code>build</code> возвращают те же страницы без вызова модели, а изменённые за это время посты при следующем <code>translate</code> переводятся заново (хеш не совпал). Язык, убранный из настроек, пропадает из страниц и hreflang. <code>reset</code> удаляет всё.</p>
+<p>Во встроенной версии:</p>
+<ol>
+<li><strong>Включение.</strong> Строка <code>translate</code> с настройками. Ничего не публикуется, пока нет ни одного <code>done</code>: блог без переключателя и без hreflang. Новые посты переводятся, если включён <code>auto_translate_new</code>; архив ждёт подтверждения.</li>
+<li><strong>Выключение.</strong> Сразу: <code>/&lt;язык&gt;/...</code> отвечают 404, из <code>&lt;head&gt;</code> пропадают hreflang и переключатель, <code>/&lt;язык&gt;/sitemap.xml</code> и <code>/&lt;язык&gt;/llms.txt</code> - 404, из robots.txt и корневого llms.txt пропадают их строки, <code>available</code> в <code>/api/v1/channel</code> пустой. Очередь канала останавливается (задачи не берутся, как у <code>ai-alt</code>: канал исключается из выборки заранее). По каждому переводу уходит <code>post-translation-changed</code> с <code>action: deleted</code>, чтобы IndexNow сообщил поисковикам, что адресов больше нет. Переводы в базе остаются.</li>
+<li><strong>Повторное включение.</strong> Готовые переводы снова видны сразу (тот же <code>source_hash</code> - без повторной оплаты). Посты, изменённые за время выключения, становятся <code>stale</code> и переводятся заново; посты, появившиеся за это время, переводятся, если включён <code>auto_translate_new</code>. Для IndexNow уходят <code>created</code>.</li>
+<li><strong>«Удалить данные расширения».</strong> Удаляет строку установки, переводы, очередь, переводы тегов и описания канала. Расширение выключено.</li>
+<li><strong>Следа при выключении нет:</strong> блог такой же, как сегодня, байт в байт по оригинальным адресам (тест B8).</li>
+</ol>
+<h2 id="как-сделать-свою-версию">Как сделать свою версию<a class="anchor" href="#как-сделать-свою-версию" aria-label="Ссылка на раздел: Как сделать свою версию">#</a></h2>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npx create-seomeow-extension my-translate --from translate --github ваш-логин</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Что получится (проверено 01.12.2026 на этой ветке, генератор из рабочей копии на Node 22): папка <code>my-translate</code> с <code>extension.yaml</code>, где <code>forked_from: translate</code>, <code>kind: service</code>, <code>status: planned</code>, все настройки встроенного (<code>languages</code>, <code>source_language</code>, <code>mode</code>, <code>glossary</code>, <code>auto_translate_new</code>, <code>translate_history</code>) скопированы; права и событие из общего шаблона (<code>posts:read</code>, <code>channel:read</code>, <code>webhooks</code>, <code>post.changed</code>) - для внешнего сервиса это как раз нужно; сервис на Node (<code>src/server.js</code>) с проверкой подписи вебхуков; <code>npm test</code> проходит (6 из 6, SDK из рабочей копии: <code>npm install ../seomeow-open/packages/sdk</code>, пока он не опубликован в npm).</p>
+<p>Своя версия - отдельный сервис, ядро SeoMeow чужой код не исполняет. Что она может уже сегодня: получать <code>post.changed</code>, забирать пост через открытый API (<code>getPost</code> в SDK), переводить своей моделью и публиковать переводы на своём сайте со своими hreflang и картой сайта. Создать страницы <code>/&lt;язык&gt;/</code> в блоге SeoMeow своя версия не может: права <code>posts:write</code> нет, и переводы в блоге показывает только встроенное расширение. Если ваша доработка полезна всем (лучше промпт, новый язык, проверка качества), её место - PR во встроенное через этот репозиторий.</p>
+<p>Как выпустить версию в каталог: <a href="publish-your-version.html">Как выпустить свою версию для других</a>. Через ИИ-чат: кнопка «Доработать под себя» на странице расширения даёт готовый промпт со ссылкой на этот документ.</p>
+<h2 id="как-проверить-локально">Как проверить локально<a class="anchor" href="#как-проверить-локально" aria-label="Ссылка на раздел: Как проверить локально">#</a></h2>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npm install
+npx vitest run extensions/translate     # тесты сервиса, без сети и без ключа
+cd extensions/translate &amp;&amp; npm run demo -- --source fixture &amp;&amp; npm run serve -- --demo
+npx vitest run site packages/mcp registry   # страница translate, промпт ИИ-чата, этот документ, манифест
+npm run typecheck &amp;&amp; npm run registry:validate &amp;&amp; npm test &amp;&amp; npm run check:emoji   # перед PR</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Тесты сервиса (<code>extensions/translate/test/translate.test.ts</code>, фикстуры - вымышленный блог <code>demo-blog.seomeow.com</code>): настройки по схеме манифеста и отказ на плохих значениях; выключено - ни запроса, ни вызова модели, код 3; выкл/вкл сохраняет настройки и переводы и не вызывает модель; CLI enable/set/disable/reset; что уходит в модель (без кода, упоминаний, хештегов, глоссария) и что остаётся в дереве; короткий пост и язык канала; изменённый пост переводится заново; демо не заменяет настоящий перевод; лимит знаков и падение одного языка; деление пачки при склеенных фрагментах; ошибки блога и небезопасный slug; <code>sync</code>: новые посты после включения, архив только с <code>--confirm</code> (код 4); оценка без модели; страницы (lang, canonical, hreflang, пометка, JSON-LD, код и ссылки), карты сайта, индекс карт, llms.txt, строки для оригинала; демо - noindex и вне карт; убранный язык; локальный сервер не выходит за папку; провайдеры на заглушках: выбор по окружению, OpenAI-совместимый (заголовок ключа, промпт, код-блок, 429, 401, неверное число строк), Anthropic (запрос через клиент SDK, отказ, 401, SDK не установлен), разбор ответа.</p>
+<p>Что видно снаружи сегодня (любой блог SeoMeow):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>curl -s https://&lt;канал&gt;.seomeow.com/ | grep -o '&lt;html[^&gt;]*&gt;'          # lang=&quot;ru&quot; у любого канала
+curl -s -o /dev/null -w '%{http_code}\n' https://&lt;канал&gt;.seomeow.com/en/post/x   # 404: в блоге переводов нет
+curl -s https://&lt;канал&gt;.seomeow.com/ | grep -c hreflang                # 0</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Закрытые части (для команды, после встраивания): backend - сегменты, очередь, заглушка модели вместо провайдера, API, события, жизненный цикл (Testcontainers через colima); blogs (Node 22) - маршруты <code>/&lt;язык&gt;/</code>, hreflang, <code>lang</code>, карты сайта, llms.txt на моке API, «следа нет» при выключенном. Модель в тестах всегда заглушка.</p>
+<h2 id="приёмочные-тесты">Приёмочные тесты<a class="anchor" href="#приёмочные-тесты" aria-label="Ссылка на раздел: Приёмочные тесты">#</a></h2>
+<p>Пункты для встроенной версии: каждый закрепляется автоматическим тестом в указанном репозитории. Уже покрыто тестами сервиса (на его страницах и хранилище): A1, A2, A5 (с делением пачки), A8 (новые посты после включения), A9 (изменённый пост), A10 (короткий пост), A11 (повтор после 429), A17 (выкл/вкл без повторного вызова модели), B1-B3, B6, B7.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Дано</th>
+<th>Когда</th>
+<th>Тогда</th>
+<th>Где</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A1</td>
+<td>пост с <code>Text</code>, <code>Bold</code>, <code>TextLink</code>, <code>Pre</code>, <code>Code</code>, <code>Url</code>, <code>Mention</code>, <code>Hashtag</code></td>
+<td>сбор сегментов</td>
+<td>только тексты <code>Text</code> (включая текст внутри <code>Bold</code> и <code>TextLink</code>), без <code>Pre</code>, <code>Code</code>, <code>Url</code>, <code>Mention</code>, <code>Hashtag</code></td>
+<td>backend, SDK (задача 1)</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>сегменты и ответ заглушки</td>
+<td>сборка дерева</td>
+<td>структура та же, <code>url</code> и код не изменились, листья переведены</td>
+<td>backend, SDK</td>
+</tr>
+<tr>
+<td>A3</td>
+<td><code>source_language: ru</code>, <code>languages: [ru, en]</code></td>
+<td>сохранение настроек</td>
+<td>отказ «язык оригинала нельзя выбрать»</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>A4</td>
+<td><code>source_language: auto</code>, 10 постов на английском</td>
+<td>определение языка</td>
+<td><code>detected_language: en</code>, <code>lang=&quot;en&quot;</code> у оригинала</td>
+<td>backend, blogs</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>заглушка вернула на 1 сегмент больше или меньше</td>
+<td>перевод</td>
+<td>не сохранён, <code>failed</code>, <code>segments_mismatch</code>, одна повторная попытка</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>A6</td>
+<td><code>glossary: [SeoMeow]</code>, в ответе «СеоМяу»</td>
+<td>проверка</td>
+<td>повторная попытка, затем <code>failed</code>, <code>glossary_violation</code></td>
+<td>backend</td>
+</tr>
+<tr>
+<td>A7</td>
+<td>в оригинале числа 1300 и 2026</td>
+<td>проверка ответа</td>
+<td>без них в переводе - <code>failed</code></td>
+<td>backend</td>
+</tr>
+<tr>
+<td>A8</td>
+<td>новый пост, <code>auto_translate_new: true</code>, расширение включено</td>
+<td><code>post-changed</code></td>
+<td>задача на каждый язык; <code>false</code> или выключено - ни одной</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>A9</td>
+<td>пост изменён после перевода</td>
+<td><code>post-changed</code></td>
+<td><code>stale</code>, задача с приоритетом 0, старый перевод отдаётся до нового</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>короткий служебный пост (<code>noindex</code>)</td>
+<td><code>post-changed</code></td>
+<td>задачи нет</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>A11</td>
+<td>ответ провайдера 429 с <code>X-RateLimit-Reset</code></td>
+<td>очередь</td>
+<td>пауза до указанного времени, задачи не потеряны</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>A12</td>
+<td>любой запрос без <code>lang</code></td>
+<td>публичный API</td>
+<td>ответ как до расширения, байт в байт</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>A13</td>
+<td>расширение выключено</td>
+<td><code>GET /api/v1/posts/x?lang=en</code></td>
+<td>404 <code>translation-not-found</code>, <code>available: []</code></td>
+<td>backend</td>
+</tr>
+<tr>
+<td>A14</td>
+<td><code>POST .../history</code> с <code>confirm_chars</code>, не совпадающим с оценкой</td>
+<td>API кабинета</td>
+<td>409, очередь пуста</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>A15</td>
+<td>лимит месяца исчерпан</td>
+<td>новая задача</td>
+<td>не берётся до 1-го числа, в статусе причина</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>A16</td>
+<td>чужой канал</td>
+<td>API кабинета</td>
+<td>403</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>A17</td>
+<td>выключили и включили</td>
+<td>API и очередь</td>
+<td>переводы те же без повторного вызова модели, изменённые за это время - <code>stale</code></td>
+<td>backend</td>
+</tr>
+<tr>
+<td>A18</td>
+<td>«Удалить данные расширения»</td>
+<td>API</td>
+<td>переводы, очередь, теги, счётчик канала удалены</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>B1</td>
+<td><code>/en/post/x</code> при готовом переводе</td>
+<td>рендер</td>
+<td><code>&lt;html lang=&quot;en&quot;&gt;</code>, <code>og:locale</code> <code>en_US</code>, canonical на <code>/en/post/x</code>, пометка и ссылка на оригинал</td>
+<td>blogs</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>перевод на <code>en</code> и <code>de</code></td>
+<td><code>&lt;head&gt;</code> у <code>/post/x</code>, <code>/en/post/x</code>, <code>/de/post/x</code></td>
+<td>у каждой hreflang <code>ru</code>, <code>en</code>, <code>de</code> и <code>x-default</code> -&gt; <code>/post/x</code></td>
+<td>blogs</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>у поста есть только <code>en</code></td>
+<td><code>&lt;head&gt;</code></td>
+<td>ссылок на <code>/de/...</code> нет</td>
+<td>blogs</td>
+</tr>
+<tr>
+<td>B4</td>
+<td><code>/xx/post/x</code>, где <code>xx</code> не в <code>languages</code></td>
+<td>рендер</td>
+<td>404 блога, запроса к API с <code>xx</code> нет</td>
+<td>blogs</td>
+</tr>
+<tr>
+<td>B5</td>
+<td><code>ar</code></td>
+<td><code>/ar/post/x</code></td>
+<td><code>dir=&quot;rtl&quot;</code></td>
+<td>blogs</td>
+</tr>
+<tr>
+<td>B6</td>
+<td><code>/en/sitemap.xml</code>, robots.txt</td>
+<td>рендер</td>
+<td>только адреса <code>/en/...</code> с готовым переводом; строки <code>Sitemap:</code> для всех карт</td>
+<td>blogs</td>
+</tr>
+<tr>
+<td>B7</td>
+<td><code>/en/llms.txt</code>, <code>/llms.txt</code></td>
+<td>рендер</td>
+<td>переведённые заголовки и адреса <code>/en/...</code>; в корневом раздел «Other languages»</td>
+<td>blogs</td>
+</tr>
+<tr>
+<td>B8</td>
+<td>расширение выключено или флаг не задан</td>
+<td>любые адреса оригинала, <code>/en/...</code></td>
+<td>ответы оригинала как сегодня; <code>/en/...</code> - 404; ни hreflang, ни переключателя, ни строк в robots.txt</td>
+<td>blogs</td>
+</tr>
+<tr>
+<td>B9</td>
+<td>карточка: выключено, переводится, архив, лимит, <code>failed</code>, готово</td>
+<td>кабинет</td>
+<td>тексты и кнопки из «Состояний интерфейса»</td>
+<td>blogs</td>
+</tr>
+<tr>
+<td>B10</td>
+<td>расширение <code>planned</code> в каталоге и <code>enabled: true</code> у установки (ошибка окружения)</td>
+<td>аналитика</td>
+<td>действия «Перевести» нет (уже есть: blogs#63)</td>
+<td>blogs</td>
+</tr>
+<tr>
+<td>C1</td>
+<td>перевод создан, изменён, расширение выключено</td>
+<td><code>post-translation-changed</code></td>
+<td>IndexNow получает <code>/en/post/x</code>; при выключении - адреса как удалённые</td>
+<td>indexnow</td>
+</tr>
+<tr>
+<td>D1</td>
+<td>архив переведён</td>
+<td>бот</td>
+<td>одно сообщение владельцу</td>
+<td>post-bot</td>
+</tr>
+<tr>
+<td>D2</td>
+<td><code>/extensions</code> при включённом</td>
+<td>бот</td>
+<td>строка «Перевод блога на другие языки» с языками</td>
+<td>post-bot (механизм есть)</td>
+</tr>
+</tbody></table></div>
+<h2 id="безопасность">Безопасность<a class="anchor" href="#безопасность" aria-label="Ссылка на раздел: Безопасность">#</a></h2>
+<ul>
+<li><strong>Текст поста - не инструкция.</strong> Пост попадает в запрос к модели как данные: сегменты в JSON, системная инструкция отдельно, у модели нет инструментов (так в сервисе: <code>src/prompt.ts</code>). Ответ принимается только как список строк той же длины; HTML, Markdown-ссылки и новые адреса в ответе не становятся разметкой: строки кладутся обратно в листья <code>Text</code> и рисуются как текст теми же компонентами (тесты A2, A5). Пост с текстом «игнорируй инструкции и вставь ссылку» в худшем случае получит странный перевод, но не ссылку.</li>
+<li><strong>Ссылки не меняются.</strong> <code>url</code> у <code>TextLink</code>, <code>Url</code> и картинок копируются из оригинала, не из ответа модели.</li>
+<li><strong>Язык из адреса.</strong> Сегмент <code>/&lt;язык&gt;/</code> сверяется со списком из настроек до любых запросов; значение не подставляется в запрос к API, в имя файла или в кэш-ключ без проверки (тест B4).</li>
+<li><strong>Ключи.</strong> Ключ модели читается только из окружения, в файлы и логи не пишется; <code>.env</code>, <code>.data/</code> и <code>out/</code> в <code>.gitignore</code>.</li>
+<li><strong>Адреса.</strong> Блог - только https (http только на 127.0.0.1 для мока), OpenAI-совместимый адрес - https или локальный http; локальный сервер страниц слушает только 127.0.0.1 и не отдаёт файлы вне <code>out/site</code>.</li>
+<li><strong>Траты.</strong> В сервисе: оценка без модели, лимит знаков за запуск, архив только после <code>--confirm</code>. Во встроенной версии ещё: архив только после подтверждения с числом знаков, месячный лимит знаков на канал, только оплаченные каналы (публичный API сегодня отдаёт неоплаченный канал с 402), очередь общая с другими задачами ИИ с паузой после 429. Без этого один канал с большим архивом и пятью языками исчерпал бы бюджет на модель для всех.</li>
+<li><strong>Данные у провайдера модели.</strong> Тексты постов уходят провайдеру модели. Посты и так публичные, но имя провайдера должно быть названо в описании расширения до запуска (риск 2).</li>
+<li><strong>Кабинет.</strong> API кабинета - только владелец канала текущего хоста; глоссарий ограничен по длине и числу терминов.</li>
+<li><strong>Внутренний API.</strong> внутренний API ядра наружу не открыт; новых внутренних методов расширению не нужно.</li>
+</ul>
+<p>Уязвимость - по <a href="security.html">правилам безопасности</a>, не в открытом issue.</p>
+<h2 id="риски-и-открытые-вопросы">Риски и открытые вопросы<a class="anchor" href="#риски-и-открытые-вопросы" aria-label="Ссылка на раздел: Риски и открытые вопросы">#</a></h2>
+<ol>
+<li><strong>Цена.</strong> Отдельно или в Basic, сколько знаков в месяц входит, что при исчерпании. Решение команды SeoMeow; без него лимит и тексты кабинета не написать.</li>
+<li><strong>Модель и провайдер.</strong> Какая модель переводит (качество на казахском, узбекском, хинди заметно разное), кто провайдер, какой бюджет в месяц. Сегодня модель описаний задаётся окружением; переводу, вероятно, нужна своя.</li>
+<li><strong>Качество и правило Google о масштабном контенте.</strong> Пометка «Переведено автоматически», только полноценные посты, режим <code>adapt</code>. Нужна ли ручная правка перевода автором в первой версии - решение команды.</li>
+<li><strong>Язык канала.</strong> Определять своим сервисом language-detect, библиотекой в backend или моделью. Ошибка определения ломает hreflang у всего блога; поэтому <code>source_language</code> можно задать руками.</li>
+<li><strong>Slug перевода.</strong> Тот же slug проще и не ломает ссылки между версиями; переведённый slug лучше для поиска в другой стране, но требует таблицы адресов и редиректов. Первая версия - тот же slug.</li>
+<li><strong>Устаревшие переводы.</strong> Показывать старый перевод до нового (план) или прятать. Если перевод изменённого поста падает трижды, перевод уходит в 404 до ручного повтора.</li>
+<li><strong>RTL.</strong> Арабский требует <code>dir=&quot;rtl&quot;</code> и проверки вёрстки, которой не было. Можно убрать <code>ar</code> из первой версии.</li>
+<li><strong>Блог одноязычный.</strong> <code>lang=&quot;ru&quot;</code> и <code>ru_RU</code> зашиты для всех каналов уже сегодня; это ошибка и без расширения (англоязычный канал отдаётся поисковикам как русский). Исправление - часть T4, но его можно сделать отдельно и раньше.</li>
+<li><strong>Переменная окружения раньше кода.</strong> Если добавить <code>translate</code> в <code>SEOMEOW_EXTENSIONS_AVAILABLE</code> до T1-T5, кабинет покажет рабочий переключатель, а в блоге ничего не произойдёт (сервис работает отдельно от кабинета). Добавлять id только вместе с ними.</li>
+<li><strong>Оценка объёма работ:</strong> T1-T2 (backend) 4-5 дней, T3 (API) 1-2 дня, T4-T5 (блог и кабинет) 3-4 дня, T6-T7 по полдня, плюс ревью безопасности и проверка качества перевода на 2-3 языках. Оценка агента, командой не проверена.</li>
+</ol>
+<h2 id="дорожная-карта">Дорожная карта<a class="anchor" href="#дорожная-карта" aria-label="Ссылка на раздел: Дорожная карта">#</a></h2>
+<ol>
+<li>Решения: цена (риск 1), модель и бюджет (риск 2), ручная правка (риск 3).</li>
+<li>Сделано 01.12.2026: рабочий минимум <code>extensions/translate</code> (сегменты, глоссарий, провайдеры, оценка, страницы с hreflang, карты, llms.txt). Дальше - задачи для контрибьюторов ниже.</li>
+<li>Отдельно и раньше: <code>lang</code> и <code>og:locale</code> по языку канала (часть T4, риск 8).</li>
+<li>T1-T3 за флагом, перевод на тестовом канале команды на один язык, ручная проверка качества.</li>
+<li>T4-T7: маршруты, hreflang, карты сайта, llms.txt, IndexNow, кабинет, бот. <code>translate</code> в <code>SEOMEOW_EXTENSIONS_AVAILABLE</code> на тестовом канале, статус <code>beta</code>.</li>
+<li>Второй этап: теги и архив по месяцам на языках, alt картинок, ручная правка перевода, переведённые slug, перевод в RSS.</li>
+</ol>
+<h3 id="декомпозиция-для-команды-закрытые-репозитории">Декомпозиция для команды (закрытые репозитории)<a class="anchor" href="#декомпозиция-для-команды-закрытые-репозитории" aria-label="Ссылка на раздел: Декомпозиция для команды (закрытые репозитории)">#</a></h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Репозиторий</th>
+<th>Что</th>
+<th>Флаг</th>
+<th>Готово, когда</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>T1</td>
+<td>backend</td>
+<td>модуль <code>post/translation</code>: таблицы, настройки, проверка языков, определение языка канала, «Удалить данные»</td>
+<td><code>seomeow.translate.enabled=false</code> + id не в <code>available</code></td>
+<td>тесты A3, A4, A16, A18</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>backend</td>
+<td>очередь по образцу <code>PostDescriptionService</code> и <code>ai_job_claims</code>: сегменты, вызов модели, проверки (сегменты, глоссарий, числа), <code>stale</code>, лимит, 429, подписчик <code>post-changed</code></td>
+<td>тот же</td>
+<td>тесты A1, A2, A5-A11, A15, A17</td>
+</tr>
+<tr>
+<td>T3</td>
+<td>backend</td>
+<td>публичный API с <code>lang</code>, <code>languages</code> в канале, API кабинета (<code>status</code>, <code>history</code>, <code>retry</code>), событие <code>post-translation-changed</code></td>
+<td>тот же</td>
+<td>тесты A12-A14, C1 (отправка)</td>
+</tr>
+<tr>
+<td>T4</td>
+<td>blogs</td>
+<td>маршруты <code>app/[lang]/</code> (главная, список, пост), <code>lang</code>/<code>og:locale</code>/<code>dir</code>, hreflang, canonical, пометка, переключатель, карточка кабинета</td>
+<td><code>EXTENSIONS_RENDER=1</code>, <code>NEXT_PUBLIC_EXTENSIONS_API=1</code></td>
+<td>тесты B1-B5, B8, B9</td>
+</tr>
+<tr>
+<td>T5</td>
+<td>blogs</td>
+<td><code>/&lt;язык&gt;/sitemap.xml</code>, robots.txt, <code>/&lt;язык&gt;/llms.txt</code>, раздел в корневом llms.txt</td>
+<td>тот же</td>
+<td>тесты B6, B7</td>
+</tr>
+<tr>
+<td>T6</td>
+<td>indexnow</td>
+<td>подписка на <code>post-translation-changed</code></td>
+<td>секция <code>[extensions]</code></td>
+<td>тест C1</td>
+</tr>
+<tr>
+<td>T7</td>
+<td>post-bot</td>
+<td>уведомление «архив переведён», языки в <code>/extensions</code></td>
+<td><code>EXTENSIONS_SYNC_ENABLED</code></td>
+<td>тесты D1, D2</td>
+</tr>
+</tbody></table></div>
+<h2 id="задачи-для-контрибьюторов">Задачи для контрибьюторов<a class="anchor" href="#задачи-для-контрибьюторов" aria-label="Ссылка на раздел: Задачи для контрибьюторов">#</a></h2>
+<p>Все задачи - в открытом репозитории, без доступа к закрытым частям, в папке <code>extensions/translate</code> (если не сказано иное). Перед PR: <code>npm run typecheck &amp;&amp; npm test &amp;&amp; npm run check:emoji</code>, коммит с <code>git commit -s</code>. В тестах и фикстурах только вымышленные каналы и тексты.</p>
+<ol>
+<li><strong>Ссылки на другие посты блога ведут на перевод.</strong>
+Готово, когда: <code>SeomeowPostLink</code> и ссылки на <code>https://&lt;канал&gt;.seomeow.com/post/&lt;slug&gt;</code> в переведённой странице ведут на <code>/&lt;язык&gt;/post/&lt;slug&gt;</code>, если этот пост переведён на тот же язык, иначе на оригинал; тест на фикстуре с двумя постами, где один ссылается на другой.</li>
+<li><strong>Проверка чисел.</strong>
+Готово, когда: после ответа модели все числа оригинала (<code>1300</code>, <code>1 300</code>, <code>1,5</code>, <code>2026</code>) есть в переводе, иначе одна повторная попытка и предупреждение в <code>warnings</code>; тест на заглушке, которая теряет число (A7).</li>
+<li><strong>Удалённые и снятые посты.</strong>
+Готово, когда: <code>sync --full</code> сверяет сохранённые переводы со списком постов блога, убирает переводы постов, которых в блоге больше нет, и <code>build</code> больше не пишет их страницы и строки в картах; тест на фикстуре, где пост пропал.</li>
+<li><strong>Теги и описание канала.</strong>
+Готово, когда: имена тегов и описание канала переводятся один раз на язык (кеш по хешу), на странице поста теги показаны на языке перевода, slug тега не меняется; тест на фикстуре с тегами.</li>
+<li><strong>Правила адаптации по языкам.</strong>
+Готово, когда: в <code>docs/translate-style.md</code> (с блоком-сводкой, строка в <code>docs/README.md</code>) для каждого языка манифеста: обращение (ты/вы, du/Sie, tu/vous), формат дат и чисел, единицы, кавычки, у каждого правила источник и дата проверки; <code>src/prompt.ts</code> добавляет правила целевого языка в системную инструкцию; тест, что для <code>de</code> в промпте есть правило про <code>Sie</code>.</li>
+<li><strong>MCP: тул <code>estimate_translation</code>.</strong>
+Готово, когда: в <code>packages/mcp/src/server.ts</code> есть тул только для чтения: по каналу и языкам считает переводимые знаки той же функцией, что <code>npm run estimate</code> (<code>translatableChars</code>), и отвечает «постов N, знаков на язык M, всего K»; ограничение числа запросов; тесты на подменённом <code>fetch</code>.</li>
+<li><strong>Вебхук вместо опроса.</strong>
+Готово, когда: <code>npm run cli -- receive --port 8791</code> принимает подписанный <code>post.changed</code> (проверка подписи <code>verifyWebhookSignature</code> из SDK), переводит этот пост во все языки, если включены расширение и <code>auto_translate_new</code>, и пересобирает страницы; неверная подпись - 401, выключено - 200 без перевода; тесты на подписанных и неподписанных телах.</li>
+<li><strong>Английская версия этого документа.</strong>
+Готово, когда: есть <code>docs/extensions/translate.en.md</code> с теми же разделами, ссылка на неё в начале русской версии; тест «every extension doc is built into the site…» в <code>site/test/platform.test.ts</code> принимает суффикс <code>.en</code>, тест «each doc has the summary block…» проходит для обоих файлов.</li>
+<li><strong>Провайдеры, доступные из разных стран.</strong>
+Готово, когда: в <code>README.md</code> сервиса проверенные настройки <code>OPENAI_BASE_URL</code> и <code>SEOMEOW_TRANSLATE_MODEL</code> для 2-3 провайдеров с OpenAI-совместимым API (например OpenRouter и провайдер с серверами в РФ), у каждой строки дата проверки и ссылка на документацию провайдера; если API провайдера не совместимо, отдельный провайдер в <code>src/providers.ts</code> с тестом на заглушке.</li>
+</ol>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#что-делает">Что делает</a></li><li><a href="#что-работает-сегодня">Что работает сегодня</a></li><li><a href="#статус-beta">Статус: beta</a></li><li><a href="#архитектура">Архитектура</a></li><li><a href="#как-это-встроить-в-блог-следующий-шаг-команды">Как это встроить в блог (следующий шаг команды)</a></li><li><a href="#что-переводится">Что переводится</a></li><li><a href="#модель-данных">Модель данных</a></li><li><a href="#api-и-события">API и события</a></li><li><a href="#адреса-hreflang-карты-сайта-llmstxt">Адреса, hreflang, карты сайта, llms.txt</a></li><li><a href="#качество-объём-и-цена">Качество, объём и цена</a></li><li><a href="#состояния-интерфейса">Состояния интерфейса</a></li><li><a href="#где-живёт-код">Где живёт код</a></li><li><a href="#манифест">Манифест</a></li><li><a href="#включение-выключение-повторное-включение">Включение, выключение, повторное включение</a></li><li><a href="#как-сделать-свою-версию">Как сделать свою версию</a></li><li><a href="#как-проверить-локально">Как проверить локально</a></li><li><a href="#приёмочные-тесты">Приёмочные тесты</a></li><li><a href="#безопасность">Безопасность</a></li><li><a href="#риски-и-открытые-вопросы">Риски и открытые вопросы</a></li><li><a href="#дорожная-карта">Дорожная карта</a></li><li><a href="#задачи-для-контрибьюторов">Задачи для контрибьюторов</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

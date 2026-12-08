@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расширение comments: обсуждение из Telegram под постом на сайте · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html" aria-current="page">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">Расширение <code>comments</code>: обсуждение из Telegram под постом на сайте</h1>
+<blockquote>
+<p><strong>Что:</strong> документация расширения <code>comments</code> для разработчика и его ИИ-агента: что работает сегодня и как это запустить, как устроен рабочий минимум, что осталось до продукта (целевая архитектура, модель данных, приёмочные тесты) и какие задачи можно взять в открытом репозитории.
+<strong>Дата:</strong> 2026-12-01. Статус: beta. Работает и проверено на настоящем канале: сервис <code>extensions/comments</code> в этом репозитории (без ключа: публичный API блога через <code>@seomeow/sdk</code> и публичная страница виджета обсуждения Telegram) и рендерер слота <code>post-bottom</code> в блоге за флагом (PR в blogs, ждёт ревью; в браузере проверен локально на production-сборке блога с моком backend, на стенде - нет). Ни в одном блоге SeoMeow не включено: backend не знает id <code>comments</code>, пока команда не добавит его в <code>SEOMEOW_EXTENSIONS_AVAILABLE</code>.
+<strong>Главное:</strong> обсуждение поста берётся из привязанной группы обсуждений канала. Шаг 1 - официальный виджет Telegram под постом (iframe с t.me) и кнопка «Обсудить в Telegram». Шаг 2 - список в HTML страницы с разметкой schema.org <code>Comment</code> внутри <code>BlogPosting</code> (не <code>DiscussionForumPosting</code>: Google прямо относит «статью или блог, написанные владельцем сайта (даже с комментариями)» к недопустимым случаям). Сегодня список читается со страницы <code>t.me/&lt;канал&gt;/&lt;пост&gt;?embed=1&amp;discussion=1</code>; продуктовый источник - MTProto в crawl-bot (<code>messages.getReplies</code>, задача C1). До включения в блогах нужно решение команды о публикации имён комментаторов.</p>
+</blockquote>
+<h2 id="что-работает-сегодня">Что работает сегодня<a class="anchor" href="#что-работает-сегодня" aria-label="Ссылка на раздел: Что работает сегодня">#</a></h2>
+<p>Проверено 2026-12-01 на блоге <code>alexandr-palchikov.seomeow.com</code> (канал <code>Alexandr_Palchikov</code>, привязанная группа обсуждений): 8 последних постов, у 4 есть комментарии, у 3 их ещё нет, у одного Telegram не открывает обсуждение (<code>no_discussion</code>) - под ним только кнопка.</p>
+<p>Запуск (Node 20+, из корня репозитория после <code>npm install</code>):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>cd extensions/comments
+npm run status                          # выключено по умолчанию, настройки по умолчанию
+npm run demo                            # выключено: &quot;the comments extension is off&quot;, ничего не запрашивается
+npm run enable                          # включить (настройки и скрытые комментарии сохраняются при выключении)
+npm run cli -- set view list            # список в HTML вместо виджета Telegram
+npm run demo -- --blog https://alexandr-palchikov.seomeow.com --posts 8
+#   -&gt; out/index.html (посты с обсуждением, виджет Telegram под спойлером), out/comments.json, out/jsonld.json
+npm run serve -- --port 8797            # HTTP-сервис на 127.0.0.1
+#   GET /                      страница с последними постами и их обсуждением
+#   GET /api/comments/&lt;slug&gt;   JSON: view (что показано, что скрыто и почему), html, jsonLd
+#   GET /embed/&lt;slug&gt;          HTML-фрагмент под пост: виджет или список + JSON-LD
+#   GET /health
+npm run cli -- hide 205 803             # скрыть комментарий 803 поста 205 с сайта (в Telegram он остаётся)
+npm run disable                         # выключить: все маршруты отвечают 404 extension-off, запросов нет
+npm run cli -- post 10 --source fixture             # без сети вообще: вымышленный блог demo-channel.seomeow.com
+npm run demo -- --source fixture --posts 3          #   и его обсуждения из test/fixtures: 10 ok, 11 empty, 12 no_discussion</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p><code>--source fixture</code> подменяет и источник обсуждений (<code>test/fixtures/*.html</code>), и публичный API блога (<code>test/fixtures/api-*.json</code>, <code>fixtureBlogFetch</code>): наружу не уходит ни один запрос, вместе с <code>--blog</code> этот режим не запускается. Без него сервис читает настоящий блог и t.me.</p>
+<p>Два режима показывают разное. <code>view: telegram_widget</code> (по умолчанию) - iframe, который рисует сам Telegram: там полные имена и аватары комментаторов, настройки имён и скрытие комментариев к нему не применяются. <code>view: list</code> - HTML этого сервиса, к нему применяются все настройки ниже. По умолчанию рядом с именем фото профиля из Telegram (решение владельца от 2026-12-01; выключается <code>show_avatars: false</code>, при анонимных именах фото нет). Сервис скачивает фото один раз, хранит под хешем содержимого и отдаёт с <code>/avatars/&lt;хеш&gt;.&lt;расширение&gt;</code>: временные ссылки Telegram на фото в HTML, JSON и JSON-LD не попадают. Username и id в список не попадают даже в данных.</p>
+<p>Что видит человек в <code>view: list</code>: страницу, где под каждым постом блога - «Обсуждение в Telegram»: имя комментатора в выбранном виде («Только имя» по умолчанию), дата со ссылкой на комментарий в Telegram, ответы с отступом, ответ автора с меткой «Автор», ветка с ответом автора первой с пометкой «Ответ автора», у каждого комментария «Ответить» (ссылка на эту ветку в Telegram), счётчик комментариев в заголовке, «Ещё N в Telegram», если показано не всё, и кнопка «Обсудить в Telegram». Под спойлером - официальный виджет Telegram того же поста. В HTML у каждого поста <code>&lt;script type=&quot;application/ld+json&quot;&gt;</code> с <code>BlogPosting</code> и вложенными <code>Comment</code>.</p>
+<p>Ключ не нужен. <code>.env.example</code> описывает переменные: файл состояния, источник (<code>telegram-embed</code>, <code>fixture</code>, <code>mtproto</code>), блог, порт, время кэша. Тесты: <code>npx vitest run extensions/comments</code> (24 сценария: разбор страницы Telegram, отсутствие username и id в данных, нет группы и нет комментариев, правила модерации и имён, экранирование, виджет, JSON-LD, выключено по умолчанию и без запросов, повторное включение с сохранёнными настройками, сброс, ошибки t.me и блога, не настроенный источник mtproto, кэш, CLI, офлайн-режим без единого сетевого запроса, скрытие комментария вместе с ответами, битый percent-encoding в slug -&gt; 400).</p>
+<p>В блоге (blogs, ветка <code>extensions-render</code>, PR ждёт ревью): рендерер <code>lib/extensions/render/comments.ts</code> кладёт в слот <code>post-bottom</code> страницы поста официальный виджет Telegram (клиентский компонент <code>telegramDiscussion.ts</code> добавляет скрипт <code>telegram-widget.js</code> при монтировании, поэтому виджет работает и после перехода внутри сайта). Условия: <code>EXTENSIONS_RENDER=1</code> и backend отвечает <code>comments</code> включённым для хоста. CSP разрешает <code>https://telegram.org</code> (скрипт) и <code>https://t.me</code> (iframe) только при <code>EXTENSIONS_RENDER=1</code>. <code>view: list</code> в блоге пока ничего не выводит (нужен сервис, следующий шаг). Проверено: <code>node --test</code> (рендерер, слот, CSP), SSR - в HTML страницы поста есть блок виджета и CSP с Telegram. В браузере (2026-12-01): на <code>next dev --turbopack</code> страница не гидрируется вовсе, даже с выключенным флагом, поэтому проверяли production-сборку (<code>next build</code> + <code>next start</code>, <code>EXTENSIONS_RENDER=1</code>, мок backend отвечает <code>comments</code> включённым, остальное - чтение настоящего публичного API): React гидрируется, <code>telegramDiscussion.ts</code> добавляет <code>telegram-widget.js</code>, под кнопкой «Обсудить в Telegram» появляется iframe <code>t.me/Alexandr_Palchikov/205?embed=1&amp;discussion=1...&amp;dark=1</code> высотой около 400 px с настоящими комментариями; после перехода внутри сайта на другой пост виджет пересобирается для него, без дубля. Не проверено: стенд с настоящим backend (за командой).</p>
+<h2 id="архитектура-рабочего-минимума">Архитектура рабочего минимума<a class="anchor" href="#архитектура-рабочего-минимума" aria-label="Ссылка на раздел: Архитектура рабочего минимума">#</a></h2>
+<p class="hint" data-mermaid-note>Схема в формате Mermaid: GitHub и редакторы с поддержкой Mermaid рисуют её картинкой, здесь показан её текст.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>flowchart LR
+  blog[&quot;Блог SeoMeow: публичный API /api/v1/channel, /api/v1/posts/{slug}&quot;] -- &quot;@seomeow/sdk&quot; --&gt; svc[&quot;extensions/comments: CommentsService&quot;]
+  tg[&quot;t.me/&lt;канал&gt;/&lt;пост&gt;?embed=1&amp;discussion=1&quot;] -- &quot;telegramEmbedSource (parse.ts)&quot; --&gt; svc
+  state[(&quot;.data/state.json: вкл/выкл, настройки, скрытые&quot;)] --&gt; svc
+  svc -- &quot;buildView: имена, спам, лимит, скрытые&quot; --&gt; view[&quot;ThreadView&quot;]
+  view --&gt; html[&quot;HTML: список или виджет + кнопка&quot;]
+  view --&gt; ld[&quot;JSON-LD: BlogPosting.comment&quot;]
+  render[&quot;blogs: comments.ts, слот post-bottom&quot;] -- &quot;виджет Telegram (iframe t.me)&quot; --&gt; reader[&quot;Читатель&quot;]</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Файл</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>src/parse.ts</code></td>
+<td>разбор страницы виджета обсуждения: id, ответ на, отображаемое имя, текст, дата, «изменено»; ссылка на фото профиля (только для копии у сервиса); username, ссылки на профиль и id собеседника не читаются в модель</td>
+</tr>
+<tr>
+<td><code>src/sources.ts</code></td>
+<td>источники: <code>telegramEmbedSource</code> (живые данные, без ключа; повторяет запрос, если Telegram отдал пустое имя), <code>fixtureSource</code> и <code>fixtureBlogFetch</code> (офлайн: обсуждения и публичный API блога из файлов), <code>mtprotoSource</code> (заглушка с понятной ошибкой до C1), <code>cachedSource</code> (5 минут)</td>
+</tr>
+<tr>
+<td><code>src/moderate.ts</code></td>
+<td>настройки и решения владельца -&gt; что видно: скрыто владельцем (вместе с ответами на этот комментарий, <code>parent_hidden</code>; ответ на комментарий, скрытый правилом, остаётся и показывается без отступа), ручная модерация, приглашения <code>t.me/+</code>, больше двух ссылок, повтор, короче <code>min_length</code>, лимит; ответы автора не фильтруются</td>
+</tr>
+<tr>
+<td><code>src/render.ts</code></td>
+<td>список (экранирование, ссылки <code>ugc nofollow</code>), официальный виджет, кнопка, JSON-LD (<code>&lt;</code> экранирован)</td>
+</tr>
+<tr>
+<td><code>src/state.ts</code></td>
+<td>состояние установки как строка <code>extension_installation</code>: выключено по умолчанию, выключение не стирает настройки, <code>reset</code> стирает</td>
+</tr>
+<tr>
+<td><code>src/service.ts</code></td>
+<td>сервис и HTTP-маршруты; пока выключено, ни блог, ни Telegram не запрашиваются</td>
+</tr>
+<tr>
+<td><code>src/net.ts</code></td>
+<td><code>fetch</code>, который пробует следующий адрес: у <code>*.seomeow.com</code> два A-адреса, из некоторых сетей один из них может не отвечать, а Node подключается только к первому</td>
+</tr>
+</tbody></table></div>
+<p>Известные ограничения минимума: страница виджета - разметка Telegram, не API (тесты фиксируют структуру на 2026-12-01); читаются последние до 100 комментариев с текстом, медиа и стикеры пропускаются; имя комментатора Telegram иногда отдаёт пустым (показывается «Читатель»); автор, ответивший от имени группы обсуждений, узнаётся по названию группы, содержащему название канала; удаление в Telegram видно на сайте при следующем чтении (кэш 5 минут).</p>
+<h2 id="статус-по-частям">Статус по частям<a class="anchor" href="#статус-по-частям" aria-label="Ссылка на раздел: Статус по частям">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Часть</th>
+<th>Где</th>
+<th>Что есть сегодня</th>
+<th>Что нужно до продукта</th>
+<th>Кто</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Сервис: чтение, правила, HTML, JSON-LD</td>
+<td>seomeow-open <code>extensions/comments</code></td>
+<td>работает, 24 теста, прогон на живом блоге, офлайн-режим</td>
+<td>выкладка сервиса, если блог будет брать список у него (решение, где он живёт)</td>
+<td>команда: инфраструктура</td>
+</tr>
+<tr>
+<td>Виджет под постом в блоге</td>
+<td>blogs#63 <code>lib/extensions/render/comments.ts</code>, <code>telegramDiscussion.ts</code>, <code>next.config.js</code></td>
+<td>написано за <code>EXTENSIONS_RENDER</code>, тесты; в браузере проверено локально на production-сборке с моком backend; на стенде не проверено</td>
+<td>ревью, проверка на стенде</td>
+<td>Абрамов, Арсеньев</td>
+</tr>
+<tr>
+<td>Включение для канала</td>
+<td>backend</td>
+<td>нет: <code>comments</code> не в <code>seomeow.extensions.available</code>, <code>PUT /api/v1/admin/extensions/comments</code> -&gt; 404</td>
+<td>добавить <code>comments</code> в <code>SEOMEOW_EXTENSIONS_AVAILABLE</code> (переменная окружения, без кода) после решения по ПД</td>
+<td>команда: решение и переменная</td>
+</tr>
+<tr>
+<td>Список в HTML блога (шаг 2)</td>
+<td>blogs</td>
+<td>нет: <code>view: list</code> ничего не выводит</td>
+<td>блог берёт <code>GET /api/comments/&lt;slug&gt;</code> у сервиса или свой источник, вывод в слоте и поля <code>BlogPosting</code> в <code>lib/seo.tsx</code></td>
+<td>blogs (задача C4)</td>
+</tr>
+<tr>
+<td>Продуктовый источник</td>
+<td>crawl-bot</td>
+<td>нет</td>
+<td>MTProto (задача C1): <code>channelFull.linked_chat_id</code>, <code>messageReplies</code> у поста, <code>messages.getReplies</code> - история, удаления, точный тип автора</td>
+<td>crawl-bot</td>
+</tr>
+<tr>
+<td>Кнопка «Обсудить в Telegram»</td>
+<td>blogs <code>layouts/PostLayout.tsx</code></td>
+<td>работает у всех блогов, от расширения не зависит</td>
+<td>ничего</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Каталог</td>
+<td>seomeow-open</td>
+<td>beta, честные шаги, промпт ИИ-чата, этот документ</td>
+<td>-</td>
+<td>-</td>
+</tr>
+</tbody></table></div>
+<h2 id="что-делает-продукт">Что делает (продукт)<a class="anchor" href="#что-делает-продукт" aria-label="Ссылка на раздел: Что делает (продукт)">#</a></h2>
+<p><strong>Автору канала.</strong> Обсуждение поста, которое сейчас видно только в Telegram, появляется и на странице поста в блоге. Блог выглядит живым, у поста больше текста по теме (вопросы читателей, ответы автора), а читатель с сайта видит, что в канале говорят, и переходит туда по кнопке «Обсудить в Telegram». Автор выбирает, как показывать имена (полностью, только имя, «Читатель»), скрывать ли ссылки, сколько комментариев показывать и нужна ли ручная модерация. Любой комментарий можно скрыть с сайта, не удаляя его в Telegram.</p>
+<p><strong>Читателю.</strong> Под постом в блоге видно обсуждение без Telegram и без входа куда-либо. Ответы на комментарии стоят под ними. Если комментариев больше, чем показано, внизу ссылка «Ещё N в Telegram».</p>
+<p><strong>Поисковикам и ИИ-ассистентам.</strong> Комментарии в HTML страницы (серверный рендер, не скрипт), с разметкой schema.org <code>Comment</code> в <code>BlogPosting</code> поста и <code>commentCount</code>. Ссылки из комментариев по умолчанию скрыты, а если автор их оставил, у них <code>rel=&quot;ugc nofollow&quot;</code>.</p>
+<p>Что расширение делать не будет: писать в Telegram (ответить с сайта нельзя, для этого есть кнопка «Обсудить в Telegram»), показывать username и id комментаторов, показывать медиа из комментариев (первая версия только текст), читать закрытые группы обсуждений.</p>
+<h2 id="целевая-архитектура-продукт">Целевая архитектура (продукт)<a class="anchor" href="#целевая-архитектура-продукт" aria-label="Ссылка на раздел: Целевая архитектура (продукт)">#</a></h2>
+<p>Целевая схема продукта (из новых стрелок сегодня есть только чтение обсуждения сервисом <code>extensions/comments</code>, но со страницы виджета, а не через crawl-bot):</p>
+<p class="hint" data-mermaid-note>Схема в формате Mermaid: GitHub и редакторы с поддержкой Mermaid рисуют её картинкой, здесь показан её текст.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>flowchart LR
+  owner[&quot;Автор: кабинет /dashboard/extensions&quot;] -- &quot;PUT /api/v1/admin/extensions/comments {enabled, settings}&quot; --&gt; inst[(&quot;backend: extension_installation&quot;)]
+  sched[&quot;backend: CommentSyncScheduler&quot;] -- &quot;каналы с включённым comments, посты окна&quot; --&gt; inst
+  sched -- &quot;Pulsar seomeow/tg/post-comments-request&quot; --&gt; crawl[&quot;crawl-bot: PostCommentsHandler (MTProto)&quot;]
+  crawl -- &quot;channels.getFullChannel: linked_chat_id&quot; --&gt; tg[&quot;Telegram&quot;]
+  crawl -- &quot;messages.getMessages: replies.replies, replies.max_id&quot; --&gt; tg
+  crawl -- &quot;messages.getReplies (только изменившиеся посты)&quot; --&gt; tg
+  crawl -- &quot;Pulsar seomeow/tg/post-comments (снимок по посту)&quot; --&gt; imp[&quot;backend: CommentImportConsumer&quot;]
+  imp -- &quot;upsert, удаление пропавших, правила спама&quot; --&gt; db[(&quot;backend: post_comment, post_comment_sync, post_comment_moderation&quot;)]
+  blog[&quot;blogs: страница поста, слот post-bottom&quot;] -- &quot;GET /api/v1/extensions (по Host)&quot; --&gt; inst
+  blog -- &quot;GET /api/v1/posts/{slug}/comments (по Host)&quot; --&gt; api[&quot;backend: PublicCommentController&quot;]
+  api --&gt; db
+  owner -- &quot;GET/PUT /api/v1/admin/posts/{slug}/comments, модерация&quot; --&gt; db
+  reader[&quot;Читатель&quot;] -- &quot;HTML: раздел комментариев, BlogPosting.comment&quot; --&gt; blog
+  reader -- &quot;кнопка «Обсудить в Telegram»&quot; --&gt; tg</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Поток данных:</p>
+<ol>
+<li><strong>Включение.</strong> Автор включает расширение в кабинете. backend пишет строку <code>comments</code> в <code>extension_installation</code> с настройками из манифеста. По умолчанию выключено (opt-in): id не попадает в <code>seomeow.extensions.default-on</code>.</li>
+<li><strong>Планировщик.</strong> <code>CommentSyncScheduler</code> в backend раз в минуту выбирает каналы с включённым <code>comments</code> и посты, которым пора сверку: моложе 7 дней - раз в 15 минут, 7-30 дней - раз в 6 часов, 30-180 дней - раз в сутки, старше 180 дней - не сверяются (сохранённое остаётся). Посты одного канала уходят одним запросом до 100 id. Выключенные каналы в выборку не попадают вообще, как у ai-alt (<code>ExtensionService.channelsOff</code>).</li>
+<li><strong>Краулер.</strong> crawl-bot принимает запрос, находит канал, читает <code>linked_chat_id</code> (нет группы - ответ <code>no_discussion</code>). Одним <code>messages.getMessages</code> берёт посты и у каждого <code>replies</code> (<code>comments: true</code>, <code>replies</code>, <code>max_id</code>). Если число ответов и <code>max_id</code> совпадают с присланными в запросе, пост помечается <code>unchanged</code> без лишних вызовов. Иначе <code>messages.getReplies(peer = канал, msg_id = пост)</code> страницами по 100, но не больше 500 комментариев на пост (столько же, сколько максимум настройки <code>max_per_post</code>). Ответ - полный снимок комментариев поста. Закрытую группу краулер не читает и в неё не вступает: ответ <code>private_discussion</code>.</li>
+<li><strong>Импорт.</strong> <code>CommentImportConsumer</code> записывает снимок: новые и изменённые комментарии обновляются по ключу <code>(channel_id, discussion_chat_id, tg_message_id)</code>, комментарии поста, которых нет в полном снимке, удаляются (удалены в Telegram). Правила спама считаются при импорте и пишутся в <code>spam_reason</code>. Сохраняются <code>replies_count</code> и <code>max_id</code> поста для следующего запроса.</li>
+<li><strong>Чтение блогом.</strong> Блог уже читает <code>GET /api/v1/extensions</code> по Host (флаг <code>EXTENSIONS_RENDER=1</code>). Если <code>comments</code> выключено или неизвестно, рендерер не вызывается и запроса комментариев нет. Если включено, страница поста запрашивает <code>GET /api/v1/posts/{slug}/comments</code>: backend отдаёт уже отфильтрованный список с именами в выбранном виде (фамилия, скрытая настройкой, из backend не уходит).</li>
+<li><strong>Вывод.</strong> Раздел «Обсуждение в Telegram» в слоте <code>post-bottom</code> над кнопкой, поля <code>commentCount</code> и <code>comment</code> в существующем <code>BlogPosting</code> (<code>lib/seo.tsx</code> <code>renderArticleJSONLD</code>). Страница кэшируется как сейчас (кэш данных в процессе и edge-кэш HTML), поэтому удаление после сверки видно на блоге, когда кэш обновится.</li>
+<li><strong>Модерация.</strong> Кабинет показывает все комментарии поста с причиной скрытия, кнопки «Показать» и «Скрыть». Решение хранится отдельно от комментариев и переживает выключение.</li>
+</ol>
+<p><strong>Почему краулер, а не бот в группе.</strong> Второй путь - добавить бота SeoMeow (post-bot, Bot API) администратором в группу обсуждений и принимать сообщения живьём. Плюс - новые комментарии сразу. Минусы, из-за которых он не первый: Bot API не присылает удаления (удалённый в Telegram комментарий остался бы на сайте), не даёт историю (старые обсуждения не появятся), и автору нужно вручную добавлять бота в каждую группу. MTProto-краулер закрывает все три пункта. Бот в группе можно добавить позже как ускоритель для свежих постов.</p>
+<h2 id="модель-данных">Модель данных<a class="anchor" href="#модель-данных" aria-label="Ссылка на раздел: Модель данных">#</a></h2>
+<p>Новые таблицы backend (Liquibase, отдельный модуль). Ни одной из них сегодня нет.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>-- Кэш комментариев из Telegram. Источник правды - Telegram: таблицу можно очистить и прочитать заново.
+create table post_comment (
+  id                      uuid primary key,
+  channel_id              uuid not null,
+  post_id                 uuid not null references post(id) on delete cascade,
+  discussion_chat_id      bigint not null,      -- id группы обсуждений
+  tg_message_id           int not null,         -- id комментария в группе
+  reply_to_tg_message_id  int,                  -- ответ на другой комментарий; null - ответ на пост
+  author_kind             text not null,        -- user | channel_author | group_admin | other_chat
+  author_key              text not null,        -- HMAC-SHA256(id отправителя, секрет сервиса): повторы и блокировка без хранения id
+  author_first_name       text,                 -- для user; для channel_author и group_admin не нужно
+  author_last_name        text,
+  text                    text not null,        -- только текст; комментарий без текста не сохраняется
+  entities                jsonb not null default '[]',
+  created_at              timestamptz not null,
+  edited_at               timestamptz,
+  spam_reason             text,                 -- null | too_short | invite_link | repeated | too_many_links
+  synced_at               timestamptz not null,
+  unique (channel_id, discussion_chat_id, tg_message_id)
+);
+
+-- Решения владельца. Переживают выключение и очистку кэша; удаляются только «Удалить данные расширения».
+create table post_comment_moderation (
+  channel_id          uuid not null,
+  discussion_chat_id  bigint not null,
+  tg_message_id       int not null,
+  state               text not null,            -- approved | hidden
+  decided_by          uuid not null,            -- пользователь кабинета
+  decided_at          timestamptz not null,
+  primary key (channel_id, discussion_chat_id, tg_message_id)
+);
+
+-- Состояние сверки поста.
+create table post_comment_sync (
+  post_id         uuid primary key references post(id) on delete cascade,
+  replies_count   int not null default 0,
+  max_id          int not null default 0,
+  status          text not null,                -- ok | unchanged | no_discussion | private_discussion | error
+  last_synced_at  timestamptz,
+  next_sync_at    timestamptz not null
+);</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Настройки - в <code>extension_installation.settings</code> по схеме манифеста (раздел «Манифест»). Отдельного поля <code>enabled</code> в настройках нет: переключатель - сама строка установки.</p>
+<p>Как выбирается <code>author_kind</code>: <code>from_id</code> - пользователь (<code>user</code>); <code>from_id</code> или <code>sender_chat</code> равен самому каналу - автор ответил от имени канала (<code>channel_author</code>, на сайте название канала и метка «Автор»); <code>sender_chat</code> равен группе - анонимный администратор (<code>group_admin</code>, «Администратор»); иной канал - <code>other_chat</code> (название того канала, правила спама как у пользователя).</p>
+<h2 id="api-и-события">API и события<a class="anchor" href="#api-и-события" aria-label="Ссылка на раздел: API и события">#</a></h2>
+<h3 id="очереди-pulsar-между-backend-и-crawl-bot">Очереди Pulsar (между backend и crawl-bot)<a class="anchor" href="#очереди-pulsar-между-backend-и-crawl-bot" aria-label="Ссылка на раздел: Очереди Pulsar (между backend и crawl-bot)">#</a></h3>
+<p>Запрос <code>persistent://seomeow/tg/post-comments-request</code> (с DLQ <code>...-request-dlq</code>, как у <code>channel-history-request</code>):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>{
+  &quot;id&quot;: &quot;4f1c...-uuid запроса&quot;,
+  &quot;channel&quot;: &quot;alexandr_palchikov&quot;,
+  &quot;posts&quot;: [
+    { &quot;tg_post_id&quot;: 1234, &quot;known_replies&quot;: 12, &quot;known_max_id&quot;: 8812 },
+    { &quot;tg_post_id&quot;: 1230, &quot;known_replies&quot;: 0, &quot;known_max_id&quot;: 0 }
+  ],
+  &quot;max_per_post&quot;: 500
+}</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Ответ <code>persistent://seomeow/tg/post-comments</code>, по сообщению на пост (большие снимки не упираются в лимит сообщения):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>{
+  &quot;id&quot;: &quot;4f1c...-uuid запроса&quot;,
+  &quot;channel&quot;: &quot;alexandr_palchikov&quot;,
+  &quot;tg_post_id&quot;: 1234,
+  &quot;result&quot;: &quot;ok&quot;,
+  &quot;discussion_chat_id&quot;: 1987654321,
+  &quot;replies&quot;: 14,
+  &quot;max_id&quot;: 8840,
+  &quot;complete&quot;: true,
+  &quot;comments&quot;: [
+    {
+      &quot;tg_message_id&quot;: 8813,
+      &quot;reply_to_tg_message_id&quot;: null,
+      &quot;date&quot;: &quot;2026-11-30T10:12:00Z&quot;,
+      &quot;edit_date&quot;: null,
+      &quot;author&quot;: { &quot;kind&quot;: &quot;user&quot;, &quot;key&quot;: &quot;hmac:9c0e...&quot;, &quot;first_name&quot;: &quot;Ирина&quot;, &quot;last_name&quot;: &quot;К.&quot; },
+      &quot;text&quot;: &quot;Спасибо, а как это работает для закрытых каналов?&quot;,
+      &quot;entities&quot;: []
+    }
+  ]
+}</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p><code>result</code>: <code>ok</code>, <code>unchanged</code> (без <code>comments</code>), <code>no_discussion</code>, <code>private_discussion</code>, <code>channel_not_found</code>, <code>error</code>. <code>complete: false</code> - упёрлись в <code>max_per_post</code>: тогда backend не удаляет комментарии старше самого раннего в снимке. HMAC от id отправителя считает crawl-bot (секрет общий с backend), чтобы id пользователей Telegram не попадали ни в очередь, ни в базу.</p>
+<h3 id="публичный-api-читает-блог">Публичный API (читает блог)<a class="anchor" href="#публичный-api-читает-блог" aria-label="Ссылка на раздел: Публичный API (читает блог)">#</a></h3>
+<p><code>GET /api/v1/posts/{slug}/comments</code>, канал по Host, как остальные публичные эндпоинты:</p>
+<ul>
+<li>расширение выключено, не включалось или фича выключена - <code>404 {&quot;code&quot;: &quot;extension-off&quot;}</code>, тело без комментариев;</li>
+<li>включено - <code>200</code>:</li>
+</ul>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>{
+  &quot;discussUrl&quot;: &quot;https://t.me/alexandr_palchikov/1234&quot;,
+  &quot;shown&quot;: 2,
+  &quot;total&quot;: 14,
+  &quot;comments&quot;: [
+    {
+      &quot;id&quot;: &quot;8813&quot;,
+      &quot;author&quot;: { &quot;name&quot;: &quot;Ирина&quot;, &quot;role&quot;: &quot;reader&quot; },
+      &quot;date&quot;: &quot;2026-11-30T10:12:00Z&quot;,
+      &quot;html&quot;: &quot;Спасибо, а как это работает для закрытых каналов?&quot;,
+      &quot;replies&quot;: [
+        { &quot;id&quot;: &quot;8815&quot;, &quot;author&quot;: { &quot;name&quot;: &quot;Канал автора&quot;, &quot;role&quot;: &quot;author&quot; }, &quot;date&quot;: &quot;2026-11-30T10:20:00Z&quot;, &quot;html&quot;: &quot;Закрытые пока не поддерживаются.&quot; }
+      ]
+    }
+  ]
+}</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p><code>html</code> собирает backend из <code>text</code> и <code>entities</code> по белому списку (раздел «Безопасность»), имена уже приведены к настройке <code>show_names</code>, скрытые и не одобренные комментарии в ответ не попадают. <code>Cache-Control: public, max-age=60</code>.</p>
+<h3 id="api-кабинета-только-владелец-канала-текущего-хоста">API кабинета (только владелец канала текущего хоста)<a class="anchor" href="#api-кабинета-только-владелец-канала-текущего-хоста" aria-label="Ссылка на раздел: API кабинета (только владелец канала текущего хоста)">#</a></h3>
+<ul>
+<li><code>GET /api/v1/admin/posts/{slug}/comments?state=all|visible|hidden|pending</code> - все комментарии поста с полным именем, <code>spam_reason</code> и решением.</li>
+<li><code>PUT /api/v1/admin/post-comments/{discussion_chat_id}/{tg_message_id}/moderation</code> с телом <code>{&quot;state&quot;: &quot;approved&quot; | &quot;hidden&quot; | null}</code> (<code>null</code> - снять решение). Чужой канал - 403, без токена - 401, расширение выключено - 409.</li>
+<li><code>GET /api/v1/admin/extensions/comments/status</code> - <code>{ &quot;discussion&quot;: &quot;linked&quot; | &quot;none&quot; | &quot;private&quot;, &quot;lastSyncAt&quot;: &quot;…&quot; }</code> для карточки.</li>
+</ul>
+<h3 id="события">События<a class="anchor" href="#события" aria-label="Ссылка на раздел: События">#</a></h3>
+<p>Публичных событий в первой версии нет. В схеме манифеста события <code>post.changed</code>, <code>channel.updated</code>, <code>member.joined</code>; событие о новом комментарии (например, <code>comment.created</code> для вебхуков второй волны) появится отдельным PR в схему, если будет нужно стороннему расширению.</p>
+<h2 id="правила-вывода-настройки---html">Правила вывода (настройки -&gt; HTML)<a class="anchor" href="#правила-вывода-настройки---html" aria-label="Ссылка на раздел: Правила вывода (настройки -&gt; HTML)">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Настройка</th>
+<th>Значение</th>
+<th>Что на сайте</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>show_names</code></td>
+<td><code>full</code></td>
+<td>«Имя Фамилия», как в Telegram</td>
+</tr>
+<tr>
+<td></td>
+<td><code>first_name</code> (по умолчанию)</td>
+<td>только имя</td>
+</tr>
+<tr>
+<td></td>
+<td><code>anonymous</code></td>
+<td>«Читатель» у всех читателей; автор канала и администратор - всё равно «Автор» и «Администратор»</td>
+</tr>
+<tr>
+<td><code>min_length</code></td>
+<td>0-500, по умолчанию 10</td>
+<td>комментарий короче (символы после обрезки пробелов) не показывается, <code>spam_reason = too_short</code></td>
+</tr>
+<tr>
+<td><code>hide_links</code></td>
+<td><code>true</code> (по умолчанию)</td>
+<td>ссылка заменяется текстом «[ссылка]»</td>
+</tr>
+<tr>
+<td></td>
+<td><code>false</code></td>
+<td><code>&lt;a href rel=&quot;ugc nofollow noopener&quot; target=&quot;_blank&quot;&gt;</code>, только <code>http</code>, <code>https</code>; остальное - текстом</td>
+</tr>
+<tr>
+<td><code>moderation</code></td>
+<td><code>auto_spam_filter</code> (по умолчанию)</td>
+<td>виден сразу, кроме сработавших правил и скрытых владельцем</td>
+</tr>
+<tr>
+<td></td>
+<td><code>manual</code></td>
+<td>виден только одобренный владельцем</td>
+</tr>
+<tr>
+<td><code>max_per_post</code></td>
+<td>1-500, по умолчанию 50</td>
+<td>первые N по времени, внизу «Ещё M в Telegram» со ссылкой на пост</td>
+</tr>
+<tr>
+<td><code>show_avatars</code></td>
+<td><code>true</code> (по умолчанию)</td>
+<td>фото профиля из Telegram рядом с именем, копия у сервиса (<code>/avatars/&lt;хеш&gt;</code>); нет фото или не загрузилось - буква имени</td>
+</tr>
+<tr>
+<td></td>
+<td><code>false</code></td>
+<td>только буква имени; при <code>show_names: anonymous</code> фото нет в любом случае</td>
+</tr>
+</tbody></table></div>
+<p>Правила спама первой версии (без ИИ): ссылка-приглашение (<code>t.me/+…</code>, <code>t.me/joinchat/…</code>, <code>telegram.me/+…</code>); один и тот же нормализованный текст от одного <code>author_key</code> три раза и больше в канале за сутки; три ссылки и больше в одном комментарии; короче <code>min_length</code>. Владелец может показать любой скрытый правилом комментарий.</p>
+<p>Ветки: ответ на комментарий стоит под ним (один уровень вложенности); ответ на ответ поднимается на этот же уровень с пометкой «в ответ на Имя».</p>
+<p>Разметка (дополняет существующий <code>BlogPosting</code>, ничего не заменяет):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>{
+  &quot;@type&quot;: &quot;BlogPosting&quot;,
+  &quot;@id&quot;: &quot;https://alexandr-palchikov.seomeow.com/post/1234-slug#article&quot;,
+  &quot;discussionUrl&quot;: &quot;https://t.me/alexandr_palchikov/1234&quot;,
+  &quot;commentCount&quot;: 2,
+  &quot;comment&quot;: [
+    {
+      &quot;@type&quot;: &quot;Comment&quot;,
+      &quot;@id&quot;: &quot;https://alexandr-palchikov.seomeow.com/post/1234-slug#comment-8813&quot;,
+      &quot;url&quot;: &quot;https://alexandr-palchikov.seomeow.com/post/1234-slug#comment-8813&quot;,
+      &quot;author&quot;: { &quot;@type&quot;: &quot;Person&quot;, &quot;name&quot;: &quot;Ирина&quot; },
+      &quot;datePublished&quot;: &quot;2026-11-30T10:12:00Z&quot;,
+      &quot;text&quot;: &quot;Спасибо, а как это работает для закрытых каналов?&quot;,
+      &quot;comment&quot;: [
+        { &quot;@type&quot;: &quot;Comment&quot;, &quot;author&quot;: { &quot;@type&quot;: &quot;Person&quot;, &quot;name&quot;: &quot;Канал автора&quot; }, &quot;datePublished&quot;: &quot;2026-11-30T10:20:00Z&quot;, &quot;text&quot;: &quot;Закрытые пока не поддерживаются.&quot; }
+      ]
+    }
+  ]
+}</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p><code>commentCount</code> - число показанных на странице комментариев, а не число в Telegram: разметка должна совпадать с видимым текстом. <code>DiscussionForumPosting</code> не используется (правила Google для discussion forum, раздел «Invalid use cases»).</p>
+<h2 id="состояния-интерфейса">Состояния интерфейса<a class="anchor" href="#состояния-интерфейса" aria-label="Ссылка на раздел: Состояния интерфейса">#</a></h2>
+<p>Блог, страница поста:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Состояние</th>
+<th>Что видит читатель</th>
+<th>Разметка</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Расширение выключено, не включалось, фича выключена</td>
+<td>как сегодня: кнопка «Обсудить в Telegram», раздела нет, запроса комментариев нет</td>
+<td><code>BlogPosting</code> без <code>comment</code>, <code>commentCount</code></td>
+</tr>
+<tr>
+<td>Включено, группы обсуждений нет или она закрытая</td>
+<td>как сегодня</td>
+<td>как сегодня</td>
+</tr>
+<tr>
+<td>Включено, 0 видимых комментариев (нет, все скрыты, ручная модерация без одобренных)</td>
+<td>как сегодня, без пустого блока «будьте первым»</td>
+<td>как сегодня</td>
+</tr>
+<tr>
+<td>Включено, есть комментарии</td>
+<td>«Обсуждение в Telegram · N», список, «Ещё M в Telegram» при обрезке, ниже кнопка</td>
+<td><code>commentCount</code>, <code>comment</code>, <code>discussionUrl</code></td>
+</tr>
+<tr>
+<td>API комментариев не ответил или ответил ошибкой</td>
+<td>как сегодня; ошибка в логах, страница не ломается и не ждёт дольше 2 секунд</td>
+<td>как сегодня</td>
+</tr>
+</tbody></table></div>
+<p>Кабинет, карточка «Комментарии на сайте»:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Состояние</th>
+<th>Что видит автор</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Сегодня (beta, для разработчиков)</td>
+<td>раздел «Скоро», метки «Бета» и «Для разработчиков», описание, строка «В кабинете появится после запуска командой SeoMeow», без переключателя</td>
+</tr>
+<tr>
+<td>Доступно, выключено</td>
+<td>переключатель и одна строка, что делает расширение</td>
+</tr>
+<tr>
+<td>Включено</td>
+<td>форма из пяти настроек, строка состояния: «Группа обсуждений привязана, последняя сверка 12:40» / «К каналу не привязана группа обсуждений: настройки канала в Telegram, «Обсуждение»» / «Группа обсуждений закрытая: комментарии из неё не показываются», ссылка «Модерация»</td>
+</tr>
+<tr>
+<td>Модерация</td>
+<td>список комментариев с фильтром (все, видны, скрыты, ждут одобрения), причина скрытия, кнопки «Показать», «Скрыть»</td>
+</tr>
+<tr>
+<td>Настройки</td>
+<td>«Удалить данные расширения» с подтверждением</td>
+</tr>
+</tbody></table></div>
+<p>Бот: строка «Комментарии на сайте» в <code>/extensions</code>, когда расширение включено (общий механизм post-bot#36, кода не нужно).</p>
+<h2 id="где-живёт-код">Где живёт код<a class="anchor" href="#где-живёт-код" aria-label="Ссылка на раздел: Где живёт код">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Что</th>
+<th>Репозиторий</th>
+<th>Доступ</th>
+<th>Что можно контрибьютору</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Манифест</td>
+<td><code>registry/extensions/comments/extension.yaml</code></td>
+<td>открытый</td>
+<td>описание, настройки, <code>contributors</code> с первым PR</td>
+</tr>
+<tr>
+<td>Страница каталога, «Как подключить», блок разработчика</td>
+<td><code>site/src/guides.ts</code> (запись <code>comments</code>), <code>site/src/render.ts</code></td>
+<td>открытый</td>
+<td>тексты, превью комментария (задача 5)</td>
+</tr>
+<tr>
+<td>Промпт «Настроить через свой ИИ-чат»</td>
+<td><code>site/src/devprompt.ts</code> <code>commentsSetupPrompt</code></td>
+<td>открытый</td>
+<td>да</td>
+</tr>
+<tr>
+<td>MCP: <code>get_extension_setup</code>, <code>draft_extension_settings</code></td>
+<td><code>packages/mcp/src/setup.ts</code>, <code>server.ts</code></td>
+<td>открытый</td>
+<td>да</td>
+</tr>
+<tr>
+<td>Рабочий минимум: чтение, правила, HTML, разметка, сервис</td>
+<td><code>extensions/comments/</code> (свой <code>package.json</code>, README, <code>.env.example</code>, тесты)</td>
+<td>открытый</td>
+<td>да, задачи ниже</td>
+</tr>
+<tr>
+<td>Этот документ</td>
+<td><code>docs/extensions/comments.md</code></td>
+<td>открытый</td>
+<td>да</td>
+</tr>
+<tr>
+<td>Краулер</td>
+<td>seo-meow/crawl-bot: <code>services/crawler/src/task/</code> (новый <code>comments.rs</code>), <code>crates/client-pulsar/src/</code> (новые топики), <code>crates/tg-bot/src/lib.rs</code> (<code>get_replies</code>, <code>linked_chat</code>)</td>
+<td>приватный</td>
+<td>нет, только команда</td>
+</tr>
+<tr>
+<td>Хранение, правила, API</td>
+<td>seo-meow/backend: новый модуль <code>modules/comment</code>, <code>modules/extension/service</code></td>
+<td>приватный</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Вывод в блоге, кабинет</td>
+<td>seo-meow/blogs: <code>lib/extensions/render/comments.ts</code> и <code>telegramDiscussion.ts</code> (виджет, blogs#63), <code>lib/seo.tsx</code>, <code>components/cms/extensions/ExtensionsOverview.tsx</code></td>
+<td>приватный</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Бот</td>
+<td>seo-meow/post-bot</td>
+<td>приватный</td>
+<td>не нужен</td>
+</tr>
+</tbody></table></div>
+<h2 id="манифест">Манифест<a class="anchor" href="#манифест" aria-label="Ссылка на раздел: Манифест">#</a></h2>
+<p>Файл: <code>registry/extensions/comments/extension.yaml</code>.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Значение</th>
+<th>Почему</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>kind</code></td>
+<td><code>builtin</code></td>
+<td>виджет выводит сам блог; сервис <code>extensions/comments</code> - часть открытого репозитория, не сторонний</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>beta</code></td>
+<td>сервис работает на живых блогах и покрыт тестами, рендерер блога ждёт ревью; <code>stable</code> - после C1 (MTProto) и решения по ПД</td>
+</tr>
+<tr>
+<td><code>scopes</code></td>
+<td><code>posts:read</code>, <code>channel:read</code></td>
+<td>для стороннего чтения хватает: список комментариев - публичный эндпоинт поста, как сами посты</td>
+</tr>
+<tr>
+<td><code>events</code></td>
+<td>нет</td>
+<td>см. «События»</td>
+</tr>
+<tr>
+<td><code>contributors</code></td>
+<td><code>AleksandrPalchikov</code></td>
+<td>по коммитам в <code>extensions/comments</code></td>
+</tr>
+<tr>
+<td><code>settings.view</code></td>
+<td><code>telegram_widget</code> (по умолчанию), <code>list</code></td>
+<td>виджет работает без сервиса; список - в HTML страницы и с разметкой</td>
+</tr>
+<tr>
+<td><code>settings.show_names</code></td>
+<td><code>full</code>, <code>first_name</code> (по умолчанию), <code>anonymous</code></td>
+<td>приватность комментаторов (только для <code>list</code>)</td>
+</tr>
+<tr>
+<td><code>settings.min_length</code></td>
+<td>0-500, по умолчанию 10</td>
+<td>шум вроде «+»</td>
+</tr>
+<tr>
+<td><code>settings.hide_links</code></td>
+<td>по умолчанию <code>true</code></td>
+<td>спам и SEO-спам через комментарии</td>
+</tr>
+<tr>
+<td><code>settings.moderation</code></td>
+<td><code>auto_spam_filter</code> (по умолчанию), <code>manual</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>settings.max_per_post</code></td>
+<td>1-500, по умолчанию 50</td>
+<td>размер страницы; 500 - и предел краулера на пост</td>
+</tr>
+</tbody></table></div>
+<p>Поля <code>enabled</code> в настройках нет (до 01.12.2026 было, убрано): включение - строка установки в backend, второй переключатель в форме путал бы.</p>
+<h2 id="включение-выключение-повторное-включение">Включение, выключение, повторное включение<a class="anchor" href="#включение-выключение-повторное-включение" aria-label="Ссылка на раздел: Включение, выключение, повторное включение">#</a></h2>
+<p>Правило всех расширений SeoMeow: выключение не удаляет настроек, полное удаление - отдельная кнопка. Для <code>comments</code> добавляется срок хранения чужих персональных данных.</p>
+<ol>
+<li><strong>Включение.</strong> Строка <code>comments</code> с настройками по умолчанию. Планировщик берёт посты канала с ближайшей минуты: сначала свежие (до 7 дней), за сутки - все до 180 дней.</li>
+<li><strong>Выключение.</strong> Сразу: планировщик не берёт канал, публичный API отвечает 404, блог не выводит раздел и не добавляет поля разметки (после обновления кэша страницы). Кэш комментариев <code>post_comment</code> и <code>post_comment_sync</code> канала очищается через 30 дней задачей очистки. Настройки и решения модерации (<code>post_comment_moderation</code>) остаются.</li>
+<li><strong>Повторное включение.</strong> Настройки и решения модерации действуют сразу. Если прошло меньше 30 дней, комментарии видны сразу из кэша и сверяются по обычному расписанию. Если больше, они читаются из Telegram заново: свежие посты за минуты, старые за сутки. Ничего не теряется, кроме удалённого в Telegram.</li>
+<li><strong>«Удалить данные расширения».</strong> Удаляет строку установки (настройки), <code>post_comment</code>, <code>post_comment_sync</code>, <code>post_comment_moderation</code> канала. Расширение выключено.</li>
+<li><strong>Следа на блоге при выключении нет:</strong> ни раздела, ни <code>comment</code>/<code>commentCount</code> в разметке, ни запроса к API комментариев. Кнопка «Обсудить в Telegram» остаётся, она не часть расширения.</li>
+</ol>
+<h2 id="как-сделать-свою-версию">Как сделать свою версию<a class="anchor" href="#как-сделать-свою-версию" aria-label="Ссылка на раздел: Как сделать свою версию">#</a></h2>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npx create-seomeow-extension my-comments --from comments --github ваш-логин</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Что получится (проверено 01.12.2026 на этой ветке, генератор из рабочей копии): папка <code>my-comments</code> с <code>extension.yaml</code>, где <code>forked_from: comments</code>, <code>kind: service</code>, права <code>posts:read</code>, <code>channel:read</code>, <code>webhooks</code>, событие <code>post.changed</code>, <code>status: planned</code>, настройки скопированы из встроенного (<code>show_names</code>, <code>min_length</code>, <code>hide_links</code>, <code>moderation</code>, <code>max_per_post</code>), и сервис на Node (<code>src/server.js</code>) с проверкой подписи вебхуков; <code>npm test</code> проходит (6 из 6, SDK из рабочей копии: <code>npm install ../seomeow-open/packages/sdk</code>, пока он не опубликован в npm). Описание копируется из встроенного вместе с «В разработке: кода пока нет…» - перепишите под свою версию.</p>
+<p>Своя версия - отдельный сервис, ядро SeoMeow чужой код не исполняет. Реалистичный путь: свой бот администратором в группе обсуждений (Bot API) собирает комментарии, ваш сервис хранит их и показывает на вашем сайте (например, рядом с лентой <code>embed</code>). Повторяйте правила встроенного: только по включению владельцем, имена в выбранном виде, без id и username, <code>rel=&quot;ugc nofollow&quot;</code>, удалённое в Telegram убирается. Эталонные функции SDK (задачи 1-4) дадут одинаковое поведение у встроенного и у форков.</p>
+<p>Как выпустить версию в каталог: <a href="publish-your-version.html">Как выпустить свою версию для других</a>. Через ИИ-чат: кнопка «Доработать под себя» на странице расширения даёт готовый промпт со ссылкой на этот документ.</p>
+<h2 id="как-проверить-локально">Как проверить локально<a class="anchor" href="#как-проверить-локально" aria-label="Ссылка на раздел: Как проверить локально">#</a></h2>
+<p>Открытая часть (Node 20.19 или новее):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npm install
+npx vitest run site packages/mcp registry   # страница comments («Скоро», шаги, превью настроек), промпт ИИ-чата, этот документ, манифест
+npm run site:build &amp;&amp; python3 -m http.server 8787
+# каталог: http://127.0.0.1:8787/site/#/ext/comments, документ: http://127.0.0.1:8787/site/dist/docs/extension-comments.html
+npm run typecheck &amp;&amp; npm run registry:validate &amp;&amp; npm test &amp;&amp; npm run check:emoji   # перед PR</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Моки для задач SDK: снимок <code>messages.getReplies</code> в JSON (<code>packages/sdk/test/fixtures/comments.json</code>, будет в задаче 1) с вымышленными именами. Настоящие комментарии и имена людей в тесты и фикстуры не класть.</p>
+<p>Закрытые части (для команды, после сборки):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code># crawl-bot (Rust, Docker): обработчик на заглушке Telegram (ответы getMessages/getReplies из фикстур), без сети
+cargo fmt --all -- --check &amp;&amp; cargo clippy --workspace &amp;&amp; cargo test --all
+# backend (Testcontainers через colima): импорт снимка, удаление пропавших, правила, API, очистка через 30 дней, 404 при выключенном
+./gradlew :comment:test &amp;&amp; ./gradlew :extension-service:test
+# blogs (Node 22): рендерер на моке API, разметка, «следа нет» при выключенном, карточка
+yarn test   # tests/commentsExtension.test.ts</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<h2 id="приёмочные-тесты">Приёмочные тесты<a class="anchor" href="#приёмочные-тесты" aria-label="Ссылка на раздел: Приёмочные тесты">#</a></h2>
+<p>Расширение переходит в <code>beta</code>, когда каждый пункт закреплён автоматическим тестом в указанном репозитории.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Дано</th>
+<th>Когда</th>
+<th>Тогда</th>
+<th>Где</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A1</td>
+<td>канал с публичной группой, у поста 3 комментария</td>
+<td>запрос сверки</td>
+<td>ответ <code>ok</code>, 3 комментария, <code>complete: true</code>, id отправителей только как <code>hmac:</code></td>
+<td>crawl-bot</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>у поста не изменились <code>replies</code> и <code>max_id</code></td>
+<td>запрос с известными значениями</td>
+<td><code>unchanged</code>, <code>getReplies</code> не вызывался</td>
+<td>crawl-bot</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>у канала нет группы / группа закрытая / канала нет</td>
+<td>запрос</td>
+<td><code>no_discussion</code> / <code>private_discussion</code> без вступления в группу / <code>channel_not_found</code></td>
+<td>crawl-bot</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>FLOOD_WAIT от Telegram</td>
+<td>запрос</td>
+<td>ожидание и повтор, сообщение не теряется (nack, DLQ после лимита)</td>
+<td>crawl-bot</td>
+</tr>
+<tr>
+<td>B1</td>
+<td>в базе 3 комментария, в полном снимке 2</td>
+<td>импорт</td>
+<td>третий удалён</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>снимок <code>complete: false</code></td>
+<td>импорт</td>
+<td>не удаляются комментарии старше самого раннего в снимке</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>комментарий с <code>t.me/+abc</code>, с тремя ссылками, «+», повтор третий раз за сутки</td>
+<td>импорт</td>
+<td><code>spam_reason</code> = <code>invite_link</code>, <code>too_many_links</code>, <code>too_short</code>, <code>repeated</code></td>
+<td>backend</td>
+</tr>
+<tr>
+<td>B4</td>
+<td><code>show_names</code> = <code>first_name</code></td>
+<td>публичный API</td>
+<td>в ответе нет фамилии ни в одном поле</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>B5</td>
+<td><code>moderation</code> = <code>manual</code></td>
+<td>публичный API</td>
+<td>только одобренные</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>B6</td>
+<td>расширение выключено</td>
+<td>публичный API</td>
+<td>404 <code>extension-off</code>; планировщик не шлёт запросов по каналу</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>B7</td>
+<td>выключено 31 день назад</td>
+<td>задача очистки</td>
+<td><code>post_comment</code> и <code>post_comment_sync</code> канала пусты, настройки и модерация на месте</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>B8</td>
+<td>выключили, включили через 5 дней</td>
+<td>список и API</td>
+<td>те же настройки, те же решения модерации, комментарии из кэша</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>B9</td>
+<td>«Удалить данные расширения»</td>
+<td>API</td>
+<td>всё по каналу удалено, расширение выключено</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>B10</td>
+<td>чужой канал или без токена</td>
+<td>API модерации</td>
+<td>403 / 401</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>C1</td>
+<td>включено, 2 комментария</td>
+<td>страница поста</td>
+<td>раздел «Обсуждение в Telegram · 2» в HTML без JavaScript, <code>BlogPosting.commentCount = 2</code>, <code>comment</code> из двух <code>Comment</code></td>
+<td>blogs</td>
+</tr>
+<tr>
+<td>C2</td>
+<td>выключено</td>
+<td>страница поста</td>
+<td>нет раздела, нет <code>comment</code>/<code>commentCount</code>, нет запроса к API комментариев; кнопка «Обсудить в Telegram» на месте</td>
+<td>blogs</td>
+</tr>
+<tr>
+<td>C3</td>
+<td>API отвечает 500 или дольше 2 секунд</td>
+<td>страница поста</td>
+<td>страница как при выключенном</td>
+<td>blogs</td>
+</tr>
+<tr>
+<td>C4</td>
+<td>текст комментария <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> и <code>&lt;/script&gt;</code></td>
+<td>страница</td>
+<td>выведено текстом, JSON-LD не разорван</td>
+<td>blogs, SDK</td>
+</tr>
+<tr>
+<td>C5</td>
+<td><code>hide_links</code> = <code>false</code></td>
+<td>страница</td>
+<td>ссылки только <code>http(s)</code> с <code>rel=&quot;ugc nofollow noopener&quot;</code></td>
+<td>blogs, SDK</td>
+</tr>
+<tr>
+<td>C6</td>
+<td>канал X и канал Y</td>
+<td>страницы постов на <code>x.seomeow.com</code> и <code>y.seomeow.com</code></td>
+<td>у каждого только свои комментарии (канал по Host)</td>
+<td>blogs, backend</td>
+</tr>
+<tr>
+<td>D1</td>
+<td>карточка: группа не привязана</td>
+<td>кабинет</td>
+<td>строка «К каналу не привязана группа обсуждений…»</td>
+<td>blogs</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>бот</td>
+<td><code>/extensions</code> при включённом</td>
+<td>строка «Комментарии на сайте»</td>
+<td>post-bot (уже есть механизм)</td>
+</tr>
+</tbody></table></div>
+<h2 id="безопасность">Безопасность<a class="anchor" href="#безопасность" aria-label="Ссылка на раздел: Безопасность">#</a></h2>
+<ul>
+<li><strong>Чужой текст на странице блога.</strong> Комментарий пишет кто угодно. HTML собирается только из <code>text</code> и <code>entities</code> по белому списку: жирный, курсив, подчёркнутый, зачёркнутый, код, блок кода, цитата, ссылка (по <code>hide_links</code>); спойлер и кастомные эмодзи - обычным текстом; всё остальное экранируется. В JSON-LD текст кладётся строкой, <code>&lt;</code> экранируется как <code>&lt;</code>, чтобы <code>&lt;/script&gt;</code> не закрыл тег (тест C4).</li>
+<li><strong>Ссылки.</strong> По умолчанию скрыты. Если показаны: только <code>http</code>, <code>https</code>, <code>rel=&quot;ugc nofollow noopener&quot;</code>, <code>target=&quot;_blank&quot;</code>. <code>javascript:</code>, <code>data:</code>, <code>tg:</code> и прочее - текстом.</li>
+<li><strong>SEO-спам.</strong> Комментарии на блоге с хорошей видимостью привлекут спамеров. Защита: скрытые ссылки по умолчанию, правила спама, ручная модерация для желающих, комментарий на блоге не появится быстрее, чем через сверку и обновление кэша страницы.</li>
+<li><strong>Персональные данные.</strong> Публикуются отображаемое имя в выбранном виде и, если не выключено, фото профиля (копия у сервиса). id, username и номера не хранятся и не уходят из backend; повторы и блокировка - по HMAC от id. Удалённое в Telegram удаляется при следующей сверке. Кэш чистится через 30 дней после выключения.</li>
+<li><strong>Закрытые группы.</strong> Краулер не вступает в группы и не читает закрытые: аккаунт краулера не должен становиться способом читать закрытое.</li>
+<li><strong>Аккаунт краулера.</strong> Тот же аккаунт MTProto, что импортирует историю каналов. Нагрузку ограничивает расписание и пропуск неизменившихся постов; FLOOD_WAIT соблюдается; файл сессии - секрет.</li>
+<li><strong>Хост.</strong> Канал определяется по Host, как у остальных публичных эндпоинтов: подставной заголовок не даёт читать комментарии чужого канала через чужой домен (тест C6).</li>
+</ul>
+<p>Уязвимость - по <a href="security.html">правилам безопасности</a>, не в открытом issue.</p>
+<h2 id="риски-и-открытые-вопросы">Риски и открытые вопросы<a class="anchor" href="#риски-и-открытые-вопросы" aria-label="Ссылка на раздел: Риски и открытые вопросы">#</a></h2>
+<ol>
+<li><strong>Персональные данные комментаторов.</strong> Имя комментатора видно участникам группы в Telegram, а на сайте его увидит любой и поисковики. Нужен ответ команды до запуска: достаточно ли включения владельцем канала и настройки имён, нужна ли строка в политике конфиденциальности блога, не сделать ли <code>anonymous</code> значением по умолчанию. Без ответа статус <code>beta</code> не ставится.</li>
+<li><strong>Разметка.</strong> В описании каталога до 01.12.2026 стояло <code>DiscussionForumPosting</code>; правила Google это прямо запрещают для блогов. Используется <code>Comment</code> внутри <code>BlogPosting</code>. Будут ли комментарии влиять на выдачу, не проверено: это гипотеза, а не обещание.</li>
+<li><strong>Переменная окружения раньше блога.</strong> Если добавить <code>comments</code> в <code>SEOMEOW_EXTENSIONS_AVAILABLE</code> до выкладки blogs#63 с <code>EXTENSIONS_RENDER=1</code>, кабинет покажет рабочий переключатель (он доверяет списку backend), а на блоге ничего не появится. Порядок: решение по ПД, blogs с флагом, затем переменная.</li>
+<li><strong>Нагрузка на аккаунт краулера.</strong> Число вызовов на канал: <code>getMessages</code> на 100 постов плюс <code>getReplies</code> только по изменившимся. Бюджет вызовов в минуту на аккаунт нужно задать до запуска.</li>
+<li><strong>Задержка удаления.</strong> Удалённый в Telegram комментарий виден на сайте до сверки (до 15 минут для свежих постов, до суток для старых) и пересборки страницы.</li>
+<li><strong>Число комментариев.</strong> На сайте меньше, чем в Telegram (фильтры, модерация, только текст, предел 500). Подпись «Ещё M в Telegram» объясняет разницу.</li>
+</ol>
+<h2 id="дорожная-карта">Дорожная карта<a class="anchor" href="#дорожная-карта" aria-label="Ссылка на раздел: Дорожная карта">#</a></h2>
+<ol>
+<li>Сегодня (beta): сервис <code>extensions/comments</code> и виджет в блоге за флагом, PR ждут ревью.</li>
+<li>Решение команды по персональным данным комментаторов (риск 1); после него - <code>comments</code> в <code>SEOMEOW_EXTENSIONS_AVAILABLE</code> на тестовом канале, виджет под постами.</li>
+<li>Шаг 2 в блоге: список в HTML и <code>BlogPosting.comment</code> (блог читает сервис или свой источник).</li>
+<li>C1 crawl-bot (MTProto) как продуктовый источник вместо страницы виджета, затем C2-C3 (хранение и модерация в backend), если сервис не станет постоянным слоем.</li>
+<li>Бот в группе обсуждений как ускоритель для свежих постов; медиа в комментариях; событие для вебхуков второй волны.</li>
+</ol>
+<h3 id="декомпозиция-для-команды-закрытые-репозитории">Декомпозиция для команды (закрытые репозитории)<a class="anchor" href="#декомпозиция-для-команды-закрытые-репозитории" aria-label="Ссылка на раздел: Декомпозиция для команды (закрытые репозитории)">#</a></h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Репозиторий</th>
+<th>Что</th>
+<th>Флаг</th>
+<th>Готово, когда</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>C1</td>
+<td>crawl-bot</td>
+<td>топики <code>post-comments-request</code>/<code>post-comments</code>, <code>PostCommentsHandler</code>, <code>Bot::linked_chat</code>, <code>Bot::get_replies</code>, HMAC отправителя</td>
+<td>обработчик запускается только с секцией <code>[comments]</code> в конфиге</td>
+<td>тесты A1-A4 на заглушке Telegram</td>
+</tr>
+<tr>
+<td>C2</td>
+<td>backend</td>
+<td>модуль <code>comment</code>: таблицы, <code>CommentImportConsumer</code>, <code>CommentSyncScheduler</code>, <code>GET /api/v1/posts/{slug}/comments</code>, очистка через 30 дней, удаление по «Удалить данные»</td>
+<td><code>seomeow.comments.enabled=false</code> + id не в <code>available</code></td>
+<td>тесты B1-B9</td>
+</tr>
+<tr>
+<td>C3</td>
+<td>backend</td>
+<td>API модерации и статуса для кабинета</td>
+<td>тот же</td>
+<td>тест B10 и модерация в B5</td>
+</tr>
+<tr>
+<td>C4</td>
+<td>blogs</td>
+<td>рендерер <code>comments</code> в <code>post-bottom</code>, поля <code>BlogPosting</code>, карточка с настройками и состоянием, страница модерации</td>
+<td><code>EXTENSIONS_RENDER=1</code>, <code>NEXT_PUBLIC_EXTENSIONS_API=1</code></td>
+<td>тесты C1-C6, D1</td>
+</tr>
+<tr>
+<td>C5</td>
+<td>seomeow-open</td>
+<td>статус <code>beta</code>, шаги «Как подключить» по факту, промпт ИИ-чата, этот документ, сервис <code>extensions/comments</code></td>
+<td>-</td>
+<td>сделано 2026-12-01</td>
+</tr>
+</tbody></table></div>
+<h2 id="задачи-для-контрибьюторов">Задачи для контрибьюторов<a class="anchor" href="#задачи-для-контрибьюторов" aria-label="Ссылка на раздел: Задачи для контрибьюторов">#</a></h2>
+<p>Все задачи - в открытом репозитории, в <code>extensions/comments</code>, без доступа к закрытым частям. Перед PR: <code>npm run typecheck &amp;&amp; npm test &amp;&amp; npm run check:emoji</code>, коммит с <code>git commit -s</code>. В тестах и фикстурах только вымышленные имена (настоящие страницы Telegram в репозиторий не кладутся).</p>
+<ol>
+<li><strong>Все комментарии, а не последние 100.</strong>
+Готово, когда: <code>telegramEmbedSource</code> догружает следующие страницы обсуждения (на странице есть <code>js-messages_more</code> с <code>data-after</code>), пока не наберёт <code>max_per_post</code>, с паузой между запросами; тест на фикстуре из двух страниц и на остановку по лимиту.</li>
+<li><strong>Медиа в комментариях.</strong>
+Готово, когда: комментарий с фото показывается как текст подписи и метка «фото» (без загрузки картинки с CDN Telegram), стикер - меткой «стикер»; <code>skippedNonText</code> считает только то, что действительно не показано; тесты на фикстурах.</li>
+<li><strong>Тёмная тема виджета.</strong>
+Готово, когда: <code>renderTelegramWidget</code> и демо-страница принимают <code>dark</code> и <code>colorful</code>, сервис берёт тему из запроса (<code>?theme=dark</code>), тест на атрибуты.</li>
+<li><strong>Автор и администраторы точнее.</strong>
+Готово, когда: ответ от имени группы обсуждений, чьё название не содержит название канала, можно отметить как авторский через настройку сервиса (список названий), а анонимный администратор группы показывается как «Администратор»; тесты на фикстурах.</li>
+<li><strong>Источник MTProto (вместе с командой crawl-bot).</strong>
+Готово, когда: <code>mtprotoSource</code> вызывает эндпоинт crawl-bot по <code>SEOMEOW_COMMENTS_CRAWL_BOT_URL</code> с контрактом из раздела «Очереди Pulsar» (снимок комментариев поста) и превращает ответ в <code>Thread</code>; тест с моком эндпоинта; сам эндпоинт в crawl-bot - задача C1 команды.</li>
+<li><strong>Английская версия этого документа.</strong>
+Готово, когда: есть <code>docs/extensions/comments.en.md</code> с теми же разделами, ссылка на неё в начале русской версии, тест «each doc has the summary block…» проходит для обоих файлов.</li>
+</ol>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#что-работает-сегодня">Что работает сегодня</a></li><li><a href="#архитектура-рабочего-минимума">Архитектура рабочего минимума</a></li><li><a href="#статус-по-частям">Статус по частям</a></li><li><a href="#что-делает-продукт">Что делает (продукт)</a></li><li><a href="#целевая-архитектура-продукт">Целевая архитектура (продукт)</a></li><li><a href="#модель-данных">Модель данных</a></li><li><a href="#api-и-события">API и события</a></li><li><a href="#правила-вывода-настройки---html">Правила вывода (настройки -&gt; HTML)</a></li><li><a href="#состояния-интерфейса">Состояния интерфейса</a></li><li><a href="#где-живёт-код">Где живёт код</a></li><li><a href="#манифест">Манифест</a></li><li><a href="#включение-выключение-повторное-включение">Включение, выключение, повторное включение</a></li><li><a href="#как-сделать-свою-версию">Как сделать свою версию</a></li><li><a href="#как-проверить-локально">Как проверить локально</a></li><li><a href="#приёмочные-тесты">Приёмочные тесты</a></li><li><a href="#безопасность">Безопасность</a></li><li><a href="#риски-и-открытые-вопросы">Риски и открытые вопросы</a></li><li><a href="#дорожная-карта">Дорожная карта</a></li><li><a href="#задачи-для-контрибьюторов">Задачи для контрибьюторов</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>С чего начать: вклад в SeoMeow Open вместе с ИИ-агентом · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html" aria-current="page">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">С чего начать: вклад в SeoMeow Open вместе с ИИ-агентом</h1>
+<blockquote>
+<p><strong>Что:</strong> путь для внешнего разработчика, который работает с Claude Code, Cursor или Codex: склонировать репозиторий, подключить MCP-сервер, создать своё расширение или свою версию готового, найти документ нужного расширения, пройти правила и ревью, получить метку «Проверено» и рассказать о работе в сообществе.
+<strong>Дата:</strong> 2026-12-01.
+<strong>Быстрее всего:</strong> <a href="#за-60-секунд-свой-блок-на-настоящем-блоге">свой блок на настоящем блоге SeoMeow за минуту</a> - в браузере, без установки.
+<strong>Главное:</strong> код расширения живёт у автора и работает через публичный API, ядро SeoMeow закрыто и чужой код не исполняет. В этот репозиторий попадают манифест, витрина, SDK, MCP, виджет, шаблон и документы. Перед PR должны пройти <code>npm run typecheck &amp;&amp; npm run registry:validate &amp;&amp; npm test &amp;&amp; npm run check:emoji</code>, каждый коммит подписан <code>git commit -s</code>. Список всех 18 расширений со статусом и документами: <a href="extensions.html">Расширения: статус и документы</a>.</p>
+</blockquote>
+<p>English summary: the fastest path is the block starter: open it in StackBlitz (nothing to install) and see your block on a real public SeoMeow blog within a minute, then deploy it to Cloudflare Workers or Vercel. The full path: clone, <code>npm install &amp;&amp; npm run build</code>, connect the local MCP server to your agent, start with <code>create-seomeow-extension</code> (or <code>--from &lt;id&gt;</code> for your own version of a catalog extension), read the extension&#39;s doc, follow the rules in <a href="agents.html">AGENTS.md</a>, open a signed-off PR. After review your extension is in the catalog with the verified badge.</p>
+<h2 id="за-60-секунд-свой-блок-на-настоящем-блоге">За 60 секунд: свой блок на настоящем блоге<a class="anchor" href="#за-60-секунд-свой-блок-на-настоящем-блоге" aria-label="Ссылка на раздел: За 60 секунд: свой блок на настоящем блоге">#</a></h2>
+<p>Ничего не ставить и не клонировать. Время на шагах - цель, а не замер.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Секунды</th>
+<th>Что нажать</th>
+<th>Что увидишь</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0-10</td>
+<td><a href="https://stackblitz.com/github/seo-meow/seomeow-open/tree/feat/phase-0/templates/block-starter?file=src%2Fblocks%2Fsubscribe.js" target="_blank" rel="noopener">Открыть стартовый проект в StackBlitz</a></td>
+<td>редактор и превью: настоящий пост публичного блога SeoMeow с полосой «Песочница разработчика»</td>
+</tr>
+<tr>
+<td>10-25</td>
+<td>ничего</td>
+<td>в слотах уже стоят «Подписаться на канал» с живым числом подписчиков, «Похожие посты» и форма заявки</td>
+</tr>
+<tr>
+<td>25-45</td>
+<td>поменяй текст в <code>src/blocks/subscribe.js</code> и сохрани</td>
+<td>блок перезагрузится сам</td>
+</tr>
+<tr>
+<td>45-55</td>
+<td>впиши свой канал в полосе сверху</td>
+<td>твой блог с твоим блоком</td>
+</tr>
+<tr>
+<td>55-60</td>
+<td><a href="https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fseo-meow%2Fseomeow-open%2Ftree%2Ffeat%2Fphase-0%2Ftemplates%2Fblock-starter" target="_blank" rel="noopener">Cloudflare Workers</a> или <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fseo-meow%2Fseomeow-open%2Ftree%2Ffeat%2Fphase-0%2Ftemplates%2Fblock-starter&amp;project-name=seomeow-blocks&amp;env=SEOMEOW_CHANNEL&amp;envDescription=Telegram%20username%20of%20your%20channel" target="_blank" rel="noopener">Vercel</a></td>
+<td>свой сервис блоков одной кнопкой; впиши свой канал в <code>SEOMEOW_CHANNEL</code>, без него сервис отвечает <code>503</code></td>
+</tr>
+</tbody></table></div>
+<p>Проверено в StackBlitz 01.12.2026: в режиме одного происхождения (так StackBlitz запускает стартер теперь) три блока рисуются во фреймах (браузер Orca на Chromium); отправка формы через мост песочницы проверена локально с <code>--single-origin</code>. Раньше, в варианте с двумя портами, в Chrome 158 headless проверялись три блока, отправка формы и перезагрузка блока после сохранения. Первое открытие может зависнуть на «Cloning repo from GitHub»: обнови страницу, превью с блоками открывается примерно за 10 секунд. Обычный Chrome, Safari и Firefox с StackBlitz не проверялись.</p>
+<p>Тот же путь локально, без зависимостей: <code>cd templates/block-starter &amp;&amp; npm run dev</code> (живой блог на <code>http://localhost:4300</code>), <code>npm run dev:offline</code> без сети. Блок всегда в изолированном iframe с другого домена: он не видит ни кабинет, ни читателей, ни другие каналы. На блоге канала блоки появятся, когда команда SeoMeow включит слоты (<a href="rfc-0002.html">RFC 0002</a>). Всё о стартовом проекте: <a href="block-starter.html">Блок на блоге за минуту</a>.</p>
+<h2 id="с-ии-за-2-минуты">С ИИ за 2 минуты<a class="anchor" href="#с-ии-за-2-минуты" aria-label="Ссылка на раздел: С ИИ за 2 минуты">#</a></h2>
+<p>ИИ-ассистент сразу знает контракт блока и правила безопасности: они лежат в стартере в <span class="doc-file">AGENTS.md</span> (его читают bolt.new, Codex и Cursor), <code>CLAUDE.md</code> (Claude Code), <code>.cursor/rules/seomeow-block.mdc</code> (Cursor) и <code>.bolt/prompt</code>. Время - цель, а не замер.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Путь</th>
+<th>Что сделать</th>
+<th>Что получится</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>bolt.new в браузере</td>
+<td><a href="https://bolt.new/~/github.com/seo-meow/seomeow-open/tree/feat/phase-0/templates/block-starter" target="_blank" rel="noopener">Открыть с ИИ в bolt.new</a> (или в <a href="https://stackblitz.com/github/seo-meow/seomeow-open/tree/feat/phase-0/templates/block-starter?file=src%2Fblocks%2Fsubscribe.js" target="_blank" rel="noopener">StackBlitz</a> кнопка «Open in bolt.new» слева), войти в bolt.new, вставить запрос в чат</td>
+<td>bolt.new правит <code>src/blocks/</code> и показывает превью с блоками</td>
+</tr>
+<tr>
+<td>Cursor или Claude Code локально</td>
+<td><code>git clone https://github.com/seo-meow/seomeow-open.git</code>, открыть папку <code>templates/block-starter</code>, <code>npm run dev</code>, написать запрос агенту</td>
+<td>агент пишет блок по <code>AGENTS.md</code>, превью на <code>http://localhost:4300</code> перезагружается само</td>
+</tr>
+<tr>
+<td>ChatGPT или Claude в чате</td>
+<td>на витрине «Создать расширение» нажать «Скопировать промпт для ИИ-чата», вставить в чат вместе с запросом</td>
+<td>готовый файл блока: вставь его в <code>src/blocks/</code> и добавь в <code>src/blocks/index.js</code></td>
+</tr>
+</tbody></table></div>
+<p>Готовые запросы есть в самой песочнице: кнопка «Попросить ИИ» в полосе сверху. Например:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>Сделай блок &quot;Лучшие посты месяца&quot; для боковой колонки (sidebar): до 5 постов канала за последние 30 дней со ссылками, добавь его в src/blocks/index.js.</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Что получится: новый файл <code>src/blocks/&lt;id&gt;.js</code> на <code>defineBlock</code>, строка в <code>src/blocks/index.js</code>, блок в слоте <code>sidebar</code> (отметь его в «Блоки в слотах»). Проверка: <code>npm test</code> и «Показать слоты». В публичном API нет числа просмотров, поэтому «лучшие» - это свежие или по тегу; ИИ знает это из <code>AGENTS.md</code>.</p>
+<p>bolt.new открывает папку стартера по ссылке без входа (проверено 01.12.2026); чат и запуск в bolt.new идут под твоим аккаунтом bolt.new.</p>
+<h2 id="что-сегодня-есть-и-чего-ещё-нет">Что сегодня есть и чего ещё нет<a class="anchor" href="#что-сегодня-есть-и-чего-ещё-нет" aria-label="Ссылка на раздел: Что сегодня есть и чего ещё нет">#</a></h2>
+<p>Честно, на 01.12.2026:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Что</th>
+<th>Состояние</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Репозиторий <code>seo-meow/seomeow-open</code></td>
+<td>публичный: клонировать, открывать issue и PR может любой. Ядро SeoMeow приватное, здесь его нет</td>
+</tr>
+<tr>
+<td>Пакеты npm (<code>create-seomeow-extension</code>, <code>@seomeow/mcp</code>, <code>@seomeow/sdk</code>, <code>@seomeow/embed</code>)</td>
+<td>не опубликованы: <code>npx create-seomeow-extension</code> и <code>npx -y @seomeow/mcp</code> пока отвечают 404. Используйте сборку из репозитория (команды ниже)</td>
+</tr>
+<tr>
+<td>Витрина расширений</td>
+<td>собирается и открывается локально; публичный адрес не запущен</td>
+</tr>
+<tr>
+<td>Стартовый проект блоков <code>templates/block-starter</code></td>
+<td>превью живого блога, три блока, горячая перезагрузка, офлайн-режим и сборка Worker проверены локально; блоки на настоящем блоге канала ждут слотов в ядре (RFC 0002)</td>
+</tr>
+<tr>
+<td>Встроенные расширения</td>
+<td>5 работают в продакшене (sitemap, llms-txt, ads-erid, indexnow, youtube-transcript), 13 в beta с кодом на ревью и за флагами, запланированных без кода нет. Статусы в каталоге: stable 5, beta 13, planned 0. Подробно: <a href="extensions.html">Расширения: статус и документы</a></td>
+</tr>
+<tr>
+<td>Группа сообщества</td>
+<td>ссылки пока нет, кнопка «Рассказать в сообществе» на витрине показывает «скоро»</td>
+</tr>
+<tr>
+<td>Форма «Обратная связь и идеи» на странице расширения</td>
+<td>свёрстана и проверена тестами; отправка заработает, когда команда выкатит приёмник в backend</td>
+</tr>
+</tbody></table></div>
+<p class="hint" data-mermaid-note>Схема в формате Mermaid: GitHub и редакторы с поддержкой Mermaid рисуют её картинкой, здесь показан её текст.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>flowchart LR
+  A[git clone и npm install] --&gt; B[MCP в агенте]
+  B --&gt; C{Что делаем}
+  C --&gt;|своё расширение| D[create-seomeow-extension my-ext]
+  C --&gt;|своя версия готового| E[create-seomeow-extension --from id]
+  C --&gt;|правка открытой части| F[задача из документа расширения]
+  D --&gt; G[манифест в registry/extensions]
+  E --&gt; G
+  F --&gt; H[тест и правка в репозитории]
+  G --&gt; I[проверки и git commit -s]
+  H --&gt; I
+  I --&gt; J[PR, CI, ревью команды]
+  J --&gt; K[в каталоге с меткой Проверено]
+  K --&gt; L[рассказать в сообществе]</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<h2 id="1-склонировать-и-проверить-10-минут">1. Склонировать и проверить (10 минут)<a class="anchor" href="#1-склонировать-и-проверить-10-минут" aria-label="Ссылка на раздел: 1. Склонировать и проверить (10 минут)">#</a></h2>
+<p>Нужен Node 20.19 или новее и git.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>git clone https://github.com/seo-meow/seomeow-open.git
+cd seomeow-open
+npm install
+npm run build                 # sdk, embed, mcp, create-extension
+npm run typecheck
+npm run registry:validate
+npm test                      # vitest по всем пакетам, реестру и витрине + тесты шаблона
+npm run check:emoji
+npm run site:build            # витрина и документы в site/dist
+python3 -m http.server 8787   # витрина: http://127.0.0.1:8787/site/</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Если всё зелёное, окружение готово. Документы вроде этого витрина собирает в страницы <code>site/dist/docs/&lt;slug&gt;.html</code>, ссылка «Документация» в шапке ведёт на их список.</p>
+<h2 id="2-подключить-mcp-сервер-к-агенту">2. Подключить MCP-сервер к агенту<a class="anchor" href="#2-подключить-mcp-сервер-к-агенту" aria-label="Ссылка на раздел: 2. Подключить MCP-сервер к агенту">#</a></h2>
+<p>MCP-сервер даёт агенту каталог расширений, проверку манифеста, создание проекта расширения и чтение публичного блога любого канала. До публикации в npm подключайте локальную сборку; <code>/abs/path/seomeow-open</code> замените абсолютным путём к своей копии.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Агент</th>
+<th>Команда или настройка</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Claude Code</td>
+<td><code>claude mcp add seomeow -- node /abs/path/seomeow-open/packages/mcp/dist/index.js</code>, проверка: <code>claude mcp list</code></td>
+</tr>
+<tr>
+<td>Cursor</td>
+<td><code>~/.cursor/mcp.json</code> или <code>.cursor/mcp.json</code>: <code>{&quot;mcpServers&quot;: {&quot;seomeow&quot;: {&quot;command&quot;: &quot;node&quot;, &quot;args&quot;: [&quot;/abs/path/seomeow-open/packages/mcp/dist/index.js&quot;]}}}</code></td>
+</tr>
+<tr>
+<td>Codex</td>
+<td><code>codex mcp add seomeow -- node /abs/path/seomeow-open/packages/mcp/dist/index.js</code></td>
+</tr>
+</tbody></table></div>
+<p>Проверка без агента: <code>node packages/mcp/scripts/live-smoke.mjs Alexandr_Palchikov</code> вызывает все тулы на живом канале. Все тулы, ограничения и примеры запросов: <a href="mcp.html">MCP-сервер</a>.</p>
+<h2 id="3-дать-агенту-контекст">3. Дать агенту контекст<a class="anchor" href="#3-дать-агенту-контекст" aria-label="Ссылка на раздел: 3. Дать агенту контекст">#</a></h2>
+<p>Правила для агентов собраны в одном файле: <a href="agents.html">AGENTS.md</a>. Codex и Cursor читают <code>AGENTS.md</code> из корня, Claude Code читает <code>CLAUDE.md</code>, который отсылает к <code>AGENTS.md</code>. Если агент не подхватил файл сам, начните с него.</p>
+<p>Первое сообщение агенту можно взять готовым:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>Прочитай AGENTS.md, docs/oss/START-HERE.md и docs/extensions/README.md в этом репозитории.
+Задача: &lt;одна задача, например «задача 3 из docs/extensions/rss.md»&gt;.
+Перед правкой покажи план и какие тесты добавишь. Готово, когда проходят
+npm run typecheck &amp;&amp; npm run registry:validate &amp;&amp; npm test &amp;&amp; npm run check:emoji,
+а критерий «Готово, когда» из документа расширения выполнен.
+Коммить с git commit -s. Эмодзи нигде не ставь.</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<h2 id="4-выбрать-чем-заняться">4. Выбрать, чем заняться<a class="anchor" href="#4-выбрать-чем-заняться" aria-label="Ссылка на раздел: 4. Выбрать, чем заняться">#</a></h2>
+<p>Три вида работы, от простого к сложному.</p>
+<ol>
+<li><strong>Правка открытой части встроенного расширения.</strong> У каждого из 18 расширений есть документ <code>docs/extensions/&lt;id&gt;.md</code> с разделом «Задачи для контрибьюторов»: всего больше ста задач, у каждой критерий «Готово, когда». Задачи не требуют доступа к ядру: манифест, витрина, SDK, MCP, виджет, примеры, тесты. Список документов со статусами: <a href="extensions.html">Расширения: статус и документы</a>.</li>
+<li><strong>Своё расширение.</strong> Свой сервис или виджет, который читает публичный API блога, и манифест в каталоге. Пошагово: <a href="extension-guide.html">Расширение за 15 минут</a>.</li>
+<li><strong>Своя версия готового расширения.</strong> Например, RSS только по одному тегу. Пошагово: <a href="publish-your-version.html">Как выпустить свою версию для других</a>.</li>
+</ol>
+<p>Что внешний разработчик может и не может трогать:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Можно в этом репозитории</th>
+<th>Только команда SeoMeow (приватные репозитории)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>манифесты <code>registry/extensions/&lt;id&gt;/extension.yaml</code> и схему</td>
+<td>backend: хранение установок, включение по каналу, внутренний API</td>
+</tr>
+<tr>
+<td>витрину <code>site/</code>, иконки и картинки расширений</td>
+<td>кабинет и блог (blogs), бот (post-bot)</td>
+</tr>
+<tr>
+<td>SDK <code>packages/sdk</code>, MCP <code>packages/mcp</code>, виджет <code>packages/embed</code></td>
+<td>сервисы встроенных расширений: rss, indexnow, transcript, tg-to-max-bot, is-ai-ready</td>
+</tr>
+<tr>
+<td>шаблон <code>templates/extension</code> и генератор <code>packages/create-extension</code></td>
+<td>флаги, выкладка, секреты</td>
+</tr>
+<tr>
+<td>документы <code>docs/</code>, примеры <code>examples/</code></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p>Нужна правка в ядре: опишите её в форме обратной связи на странице расширения или (после открытия репозитория) в issue, команда возьмёт её к себе.</p>
+<h2 id="5-создать-расширение-или-свою-версию">5. Создать расширение или свою версию<a class="anchor" href="#5-создать-расширение-или-свою-версию" aria-label="Ссылка на раздел: 5. Создать расширение или свою версию">#</a></h2>
+<p>До публикации в npm генератор запускается из сборки (после <code>npm run build</code> в корне):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>node packages/create-extension/dist/index.js my-ext --github ваш-логин             # новое расширение
+node packages/create-extension/dist/index.js --from rss --github ваш-логин         # своя версия: папка my-rss, forked_from: rss</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>После публикации то же самое: <code>npx create-seomeow-extension my-ext</code> и <code>npx create-seomeow-extension --from rss</code>. Через агента: тул MCP <code>scaffold_extension</code>, для своей версии с параметром <code>from_id</code>.</p>
+<p>Генератор создаёт папку с манифестом, сервисом на Node с проверкой подписи вебхуков, <code>.env</code> со случайным секретом и тестами. Дальше:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>cd my-ext
+npm start                            # http://localhost:3000
+npm run send-test-event -- 42-test   # во втором терминале, ответ 200</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>В каталог попадает только манифест: положите его в <code>registry/extensions/&lt;id&gt;/extension.yaml</code> (папка = <code>id</code>), затем <code>npm run registry:validate &amp;&amp; npm run registry:build</code> и закоммитьте обновлённый <code>registry/index.json</code>. Иконка по желанию: <code>site/assets/icons/&lt;id&gt;.svg</code>, 24px, линия. Все поля манифеста и опции генератора: <a href="create-extension.html">create-seomeow-extension</a>.</p>
+<h2 id="6-правила">6. Правила<a class="anchor" href="#6-правила" aria-label="Ссылка на раздел: 6. Правила">#</a></h2>
+<p>Почти всё проверяет CI, поэтому нарушение видно до ревью.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Правило</th>
+<th>Как проверяется</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Без эмодзи в коде, документах, манифестах и коммитах этого репозитория</td>
+<td><code>npm run check:emoji</code>, шаг CI «No emoji»</td>
+</tr>
+<tr>
+<td>Каждый коммит подписан по DCO: <code>git commit -s</code> добавляет <code>Signed-off-by: Имя &lt;email&gt;</code></td>
+<td>задача CI <code>dco</code></td>
+</tr>
+<tr>
+<td>Тексты манифеста (<code>description</code>, заголовки и описания настроек) ни к кому не обращаются: без «ты» и «вы». Кабинет говорит «вы», витрина говорит «ты», манифест нейтрален</td>
+<td>тест реестра</td>
+</tr>
+<tr>
+<td>Честный статус: <code>planned</code>, пока ничего не работает; <code>beta</code>, пока есть известные ограничения; <code>stable</code> только для работающего в продакшене. Не выдумывать установки, цены и даты</td>
+<td>ревью</td>
+</tr>
+<tr>
+<td>Только нужные права (<code>scopes</code>); события (<code>events</code>) требуют права <code>webhooks</code></td>
+<td><code>npm run registry:validate</code></td>
+</tr>
+<tr>
+<td>Новое поведение приходит с тестом; одна тема - один PR</td>
+<td>ревью, <code>npm test</code></td>
+</tr>
+<tr>
+<td>Интерфейс витрины: цвета, размеры и движение только из <code>site/tokens.css</code></td>
+<td><code>site/test/design.test.ts</code>: контраст, сырые цвета, reduced motion, доступные имена. Правила: <a href="design-system.html">Дизайн-система</a></td>
+</tr>
+<tr>
+<td>Всё из манифеста, что попадает в HTML, экранируется (<code>esc()</code>)</td>
+<td>тесты витрины</td>
+</tr>
+<tr>
+<td>Ни трекеров, ни cookies, ни внешних скриптов в <code>site/</code> и <code>packages/embed</code>; виджет меньше 15 КБ gzip</td>
+<td>тесты пакета и витрины</td>
+</tr>
+<tr>
+<td>Ссылки витрины на документы ведут на собранные страницы, не на GitHub</td>
+<td>проверка ссылок в <code>site/test/platform.test.ts</code></td>
+</tr>
+<tr>
+<td>Документ встроенного расширения <code>docs/extensions/&lt;id&gt;.md</code> содержит сводку, схему Mermaid и обязательные разделы, а строка о нём есть в <a href="extensions.html">таблице расширений</a></td>
+<td><code>site/test/platform.test.ts</code></td>
+</tr>
+<tr>
+<td>В <code>contributors</code> и в <code>by</code> истории обновлений - все, у кого есть коммиты в репозиториях seo-meow этого расширения (этот репозиторий и сервис расширения), из команды или снаружи; не указываются авторы сторонних открытых проектов, из которых взят код или шаблон, их коммиты до импорта в seo-meow и боты. Каждый логин есть в <code>registry/contributors.json</code> с источником</td>
+<td><code>registry/test/registry.test.ts</code></td>
+</tr>
+<tr>
+<td>Бренд в репозитории - только SeoMeow; секреты не коммитятся</td>
+<td>ревью</td>
+</tr>
+</tbody></table></div>
+<p>Подробнее для людей: <a href="contributing.html">Участие в проекте</a>. Уязвимость не публикуйте в issue: <a href="security.html">Безопасность</a>.</p>
+<h2 id="7-pr-ревью-и-метка-проверено">7. PR, ревью и метка «Проверено»<a class="anchor" href="#7-pr-ревью-и-метка-проверено" aria-label="Ссылка на раздел: 7. PR, ревью и метка «Проверено»">#</a></h2>
+<ol>
+<li>Форк, ветка, коммиты с <code>git commit -s</code>, PR в <code>main</code>.</li>
+<li>CI запускает проверку типов, <code>check:emoji</code>, валидацию и актуальность <code>registry/index.json</code>, сборку, все тесты на Node 20 и 22 и проверку <code>Signed-off-by</code> у каждого коммита. PR, который трогает выпуск пакетов или образ витрины, дополнительно проходит пробный выпуск без публикации.</li>
+<li>Команда SeoMeow смотрит описание, права, адреса и то, что сервис делает с данными канала. Чужой код в ядре не исполняется, поэтому ревью касается манифеста и поведения сервиса снаружи. Для своей версии CI ещё проверяет, что <code>forked_from</code> указывает на расширение из каталога.</li>
+<li>После мёржа расширение появляется в каталоге с меткой «Проверено» (значок у названия), автором и аватаром с GitHub (<code>author.github</code>). Встроенные расширения подписаны «от SeoMeow», расширения сообщества - «проверено командой SeoMeow». Своя версия видна ещё и в блоке «Версии от сообщества» на странице исходного расширения.</li>
+</ol>
+<p>Ваш логин появляется в «Контрибьюторах» и в истории обновлений встроенного расширения, когда ваш коммит попал в его репозиторий в seo-meow (этот или сервис расширения): логин и источник добавляются в <code>registry/contributors.json</code>, затем в манифест.</p>
+<p>Отдельного поля <code>verified</code> в манифесте нет: метку даёт сам факт, что манифест прошёл ревью и попал в <code>registry/</code>.</p>
+<h2 id="8-рассказать-в-сообществе">8. Рассказать в сообществе<a class="anchor" href="#8-рассказать-в-сообществе" aria-label="Ссылка на раздел: 8. Рассказать в сообществе">#</a></h2>
+<ul>
+<li>Ссылка на страницу расширения в каталоге: <code>&lt;адрес витрины&gt;/#/ext/&lt;id&gt;</code>.</li>
+<li>Пост в группу сообщества SeoMeow: что делает расширение, чем отличается от исходного (для своей версии), ссылка на страницу. Кнопка «Рассказать в сообществе» есть на странице расширения; пока группа не открыта, она показывает «скоро».</li>
+<li>Идеи и баги по любому расширению: форма «Обратная связь и идеи» внизу его страницы (текст, ник в Telegram, тип: идея, баг или «хочу участвовать»).</li>
+</ul>
+<h2 id="куда-дальше">Куда дальше<a class="anchor" href="#куда-дальше" aria-label="Ссылка на раздел: Куда дальше">#</a></h2>
+<ul>
+<li><a href="extensions.html">Расширения: статус и документы</a>: все 18, что работает сегодня, где код, сколько задач.</li>
+<li><a href="extension-guide.html">Расширение за 15 минут</a>: подписанные вебхуки, события, манифест.</li>
+<li><a href="publish-your-version.html">Как выпустить свою версию для других</a>.</li>
+<li><a href="mcp.html">MCP-сервер</a> и <a href="agents.html">AGENTS.md</a>.</li>
+<li><a href="index.html">Документация</a>: все документы репозитория.</li>
+</ul>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#за-60-секунд-свой-блок-на-настоящем-блоге">За 60 секунд: свой блок на настоящем блоге</a></li><li><a href="#с-ии-за-2-минуты">С ИИ за 2 минуты</a></li><li><a href="#что-сегодня-есть-и-чего-ещё-нет">Что сегодня есть и чего ещё нет</a></li><li><a href="#1-склонировать-и-проверить-10-минут">1. Склонировать и проверить (10 минут)</a></li><li><a href="#2-подключить-mcp-сервер-к-агенту">2. Подключить MCP-сервер к агенту</a></li><li><a href="#3-дать-агенту-контекст">3. Дать агенту контекст</a></li><li><a href="#4-выбрать-чем-заняться">4. Выбрать, чем заняться</a></li><li><a href="#5-создать-расширение-или-свою-версию">5. Создать расширение или свою версию</a></li><li><a href="#6-правила">6. Правила</a></li><li><a href="#7-pr-ревью-и-метка-проверено">7. PR, ревью и метка «Проверено»</a></li><li><a href="#8-рассказать-в-сообществе">8. Рассказать в сообществе</a></li><li><a href="#куда-дальше">Куда дальше</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

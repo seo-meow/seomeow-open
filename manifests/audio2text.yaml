@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: audio2text
+name: Аудио и видео в текст
+icon: site/assets/icons/audio2text.svg
+media: [site/assets/media/audio2text.svg]
+description:
+  ru: "Расшифровка голосовых, кружков, аудио и видео из постов канала в текст под постом: запись можно прочитать без звука, а поисковики и ИИ-ассистенты видят её содержание. Бета: открытый сервис находит записи через публичный API и CDN блога, расшифровывает их выбранным движком (локальный whisper.cpp без ключа или совместимый с OpenAI API по ключу; без движка демо) и готовит блок расшифровки и разметку для страницы поста. В самом блоге блока пока нет. Цена не решена."
+  en: "Voice messages, round videos, audio and video from channel posts as text under the post: readable without sound and visible to search engines and AI assistants. Beta: an open service finds recordings through the public API and the blog CDN, transcribes them with the chosen engine (local whisper.cpp, no key, or an OpenAI-compatible API; a demo without one) and prepares the transcript block and markup for the post page. The blog shows no block yet. Pricing not decided."
+author:
+  name: SeoMeow
+  github: seo-meow
+  url: https://seomeow.com
+# Contributors: add your GitHub login here with your first PR to this extension.
+contributors: [AleksandrPalchikov]
+# Update history: Dates and authors: seomeow-open extensions/audio2text commits, PR #1.
+version: 0.1.1
+changelog:
+  - version: 0.1.1
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Блог запоминается: enable, scan или transcribe с --blog сохраняют адрес, build, hide, show и status берут его; блога по умолчанию нет, без него команды останавливаются и ничего не запрашивают"
+        - "Выключение удаляет вывод всех блогов с расшифровками, включение возвращает каждый из сохранённого"
+        - "Платный внешний движок выбирается только явно (SEOMEOW_AUDIO2TEXT_PROVIDER=openai): ключ OPENAI_API_KEY в окружении сам по себе не используется"
+        - "Граница архива - первое включение, она сохраняется при выключении и включении; посты за время выключения - новые"
+      en:
+        - "The blog is remembered: enable, scan or transcribe with --blog save it and build, hide, show and status use it; there is no default blog, so without one the commands stop and request nothing"
+        - "Turning it off removes the output of every blog with transcripts, turning it on brings each back from storage"
+        - "A paid remote engine is chosen only explicitly (SEOMEOW_AUDIO2TEXT_PROVIDER=openai): an OPENAI_API_KEY in the environment is not used on its own"
+        - "The archive boundary is the first switch-on and survives disable and enable; posts published while off count as new"
+  - version: 0.1.0
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Первая версия (бета): открытый сервис находит голосовые, кружки и видео в постах через публичный API и CDN блога"
+        - "Расшифровка движком на выбор: локальный whisper.cpp (запись не уходит с машины) или совместимый с OpenAI API; без движка демо"
+        - "Блок расшифровки (HTML), разметка AudioObject и VideoObject с transcript и ресурс для блога; в самом блоге блока пока нет"
+      en:
+        - "First version (beta): the open service finds voice messages, round videos and videos in posts through the public API and the blog CDN"
+        - "Transcription with an engine of choice: local whisper.cpp (the recording stays on the machine) or an OpenAI-compatible API; a demo without an engine"
+        - "The transcript block (HTML), AudioObject and VideoObject markup with transcript, and a resource for the blog; the blog itself shows no block yet"
+kind: builtin
+categories: [content, geo, seo]
+sources: [telegram]
+scopes: [posts:read]
+settings:
+  type: object
+  properties:
+    media_kinds:
+      type: array
+      title: Что расшифровывать
+      description: "Только записи в постах с подписью: голосовое или кружок без текста сегодня не становится постом в блоге."
+      x-en:
+        title: What to transcribe
+        description: "Only recordings in posts with a caption: a voice message or round video without text does not become a blog post today."
+      default: [voice, video_note]
+      minItems: 1
+      uniqueItems: true
+      items:
+        type: string
+        oneOf:
+          - const: voice
+            title: Голосовые
+            x-en:
+              title: Voice messages
+          - const: video_note
+            title: Кружки
+            x-en:
+              title: Round videos
+          - const: audio
+            title: Аудиофайлы
+            description: "Подкасты и записи эфиров. У музыки расшифровка бесполезна."
+            x-en:
+              title: Audio files
+              description: "Podcasts and recorded streams. A transcript of music is of no use."
+          - const: video
+            title: Видео
+            description: "Видео, загруженные в Telegram. Ссылки на YouTube расшифровывает расширение youtube-transcript."
+            x-en:
+              title: Videos
+              description: "Videos uploaded to Telegram. YouTube links are transcribed by the youtube-transcript extension."
+    max_duration_minutes:
+      type: integer
+      title: Самая длинная запись, минут
+      description: "Записи длиннее не расшифровываются: от длины зависит цена."
+      x-en:
+        title: Longest recording, minutes
+        description: "Longer recordings are not transcribed: the price depends on the length."
+      minimum: 1
+      maximum: 60
+      default: 10
+    display:
+      type: string
+      title: Как показывать в блоге
+      x-en:
+        title: How the blog shows it
+      default: collapsed
+      oneOf:
+        - const: collapsed
+          title: Свёрнуто под постом
+          description: "Текст есть в HTML страницы, читатель раскрывает его нажатием."
+          x-en:
+            title: Collapsed under the post
+            description: "The text is in the page HTML; the reader opens it with a click."
+        - const: expanded
+          title: Развёрнуто
+          description: "Текст сразу виден под постом."
+          x-en:
+            title: Expanded
+            description: "The text is shown under the post right away."
+    transcribe_archive:
+      type: boolean
+      title: Расшифровать уже опубликованные посты
+      description: "Посты, опубликованные до включения расширения. С платным внешним движком запускается только после подтверждения, где видно, сколько записей уйдёт в расшифровку (в открытом сервисе - флаг --confirm)."
+      x-en:
+        title: Transcribe already published posts
+        description: "Posts published before the extension was turned on. With a paid remote engine it starts only after a confirmation that shows how many recordings it takes (--confirm in the open service)."
+      default: false
+homepage: https://seomeow.com
+status: beta

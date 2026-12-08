@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RFC 0002: режим разработчика и рантайм блоков на блоге · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html" aria-current="page">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">RFC 0002: режим разработчика и рантайм блоков на блоге</h1>
+<blockquote>
+<p><strong>Что:</strong> предложение для решения командой (Абрамов, Арсеньев): как разработчик за минуту видит свой блок на настоящем блоге SeoMeow, включает его только на своём канале и разворачивает одной кнопкой, и при этом чужой код никогда не выполняется ни на домене блога, ни в кабинете.
+<strong>Дата:</strong> 2026-12-01. Статус: <strong>на обсуждении</strong>. Продолжает <a href="rfc-0001.html">RFC 0001</a>. Ничего из этого не внедрено; в ядре ничего не меняется без решения Абрамова и Арсеньева.
+<strong>Главное:</strong></p>
+<ul>
+<li>Цель: от нуля до своего блока на живом публичном блоге меньше чем за 60 секунд, без установки чего-либо. Это песочница на витрине (снимок публичной страницы блога и блок в изолированном iframe) и локальная команда <code>seomeow dev</code>. Обе работают без изменений ядра (этап 0).</li>
+<li>На настоящем блоге блок расширения появляется только двумя способами: iframe с отдельного регистрируемого домена в песочнице без <code>allow-same-origin</code> и без навигации верхнего окна, или статический HTML, очищенный на сервере по строгому списку разрешённых тегов. Встроенного чужого скрипта на домене блога нет никогда.</li>
+<li>Установка по ссылке на манифест видна только владельцу канала (предпросмотр) до его явного «Включить для читателей» и только на его канале. Каталог остаётся витриной проверенных расширений.</li>
+<li>Ключи API выпускаются на один канал и одно расширение, с узкими правами, хранятся только хешем, показываются один раз, отзываются, ограничены по частоте и не действуют ни на другой канал, ни на API кабинета.</li>
+<li>Всё новое за флагами, выключено по умолчанию; выключенный флаг убирает все следы, включая разметку и заголовки CSP.</li>
+</ul>
+</blockquote>
+<h2 id="зачем">Зачем<a class="anchor" href="#зачем" aria-label="Ссылка на раздел: Зачем">#</a></h2>
+<p>Сейчас путь стороннего разработчика такой: склонировать репозиторий, собрать, написать сервис, открыть PR в каталог, ждать ревью и выкладки. Свой результат на блоге он видит через дни. Нужен момент «вау» в первую минуту и понятная дорога дальше: включить у себя, развернуть, предложить в каталог. При этом ядро, другие каналы и читатели не должны зависеть от чужого кода.</p>
+<h2 id="что-есть-сегодня-и-чего-нет">Что есть сегодня и чего нет<a class="anchor" href="#что-есть-сегодня-и-чего-нет" aria-label="Ссылка на раздел: Что есть сегодня и чего нет">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Что</th>
+<th>Состояние на 2026-12-01</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Публичный API чтения <code>GET https://&lt;канал&gt;.seomeow.com/api/v1/...</code></td>
+<td>работает, без ключа</td>
+</tr>
+<tr>
+<td>Установки расширений на канал, флаги, публичный <code>GET /api/v1/extensions</code></td>
+<td>в PR ядра, ждут ревью, флаги выключены</td>
+</tr>
+<tr>
+<td>Слоты на блоге (<code>head</code>, <code>post-bottom</code>, <code>blog-footer</code>, <code>site-footer</code>) только для встроенных расширений</td>
+<td>в PR ядра за флагом</td>
+</tr>
+<tr>
+<td>Подписанные вебхуки, проверка подписи в SDK и шаблоне</td>
+<td>SDK и шаблон есть; доставки из ядра нет</td>
+</tr>
+<tr>
+<td>Песочница, <code>seomeow dev</code>, установки по манифесту, ключи на канал, блоки сторонних расширений, формы</td>
+<td>нет, это предложение этого RFC</td>
+</tr>
+</tbody></table></div>
+<h2 id="путь-разработчика-за-60-секунд">Путь разработчика за 60 секунд<a class="anchor" href="#путь-разработчика-за-60-секунд" aria-label="Ссылка на раздел: Путь разработчика за 60 секунд">#</a></h2>
+<p>Время на шагах - целевое, не замер. Шаги 1-3 работают без входа и без изменений ядра.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Секунды</th>
+<th>Что делает</th>
+<th>Что видит</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0-10</td>
+<td>Открывает «Песочницу» на витрине расширений, вставляет адрес любого публичного блога SeoMeow (или берёт пример) и выбирает пост</td>
+<td>Настоящая страница поста этого блога: текст, картинки, оформление. Сверху полоса «Песочница разработчика. Это не сайт канала»</td>
+</tr>
+<tr>
+<td>10-25</td>
+<td>Выбирает слот («под постом», «шапка», «подвал», «боковая колонка») и шаблон блока: «Подписка», «Форма заявки», «Похожие посты», «Пустой»</td>
+<td>Блок сразу стоит в выбранном месте страницы, в рамке с подписью слота</td>
+</tr>
+<tr>
+<td>25-45</td>
+<td>Правит HTML, CSS и JS блока в редакторе рядом (или вставляет адрес своего сервиса, который отдаёт блок)</td>
+<td>Блок обновляется на странице на каждое сохранение; данные поста приходят в блок через контракт SDK</td>
+</tr>
+<tr>
+<td>45-55</td>
+<td>Нажимает «Попробовать на своём канале» и входит через Telegram</td>
+<td>Свой настоящий блог с блоком в слоте и полосой «Предпросмотр: видите только вы»</td>
+</tr>
+<tr>
+<td>55-60</td>
+<td>Нажимает «Развернуть» (Cloudflare Workers или Vercel) или «Включить для читателей»</td>
+<td>Мастер развёртывания с готовыми переменными; или экран согласия со списком прав, после него блок виден читателям только этого канала</td>
+</tr>
+</tbody></table></div>
+<p>Для тех, кто работает в редакторе кода: <code>npx seomeow dev --blog &lt;канал&gt; --post &lt;slug&gt;</code> открывает тот же снимок живого блога на <code>localhost</code> и подставляет блок из локальной папки с горячей перезагрузкой. Без сети: <code>--fixture</code> берёт сохранённую страницу.</p>
+<p class="hint" data-mermaid-note>Схема в формате Mermaid: GitHub и редакторы с поддержкой Mermaid рисуют её картинкой, здесь показан её текст.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>flowchart LR
+  A[Витрина: Песочница] --&gt; B[Снимок публичной страницы блога]
+  B --&gt; C[Блок в iframe песочницы на отдельном домене]
+  C --&gt; D{Дальше}
+  D --&gt;|Попробовать на своём канале| E[Вход владельца]
+  E --&gt; F[Предпросмотр только для владельца]
+  F --&gt; G[Включить для читателей своего канала]
+  D --&gt;|Развернуть| H[Шаблон Cloudflare Workers или Vercel]
+  H --&gt; I[Ссылка на манифест]
+  I --&gt; F
+  G --&gt; J[PR в каталог и ревью: метка Проверено]</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<h2 id="архитектура">Архитектура<a class="anchor" href="#архитектура" aria-label="Ссылка на раздел: Архитектура">#</a></h2>
+<h3 id="компоненты">Компоненты<a class="anchor" href="#компоненты" aria-label="Ссылка на раздел: Компоненты">#</a></h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Компонент</th>
+<th>Где живёт</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Песочница (<code>site/playground</code>)</td>
+<td>открыто, витрина</td>
+<td>редактор блока, выбор блога и слота, превью</td>
+</tr>
+<tr>
+<td>Снимок страницы (<code>@seomeow/preview</code>)</td>
+<td>открыто, пакет</td>
+<td>получает публичную HTML-страницу блога, вырезает все скрипты, обработчики событий и формы блога, ставит метки слотов, добавляет <code>noindex</code> и полосу «Песочница»</td>
+</tr>
+<tr>
+<td><code>seomeow dev</code> (<code>@seomeow/dev</code>)</td>
+<td>открыто, пакет</td>
+<td>локальный сервер: снимок живого блога плюс блок из папки разработчика, два разных порта как две разных происхождения</td>
+</tr>
+<tr>
+<td>Контракт блока</td>
+<td>открыто, <code>@seomeow/sdk</code></td>
+<td>типы запроса и ответа блока, помощник <code>defineBlock()</code> для фрейма, проверка подписи запроса</td>
+</tr>
+<tr>
+<td>Исполнитель фреймов</td>
+<td>отдельный регистрируемый домен (рабочее имя <code>&lt;ext-domain&gt;</code>)</td>
+<td>отдаёт документ блока с жёсткими заголовками; знает о выключении расширения; кэширует</td>
+</tr>
+<tr>
+<td>Установки, предпросмотр, ключи, данные расширений</td>
+<td>ядро (закрыто)</td>
+<td>хранение и проверка прав; в открытом репозитории только контракт API</td>
+</tr>
+<tr>
+<td>Рендер слотов</td>
+<td>ядро, блог</td>
+<td>вставляет iframe или очищенный HTML в слот; ничего, когда флаг выключен</td>
+</tr>
+<tr>
+<td>Шаблоны развёртывания</td>
+<td>открыто, <code>templates/deploy/*</code></td>
+<td>сервис блока и вебхуков с кнопкой развёртывания</td>
+</tr>
+</tbody></table></div>
+<h3 id="1-песочница-без-установки-и-seomeow-dev">1. Песочница без установки и <code>seomeow dev</code><a class="anchor" href="#1-песочница-без-установки-и-seomeow-dev" aria-label="Ссылка на раздел: 1. Песочница без установки и seomeow dev">#</a></h3>
+<ul>
+<li>Снимок страницы - статический HTML публичной страницы блога (тот же, что видит любой посетитель), из которого убраны все <code>&lt;script&gt;</code>, атрибуты <code>on*</code>, <code>&lt;form&gt;</code> блога и ссылки на кабинет. Скрипты блога на чужом домене не выполняются.</li>
+<li>Песочница отдаёт снимок со своего домена витрины с <code>X-Robots-Tag: noindex</code> и <code>robots.txt</code> с <code>Disallow</code>, чтобы не создавать дублей блога в поиске. Полоса «Песочница разработчика» закреплена и не скрывается блоком (блок живёт в iframe и не может её закрыть).</li>
+<li>Блок в песочнице рендерится тем же способом, что и на настоящем блоге: iframe на <code>&lt;ext-domain&gt;</code> с теми же атрибутами <code>sandbox</code>. Что работает в песочнице, то работает и в бою.</li>
+<li>Код из редактора уходит в исполнитель фреймов как черновик с коротким сроком жизни (24 часа), привязанный к случайному идентификатору; ссылкой «Поделиться» открывается только песочница, не блог.</li>
+<li>Получение страницы блога для снимка разрешено только с адресов <code>https://&lt;канал&gt;.seomeow.com</code> (и подтверждённых своих доменов каналов), никаких произвольных адресов: песочница не превращается в прокси.</li>
+<li><code>seomeow dev</code> делает то же локально: снимок на <code>localhost:8787</code>, блок на <code>localhost:8788</code> (другое происхождение), те же атрибуты <code>sandbox</code> и тот же CSP, что в бою. В StackBlitz и bolt.new (WebContainers), где фрейм со второго порта упирается в блокировку сторонних данных браузера, песочница работает в режиме одного происхождения: документ блока приходит с того же сервера и вставляется через <code>srcdoc</code> с теми же атрибутами <code>sandbox</code> (без <code>allow-same-origin</code>, происхождение непрозрачное). Горячая перезагрузка через сервер разработки, без кода в странице снимка.</li>
+</ul>
+<h3 id="2-установка-по-ссылке-на-манифест-видимая-только-владельцу">2. Установка по ссылке на манифест, видимая только владельцу<a class="anchor" href="#2-установка-по-ссылке-на-манифест-видимая-только-владельцу" aria-label="Ссылка на раздел: 2. Установка по ссылке на манифест, видимая только владельцу">#</a></h3>
+<ol>
+<li>В кабинете: «Расширения -&gt; Режим разработчика -&gt; Добавить по ссылке». Владелец вставляет <code>https://.../seomeow-extension.yaml</code> (или <code>/.well-known/seomeow-extension.yaml</code> сервиса из шаблона).</li>
+<li>Ядро получает манифест по правилам S4, проверяет той же JSON Schema, что и каталог, запоминает <code>sha256</code> и состояние <code>preview</code>.</li>
+<li>Предпросмотр: на блоге своего канала владелец видит блоки этой установки, читатели не видят ничего. Блоки предпросмотра никогда не приходят в HTML страницы: браузер владельца запрашивает их сам, с его входом в кабинет, и вставляет фреймы. Ссылка предпросмотра из кабинета (30 минут) - не пропуск: она только разрешает в CSP этой страницы адреса фреймов канала, а без входа владельца блоков не видно. Поэтому общий кэш не может отдать блок предпросмотра читателю. Страница предпросмотра помечена <code>noindex</code>, токен убирается из адресной строки до запуска аналитики.</li>
+<li>«Включить для читателей»: экран согласия со списком прав и адресов фреймов блока. После согласия состояние <code>live</code>, версия манифеста закреплена по <code>sha256</code>.</li>
+<li>Изменился манифест (новые права, новые адреса, новые слоты) - установка возвращается в <code>preview</code> до нового согласия. Тот же манифест с новым кодом блока по прежним адресам остаётся включённым; за код отвечает разработчик, изоляцию держит iframe.</li>
+<li>Установки по манифесту не попадают в каталог и не видны другим каналам. В кабинете у них метка «Не проверено командой SeoMeow». Путь в каталог прежний: PR в <code>registry/</code> и ревью.</li>
+<li>Ограничения: не больше 5 установок по манифесту на канал, не больше 3 блоков в одном слоте.</li>
+</ol>
+<h3 id="3-ключи-api-на-канал">3. Ключи API на канал<a class="anchor" href="#3-ключи-api-на-канал" aria-label="Ссылка на раздел: 3. Ключи API на канал">#</a></h3>
+<ul>
+<li>Выпускает только владелец в кабинете, для одной установки (каталожной или по манифесту) на своём канале.</li>
+<li>Права (новые значения <code>scopes</code>): <code>posts:read</code>, <code>channel:read</code>, <code>ext:data:write</code> (свои данные расширения на этом канале), <code>ext:blocks:write</code> (свои статические блоки), <code>ext:forms:read</code> (заявки своих форм). Других прав нет; права на платежи, пользователей, токены входа и чужие каналы не появятся (RFC 0001).</li>
+<li>Формат <code>smk_&lt;префикс&gt;_&lt;секрет&gt;</code>: префикс для поиска и показа в кабинете, секрет случайный, высокой энтропии. Хранится только хеш. Полный ключ показывается один раз при выпуске.</li>
+<li>Отзыв в кабинете действует сразу; выключение или удаление установки отзывает все её ключи. Необязательный срок действия.</li>
+<li>Ограничение частоты на ключ и на канал, ответ <code>429</code> с <code>Retry-After</code>. Журнал вызовов виден владельцу: когда, какой ключ, какой метод, код ответа.</li>
+<li>Ключ действует только на <code>/api/v1/ext/*</code> и только на канале, для которого выпущен. С ключом на чужом хосте ответ <code>403</code>; на любом пути кабинета или служебном пути ключ не принимается вовсе.</li>
+</ul>
+<h3 id="4-слоты-на-блоге">4. Слоты на блоге<a class="anchor" href="#4-слоты-на-блоге" aria-label="Ссылка на раздел: 4. Слоты на блоге">#</a></h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Слот</th>
+<th>Где</th>
+<th>Для сторонних блоков</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>post-bottom</code></td>
+<td>под текстом поста</td>
+<td>да</td>
+</tr>
+<tr>
+<td><code>site-header</code></td>
+<td>под шапкой блога</td>
+<td>да, высота до 120 px</td>
+</tr>
+<tr>
+<td><code>site-footer</code>, <code>blog-footer</code></td>
+<td>подвал</td>
+<td>да</td>
+</tr>
+<tr>
+<td><code>sidebar</code></td>
+<td>боковая колонка на широком экране; на телефоне под постом</td>
+<td>да</td>
+</tr>
+<tr>
+<td><code>head</code></td>
+<td><code>&lt;head&gt;</code> страницы</td>
+<td><strong>нет</strong>: только встроенные расширения ядра; сторонние не могут добавить мета-теги, скрипты или стили</td>
+</tr>
+</tbody></table></div>
+<p>Два режима блока:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Режим</th>
+<th>Как попадает на страницу</th>
+<th>Когда выбирать</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>frame</code></td>
+<td><code>&lt;iframe&gt;</code> на <code>https://&lt;id&gt;.&lt;ext-domain&gt;/r/&lt;установка&gt;/&lt;слот&gt;</code></td>
+<td>интерактив: формы, калькуляторы, плееры</td>
+</tr>
+<tr>
+<td><code>static</code></td>
+<td>очищенный HTML внутри разметки блога, без скриптов</td>
+<td>текст и ссылки: «Похожие посты», подписка, баннер; лучше для поиска и скорости</td>
+</tr>
+</tbody></table></div>
+<p>Атрибуты фрейма задаёт только ядро, расширение их не выбирает:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>&lt;iframe
+  src=&quot;https://&lt;id&gt;.&lt;ext-domain&gt;/r/&lt;установка&gt;/post-bottom?post=&lt;slug&gt;&amp;lang=ru&quot;
+  sandbox=&quot;allow-scripts allow-forms allow-popups&quot;
+  allow=&quot;&quot;
+  referrerpolicy=&quot;no-referrer&quot;
+  loading=&quot;lazy&quot;
+  title=&quot;&lt;название расширения&gt;&quot;
+  style=&quot;width:100%;height:&lt;min_height&gt;px;border:0&quot;&gt;&lt;/iframe&gt;</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<ul>
+<li>Нет <code>allow-same-origin</code>: у документа блока непрозрачное происхождение, он не читает ни хранилище, ни cookies, ни DOM блога. Нет <code>allow-top-navigation*</code>: блок не уводит читателя со страницы. Нет <code>allow-modals</code>: блок не открывает <code>alert</code>, <code>confirm</code>, <code>prompt</code>. Нет <code>allow-popups-to-escape-sandbox</code>: окно, которое блок открывает по клику, тоже в песочнице и не может выдать себя за обычную страницу (например, вход через Telegram) с доверенного блога. Пустой <code>allow</code>: нет камеры, микрофона, геолокации, платёжного API.</li>
+<li>CSP блога (<code>frame-src</code>) дополняется ровно происхождениями фреймов этой страницы, и только когда флаг включён: на этапе 2 это свои https-хосты разработчиков из манифестов, которые владелец включил для читателей (на странице предпросмотра владельца - и хосты его установок в предпросмотре). Никогда домены SeoMeow, IP-адреса, <code>localhost</code>, <code>.local</code>, <code>.internal</code> и имена сервисов вроде <code>nip.io</code>, где в имени записан адрес; хост фрейма должен разрешаться в публичные адреса. Отдельный домен <code>&lt;ext-domain&gt;</code> с исполнителем фреймов - цель для каталожных блоков (этап 1, открытое решение 1).</li>
+<li>Высота: блок шлёт <code>postMessage({ type: &quot;seomeow:resize&quot;, height, nonce })</code>, где <code>nonce</code> - случайное значение, которое страница выдала этому фрейму в его адресе (<code>frame=</code>). Код ядра принимает сообщение, только если <code>event.source</code> - это окно именно этого фрейма, <code>nonce</code> совпадает с выданным этому фрейму, <code>height</code> - число, и ограничивает его диапазоном 0-1200 px (для <code>site-header</code> до 120 px). Других сообщений ядро не принимает и данных во фрейм не передаёт.</li>
+<li>Пока фреймы отдаёт сам разработчик (этап 2, без исполнителя), SeoMeow не задаёт документу блока ни CSP, ни <code>frame-ancestors</code>, ни <code>connect-src</code>: что документ загружает и куда ходит, решает разработчик. Экран согласия показывает хосты фреймов, а не все адреса, к которым обращается код блока; изоляцию от блога держит песочница iframe. Шаблон <code>templates/block-starter</code> сам ставит строгие заголовки, их стоит оставить.</li>
+<li>Исполнитель фреймов (когда появится) отдаёт документ блока с заголовками: CSP <code>sandbox allow-scripts allow-forms allow-popups</code> (песочница и при открытии адреса напрямую), <code>frame-ancestors</code> только домены блогов SeoMeow и подтверждённые свои домены каналов, <code>script-src</code> и <code>connect-src</code> только адреса из манифеста и API расширений, <code>form-action</code> так же.</li>
+<li>Статический HTML очищается дважды: при записи через API и при рендере. Разрешено: <code>p, br, a, strong, em, ul, ol, li, h3, h4, blockquote, figure, figcaption, img, span</code>; атрибуты <code>href</code> (только <code>https:</code> и <code>mailto:</code>), <code>src</code> (только <code>https:</code>), <code>alt</code>, <code>title</code>, <code>class</code> с префиксом <code>sm-</code> (классы дизайн-системы блога). Ссылки получают <code>rel=&quot;nofollow ugc noopener&quot;</code>. Нет <code>style</code>, <code>id</code>, <code>on*</code>, <code>form</code>, <code>input</code>, <code>iframe</code>, <code>svg</code>, <code>math</code>. До 32 КБ на блок.</li>
+</ul>
+<p>Кэширование и изоляция сбоев:</p>
+<ul>
+<li>Статический блок кэшируется по <code>(канал, установка, слот, пост)</code> со сроком из ответа (от 60 секунд до суток) и отдачей устаревшего, пока идёт обновление. Push через <code>PUT /api/v1/ext/blocks/...</code> обновляет кэш сразу.</li>
+<li>На все блоки страницы у рендера бюджет 300 мс. Не успел блок - страница уходит без него (или со старой копией). Ошибка блока не меняет код ответа страницы.</li>
+<li>Фреймы грузятся лениво; место под фрейм резервируется по <code>min_height</code> из манифеста, чтобы страница не прыгала.</li>
+<li>Отключение по сбоям: после серии ошибок или тайм-аутов адрес расширения выключается на 5 минут для всех каналов, потом пробуется снова.</li>
+<li>Аварийное выключение расширения (RFC 0001) действует в исполнителе фреймов и в рендере: пустой документ и пустой слот у всех каналов без релиза блога.</li>
+<li>Не больше 3 фреймов сторонних расширений на странице.</li>
+</ul>
+<p class="hint" data-mermaid-note>Схема в формате Mermaid: GitHub и редакторы с поддержкой Mermaid рисуют её картинкой, здесь показан её текст.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>flowchart TB
+  R[Читатель] --&gt; B[Блог канала]
+  B --&gt;|флаг выключен| N[Страница как сегодня]
+  B --&gt;|static| S[Очищенный HTML из кэша блоков]
+  B --&gt;|frame| F[&quot;iframe на ext-domain: sandbox без allow-same-origin&quot;]
+  F --&gt; X[Исполнитель фреймов]
+  X --&gt;|манифест: адреса| D[Сервис разработчика]
+  D --&gt;|публичный API и ключ канала| API[API расширений]
+  S --&gt; API</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<h3 id="5-развёртывание-одной-кнопкой-и-управляемый-рантайм">5. Развёртывание одной кнопкой и управляемый рантайм<a class="anchor" href="#5-развёртывание-одной-кнопкой-и-управляемый-рантайм" aria-label="Ссылка на раздел: 5. Развёртывание одной кнопкой и управляемый рантайм">#</a></h3>
+<ul>
+<li><code>templates/deploy/cloudflare-worker</code> и <code>templates/deploy/vercel</code>: один и тот же сервис - блок (<code>GET /block</code>), вебхуки с проверкой подписи (<code>POST /webhook</code>), манифест (<code>GET /.well-known/seomeow-extension.yaml</code>, собирается из переменных окружения).</li>
+<li>Кнопки «Deploy to Cloudflare» и «Deploy to Vercel» в README шаблона, в песочнице и в <code>create-seomeow-extension</code>. Мастер спрашивает только <code>SEOMEOW_CHANNEL</code> и <code>SEOMEOW_WEBHOOK_SECRET</code>; ключ API добавляется после выпуска в кабинете.</li>
+<li>После развёртывания мастер показывает ссылку на манифест и кнопку «Добавить на мой канал» (переход в кабинет с заполненной ссылкой).</li>
+<li>Код из песочницы экспортируется в этот шаблон (архив или новый репозиторий через GitHub).</li>
+<li>Управляемый рантайм (позже, отдельным RFC): SeoMeow сам размещает статические сборки блоков на <code>&lt;ext-domain&gt;</code>, затем изолированные функции. Условия: только проверенные расширения, квоты, выход в сеть только к публичному API и адресам из манифеста. До этого RFC код разработчика живёт у разработчика.</li>
+</ul>
+<h3 id="6-основа-для-crm-подобных-расширений-и-многоязычных-сайтов">6. Основа для CRM-подобных расширений и многоязычных сайтов<a class="anchor" href="#6-основа-для-crm-подобных-расширений-и-многоязычных-сайтов" aria-label="Ссылка на раздел: 6. Основа для CRM-подобных расширений и многоязычных сайтов">#</a></h3>
+<p>Ядро даёт не «CRM» и не «переводы», а несколько общих примитивов; продукты собираются из них расширениями.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Примитив</th>
+<th>Что даёт</th>
+<th>Где хранится</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Данные расширения</td>
+<td>ключ-значение по <code>(канал, установка, коллекция, ключ)</code>, до 1 МБ на установку</td>
+<td>ядро</td>
+</tr>
+<tr>
+<td>Формы</td>
+<td>в манифесте <code>forms: [{ id, fields, consent_text }]</code>; читатель отправляет форму из фрейма; заявки хранятся по <code>(канал, установка, форма)</code>, срок по умолчанию 180 дней; владелец выгружает CSV и удаляет</td>
+<td>ядро</td>
+</tr>
+<tr>
+<td>События читателей</td>
+<td>счётчики по <code>(канал, установка, событие, день)</code>: показ блока, клик, отправка формы. Без cookies, без идентификаторов читателя, без IP</td>
+<td>ядро</td>
+</tr>
+<tr>
+<td>Вебхуки</td>
+<td>новые события <code>form.submitted</code>, <code>reader.daily</code> (сводка за день) в дополнение к <code>post.changed</code>, <code>channel.updated</code></td>
+<td>доставка из ядра, подпись как сегодня</td>
+</tr>
+<tr>
+<td>Страница настроек в кабинете</td>
+<td><code>setup_url</code> расширения открывается в кабинете тем же iframe песочницы с <code>&lt;ext-domain&gt;</code>, не на домене кабинета</td>
+<td>исполнитель фреймов</td>
+</tr>
+</tbody></table></div>
+<p>Композиции:</p>
+<ul>
+<li><strong>Заявки и мини-CRM:</strong> блок-форма в <code>post-bottom</code> (режим <code>frame</code>) -&gt; заявки в ядре -&gt; список заявок на странице настроек расширения в кабинете -&gt; вебхук <code>form.submitted</code> в CRM разработчика или в коннектор amoCRM, Bitrix24 и т. п. как отдельное расширение.</li>
+<li><strong>Многоязычный сайт:</strong> расширение translate пишет переводы через <code>ext:data:write</code> -&gt; блог (ядро) отдаёт <code>/&lt;язык&gt;/post/&lt;slug&gt;</code> и сам ставит <code>hreflang</code> и <code>canonical</code> из этих данных -&gt; переключатель языка - статический блок в <code>site-header</code>. Расширение не трогает <code>&lt;head&gt;</code>.</li>
+<li><strong>Подписка и лид-магнит:</strong> форма + данные (выданные материалы) + сводка событий.</li>
+</ul>
+<p>Заявки - это персональные данные читателей. До включения форм нужны решения: кто оператор, текст согласия, где хранятся данные, срок хранения (см. «Открытые решения»).</p>
+<h2 id="модель-угроз">Модель угроз<a class="anchor" href="#модель-угроз" aria-label="Ссылка на раздел: Модель угроз">#</a></h2>
+<p>Нападающие: <strong>A1</strong> злонамеренный автор расширения; <strong>A2</strong> злонамеренный читатель; <strong>A3</strong> взломанный сервер расширения (автор честный, код подменён); <strong>A4</strong> владелец другого канала.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Инвариант</th>
+<th>Угроза</th>
+<th>Кто</th>
+<th>Защита</th>
+<th>Тест</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>S1 изоляция UI</td>
+<td>скрипт блока читает данные входа владельца или DOM блога, меняет страницу, уводит читателя на фишинговую страницу</td>
+<td>A1, A3</td>
+<td>только iframe на отдельном регистрируемом домене без <code>allow-same-origin</code> и без навигации верхнего окна, или очищенный статический HTML; CSP <code>frame-src</code> только <code>&lt;ext-domain&gt;</code>; документ блока со своим CSP</td>
+<td>тест рендера: у каждого фрейма ровно разрешённый набор <code>sandbox</code>, хост <code>src</code> на <code>&lt;ext-domain&gt;</code>; браузерный тест: из фрейма <code>top.location</code>, <code>parent.document</code>, <code>localStorage</code>, <code>document.cookie</code> недоступны; корпус XSS-векторов через очистку статического HTML</td>
+</tr>
+<tr>
+<td>S1</td>
+<td><code>postMessage</code> с подделанными данными в код ядра</td>
+<td>A1, A3, A2</td>
+<td>принимается только <code>seomeow:resize</code> от окна своего фрейма, только число, ограничение высоты</td>
+<td>тест: сообщения от другого окна, не числа, огромные значения игнорируются</td>
+</tr>
+<tr>
+<td>S1</td>
+<td>очищенный HTML собирается в скрипт после рендера (mXSS)</td>
+<td>A1</td>
+<td>очистка при записи и при рендере, нет <code>svg</code>, <code>math</code>, <code>style</code>; рендер не разбирает HTML повторно на клиенте</td>
+<td>тест на известные mXSS-строки, сравнение результата двух очисток</td>
+</tr>
+<tr>
+<td>S2 видимость</td>
+<td>блок по манифесту показан читателям без согласия владельца</td>
+<td>A1</td>
+<td>состояние <code>preview</code> по умолчанию; блоки предпросмотра только в браузере владельца после запроса с его входом; ссылка предпросмотра не пропуск (только адреса фреймов для CSP); HTML страницы предпросмотра без блоков предпросмотра, поэтому общий кэш их не отдаст</td>
+<td>тест: читатель без входа, вход другого владельца и ссылка без входа не дают блоков предпросмотра; публичный список блоков их не содержит ни с каким заголовком</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>владелец канала A ставит блок на канал B</td>
+<td>A4</td>
+<td>установка привязана к каналу, рендер берёт установки только по хосту запроса</td>
+<td>тест: установка на A не появляется на B ни в предпросмотре, ни для читателей</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>автор тихо расширяет права или адреса после согласия</td>
+<td>A1, A3</td>
+<td>закрепление по <code>sha256</code>; изменение прав, адресов или слотов возвращает в <code>preview</code></td>
+<td>тест: новый манифест с новым <code>scope</code> или адресом выключает показ читателям</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>сторонний блок попадает в каталог в обход ревью</td>
+<td>A1</td>
+<td>каталог строится только из <code>registry/</code> после PR и ревью; установки по манифесту в каталоге не появляются</td>
+<td>тест витрины и кабинета: установки по манифесту не в каталоге</td>
+</tr>
+<tr>
+<td>S3 ключи</td>
+<td>ключ канала A используется на канале B или для API кабинета</td>
+<td>A4, A3</td>
+<td>ключ привязан к каналу и установке, принимается только на <code>/api/v1/ext/*</code></td>
+<td>тест: ключ A на хосте B - <code>403</code>; ключ на путях кабинета - <code>401</code>; ключ без нужного права - <code>403</code></td>
+</tr>
+<tr>
+<td>S3</td>
+<td>утечка базы раскрывает ключи</td>
+<td>любой</td>
+<td>в базе только хеш; полный ключ показывается один раз</td>
+<td>тест: после выпуска ключа в хранилище нет его открытого значения</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>перебор или злоупотребление ключом</td>
+<td>A2, A3</td>
+<td>ограничение частоты на ключ и канал, неверные ключи тоже считаются; ключи и токены предпросмотра не попадают в отчёты об ошибках; мгновенный отзыв</td>
+<td>тест: <code>429</code> после лимита, в том числе для потока неверных ключей; отозванный ключ - <code>401</code> сразу</td>
+</tr>
+<tr>
+<td>S4 SSRF</td>
+<td>ссылка на манифест или адрес блока ведёт во внутреннюю сеть или к метаданным облака</td>
+<td>A1, A4</td>
+<td>только <code>https</code>; адрес разрешается один раз и соединение идёт на проверенный IP; запрещены частные, локальные, link-local, CGNAT, адреса метаданных и IPv4 внутри IPv6; редиректы проверяются заново; пределы размера и времени; число скачиваний манифеста ограничено на канал и пользователя (<code>429</code>); хост фрейма - публичное имя, которое разрешается в публичные адреса</td>
+<td>матрица: <code>http://</code>, <code>127.0.0.1</code>, <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>, <code>169.254.169.254</code>, <code>100.64.0.0/10</code>, <code>::1</code>, <code>fc00::/7</code>, <code>::ffff:127.0.0.1</code>, смена DNS-ответа между проверкой и запросом, редирект на частный адрес, ответ больше предела, медленный ответ</td>
+</tr>
+<tr>
+<td>S4</td>
+<td>песочница витрины как открытый прокси</td>
+<td>A2</td>
+<td>снимок только с адресов блогов SeoMeow и подтверждённых доменов каналов</td>
+<td>тест: произвольный адрес - отказ</td>
+</tr>
+<tr>
+<td>S5 флаги</td>
+<td>новая функция влияет на каналы, где её не включали</td>
+<td>все</td>
+<td>всё за флагами, по умолчанию выключено; выключение убирает разметку, CSP, эндпоинты</td>
+<td>тест: при выключенных флагах HTML и заголовки блога совпадают с текущими байт в байт; эндпоинты <code>404</code></td>
+</tr>
+<tr>
+<td>S5</td>
+<td>падение сервиса расширения роняет блог</td>
+<td>A3</td>
+<td>бюджет 300 мс, ленивые фреймы, отключение по сбоям, аварийный выключатель</td>
+<td>тест: сервис блока не отвечает - страница <code>200</code> в пределах бюджета, слот пуст</td>
+</tr>
+<tr>
+<td>S6 открытость</td>
+<td>в открытом репозитории описано внутреннее устройство защиты ядра или служебные адреса</td>
+<td>любой</td>
+<td>в открытой части только контракт публичного API и поведение, видимое снаружи</td>
+<td>проверка в CI: поиск IP-адресов, служебных имён хостов и секретов в <code>docs/</code> и коде (gitleaks уже есть) и ревью документа командой</td>
+</tr>
+</tbody></table></div>
+<p>Чего этот дизайн не обещает: что код расширения честный (за это отвечают ревью каталога и согласие владельца), что фишинг внутри фрейма невозможен (блок может нарисовать форму входа; поэтому у фрейма подпись с названием расширения, а в правилах каталога запрет форм входа), что сервис разработчика доступен.</p>
+<h2 id="модель-данных-что-хранится-обобщённо">Модель данных: что хранится (обобщённо)<a class="anchor" href="#модель-данных-что-хранится-обобщённо" aria-label="Ссылка на раздел: Модель данных: что хранится (обобщённо)">#</a></h2>
+<p>Без устройства хранения ядра, только что хранится и с какими гарантиями:</p>
+<ul>
+<li>установки по манифесту: ссылка, <code>sha256</code> и состояние (<code>preview</code> или <code>live</code>) с тем, на что владелец согласился;</li>
+<li>ключи API: открытое значение не хранится, в кабинете виден только префикс;</li>
+<li>статические блоки: HTML после очистки, до 32 КБ на блок;</li>
+<li>данные расширения: JSON по ключам, квоты на установку;</li>
+<li>заявки форм: персональные данные, срок хранения и удаление по открытому решению 7;</li>
+<li>дневные счётчики событий: без данных о читателе;</li>
+<li>история действий в режиме разработчика: хранится ограниченный срок;</li>
+<li>черновики песочницы: вне ядра, 24 часа.</li>
+</ul>
+<h2 id="набросок-api">Набросок API<a class="anchor" href="#набросок-api" aria-label="Ссылка на раздел: Набросок API">#</a></h2>
+<p>Публичный API расширений (ключ канала в заголовке <code>X-SeoMeow-Key: smk_...</code>, канал по хосту; ключ не принимается как <code>Authorization: Bearer</code>):</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Путь</th>
+<th>Право</th>
+<th>Что</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/v1/ext/whoami</code></td>
+<td>любое</td>
+<td>канал, расширение, права ключа</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/v1/ext/blocks/{slot}</code></td>
+<td><code>ext:blocks:write</code></td>
+<td>тело <code>{ &quot;post&quot;: &quot;&lt;slug&gt;&quot; | null, &quot;html&quot;: &quot;...&quot;, &quot;ttl&quot;: 300 }</code>, ответ - очищенный HTML</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/ext/blocks/{slot}</code></td>
+<td><code>ext:blocks:write</code></td>
+<td>убрать блок</td>
+</tr>
+<tr>
+<td>GET, PUT, DELETE</td>
+<td><code>/api/v1/ext/data/{collection}/{key}</code></td>
+<td><code>ext:data:write</code> (GET с ним же)</td>
+<td>данные расширения на этом канале</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/ext/forms/{form}/submissions?cursor=</code></td>
+<td><code>ext:forms:read</code></td>
+<td>заявки своей формы</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/ext/events?from=&amp;to=</code></td>
+<td><code>ext:data:write</code></td>
+<td>дневные счётчики</td>
+</tr>
+</tbody></table></div>
+<p>Контракт блока (ядро или исполнитель фреймов вызывают сервис разработчика, запрос подписан как вебхук):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>GET https://&lt;сервис&gt;/block?slot=post-bottom&amp;channel=&lt;канал&gt;&amp;post=&lt;slug&gt;&amp;lang=ru
+X-SeoMeow-Signature: t=&lt;время&gt;,v1=&lt;подпись&gt;
+
+200 { &quot;mode&quot;: &quot;static&quot;, &quot;html&quot;: &quot;&lt;p&gt;...&lt;/p&gt;&quot;, &quot;ttl&quot;: 300 }
+200 { &quot;mode&quot;: &quot;frame&quot;, &quot;min_height&quot;: 160 }
+204 (нет блока для этого поста)</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Для <code>frame</code> исполнитель фреймов берёт документ с <code>endpoints.frame_url</code> из манифеста. Отправка формы и счётчики из фрейма идут в API расширений с короткоживущим токеном показа, который исполнитель кладёт в документ фрейма; этот токен годится только для своей установки, своей формы и одного показа.</p>
+<p>API кабинета (вход владельца, канал по хосту):</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Путь</th>
+<th>Что</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>POST</td>
+<td><code>/api/v1/admin/extensions/dev/installations</code></td>
+<td><code>{ &quot;manifestUrl&quot;: &quot;https://...&quot; }</code> -&gt; установка в <code>preview</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/admin/extensions/dev/installations</code></td>
+<td>установки по манифесту этого канала</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/admin/extensions/dev/installations/{id}/refresh</code></td>
+<td>перечитать манифест; при росте прав - снова предпросмотр</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/v1/admin/extensions/dev/installations/{id}/visibility</code></td>
+<td><code>{ &quot;visibility&quot;: &quot;live&quot;, &quot;consentDigest&quot;: &quot;...&quot; }</code> после экрана согласия</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/admin/extensions/dev/blocks</code></td>
+<td>блоки предпросмотра для страницы блога (только владельцу, с его входом)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/admin/extensions/dev/preview-link</code></td>
+<td>ссылка предпросмотра на 30 минут: только разрешает адреса фреймов в CSP страницы, не пропуск</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/admin/extensions/dev/keys</code></td>
+<td><code>{ &quot;installationId&quot;: &quot;&lt;id&gt;&quot;, &quot;scopes&quot;: [...], &quot;expiresInDays&quot;: null }</code> -&gt; ключ один раз</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/admin/extensions/dev/keys</code></td>
+<td>список без секретов: префикс, права, последнее использование</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/admin/extensions/dev/keys/{id}</code></td>
+<td>отзыв</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/admin/extensions/{id}/forms/{form}/export.csv</code></td>
+<td>выгрузка заявок</td>
+</tr>
+</tbody></table></div>
+<p>Публичный <code>GET /api/v1/extensions</code> для рендера блога дополняется списком блоков: <code>{ &quot;&lt;id&gt;&quot;: { &quot;enabled&quot;: true, &quot;public&quot;: {...}, &quot;blocks&quot;: [{ &quot;slot&quot;: &quot;post-bottom&quot;, &quot;mode&quot;: &quot;frame&quot;, &quot;min_height&quot;: 160 }] } }</code>.</p>
+<p>Манифест получает необязательные поля: <code>blocks: [{ slot, mode, min_height }]</code>, <code>endpoints.block_url</code>, <code>endpoints.frame_url</code>, <code>connect: [&quot;https://...&quot;]</code> (адреса, к которым ходит фрейм), <code>forms</code>. Схема в <code>registry/schema</code> и типы в SDK меняются одним PR с тестом синхронизации.</p>
+<h2 id="флаги">Флаги<a class="anchor" href="#флаги" aria-label="Ссылка на раздел: Флаги">#</a></h2>
+<p>Все выключены по умолчанию. Выключатели открытой части:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Где</th>
+<th>Флаг</th>
+<th>Что включает</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>витрина</td>
+<td><code>SITE_PLAYGROUND=1</code></td>
+<td>раздел «Песочница»</td>
+</tr>
+<tr>
+<td>исполнитель фреймов</td>
+<td><code>RUNNER_ENABLED=1</code></td>
+<td>отдача документов блоков; выключен - пустой документ для всех</td>
+</tr>
+</tbody></table></div>
+<p>В ядре и в блоге свои выключатели (их имена - внутренние): установки по манифесту и предпросмотр; ключи и API данных расширения; блоки сторонних расширений в слотах блога и их адреса в CSP; формы, заявки и события; экран «Режим разработчика» в кабинете.</p>
+<p>Выключение любого флага убирает его эффект целиком: нет разметки, нет записи в CSP, эндпоинты отвечают <code>404</code>, данные не удаляются. Блок, выключенный владельцем, уходит от читателей не мгновенно, а после кэшей блога (порядка минут); для инцидентов у блога есть аварийный выключатель всех фреймов.</p>
+<h2 id="этапы">Этапы<a class="anchor" href="#этапы" aria-label="Ссылка на раздел: Этапы">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Этап</th>
+<th>Что</th>
+<th>Где</th>
+<th>Готово, когда</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>Песочница на витрине, <code>seomeow dev</code>, контракт блока в SDK, шаблоны развёртывания</td>
+<td>только открытая часть, ядро не меняется</td>
+<td>разработчик без входа видит свой блок на снимке живого блога; тесты S1 для атрибутов фрейма и снимка, S4 для получения снимка</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Исполнитель фреймов на отдельном домене; слоты блога выводят блоки только проверенных каталожных расширений</td>
+<td>исполнитель + блог за флагом</td>
+<td>первый проверенный блок на одном тестовом канале команды; тесты S1, S5 (байт в байт при выключенном флаге)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Установка по манифесту и предпросмотр только для владельца</td>
+<td>ядро + кабинет + блог</td>
+<td>владелец видит свой блок на своём блоге, читатели нет; тесты S2 и S4</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Ключи на канал, статические блоки через API, данные расширения</td>
+<td>ядро + кабинет</td>
+<td>ключ одного канала не работает на другом и в кабинете; тесты S3</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Формы, заявки, события читателей</td>
+<td>ядро + блог</td>
+<td>после решения по персональным данным; выгрузка и удаление заявок</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Управляемый рантайм</td>
+<td>отдельный RFC</td>
+<td>-</td>
+</tr>
+</tbody></table></div>
+<p>Этап 0 даёт момент «вау» уже сейчас и не требует ничего от команды ядра, кроме ревью этого RFC и решения про отдельный домен.</p>
+<h2 id="что-открыто-что-в-ядре">Что открыто, что в ядре<a class="anchor" href="#что-открыто-что-в-ядре" aria-label="Ссылка на раздел: Что открыто, что в ядре">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Открыто (этот репозиторий)</th>
+<th>Ядро (закрыто)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>песочница и снимок страницы, <code>@seomeow/preview</code>, <code>@seomeow/dev</code></td>
+<td>установки, предпросмотр, видимость</td>
+</tr>
+<tr>
+<td>контракт блока, <code>defineBlock()</code>, типы API расширений в SDK</td>
+<td>выпуск, хранение и проверка ключей</td>
+</tr>
+<tr>
+<td>схема манифеста: <code>blocks</code>, <code>forms</code>, <code>connect</code>, новые <code>scopes</code></td>
+<td>хранение блоков, данных, заявок, событий</td>
+</tr>
+<tr>
+<td>шаблоны Cloudflare Workers и Vercel</td>
+<td>рендер слотов, CSP блога, приём <code>postMessage</code></td>
+</tr>
+<tr>
+<td>общая проверка адресов против SSRF (вынести из <code>extensions/site-sync</code> в пакет)</td>
+<td>получение манифестов и вызов сервисов расширений</td>
+</tr>
+<tr>
+<td>документация и тесты контракта</td>
+<td>исполнитель фреймов: открыть код или держать в ядре - открытое решение</td>
+</tr>
+</tbody></table></div>
+<h2 id="открытые-решения-для-абрамова-и-арсеньева">Открытые решения для Абрамова и Арсеньева<a class="anchor" href="#открытые-решения-для-абрамова-и-арсеньева" aria-label="Ссылка на раздел: Открытые решения для Абрамова и Арсеньева">#</a></h2>
+<ol>
+<li><strong>Домен для фреймов.</strong> Отдельный регистрируемый домен (не поддомен <code>seomeow.com</code>): какой, и где работает исполнитель фреймов - у нас или на краевой платформе.</li>
+<li><strong>Песочница на витрине.</strong> Допустим ли снимок публичной страницы блога на домене витрины (без скриптов, <code>noindex</code>, с полосой «Песочница»)? Альтернатива - собственный шаблон блога в песочнице, но тогда это уже не «настоящий блог».</li>
+<li><strong>Как блог узнаёт владельца в предпросмотре.</strong> Решено: вариант А. Клиентский код ядра на странице блога, который знает о входе владельца, запрашивает <code>GET /api/v1/admin/extensions/dev/blocks</code> и вставляет фреймы. Короткая ссылка из кабинета (бывший вариант Б) осталась только для того, чтобы страница разрешила адреса фреймов в CSP; блоков она не открывает.</li>
+<li><strong>Установки по манифесту:</strong> решено в ядре, вне этого документа.</li>
+<li><strong>Ключи:</strong> формат, алгоритм хеширования, числа лимитов, срок действия по умолчанию.</li>
+<li><strong>Очистка статического HTML:</strong> какая библиотека на сервере ядра и где вторая очистка.</li>
+<li><strong>Формы и персональные данные:</strong> кто оператор (владелец канала или SeoMeow), текст согласия, место хранения, срок хранения, удаление по запросу читателя.</li>
+<li><strong>Свои домены каналов:</strong> как исполнитель фреймов узнаёт подтверждённые домены для <code>frame-ancestors</code>.</li>
+<li><strong>Кому доступен режим разработчика:</strong> всем владельцам или по тарифу; лимиты установок и блоков.</li>
+<li><strong>Исполнитель фреймов:</strong> открытый код в этом репозитории или ядро.</li>
+<li><strong>Управляемый рантайм:</strong> нужен ли вообще, и когда писать отдельный RFC.</li>
+</ol>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#зачем">Зачем</a></li><li><a href="#что-есть-сегодня-и-чего-нет">Что есть сегодня и чего нет</a></li><li><a href="#путь-разработчика-за-60-секунд">Путь разработчика за 60 секунд</a></li><li><a href="#архитектура">Архитектура</a></li><li><a href="#модель-угроз">Модель угроз</a></li><li><a href="#модель-данных-что-хранится-обобщённо">Модель данных: что хранится (обобщённо)</a></li><li><a href="#набросок-api">Набросок API</a></li><li><a href="#флаги">Флаги</a></li><li><a href="#этапы">Этапы</a></li><li><a href="#что-открыто-что-в-ядре">Что открыто, что в ядре</a></li><li><a href="#открытые-решения-для-абрамова-и-арсеньева">Открытые решения для Абрамова и Арсеньева</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

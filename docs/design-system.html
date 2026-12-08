@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дизайн-система SeoMeow (витрина расширений) · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html" aria-current="page">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">Дизайн-система SeoMeow (витрина расширений)</h1>
+<blockquote>
+<p><strong>Что:</strong> токены и правила интерфейса для витрины расширений (<code>site/</code>) и виджета <code>@seomeow/embed</code>. Бренд-бука у SeoMeow нет, поэтому эталон — то, что уже работает в продукте: лендинг seomeow.com (<code>seo-meow/landing</code>) и блоги с кабинетом (<code>seo-meow/blogs</code>).
+<strong>Дата:</strong> 2026-11-30, шапка обновлена 2026-12-01.
+<strong>Главное:</strong> значения лежат в одном файле, <a href="../tokens.css"><code>site/tokens.css</code></a>. <code>styles.css</code> берёт только переменные оттуда. Тест <span class="doc-file"><code>site/test/design.test.ts</code></span> проверяет контраст WCAG 2.2 AA для каждой разрешённой пары в обеих темах, ловит сырые цвета и анимации мимо токенов, проверяет reduced motion и доступные имена у всех интерактивных элементов.</p>
+</blockquote>
+<h2 id="источники">Источники<a class="anchor" href="#источники" aria-label="Ссылка на раздел: Источники">#</a></h2>
+<p>У каждого токена в <code>tokens.css</code> есть метка источника. Метки:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Метка</th>
+<th>Где</th>
+<th>Что взято</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>L1</td>
+<td>landing <code>app/globals.css</code>, <code>@plugin &quot;daisyui/theme&quot;</code> + живой CSS seomeow.com</td>
+<td>базовые цвета, primary, primary-content, base-100/200</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>landing <code>components/layout/FeatureCardBody.tsx</code></td>
+<td>карточка: <code>bg-white rounded-3xl border-gray-200 p-6 hover:shadow-lg duration-300</code></td>
+</tr>
+<tr>
+<td>L3</td>
+<td>landing <code>components/layout/Header.tsx</code>, <code>Hero.tsx</code></td>
+<td>шапка, h1 <code>text-5xl font-extrabold tracking-tight</code>, ссылки <code>hover:opacity-70 duration-200</code></td>
+</tr>
+<tr>
+<td>L4</td>
+<td>landing <code>app/globals.css</code> <code>@theme</code></td>
+<td>Inter, <code>--animate-opacity/popup 0.25s</code>, блок reduced motion</td>
+</tr>
+<tr>
+<td>L5</td>
+<td>вычисленные стили seomeow.com, Chromium, 30.11.2026</td>
+<td>body <code>#18181b</code> 16/24, h1 <code>#020618</code> 48/48 800 −1.2px, лид 18/29.25, <code>.btn</code> 40px 14px/600 радиус 8px, <code>.btn-lg</code> 48px, поле 40px радиус 8px, переходы 200ms <code>cubic-bezier(.4,0,.2,1)</code></td>
+</tr>
+<tr>
+<td>B1</td>
+<td>blogs <code>css/tailwind.css</code></td>
+<td>шкала primary = синий Tailwind (500 <code>#3b82f6</code>, 600 <code>#2563eb</code>), кольцо фокуса 2px, <code>--radius</code> 10px, тёмная тема shadcn (neutral), reduced motion</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>blogs <code>components/ui/button.tsx</code></td>
+<td><code>h-10 px-4</code>, sm <code>h-9</code>, lg <code>h-11</code>, <code>rounded-md</code>, <code>duration-200</code>, <code>disabled:opacity-50</code></td>
+</tr>
+<tr>
+<td>B3</td>
+<td>blogs <code>components/ui/input.tsx</code>, <code>dialog.tsx</code>, <code>badge.tsx</code>, <code>pill.tsx</code>, <code>app/layout.tsx</code></td>
+<td>поле <code>h-10 border-gray-300 duration-150</code>; оверлей <code>bg-black/60</code> (тёмная <code>/80</code>), <code>shadow-xl</code>; бейдж <code>rounded-full text-xs font-semibold</code>; тосты react-hot-toast 3 с</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>blogs <code>layouts/components/Header.tsx</code>, <code>SearchButton.tsx</code>, <code>ThemeSwitch.tsx</code>, <code>TelegramLoginButton.tsx</code> + живой CSS блога (alexandr-palchikov.seomeow.com, 01.12.2026)</td>
+<td>шапка: иконки lucide 24px обводка 2 в «призрачных» кнопках без рамки, «Войти» с рамкой, синяя «Подписаться» <code>h-10 rounded-xl px-4 font-semibold</code>, логин через Keycloak <code>auth.seomeow.com</code>, realm <code>seomeow-user</code>, client <code>website</code></td>
+</tr>
+<tr>
+<td>TW</td>
+<td>палитра и шкалы Tailwind CSS v4 (в обоих репозиториях Tailwind 4.3.3)</td>
+<td>серые, зелёный, жёлтый, красный, шкалы размеров, отступов и теней</td>
+</tr>
+</tbody></table></div>
+<h3 id="расхождения-в-источниках-и-что-выбрано">Расхождения в источниках и что выбрано<a class="anchor" href="#расхождения-в-источниках-и-что-выбрано" aria-label="Ссылка на раздел: Расхождения в источниках и что выбрано">#</a></h3>
+<ol>
+<li><strong>Primary.</strong> В исходнике лендинга <code>--color-primary: #0055FF</code>, а на сайте рисуется <code>#422ad5</code>. Причина: в daisyUI 5 блок светлой темы по умолчанию в формате <code>lab()</code> стоит в CSS позже пользовательского и перекрывает его (проверено <code>getComputedStyle</code> на seomeow.com: <code>lab(31.573% 49.867 -84.7065)</code> = <code>#422ad5</code>). Витрина следует тому, что видит пользователь: <code>#422ad5</code>. Если на лендинге починят каскад и пойдёт <code>#0055FF</code>, меняется одна строка в <code>tokens.css</code>, и тест контраста её проверит (<code>#0055FF</code> даёт 5.61:1 с белым и 4.55:1 с нынешним <code>#e0e7ff</code>, на грани; лучше брать белый текст).</li>
+<li><strong>Шрифт.</strong> На лендинге Inter, в blogs Roboto через next/font. Витрина — публичная маркетинговая страница рядом с лендингом, поэтому Inter.</li>
+<li><strong>Синий.</strong> В blogs primary синий (<code>#2563eb</code>), на лендинге фиолетово-синий (<code>#422ad5</code>). В витрине: кнопки и выбранные состояния — <code>#422ad5</code> (лендинг), ссылки и иконки — синий blogs (<code>#2563eb</code> / <code>#3b82f6</code>). Так было и до аудита, правило теперь записано. Исключение — шапка: она повторяет шапку блога (B4), поэтому её главная кнопка синяя, как «Подписаться» (<code>--color-cta</code>), а не фиолетовая.</li>
+<li><strong>Синий кнопки в шапке.</strong> В блоге светлая «Подписаться» — <code>primary-500</code> <code>#3080ff</code>, белый текст на нём 3.71:1, это ниже AA для текста 16px. В витрине берём <code>primary-600</code> <code>#155dfc</code> (5.2:1): это цвет той же кнопки при наведении и в тёмной теме блога. По той же причине наведение на «Войти» и «EN» — <code>#155dfc</code>, а не <code>#3080ff</code> (3.55:1 на <code>gray-50</code>). Иконки при наведении — <code>#3080ff</code>, как в блоге (для иконок хватает 3:1).</li>
+<li><strong>Тёмная тема.</strong> На лендинге тёмная только /about (база <code>#000</code>). Поверхности и текст тёмной темы взяты из blogs (shadcn neutral), фон страницы <code>#000</code> — с лендинга.</li>
+</ol>
+<h2 id="цвета">Цвета<a class="anchor" href="#цвета" aria-label="Ссылка на раздел: Цвета">#</a></h2>
+<p>Пары, разрешённые для текста, и их контраст. Минимум 4.5:1 для текста и 3:1 для элементов интерфейса. Тест пересчитывает их при каждом <code>npm test</code>.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Токен</th>
+<th>Светлая</th>
+<th>Тёмная</th>
+<th>Роль</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--color-bg</code></td>
+<td><code>#ffffff</code></td>
+<td><code>#000000</code></td>
+<td>фон страницы</td>
+</tr>
+<tr>
+<td><code>--color-bg-subtle</code></td>
+<td><code>#f8f8f8</code></td>
+<td><code>#0a0a0a</code></td>
+<td>подвал, подложка превью виджета</td>
+</tr>
+<tr>
+<td><code>--color-surface</code></td>
+<td><code>#ffffff</code></td>
+<td><code>#171717</code></td>
+<td>карточки, панели, модалка, меню</td>
+</tr>
+<tr>
+<td><code>--color-surface-2</code></td>
+<td><code>#f5f5f5</code></td>
+<td><code>#262626</code></td>
+<td>сегменты, блоки кода, заметки</td>
+</tr>
+<tr>
+<td><code>--color-border</code></td>
+<td><code>#e5e7eb</code></td>
+<td><code>rgba(255,255,255,.1)</code></td>
+<td>рамки карточек и панелей</td>
+</tr>
+<tr>
+<td><code>--color-border-strong</code></td>
+<td><code>#d1d5dc</code></td>
+<td><code>rgba(255,255,255,.18)</code></td>
+<td>рамки кнопок и полей, hover карточки</td>
+</tr>
+<tr>
+<td><code>--color-heading</code></td>
+<td><code>#020618</code></td>
+<td><code>#fafafa</code></td>
+<td>заголовки</td>
+</tr>
+<tr>
+<td><code>--color-text</code></td>
+<td><code>#18181b</code></td>
+<td><code>#e5e5e5</code></td>
+<td>основной текст</td>
+</tr>
+<tr>
+<td><code>--color-text-secondary</code></td>
+<td><code>#52525b</code> (7.7:1)</td>
+<td><code>#d4d4d4</code></td>
+<td>описания, подписи, неактивные вкладки</td>
+</tr>
+<tr>
+<td><code>--color-text-muted</code></td>
+<td><code>#71717a</code> (4.83:1)</td>
+<td><code>#a1a1a1</code></td>
+<td>мелкие подписи, только на bg, surface и bg-subtle: на surface-2 это 4.43:1</td>
+</tr>
+<tr>
+<td><code>--color-decor</code></td>
+<td><code>#a1a1aa</code> (2.56:1)</td>
+<td><code>#525252</code></td>
+<td>только декор, <strong>не текст</strong></td>
+</tr>
+<tr>
+<td><code>--color-primary</code></td>
+<td><code>#422ad5</code></td>
+<td><code>#605dff</code></td>
+<td>главная кнопка, подчёркивание выбранной вкладки</td>
+</tr>
+<tr>
+<td><code>--color-primary-hover</code></td>
+<td><code>#3a25bb</code></td>
+<td><code>#5552e6</code></td>
+<td>hover и active главной кнопки</td>
+</tr>
+<tr>
+<td><code>--color-on-primary</code></td>
+<td><code>#e0e7ff</code> (6.75:1)</td>
+<td><code>#ffffff</code> (4.66:1)</td>
+<td>текст на primary</td>
+</tr>
+<tr>
+<td><code>--color-primary-text</code></td>
+<td><code>#422ad5</code></td>
+<td><code>#818cf8</code></td>
+<td>primary как текст: <code>#605dff</code> на тёмной поверхности даёт 3.85:1</td>
+</tr>
+<tr>
+<td><code>--color-link</code></td>
+<td><code>#2563eb</code> (5.17:1)</td>
+<td><code>#93c5fd</code></td>
+<td>ссылки, «Платно», номера шагов</td>
+</tr>
+<tr>
+<td><code>--color-accent</code> / <code>-soft</code></td>
+<td><code>#3b82f6</code> / синий 10%</td>
+<td><code>#60a5fa</code> / 12%</td>
+<td>иконки и плитки иконок (3.29:1 на плитке)</td>
+</tr>
+<tr>
+<td><code>--color-inverse</code> / <code>--color-on-inverse</code></td>
+<td><code>#000</code> / <code>#fff</code></td>
+<td><code>#fafafa</code> / <code>#000</code></td>
+<td>вторая большая кнопка («Подключить канал»)</td>
+</tr>
+<tr>
+<td><code>--color-success</code> / <code>-soft</code></td>
+<td><code>#166534</code> / <code>#dcfce7</code> (6.49:1)</td>
+<td><code>#4ade80</code> / 12%</td>
+<td>«Работает», «Подключено»</td>
+</tr>
+<tr>
+<td><code>--color-warning</code> / <code>-soft</code></td>
+<td><code>#854d0e</code> / <code>#fef3c7</code> (6.15:1)</td>
+<td><code>#fbbf24</code> / 12%</td>
+<td>«Бета»</td>
+</tr>
+<tr>
+<td><code>--color-danger</code></td>
+<td><code>#b91c1c</code></td>
+<td><code>#f87171</code></td>
+<td>текст ошибки</td>
+</tr>
+<tr>
+<td><code>--color-danger-border</code></td>
+<td><code>#dc2626</code></td>
+<td><code>#f87171</code></td>
+<td>рамка поля с ошибкой</td>
+</tr>
+<tr>
+<td><code>--color-focus</code></td>
+<td><code>#422ad5</code> (8.3:1)</td>
+<td><code>#818cf8</code> (6.0:1)</td>
+<td>кольцо фокуса</td>
+</tr>
+<tr>
+<td><code>--color-overlay</code></td>
+<td>чёрный 60%</td>
+<td>чёрный 80%</td>
+<td>подложка модалки</td>
+</tr>
+<tr>
+<td><code>--color-header-icon</code> / <code>-hover</code></td>
+<td><code>#101828</code> / <code>#3080ff</code></td>
+<td><code>#e5e7eb</code> / <code>#54a2ff</code></td>
+<td>иконки шапки (поиск, тема, меню) и «EN»</td>
+</tr>
+<tr>
+<td><code>--color-login-bg</code> / <code>-border</code> / <code>-text</code></td>
+<td><code>#f9fafb</code> / <code>#d1d5dc</code> / <code>#364153</code> (9.9:1)</td>
+<td><code>#1e2939</code> / <code>#4a5565</code> / <code>#d1d5dc</code></td>
+<td>кнопка «Войти»</td>
+</tr>
+<tr>
+<td><code>--color-login-hover</code></td>
+<td><code>#155dfc</code> (5.0:1 на gray-50)</td>
+<td><code>#54a2ff</code> (5.6:1)</td>
+<td>рамка и текст «Войти» при наведении, наведение на «EN»</td>
+</tr>
+<tr>
+<td><code>--color-cta</code> / <code>-hover</code> / <code>--color-on-cta</code></td>
+<td><code>#155dfc</code> / <code>#1447e6</code> / <code>#fff</code> (5.2:1)</td>
+<td>те же</td>
+<td>«Подключить канал» в шапке (как «Подписаться» в блоге)</td>
+</tr>
+</tbody></table></div>
+<p>Исключение по WCAG 1.4.11: рамки полей ввода (<code>#d1d5dc</code>, 1.5:1) ниже 3:1, как на лендинге и в blogs. Поле опознаётся по иконке поиска, подписи или плейсхолдеру, а фокус даёт кольцо 8.3:1.</p>
+<p>Превью расширений (<code>site/assets/media/*.svg</code>) нарисованы в светлой палитре: это макеты интерфейса. В тёмной теме они приглушаются <code>--media-filter: brightness(.86)</code>, чтобы не слепить. Отдельные тёмные версии превью пока не сделаны.</p>
+<h2 id="типографика">Типографика<a class="anchor" href="#типографика" aria-label="Ссылка на раздел: Типографика">#</a></h2>
+<p>Шрифт <code>Inter</code> (лежит в <code>site/fonts</code>), моно — системный стек. Шкала Tailwind, на лендинге те же размеры.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Токен</th>
+<th>Размер</th>
+<th>Где</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--text-xs</code></td>
+<td>12px</td>
+<td>пилюли, счётчики, код, подписи</td>
+</tr>
+<tr>
+<td><code>--text-sm</code></td>
+<td>14px</td>
+<td>кнопки, описания карточек, вкладки, меню</td>
+</tr>
+<tr>
+<td><code>--text-base</code></td>
+<td>16px</td>
+<td>основной текст, поля ввода (на телефоне iOS не зумит)</td>
+</tr>
+<tr>
+<td><code>--text-lg</code></td>
+<td>18px</td>
+<td>лид, «Что даёт»</td>
+</tr>
+<tr>
+<td><code>--text-xl</code></td>
+<td>20px</td>
+<td>заголовки панелей</td>
+</tr>
+<tr>
+<td><code>--text-2xl</code></td>
+<td>24px</td>
+<td>заголовок модалки</td>
+</tr>
+<tr>
+<td><code>--text-3xl</code></td>
+<td>30px</td>
+<td>h1 на телефоне</td>
+</tr>
+<tr>
+<td><code>--text-4xl</code></td>
+<td>36px</td>
+<td>h1 страницы расширения</td>
+</tr>
+<tr>
+<td><code>--text-5xl</code></td>
+<td>48px</td>
+<td>h1 главной (как на лендинге)</td>
+</tr>
+</tbody></table></div>
+<p>Начертания: 400 текст, 500 вкладки и подписи, 600 кнопки и выбранное, 700 заголовки карточек, 800 h1, h2 и бренд. Интерлиньяж: 1 (h1 в одну строку), 1.15 (переносящиеся заголовки), 1.5 (текст), 1.625 (лид и описания). Трекинг заголовков −0.025em.</p>
+<h2 id="отступы-сетка-брейкпоинты">Отступы, сетка, брейкпоинты<a class="anchor" href="#отступы-сетка-брейкпоинты" aria-label="Ссылка на раздел: Отступы, сетка, брейкпоинты">#</a></h2>
+<ul>
+<li>Отступы по сетке 4px: <code>--space-1</code> 4, <code>-2</code> 8, <code>-3</code> 12, <code>-4</code> 16, <code>-5</code> 20, <code>-6</code> 24, <code>-8</code> 32, <code>-10</code> 40, <code>-12</code> 48, <code>-16</code> 64, <code>-24</code> 96.</li>
+<li>Контейнер <code>--container</code> 1280px (как <code>max-w-7xl</code> на лендинге), поля 16px на телефоне и 32px от 768px.</li>
+<li>Брейкпоинты Tailwind: <code>sm</code> 640, <code>md</code> 768, <code>lg</code> 1024, <code>xl</code> 1280, <code>2xl</code> 1536. Медиазапросы не читают переменные, поэтому в CSS стоят числа, а в <code>tokens.css</code> они записаны для справки.<ul>
+<li>&lt; 375: кнопка темы в шапке уходит в меню-бургер (пункт «Переключить тему»), у «Подключить» поля 8px. Так на 320px ничего не выходит за край.</li>
+<li>&lt; 400: текст «Подключить» 14px.</li>
+<li>&lt; 640: в шапке «Войти» только иконкой, у главной кнопки остаётся «Подключить» («канал» скрыт визуально, но остаётся в доступном имени), кнопки шапки 40px с зазором 4px, зона нажатия каждой 44px (псевдоэлемент на 2px за край); кнопки героя на всю ширину, сегментный фильтр на всю ширину, таблица разработчика в одну колонку.</li>
+<li>&lt; 768: название рядом с логотипом скрыто (как в блоге, оно с <code>md</code>), переключатель языка уходит в меню-бургер (пункт «English» / «Русский»); все элементы управления 44px.</li>
+<li>&lt; 1024: ссылки шапки уходят в меню-бургер (как на лендинге): справа в шапке теперь пять элементов, как в блоге, и ссылки посередине не помещаются.</li>
+<li>≥ 1024: виджет и код на странице «Канал на вашем сайте» в две колонки.</li>
+</ul>
+</li>
+<li>Сетка карточек: <code>repeat(auto-fill, minmax(min(270px, 100%), 1fr))</code>, на 320px одна колонка без горизонтальной прокрутки.</li>
+</ul>
+<h2 id="радиусы-и-тени">Радиусы и тени<a class="anchor" href="#радиусы-и-тени" aria-label="Ссылка на раздел: Радиусы и тени">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Токен</th>
+<th>Значение</th>
+<th>Где</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--radius-sm</code></td>
+<td>6px</td>
+<td>теги, логотип</td>
+</tr>
+<tr>
+<td><code>--radius-md</code></td>
+<td>8px</td>
+<td>кнопки, поля, пункты меню (на лендинге <code>.btn</code> и <code>.input</code> 8px)</td>
+</tr>
+<tr>
+<td><code>--radius-lg</code></td>
+<td>12px</td>
+<td>меню, код, заметки, сегменты, плитки иконок</td>
+</tr>
+<tr>
+<td><code>--radius-xl</code></td>
+<td>16px</td>
+<td>панели, превью на странице расширения</td>
+</tr>
+<tr>
+<td><code>--radius-2xl</code></td>
+<td>24px</td>
+<td>карточки расширений, модалка (как <code>rounded-3xl</code> на лендинге)</td>
+</tr>
+<tr>
+<td><code>--radius-full</code></td>
+<td>9999px</td>
+<td>пилюли и чипы</td>
+</tr>
+</tbody></table></div>
+<p>Тени: <code>--shadow-sm</code> (выбранный сегмент), <code>--shadow-lg</code> (hover карточки, меню, как на лендинге), <code>--shadow-xl</code> (модалка, как в blogs), <code>--shadow-primary</code> (главная кнопка, как daisyUI). В тёмной теме тени темнее, у главной кнопки тени нет.</p>
+<h2 id="движение">Движение<a class="anchor" href="#движение" aria-label="Ссылка на раздел: Движение">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Токен</th>
+<th>Значение</th>
+<th>Где</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--duration-fast</code></td>
+<td>150ms</td>
+<td>поля, вкладки, сегменты</td>
+</tr>
+<tr>
+<td><code>--duration-base</code></td>
+<td>200ms</td>
+<td>кнопки, ссылки, раскрытие</td>
+</tr>
+<tr>
+<td><code>--duration-slow</code></td>
+<td>250ms</td>
+<td>тень и рамка карточки</td>
+</tr>
+<tr>
+<td><code>--ease-standard</code></td>
+<td><code>cubic-bezier(.4,0,.2,1)</code></td>
+<td>всё по умолчанию</td>
+</tr>
+<tr>
+<td><code>--ease-out</code></td>
+<td><code>cubic-bezier(0,0,.2,1)</code></td>
+<td>появление</td>
+</tr>
+</tbody></table></div>
+<p>Правила:</p>
+<ul>
+<li>UI-анимация не длиннее 250ms. На лендинге hover карточки идёт 300ms, в витрине 250ms.</li>
+<li>Анимируются только цвет, тень, прозрачность и поворот шеврона. Размеры и положение не анимируются: так нет скачков вёрстки.</li>
+<li><code>prefers-reduced-motion: reduce</code> выключает всё: переходы и анимации 0.01ms, одна итерация (так же сделано на лендинге и в blogs). Мигающий курсор в превью терминала выключен отдельным правилом. В виджете embed тоже: <code>transition:none; animation:none</code>.</li>
+</ul>
+<h2 id="иконки">Иконки<a class="anchor" href="#иконки" aria-label="Ссылка на раздел: Иконки">#</a></h2>
+<ul>
+<li>Линейные, viewBox 24×24, обводка <code>1.75</code>, скруглённые концы и углы, <code>stroke=&quot;currentColor&quot;</code>. Правила для иконок расширений — в <code>site/assets/icons/README.md</code>.</li>
+<li>Размеры: <code>--icon-sm</code> 16px (чипы, пилюли, пункты меню, «Работает»), <code>--icon-md</code> 20px (кнопки, тулбар, вкладки тем), <code>--icon-lg</code> 24px (родной размер, плитки).</li>
+<li>Иконка рядом с текстом — <code>aria-hidden=&quot;true&quot;</code>. Кнопка из одной иконки обязана иметь <code>aria-label</code>.</li>
+<li>Эмодзи нет нигде, это правило репозитория (<code>npm run check:emoji</code>).</li>
+</ul>
+<h2 id="компоненты">Компоненты<a class="anchor" href="#компоненты" aria-label="Ссылка на раздел: Компоненты">#</a></h2>
+<h3 id="кнопка-btn">Кнопка (<code>.btn</code>)<a class="anchor" href="#кнопка-btn" aria-label="Ссылка на раздел: Кнопка (.btn)">#</a></h3>
+<p>Один стиль на роль:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Роль</th>
+<th>Класс</th>
+<th>Где</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>главное действие экрана</td>
+<td><code>.btn-primary</code></td>
+<td>«Сделать своё расширение», «Показать», «Скопировать» в промпте</td>
+</tr>
+<tr>
+<td>второе крупное действие</td>
+<td><code>.btn-dark</code> (инверсия)</td>
+<td>«Подключить канал» в герое</td>
+</tr>
+<tr>
+<td>остальное</td>
+<td><code>.btn</code> (контурная)</td>
+<td>«Доработать под себя», «Сбросить фильтры», «Скопировать» у кода</td>
+</tr>
+<tr>
+<td>иконка</td>
+<td><code>.icon-btn</code></td>
+<td>фильтр, сортировка, закрыть</td>
+</tr>
+<tr>
+<td>шапка</td>
+<td><code>.hdr-icon</code>, <code>.btn-login</code>, <code>.btn-cta</code></td>
+<td>см. «Шапка» ниже</td>
+</tr>
+<tr>
+<td>действие на карточке</td>
+<td><code>.act-go</code> / <code>.act-done</code> / <code>.act-soon</code></td>
+<td>«Подключить», «Работает», «Скоро»</td>
+</tr>
+</tbody></table></div>
+<p>Размеры: обычная 40px (<code>--control-h</code>), <code>.btn-sm</code> 32px, <code>.btn-lg</code> 48px. На сенсорных экранах и уже 768px обычная и маленькая — 44px. Текст 14px/600, отступы 16px, радиус 8px.
+Состояния: hover — темнее фон (<code>primary-hover</code>, <code>surface-2</code>); active — ещё темнее; focus — кольцо 2px <code>--color-focus</code> с отступом 2px; disabled — прозрачность 0.5, <code>cursor: not-allowed</code>, без тени (кнопка MAX «скоро»). Загрузка: в витрине нет асинхронных кнопок. Обратная связь копирования — текст «Скопировано» на 2 с, при ошибке «Не удалось» и выделение кода.</p>
+<h3 id="шапка">Шапка<a class="anchor" href="#шапка" aria-label="Ссылка на раздел: Шапка">#</a></h3>
+<p>Повторяет шапку блога (B4); посередине остаются ссылки витрины «Каталог», «Сделать своё», «Документация».</p>
+<ul>
+<li>Высота 72px (<code>--header-h</code>: <code>py-4</code> вокруг кнопок 40px), фон <code>--color-bg</code> без рамки и размытия, <code>position: sticky</code>.</li>
+<li>Слева логотип 40px в круге и «SeoMeow» 20px/600 (с 768px).</li>
+<li>Справа по порядку: «Поиск», «Переключить тему», «EN», «Войти», «Подключить канал», на узких экранах «Меню». Зазор 12px, на телефоне 4px.</li>
+<li><code>.hdr-icon</code> — кнопка без рамки и фона 40×40, иконка lucide 24px с обводкой 2 (в шапке как в блоге, в остальном интерфейсе обводка 1.75), цвет <code>--color-header-icon</code>, при наведении <code>--color-header-icon-hover</code>. Поиск круглый, тема со скруглением 8px, как в блоге.</li>
+<li>Поиск — ссылка <code>#/?search</code>: открывает каталог и ставит фокус в поле поиска. То же по Ctrl/Cmd+K, как в блоге. На страницах документации ведёт на <code>../index.html#/?search</code>.</li>
+<li>Тема: в светлой теме луна, в тёмной солнце (тема, на которую переключит кнопка), доступное имя «Переключить тему», без <code>aria-pressed</code>.</li>
+<li>Язык: текстовая кнопка «EN»/«RU» в стиле <code>.hdr-icon</code>, 14px/600.</li>
+<li><code>.btn-login</code> «Войти»: высота 40px, радиус 14px (<code>--radius-header-btn</code>, <code>rounded-xl</code> блога), рамка <code>--color-login-border</code>, фон <code>--color-login-bg</code>, текст 16px/600 <code>--color-login-text</code>; при наведении рамка и текст <code>--color-login-hover</code>. Ниже 640px — только иконка lucide <code>log-in</code> 20px. Ведёт на вход SeoMeow (<code>LOGIN_URL</code> в <code>site/src/config.ts</code>: Keycloak <code>auth.seomeow.com</code>, realm <code>seomeow-user</code>, client <code>website</code>, возврат на адрес витрины; переопределяется переменной сборки <code>SITE_LOGIN_URL</code>). Своей сессии у витрины пока нет: после входа кнопка остаётся «Войти».</li>
+<li><code>.btn-cta</code> «Подключить канал»: та же форма, фон <code>--color-cta</code>, белый текст, ведёт в бота <code>t.me/seomeowbot</code>, как кнопка на seomeow.com.</li>
+</ul>
+<h3 id="карточка-расширения-card">Карточка расширения (<code>.card</code>)<a class="anchor" href="#карточка-расширения-card" aria-label="Ссылка на раздел: Карточка расширения (.card)">#</a></h3>
+<p>Превью 16:9 сверху, ниже плитка иконки 40px, название 16px/700, автор, описание в две строки, внизу чип темы и действие. Радиус 24px, рамка <code>--color-border</code>, отступы 16/20px. Hover: <code>--shadow-lg</code> и рамка <code>--color-border-strong</code>, 250ms. Вся карточка — одна ссылка (растянутый <code>::after</code> у ссылки в названии). При фокусе с клавиатуры кольцо рисуется на всей карточке (<code>.card:has(.card-link:focus-visible)</code>).</p>
+<h3 id="пилюля-статуса-и-чип">Пилюля статуса и чип<a class="anchor" href="#пилюля-статуса-и-чип" aria-label="Ссылка на раздел: Пилюля статуса и чип">#</a></h3>
+<ul>
+<li>Пилюля (<code>.pill</code>): 12px/600, радиус full, отступы 2/8px. Варианты: <code>status-stable</code> (success), <code>pill-beta</code> / <code>status-beta</code> (warning), <code>status-planned</code> (нейтральная с рамкой), <code>pill-paid</code> (синяя). Другие стили бейджей не заводить.</li>
+<li>Чип-ссылка (<code>.chip-link</code>): 14px, высота 32px (44px на телефоне), рамка <code>border-strong</code>, иконка 16px. Чип темы на карточке (<code>.chip-sm</code>): 12px на <code>surface-2</code>, текст <code>text-secondary</code>.</li>
+</ul>
+<h3 id="вкладки-и-сегменты">Вкладки и сегменты<a class="anchor" href="#вкладки-и-сегменты" aria-label="Ссылка на раздел: Вкладки и сегменты">#</a></h3>
+<ul>
+<li>Сегментный переключатель (<code>.seg</code>, <code>.toggle</code>): подложка <code>surface-2</code>, радиус 12px, кнопки 32px (44px на телефоне), выбранная кнопка на <code>surface</code> с <code>shadow-sm</code>. Семантика: <code>role=&quot;group&quot;</code> + <code>aria-pressed</code>.</li>
+<li>Вкладки тем (<code>.topic</code>): высота 44px, подчёркивание 2px <code>primary</code> у выбранной, счётчик <code>text-muted</code>. Ряд прокручивается вбок, правый край затухает, чтобы было видно, что есть продолжение.</li>
+<li>Вкладки ИИ-агента в наборе разработчика (<code>.tab</code>): <code>role=&quot;tablist&quot;</code>/<code>role=&quot;tab&quot;</code>, <code>aria-selected</code>, roving <code>tabindex</code>, стрелки влево и вправо.</li>
+</ul>
+<h3 id="поле-и-поиск">Поле и поиск<a class="anchor" href="#поле-и-поиск" aria-label="Ссылка на раздел: Поле и поиск">#</a></h3>
+<p>Высота 40px (44px на телефоне), радиус 8px, рамка <code>border-strong</code>, на hover — <code>text-muted</code>, при фокусе — кольцо. Текст 16px. Плейсхолдер <code>text-muted</code> (4.83:1). Ошибка: <code>aria-invalid=&quot;true&quot;</code>, рамка <code>danger-border</code>, текст подсказки меняется на сообщение об ошибке. Поиск — <code>label</code> с иконкой и скрытой подписью «Поиск по расширениям», в шаблоне есть метка <code>visually-hidden</code>.</p>
+<p>Пустой результат: блок с пунктирной рамкой «Тут пока пусто. Сбрось фильтры — или сделай первое расширение сам.» и двумя кнопками. Блок стоит в <code>aria-live=&quot;polite&quot;</code>, скринридер прочитает его сам.</p>
+<h3 id="меню-фильтр-сортировка">Меню (фильтр, сортировка)<a class="anchor" href="#меню-фильтр-сортировка" aria-label="Ссылка на раздел: Меню (фильтр, сортировка)">#</a></h3>
+<p><code>&lt;details&gt;</code> с кнопкой-иконкой 40px. Поповер: <code>surface</code>, радиус 12px, <code>shadow-lg</code>, пункты высотой 40px (44px на телефоне), выбранный пункт <code>primary-text</code> и галочка. Пункты — кнопки с <code>aria-pressed</code> в <code>role=&quot;group&quot;</code> с подписью. Закрывается кликом снаружи и по Esc, фокус возвращается на кнопку меню.</p>
+<h3 id="модалка">Модалка<a class="anchor" href="#модалка" aria-label="Ссылка на раздел: Модалка">#</a></h3>
+<p>Нативный <code>&lt;dialog&gt;</code> с <code>showModal()</code>. Ширина <code>min(780px, 100vw − 32px)</code>, высота до <code>100dvh − 32px</code>, прокрутка внутри (<code>.modal-body</code>, <code>overscroll-behavior: contain</code>), радиус 24px, <code>shadow-xl</code>, подложка <code>--color-overlay</code>. При открытии фокус уходит на главную кнопку «Скопировать». Tab и Shift+Tab ходят по кругу внутри модалки. Esc и клик по подложке закрывают её, фокус возвращается на кнопку, которая её открыла. Кнопка закрытия — <code>.icon-btn</code> с <code>aria-label</code>.</p>
+<h3 id="тост">Тост<a class="anchor" href="#тост" aria-label="Ссылка на раздел: Тост">#</a></h3>
+<p>В витрине тостов нет: результат действия показывается на месте («Скопировано» в кнопке, ошибка в подсказке поля). Если тост понадобится, брать поведение из blogs (react-hot-toast): 3 с, текст 14px, <code>surface</code> + <code>shadow-lg</code>, радиус 12px, <code>role=&quot;status&quot;</code>.</p>
+<h3 id="состояния-загрузки-и-ошибки">Состояния загрузки и ошибки<a class="anchor" href="#состояния-загрузки-и-ошибки" aria-label="Ссылка на раздел: Состояния загрузки и ошибки">#</a></h3>
+<ul>
+<li>Каталог: «Загружаем каталог…», при ошибке — <code>role=&quot;alert&quot;</code> с текстом.</li>
+<li>Виджет embed: «Загружаем посты…» (<code>role=&quot;status&quot;</code>, <code>aria-busy</code>). При сетевой ошибке — «Не удалось загрузить посты канала.» и кнопка «Повторить»: она снова грузит посты и держит фокус внутри виджета. При неверном имени канала кнопки нет, повтор не поможет.</li>
+</ul>
+<h2 id="правила-ux">Правила UX<a class="anchor" href="#правила-ux" aria-label="Ссылка на раздел: Правила UX">#</a></h2>
+<ul>
+<li><strong>Фокус</strong> виден на каждом интерактивном элементе: 2px <code>--color-focus</code>, отступ 2px. Вкладки рисуют кольцо внутрь, чтобы его не обрезала прокрутка.</li>
+<li><strong>Цели касания</strong> не меньше 44×44 на сенсорных экранах и уже 768px: <code>--control-h</code> и <code>--control-h-sm</code> становятся 44px, ссылки шапки, подвала и «назад» получают высоту 44px.</li>
+<li><strong>Ориентиры и заголовки:</strong> <code>header</code>/<code>nav</code>/<code>main</code>/<code>footer</code>, ссылка «Перейти к содержимому», один h1 на страницу, уровни без пропусков (на странице «Сделать своё» у набора разработчика скрытый h2).</li>
+<li><strong>Язык:</strong> <code>&lt;html lang&gt;</code> меняется вместе с языком, у кнопки языка свой <code>lang</code>, видимый текст «EN» стоит в начале доступного имени.</li>
+<li><strong>Тема:</strong> кнопка «Переключить тему», как в блоге; иконка показывает тему, на которую переключит. Выбор сохраняется, без выбора работает системная тема, <code>?theme=light|dark</code> в адресе для проверки.</li>
+<li><strong>Тексты:</strong> на «ты», коротко, дружелюбно. Это касается всего, что видно в интерфейсе витрины, включая описания расширений в манифестах. Имена расширений из манифеста (например, «Канал на вашем сайте») можно оставлять.</li>
+<li><strong>Эмодзи:</strong> нельзя (<code>npm run check:emoji</code>).</li>
+</ul>
+<h2 id="как-проверить">Как проверить<a class="anchor" href="#как-проверить" aria-label="Ссылка на раздел: Как проверить">#</a></h2>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npm test               # design.test.ts: контраст, токены, motion, доступные имена
+npm run check:emoji
+npm run site:build     # затем открыть site/ с локального сервера: python3 -m http.server</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Браузерный аудит (axe-core, 8 ширин × 2 темы, фокус, модалка, reduced motion) описан в отчёте аудита. Его скрипт — Playwright с уже установленным Chromium, в зависимости проекта он не входит.</p>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#источники">Источники</a></li><li><a href="#цвета">Цвета</a></li><li><a href="#типографика">Типографика</a></li><li><a href="#отступы-сетка-брейкпоинты">Отступы, сетка, брейкпоинты</a></li><li><a href="#радиусы-и-тени">Радиусы и тени</a></li><li><a href="#движение">Движение</a></li><li><a href="#иконки">Иконки</a></li><li><a href="#компоненты">Компоненты</a></li><li><a href="#правила-ux">Правила UX</a></li><li><a href="#как-проверить">Как проверить</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

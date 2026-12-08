@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расширение site-sync: посты целиком на сайте владельца канала · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html" aria-current="page">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">Расширение <code>site-sync</code>: посты целиком на сайте владельца канала</h1>
+<blockquote>
+<p><strong>Что:</strong> документация расширения <code>site-sync</code> для разработчика и его ИИ-агента: что работает сегодня и как это запустить, как устроен рабочий минимум, что осталось до продукта (целевая архитектура, модель данных, приёмочные тесты) и какие задачи можно взять в открытом репозитории.
+<strong>Дата:</strong> 2026-12-01. Статус: beta. Работает и проверено на настоящем канале: сервис <code>extensions/site-sync</code> в этом репозитории (без ключа: публичный API блога через <code>@seomeow/sdk</code>, подписанный вебхук на сайт владельца, повторы, журнал доставок, подтверждение домена) и приёмники для сайта: Node без зависимостей, Express, Next.js и плагин WordPress (все четыре проверены вживую: Next.js 15 после <code>next build</code>, Express 5, WordPress 6 в Docker). Ни в одном блоге SeoMeow не включено: backend не отправляет вебхуки сам и не знает id <code>site-sync</code>, блог не ставит canonical и 301 на сайт владельца.
+<strong>Главное:</strong> сегодня доставку запускает разработчик сайта у себя: сервис опрашивает открытый API канала и отправляет каждый новый или изменённый пост целиком на <code>webhook_url</code> с подписью HMAC (как <code>verifyWebhookSignature</code> в SDK). По умолчанию режим <code>keep</code>: canonical и редирект включаются для поста, только когда домен подтверждён и страница поста на сайте ответила 200; сервис уже считает этот план (<code>npm run cli -- plan</code>), применяет его блог - следующий шаг в закрытом репозитории. IndexNow SeoMeow не может отправлять адреса чужого домена (протокол требует файл ключа на том же хосте), а у Tilda нет API для создания страниц, поэтому она не в списке целей.</p>
+</blockquote>
+<h2 id="что-работает-сегодня">Что работает сегодня<a class="anchor" href="#что-работает-сегодня" aria-label="Ссылка на раздел: Что работает сегодня">#</a></h2>
+<p>Проверено 2026-12-01 на блоге <code>alexandr-palchikov.seomeow.com</code> (5 последних постов) и на вымышленном блоге из фикстур. Ключ не нужен: посты читаются из открытого API, вебхук подписывается своим секретом, который сервис создаёт при первом включении.</p>
+<p>Запуск (Node 20+, из корня репозитория после <code>npm install</code>):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>cd extensions/site-sync
+npm run status                          # выключено по умолчанию, настройки по умолчанию, секрета нет
+npm run sync                            # выключено: &quot;the site-sync extension is off&quot;, ничего не запрашивается (код 3)
+npm run enable                          # включить: создаёт секрет подписи; настройки и доставленные посты сохраняются при выключении
+npm run demo -- --posts 5               # весь путь на живом блоге с локальным приёмником, шаги ниже
+npm run demo -- --source fixture        # то же без сети: вымышленный блог demo-site.seomeow.com, наружу не уходит ни один запрос
+#   -&gt; out/demo-report.json, out/payload-sample.json, out/deliveries.jsonl, out/receiver.log,
+#      out/indexing-plan.json, out/site/blog/index.html (страницы, которые сохранил приёмник)
+
+# На своём сайте:
+npm run cli -- set webhook_url https://example.com/api/seomeow   # адрес приёмника, только https
+npm run cli -- set post_url_pattern &quot;https://example.com/blog/{slug}&quot;
+npm run cli -- secret --show            # секрет для SEOMEOW_SITE_SYNC_SECRET приёмника (без --show - только отпечаток)
+npm run sync -- --limit 10              # один проход: новые и изменённые посты -&gt; вебхук
+npm run sync -- --full                  # все страницы списка; пропавший из блога пост -&gt; unpublished
+npm run watch -- --interval 300         # опрос каждые 5 минут
+npm run cli -- deliveries               # журнал: попытка, итог, HTTP-код, адрес страницы
+npm run cli -- set site_url https://example.com
+npm run cli -- verify token             # TXT-запись _seomeow-verify.&lt;домен&gt; и мета-тег для главной
+npm run cli -- verify check --method dns_txt
+npm run cli -- plan                     # что блог сделает с каждым постом при canonical_to_site / redirect_to_site
+npm run disable                         # выключить: ничего не запрашивается и не отправляется</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Что видит человек после <code>npm run demo -- --posts 5</code> (живой прогон 2026-12-01, <code>mvp/site-sync/live/demo-report.json</code>):</p>
+<ol>
+<li>Первый опрос: 5 постов отправлены на локальный приёмник, первый со второй попытки (приёмник нарочно ответил 503 один раз).</li>
+<li>Второй опрос: ничего не отправлено, все 5 без изменений.</li>
+<li>Правка: заголовок одного поста изменён только в этом прогоне (блог не трогается) - ушло одно событие <code>edited</code>, приёмник перезаписал страницу.</li>
+<li>То же событие ещё раз (потерянный ответ): приёмник ответил <code>{&quot;duplicate&quot;: true}</code> и ничего не сохранил повторно.</li>
+<li>Подпись чужим секретом: 401 <code>signature_mismatch</code>.</li>
+<li>Выключено: опрос отклонён, запросов нет. 7. Включено снова: адрес вебхука, секрет и доставленные посты на месте, повторной отправки нет.
+8-10. <code>canonical_to_site</code>: до подтверждения домена у всех постов <code>keep</code>; после мета-тега на главной локального сайта - <code>canonical_to_site</code> для каждого поста, чья страница ответила 200.</li>
+</ol>
+<p>В <code>out/site/blog/</code> - страницы постов с заголовком, текстом, картинками (абсолютные адреса CDN блога), тегами и ссылкой «Original on SeoMeow».</p>
+<p>Next.js и Express вживую (2026-12-01, живой блог, по 5 постов): <code>route.ts</code> и <code>page.tsx</code> скопированы в пустое приложение Next.js 15.5 без правок, <code>next build &amp;&amp; next start</code>; сервис доставил 5 постов, каждая страница <code>/blog/&lt;slug&gt;</code> ответила 200 с заголовком и текстом поста, повторный опрос ничего не отправил, <code>unpublished</code> убрал страницу (404), чужой секрет - 401. <code>node server.mjs</code> на Express 5: те же 5 постов в <code>content/seomeow/</code>, повтор события - <code>duplicate</code>, адрес страницы из <code>SITE_URL</code>. Подписанные события со slug <code>.</code>, <code>..</code>, <code>../x</code> оба отклонили с 400. Журналы и скриншот - <code>mvp/site-sync/live-next-express/</code>.</p>
+<p>WordPress (настоящий WordPress 6 на PHP 8.3 и MariaDB 11 в Docker, <code>npm run test:wordpress</code>, 2026-12-01; работает и из клона вне <code>$HOME</code>: colima и Docker Desktop монтируют только <code>$HOME</code>, поэтому скрипт тогда копирует плагин в <code>~/.cache/seomeow-site-sync-wp</code>): плагин активирован, <code>php -l</code> без ошибок; сервис доставил 3 поста вымышленного блога, их страницы ответили 200 с текстом поста; повторный опрос ничего не отправил; правка обновила ту же запись, удалённый из блога пост ушёл в корзину (его адрес отвечает 404), новый создан; повтор события - <code>duplicate</code>, чужой секрет и запрос без подписи на <code>/wp-json/seomeow/v1/webhook</code> - 401; <code>publish_mode: draft</code> создаёт черновик без адреса страницы; подписанные события со slug <code>.</code>, <code>..</code>, <code>../x</code> - 400. Журнал - <code>mvp/site-sync/wordpress/</code>.</p>
+<p>Тесты: <code>npx vitest run extensions/site-sync</code> (33 сценария: ключи и значения по умолчанию совпадают с манифестом; только https и запрет http кроме локального приёмника; выключено по умолчанию и без единого запроса; выключение и повторное включение с теми же настройками, секретом и доставленными постами; сброс; доставка с подписью и сохранением; повторный опрос без отправки; правка, касание без изменений, удаление и новый пост в <code>--full</code>; дубль события; черновик; повторы при 503 с тем же id события; окончательный 4xx без повторов и повтор при следующем опросе; сетевые ошибки; нет <code>webhook_url</code>; доставка <code>api_pull</code>; 402 от блога; нет секрета; защита от SSRF; проверка подписи в приёмниках Node, Next.js и Express; HTML из дерева с экранированием; подтверждение TXT и мета-тегом; план индексации и отзыв подтверждения; CLI; slug <code>.</code>, <code>..</code>, пути и <code>a..b</code> отклоняются приёмниками Node, Next.js и Express и не отправляются сервисом, даже если их вернул API блога; пост, ответивший чужим slug, не отправляется; сохранённый http-адрес без <code>SEOMEOW_SITE_SYNC_ALLOW_LOCAL=1</code> назван в ошибке и в <code>status</code>; <code>watch --interval 5</code> предупреждает и берёт 30 с).</p>
+<p>Сообщения CLI, на которых раньше спотыкались: если <code>webhook_url</code> вида <code>http://127.0.0.1</code> сохранён с <code>SEOMEOW_SITE_SYNC_ALLOW_LOCAL=1</code>, а запуск идёт без этой переменной, <code>sync</code>, <code>watch</code> и <code>status</code> пишут, что адрес сохранён, но не используется, и почему (раньше было «webhook_url is not set»). <code>watch --interval</code> меньше 30 секунд печатает предупреждение и опрашивает раз в 30 секунд.</p>
+<h2 id="архитектура-рабочего-минимума">Архитектура рабочего минимума<a class="anchor" href="#архитектура-рабочего-минимума" aria-label="Ссылка на раздел: Архитектура рабочего минимума">#</a></h2>
+<p class="hint" data-mermaid-note>Схема в формате Mermaid: GitHub и редакторы с поддержкой Mermaid рисуют её картинкой, здесь показан её текст.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>flowchart LR
+  svc[&quot;extensions/site-sync (Node): npm run sync / watch&quot;] -- &quot;GET /api/v1/posts, /api/v1/posts/{slug} (@seomeow/sdk)&quot; --&gt; api[&quot;Публичный API блога &lt;канал&gt;.seomeow.com&quot;]
+  svc -- &quot;POST webhook_url, X-SeoMeow-Signature, Idempotency-Key&quot; --&gt; rcv[&quot;Приёмник на сайте: receiver.mjs, Express, Next.js, плагин WordPress&quot;]
+  rcv -- &quot;{\&quot;url\&quot;: адрес страницы}&quot; --&gt; svc
+  svc -- &quot;TXT _seomeow-verify.&lt;домен&gt; / GET https://&lt;домен&gt;/ (мета-тег)&quot; --&gt; site[&quot;Сайт владельца&quot;]
+  svc --&gt; state[(&quot;.data/state.json: вкл/выкл, настройки, секрет, доставленные версии, подтверждение&quot;)]
+  svc --&gt; log[(&quot;.data/deliveries.jsonl: журнал попыток&quot;)]</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Файл</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>src/sync.ts</code></td>
+<td>опрос: список постов (новые первыми, отправка от старых к новым), полный пост, хэш тела; <code>created</code>, <code>edited</code>, <code>unpublished</code> (в <code>--full</code>); курсор сдвигается только после доставки</td>
+</tr>
+<tr>
+<td><code>src/deliver.ts</code></td>
+<td>POST с подписью, повторы (сеть, 408, 425, 429, 5xx; паузы 0 с, 2 с, 10 с, 60 с, 300 с), окончательный отказ на другой 4xx, запись в журнал</td>
+</tr>
+<tr>
+<td><code>src/net.ts</code></td>
+<td>защита от SSRF: только https, адрес разрешается один раз и проверяется (частные, loopback, link-local, CGNAT, multicast, <code>169.254.169.254</code>, <code>fc00::/7</code>), соединение идёт на проверенный адрес (против DNS rebinding), без редиректов</td>
+</tr>
+<tr>
+<td><code>src/html.ts</code></td>
+<td>HTML из дерева <code>content</code>: экранирование, ссылки только http(s), mailto, tel, абсолютные адреса картинок</td>
+</tr>
+<tr>
+<td><code>src/verify.ts</code></td>
+<td>подтверждение домена: TXT <code>_seomeow-verify.&lt;домен&gt;</code> со значением <code>seomeow-site-verification=&lt;код&gt;</code> или <code>&lt;meta name=&quot;seomeow-site-verification&quot; content=&quot;&lt;код&gt;&quot;&gt;</code> на главной; неудачная перепроверка снимает подтверждение</td>
+</tr>
+<tr>
+<td><code>src/indexing.ts</code></td>
+<td>план индексации по постам: <code>keep</code>, пока домен не подтверждён, страница не на подтверждённом хосте или не ответила 200</td>
+</tr>
+<tr>
+<td><code>src/state.ts</code>, <code>src/settings.ts</code></td>
+<td>состояние как строка <code>extension_installation</code>: выключено по умолчанию; ключи и значения по умолчанию из манифеста; файл с секретом пишется с правами 0600</td>
+</tr>
+<tr>
+<td><code>receivers/</code></td>
+<td><code>node/receiver.mjs</code> (без зависимостей, сохраняет страницы и отдаёт их на <code>/blog/</code>), <code>express/server.mjs</code>, <code>nextjs/app/api/seomeow/route.ts</code> и пример страницы, <code>wordpress/seomeow-site-sync/</code> (плагин) и <code>wordpress/test/run.sh</code></td>
+</tr>
+</tbody></table></div>
+<p>Тело вебхука - конверт <code>WebhookEvent</code> из SDK, тип <code>post.changed</code>:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>{
+  &quot;id&quot;: &quot;evt_6c6a07ace75e480e1677b9ea635dde25&quot;,
+  &quot;type&quot;: &quot;post.changed&quot;,
+  &quot;schema_version&quot;: 1,
+  &quot;created_at&quot;: &quot;2026-08-05T20:07:09Z&quot;,
+  &quot;channel_id&quot;: &quot;&lt;uuid канала&gt;&quot;,
+  &quot;data&quot;: {
+    &quot;action&quot;: &quot;created&quot;,
+    &quot;publish_mode&quot;: &quot;publish&quot;,
+    &quot;blog_url&quot;: &quot;https://&lt;канал&gt;.seomeow.com&quot;,
+    &quot;slug&quot;: &quot;200-...&quot;,
+    &quot;post_id&quot;: &quot;&lt;uuid поста&gt;&quot;,
+    &quot;post&quot;: { &quot;id&quot;: &quot;...&quot;, &quot;slug&quot;: &quot;200-...&quot;, &quot;title&quot;: &quot;...&quot;, &quot;description&quot;: &quot;...&quot;, &quot;html&quot;: &quot;&lt;p&gt;...&lt;/p&gt;&quot;, &quot;text&quot;: &quot;...&quot;, &quot;content&quot;: {}, &quot;tags&quot;: [], &quot;created_at&quot;: &quot;...&quot;, &quot;last_modified_at&quot;: &quot;...&quot;, &quot;preview_image&quot;: null, &quot;read_time_minutes&quot;: 1, &quot;seomeow_url&quot;: &quot;https://&lt;канал&gt;.seomeow.com/post/200-...&quot;, &quot;site_url&quot;: &quot;https://example.com/blog/200-...&quot; }
+  }
+}</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p><code>id</code> одинаков для одной и той же версии поста при каждой попытке и каждом новом запуске (хэш канала, поста, действия, тела и <code>publish_mode</code>), поэтому приёмник отбрасывает повтор по нему. <code>unpublished</code> приходит без <code>post</code>. Заголовки: <code>X-SeoMeow-Signature: t=&lt;unix&gt;,v1=&lt;hex&gt;</code>, <code>X-SeoMeow-Event</code>, <code>X-SeoMeow-Event-Id</code>, <code>Idempotency-Key</code>, <code>X-SeoMeow-Delivery-Attempt</code>. Пример целиком - <code>mvp/site-sync/live/payload-sample.json</code> в рабочих материалах программы и <code>out/payload-sample.json</code> после <code>npm run demo</code>.</p>
+<h2 id="статус-по-частям">Статус по частям<a class="anchor" href="#статус-по-частям" aria-label="Ссылка на раздел: Статус по частям">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Часть</th>
+<th>Где</th>
+<th>Состояние на 2026-12-01</th>
+<th>Следующий шаг и за кем</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Доставка вебхуком</td>
+<td>seomeow-open <code>extensions/site-sync</code></td>
+<td>работает: опрос API, подпись, повторы, идемпотентность, журнал, SSRF; проверено на живом блоге</td>
+<td>доставка из самого SeoMeow без своего сервера - S1, S3 (команда); где жить доставщику - решение команды</td>
+</tr>
+<tr>
+<td>Приёмники</td>
+<td>seomeow-open <code>extensions/site-sync/receivers</code></td>
+<td>все четыре проверены вживую: Node, Next.js 15 (<code>next build &amp;&amp; next start</code>), Express 5, WordPress 6 в Docker; slug только как имя файла (без <code>.</code>, <code>..</code>, путей)</td>
+<td>Next.js на хранилище без диска, картинка записи в WordPress - задачи для контрибьюторов 4, 5</td>
+</tr>
+<tr>
+<td>Подтверждение домена</td>
+<td><code>src/verify.ts</code></td>
+<td>работает: TXT и мета-тег, мета-тег проверен на локальном сайте, TXT - тестами с подменённым резолвером (положительный ответ настоящего DNS требует записи на своём домене)</td>
+<td>живая проверка TXT на домене команды - Алекс или команда (запись DNS); хранение и ежедневная перепроверка в backend - S1 (команда)</td>
+</tr>
+<tr>
+<td>canonical, 301, sitemap, llms.txt</td>
+<td>blogs (приватный)</td>
+<td>не применяется: блог всегда ставит canonical на свою страницу; сервис только считает план (<code>npm run cli -- plan</code>)</td>
+<td>S2, S4 (команда); до этого режим фактически <code>keep</code></td>
+</tr>
+<tr>
+<td>IndexNow</td>
+<td>seo-meow/indexnow</td>
+<td>без изменений</td>
+<td>S5 (команда), после S2</td>
+</tr>
+<tr>
+<td>Кабинет и бот</td>
+<td>blogs, post-bot</td>
+<td>карточка в разделе «Скоро», переключателя нет; <code>site-sync</code> не в <code>SEOMEOW_EXTENSIONS_AVAILABLE</code></td>
+<td>S4, S6 (команда), только вместе с S1-S3</td>
+</tr>
+<tr>
+<td>Каталог</td>
+<td>seomeow-open: манифест, страница, промпт, этот документ</td>
+<td><code>beta</code>, шаги «Как подключить» по факту, промпт ИИ-чата ведёт по приёмнику и сервису</td>
+<td>-</td>
+</tr>
+</tbody></table></div>
+<p>Почему canonical и 301 не собраны даже за флагом: это правка страниц блога в закрытом репозитории, и без подтверждения домена в backend и проверки страницы перед каждой сменой адреса она опасна (пост выпадает из поиска или поддомен становится открытым редиректом). Сервис уже считает тот же план, что должен применять блог, - это контракт для S2 и S4.</p>
+<h2 id="что-делает-продукт">Что делает (продукт)<a class="anchor" href="#что-делает-продукт" aria-label="Ссылка на раздел: Что делает (продукт)">#</a></h2>
+<p><strong>Автору канала.</strong> Пост из Telegram сам становится полноценной страницей его сайта: с заголовком, текстом, картинками и тегами, без ручного копирования. Сайт получает контент и поисковый трафик, канал остаётся источником. Автор выбирает, где поисковики считают пост «главным»:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Режим</th>
+<th>Страница на SeoMeow</th>
+<th>Страница на сайте</th>
+<th>sitemap, llms.txt, IndexNow SeoMeow</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>keep</code> (по умолчанию)</td>
+<td>как сейчас, canonical на себя</td>
+<td>сайт решает сам</td>
+<td>пост остаётся</td>
+</tr>
+<tr>
+<td><code>canonical_to_site</code></td>
+<td>открывается читателям, <code>rel=&quot;canonical&quot;</code> на страницу сайта</td>
+<td>главная</td>
+<td>пост уходит</td>
+</tr>
+<tr>
+<td><code>redirect_to_site</code></td>
+<td>адрес поста отдаёт 301 на страницу сайта; главная и списки блога <code>noindex, follow</code></td>
+<td>единственная</td>
+<td>пост уходит</td>
+</tr>
+</tbody></table></div>
+<p><strong>Читателю.</strong> Одинаковый пост по ссылке из Telegram, из поиска и с сайта автора. В режиме <code>redirect_to_site</code> ссылка на пост в блоге SeoMeow ведёт сразу на сайт автора.</p>
+<p><strong>Поисковикам и ИИ-ассистентам.</strong> Одна главная страница у каждого поста вместо двух одинаковых: <code>rel=&quot;canonical&quot;</code> или постоянный редирект, оба способа Google называет сильными сигналами (документ «How to specify a canonical URL», обновлён 2026-07-10). SeoMeow перестаёт отправлять такой пост в свои карты сайта, llms.txt и IndexNow.</p>
+<p>Что расширение делать не будет: хранить пароли и ключи от сайта (WordPress получает тот же вебхук через плагин, а не через REST API с паролем приложения), публиковать на сайт посты, которые не показаны в блоге (скрытые, с рекламной маркировкой по <code>ads-erid</code>), отправлять адреса чужого домена в IndexNow, переносить весь блог на свой домен (это <code>custom-domain</code>), показывать ленту-анонс (это <code>embed</code>).</p>
+<h2 id="целевая-архитектура-продукт">Целевая архитектура (продукт)<a class="anchor" href="#целевая-архитектура-продукт" aria-label="Ссылка на раздел: Целевая архитектура (продукт)">#</a></h2>
+<p>Целевая схема: доставка из самого SeoMeow, без своего сервера у автора. Сегодня роль доставщика выполняет открытый сервис <code>extensions/site-sync</code>, который разработчик сайта запускает сам; новые стрелки ниже, кроме забора по API, в SeoMeow ещё не построены:</p>
+<p class="hint" data-mermaid-note>Схема в формате Mermaid: GitHub и редакторы с поддержкой Mermaid рисуют её картинкой, здесь показан её текст.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>flowchart LR
+  owner[&quot;Автор: кабинет /dashboard/extensions&quot;] -- &quot;PUT /api/v1/admin/extensions/site-sync {enabled, settings}&quot; --&gt; inst[(&quot;backend: extension_installation&quot;)]
+  owner -- &quot;POST .../site-sync/verification, .../check&quot; --&gt; ver[&quot;backend: SiteVerificationService&quot;]
+  ver -- &quot;TXT _seomeow-verify.host&quot; --&gt; dns[&quot;DNS сайта&quot;]
+  ver -- &quot;GET https://host/ (meta)&quot; --&gt; site[&quot;Сайт владельца&quot;]
+  ver --&gt; db[(&quot;backend: site_sync_site, site_sync_secret, site_sync_post, site_sync_delivery&quot;)]
+  tg[&quot;crawl-bot, post-bot&quot;] -- &quot;Pulsar seomeow/tg/message&quot; --&gt; post[&quot;backend: PostService&quot;]
+  post -- &quot;Pulsar seomeow/post/post-changed (+canonicalUrl)&quot; --&gt; disp[&quot;site-sync-dispatcher (Rust)&quot;]
+  post -- &quot;тот же топик&quot; --&gt; inx[&quot;indexnow: пропуск canonicalUrl != null&quot;]
+  disp -- &quot;GET /internal-api/v1/extensions/site-sync/targets&quot; --&gt; db
+  disp -- &quot;GET /api/v1/posts/{slug} по Host&quot; --&gt; post
+  disp -- &quot;POST webhook_url, X-SeoMeow-Signature&quot; --&gt; site
+  disp -- &quot;GET страницы поста: 200?&quot; --&gt; site
+  disp -- &quot;POST /internal-api/.../deliveries, .../posts&quot; --&gt; db
+  blog[&quot;blogs: страница поста, sitemap, llms.txt&quot;] -- &quot;GET /api/v1/extensions (по Host): mode_effective&quot; --&gt; inst
+  blog -- &quot;GET /api/v1/posts...: siteCanonicalUrl&quot; --&gt; post
+  pull[&quot;Сайт в режиме api_pull (работает сегодня)&quot;] -- &quot;GET /api/v1/posts, /api/v1/posts/{slug}&quot; --&gt; post
+  reader[&quot;Читатель, поисковик&quot;] -- &quot;canonical или 301 на страницу сайта&quot; --&gt; blog</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Поток доставки:</p>
+<ol>
+<li>Пост опубликован или изменён в Telegram. Backend сохраняет его и шлёт <code>post-changed</code> (как сегодня). Новое: в сообщении поле <code>canonicalUrl</code> - адрес страницы сайта, если пост уже переехал, иначе <code>null</code>.</li>
+<li>Доставщик читает <code>post-changed</code> своей подпиской, спрашивает backend, включён ли <code>site-sync</code> у канала и куда слать (кэш 60 секунд, как крейт <code>client-extensions</code> в indexnow#22). Выключено или нет <code>webhook_url</code> - сообщение подтверждается и больше ничего не происходит.</li>
+<li>Доставщик берёт пост через публичный API по хосту канала: так на сайт уходит ровно то, что видит читатель блога. 404 (пост скрыт, удалён в Telegram, скрыт по <code>ads-erid</code>) - событие <code>unpublished</code>.</li>
+<li>HTML собирается тем же кодом, что полный текст в RSS (<code>services/rss-server/src/content_render.rs</code> в seo-meow/rss, вынести в крейт). Правка без изменения текста (хэш <code>content</code>, <code>title</code>, <code>tags</code> тот же) не отправляется.</li>
+<li>POST на <code>webhook_url</code> с подписью. 2xx - доставлено; иначе повторы. Если в ответе <code>{&quot;url&quot;: &quot;https://...&quot;}</code> на подтверждённом хосте, это адрес страницы; иначе адрес из <code>post_url_pattern</code>.</li>
+<li>Доставщик проверяет адрес страницы GET-запросом (200, тот же хост, без редиректа на другой хост) и сообщает backend. Только после этого backend начинает отдавать <code>siteCanonicalUrl</code> у поста (если режим не <code>keep</code> и домен подтверждён) и шлёт <code>post-changed</code> с <code>canonicalUrl</code>, чтобы IndexNow один раз сообщил поисковикам об изменении адреса SeoMeow.</li>
+</ol>
+<p>Почему доставщик - отдельный сервис, а не backend: исходящие запросы на адреса, которые вводит пользователь, - главный риск SSRF. Отдельный сервис без доступа к базе и внутренним сетям SeoMeow ограничивает ущерб при ошибке в фильтре адресов. Так же устроены остальные потребители <code>post-changed</code> (indexnow, sitemapper, rss). Решение за командой (вопрос 3 в «Рисках»).</p>
+<h2 id="модель-данных">Модель данных<a class="anchor" href="#модель-данных" aria-label="Ссылка на раздел: Модель данных">#</a></h2>
+<p>Все таблицы - в backend, модуль <code>site-sync</code> (новый). Строка установки <code>extension_installation</code> с настройками из манифеста - общая для всех расширений (backend#37).</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>-- Сайт канала и подтверждение владения. Один сайт на канал в первой версии.
+create table site_sync_site (
+  channel_id      uuid primary key,
+  host            text not null,          -- нижний регистр, punycode, без порта: example.com
+  token           text not null,          -- 128 бит, base32; новый при смене host
+  method          text,                   -- dns_txt | meta_tag: каким способом прошла последняя проверка
+  status          text not null,          -- pending | verified | lost
+  verified_at     timestamptz,
+  checked_at      timestamptz,
+  fail_count      int not null default 0, -- подряд неудачных ежедневных проверок
+  last_error      text
+);
+
+-- Секрет подписи вебхуков. Хранится зашифрованным (AES-GCM, ключ из env), показывается владельцу один раз.
+create table site_sync_secret (
+  channel_id      uuid primary key,
+  secret_enc      bytea not null,
+  previous_enc    bytea,                  -- прежний секрет на 24 часа после ротации: подписываем обоими (v1=...,v1=...)
+  rotated_at      timestamptz
+);
+
+-- Где пост живёт на сайте.
+create table site_sync_post (
+  channel_id      uuid not null,
+  post_id         uuid not null,
+  owner_url       text not null,
+  url_source      text not null,          -- response | pattern
+  content_hash    text not null,          -- что отправили последним
+  page_status     text not null,          -- ok | missing | error | unchecked
+  page_checked_at timestamptz,
+  primary key (channel_id, post_id)
+);
+
+-- Журнал доставок, 30 дней.
+create table site_sync_delivery (
+  id              uuid primary key,       -- он же id события в конверте
+  channel_id      uuid not null,
+  post_id         uuid not null,
+  change          text not null,          -- created | edited | unpublished | test
+  attempt         int not null,
+  status          text not null,          -- pending | delivered | failed | gave_up
+  http_status     int,
+  error           text,                   -- короткий код: timeout, tls, blocked_address, http_5xx...
+  next_attempt_at timestamptz,
+  created_at      timestamptz not null
+);</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p><code>siteCanonicalUrl</code> поста не хранится отдельно, а вычисляется при чтении: установка <code>site-sync</code> включена, <code>site_sync_site.status = verified</code>, режим не <code>keep</code>, у поста <code>page_status = ok</code>, хост <code>owner_url</code> равен <code>host</code>. Любое условие не выполнено - <code>null</code>. Поэтому выключение, потеря подтверждения или смена режима действуют сразу во всех местах, которые читают это поле.</p>
+<h2 id="api-и-события">API и события<a class="anchor" href="#api-и-события" aria-label="Ссылка на раздел: API и события">#</a></h2>
+<h3 id="конверт-и-тело-вебхука">Конверт и тело вебхука<a class="anchor" href="#конверт-и-тело-вебхука" aria-label="Ссылка на раздел: Конверт и тело вебхука">#</a></h3>
+<p>Один формат для рабочего минимума и для будущего доставщика SeoMeow, чтобы приёмники на сайтах не переписывались: тело, заголовки и правило <code>id</code> - как в разделе «Архитектура рабочего минимума» выше (эталон - <code>extensions/site-sync/src/types.ts</code> и <code>src/deliver.ts</code>). Конверт - <code>WebhookEvent</code> из <code>packages/sdk/src/webhook.ts</code> (<code>schema_version: 1</code>), подпись проверяется <code>verifyWebhookSignature</code> из SDK.</p>
+<ul>
+<li><code>data.action</code>: <code>created</code>, <code>edited</code> (изменился текст, заголовок, описание, теги или картинка), <code>unpublished</code> (пост больше не показан в блоге; без <code>post</code>). В продукте добавится <code>test</code> (кнопка «Отправить тестовое событие»). В плане до 01.12 поле называлось <code>change</code>, а адрес на сайте - <code>suggested_url</code>; рабочий минимум закрепил <code>action</code> и <code>post.site_url</code>, теги - массивом строк.</li>
+<li>Адреса картинок абсолютные, на CDN SeoMeow. Сайт может скачать их к себе.</li>
+<li><code>post.site_url</code> - <code>post_url_pattern</code> с подставленным <code>slug</code>, если шаблон задан.</li>
+<li>Ответ сайта: любой 2xx. Тело необязательно; <code>{&quot;url&quot;: &quot;https://example.com/blog/...&quot;}</code> сообщает адрес созданной страницы (в продукте принимается, только если хост совпадает с подтверждённым), <code>{&quot;duplicate&quot;: true}</code> - событие уже было. Тело ответа читается до 64 КБ.</li>
+<li>Повторы в рабочем минимуме: 5 попыток с паузами 0 с, 2 с, 10 с, 60 с, 300 с; не доставленный пост остаётся в очереди до следующего опроса с тем же <code>id</code>. В продукте (очередь Pulsar): через 1 минуту, 5 минут, 30 минут, 2 часа, 6 часов, 24 часа, затем <code>gave_up</code>; 410 от сайта - сразу <code>gave_up</code>. Каждая попытка - тот же <code>id</code>: получатель обязан не создавать дубль по повторному <code>id</code> (окно подписи 300 секунд от повтора не защищает, это отмечено в SECURITY-REVIEW).</li>
+<li>Порядок: в рабочем минимуме посты отправляются по одному, от старых к новым. В продукте события одного поста - по очереди (ключ сообщения Pulsar - id поста), разные посты - параллельно, не больше 2 одновременных запросов на канал.</li>
+</ul>
+<h3 id="api-кабинета-только-владелец-канала-текущего-хоста-keycloak">API кабинета (только владелец канала текущего хоста, Keycloak)<a class="anchor" href="#api-кабинета-только-владелец-канала-текущего-хоста-keycloak" aria-label="Ссылка на раздел: API кабинета (только владелец канала текущего хоста, Keycloak)">#</a></h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Метод и путь</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>PUT /api/v1/admin/extensions/site-sync</code></td>
+<td>общий для всех расширений: включить, выключить, сохранить настройки (backend#37)</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/admin/extensions/site-sync/verification</code></td>
+<td>начать проверку для <code>host</code> из <code>site_url</code>: вернуть <code>token</code>, запись TXT <code>_seomeow-verify.&lt;host&gt;</code> со значением <code>seomeow-site-verification=&lt;token&gt;</code> и мета-тег <code>&lt;meta name=&quot;seomeow-site-verification&quot; content=&quot;&lt;token&gt;&quot;&gt;</code></td>
+</tr>
+<tr>
+<td><code>POST /api/v1/admin/extensions/site-sync/verification/check</code></td>
+<td>проверить сейчас (не чаще раза в 30 секунд на канал)</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/admin/extensions/site-sync/status</code></td>
+<td>подтверждение, последние 20 доставок, сколько постов на сайте и сколько ждут страницы, действующий режим</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/admin/extensions/site-sync/secret</code></td>
+<td>выпустить или сменить секрет, ответ показывает его один раз</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/admin/extensions/site-sync/test</code></td>
+<td>отправить событие <code>test</code> (не чаще 5 раз в 10 минут)</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/admin/extensions/site-sync/backfill</code></td>
+<td>дослать посты с даты (не раньше 90 дней, не больше 500 постов за раз): для первого подключения и после перерыва</td>
+</tr>
+</tbody></table></div>
+<h3 id="внутренний-api-для-доставщика-только-с-сервисным-токеном">Внутренний API (для доставщика, только с сервисным токеном)<a class="anchor" href="#внутренний-api-для-доставщика-только-с-сервисным-токеном" aria-label="Ссылка на раздел: Внутренний API (для доставщика, только с сервисным токеном)">#</a></h3>
+<p><code>GET /internal-api/v1/extensions/site-sync/targets?channelId=</code> - включено ли, <code>webhook_url</code>, <code>post_url_pattern</code>, <code>publish_mode</code>, подтверждённый <code>host</code>, секреты. <code>POST /internal-api/v1/extensions/site-sync/deliveries</code> - запись попытки. <code>POST /internal-api/v1/extensions/site-sync/posts</code> - адрес страницы и результат проверки. Сегодня <code>/internal-api/*</code> закрыт только сетью (ARCHITECTURE.md, раздел 1): выдавать секреты через него можно только после проверки сервисного токена на уровне приложения.</p>
+<h3 id="публичный-api-читает-блог">Публичный API (читает блог)<a class="anchor" href="#публичный-api-читает-блог" aria-label="Ссылка на раздел: Публичный API (читает блог)">#</a></h3>
+<ul>
+<li><code>GET /api/v1/extensions</code> по Host (backend#37): у <code>site-sync</code> в <code>settings</code> - вычисленные поля <code>mode_effective</code> (<code>keep</code>, если домен не подтверждён, иначе выбранный режим) и <code>site_url</code>. Сам владелец записать их не может: это не его настройки, а результат проверки.</li>
+<li><code>PostItem</code> и <code>PostDetails</code>: новое необязательное поле <code>siteCanonicalUrl</code> (см. «Модель данных»). Старые клиенты его не замечают.</li>
+</ul>
+<h3 id="события">События<a class="anchor" href="#события" aria-label="Ссылка на раздел: События">#</a></h3>
+<ul>
+<li>Вход: <code>persistent://seomeow/post/post-changed</code> (<code>PostChangedMessage</code>: <code>type</code> CREATED/EDITED, <code>id</code>, <code>slug</code>, <code>link</code>, <code>channel</code>) плюс новое необязательное поле <code>canonicalUrl</code>. Удаление поста в Telegram уже приходит как EDITED (<code>PostService.unpublishDeletedInTelegram</code> вызывает <code>notifyEdited</code>).</li>
+<li>Выход: вебхук <code>post.changed</code> (см. выше). Событие уже есть в схеме манифеста (<code>EXTENSION_EVENTS</code> в SDK), новых типов событий не нужно.</li>
+<li>Смена режима или подтверждения: backend шлёт <code>post-changed</code> EDITED по затронутым постам канала (пачками, не больше 1000 в минуту), чтобы IndexNow сообщил поисковикам о новых canonical и 301 на адресах SeoMeow.</li>
+</ul>
+<h2 id="правила-индексации-настройки---html">Правила индексации (настройки -&gt; HTML)<a class="anchor" href="#правила-индексации-настройки---html" aria-label="Ссылка на раздел: Правила индексации (настройки -&gt; HTML)">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Где</th>
+<th><code>keep</code></th>
+<th><code>canonical_to_site</code> (пост с <code>siteCanonicalUrl</code>)</th>
+<th><code>redirect_to_site</code> (пост с <code>siteCanonicalUrl</code>)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Страница поста</td>
+<td>как сейчас</td>
+<td><code>&lt;link rel=&quot;canonical&quot; href=&quot;&lt;siteCanonicalUrl&gt;&quot;&gt;</code>, <code>og:url</code> и <code>BlogPosting.url</code>/<code>mainEntityOfPage</code> - тот же адрес; robots как сейчас (Google не советует <code>noindex</code> для выбора canonical)</td>
+<td>301 на <code>siteCanonicalUrl</code> (<code>Cache-Control: public, max-age=3600</code>, чтобы браузеры не запомнили редирект навсегда)</td>
+</tr>
+<tr>
+<td>Главная, <code>/blog</code>, теги, архив</td>
+<td>как сейчас</td>
+<td>как сейчас</td>
+<td><code>noindex, follow</code>, если в блоге не осталось ни одного поста без <code>siteCanonicalUrl</code></td>
+</tr>
+<tr>
+<td><code>/sitemap.xml</code>, <code>/sitemap-archive.xml</code></td>
+<td>как сейчас</td>
+<td>без этого поста</td>
+<td>без этого поста; хабы с <code>noindex</code> тоже убираются</td>
+</tr>
+<tr>
+<td><code>/llms.txt</code></td>
+<td>как сейчас</td>
+<td>без этого поста; строка «Основной сайт автора: &lt;site_url&gt;»</td>
+<td>то же</td>
+</tr>
+<tr>
+<td>IndexNow SeoMeow</td>
+<td>как сейчас</td>
+<td>адрес не отправляется (<code>canonicalUrl != null</code>)</td>
+<td>то же</td>
+</tr>
+</tbody></table></div>
+<p>Пост без <code>siteCanonicalUrl</code> (страница на сайте ещё не появилась, проверка не прошла, домен не подтверждён) остаётся как в <code>keep</code>. Ручное <code>indexOverride: NOINDEX</code> у поста главнее всего.</p>
+<h2 id="подтверждение-домена">Подтверждение домена<a class="anchor" href="#подтверждение-домена" aria-label="Ссылка на раздел: Подтверждение домена">#</a></h2>
+<ul>
+<li>Хост берётся из <code>site_url</code>, сравнивается точно (нижний регистр, punycode): <code>blog.example.com</code> и <code>example.com</code> - разные сайты. canonical и редирект ведут только на подтверждённый хост.</li>
+<li>Способы: TXT <code>_seomeow-verify.&lt;host&gt;</code> = <code>seomeow-site-verification=&lt;token&gt;</code> или мета-тег в <code>&lt;head&gt;</code> главной <code>https://&lt;host&gt;/</code>. Достаточно любого.</li>
+<li>Проверка: при нажатии «Проверить» и раз в сутки. Три неудачи подряд - <code>lost</code>: <code>mode_effective</code> становится <code>keep</code>, все <code>siteCanonicalUrl</code> канала - <code>null</code>, владельцу уходит уведомление (S6). Удачная проверка возвращает <code>verified</code> без новых действий владельца.</li>
+<li>Смена <code>site_url</code> на другой хост - новый токен и <code>pending</code>; режим действует как <code>keep</code>, пока новый хост не подтверждён.</li>
+<li>Два канала одного автора на одном сайте: у каждого свой токен, две TXT-записи с разными значениями допустимы.</li>
+</ul>
+<h2 id="состояния-интерфейса">Состояния интерфейса<a class="anchor" href="#состояния-интерфейса" aria-label="Ссылка на раздел: Состояния интерфейса">#</a></h2>
+<p>Кабинет (на «вы», как весь кабинет):</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Состояние</th>
+<th>Что видно</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Выключено</td>
+<td>описание, переключатель; настройки сохранены, если были</td>
+</tr>
+<tr>
+<td>Включено, нет <code>webhook_url</code> и доставка <code>webhook</code>/<code>wordpress</code></td>
+<td>«Укажите адрес вебхука, чтобы посты начали приходить на сайт»</td>
+</tr>
+<tr>
+<td>Нет секрета</td>
+<td>кнопка «Выпустить секрет»; секрет показывается один раз с кнопкой «Скопировать»</td>
+</tr>
+<tr>
+<td>Домен не подтверждён</td>
+<td>запись TXT и мета-тег с кнопками «Скопировать», «Проверить»; выбор режима индексации заблокирован с подписью «Сначала подтвердите сайт»</td>
+</tr>
+<tr>
+<td>Подтверждён</td>
+<td>«Сайт example.com подтверждён &lt;дата&gt;», режимы доступны; у <code>redirect_to_site</code> предупреждение и подтверждение в диалоге</td>
+</tr>
+<tr>
+<td>Подтверждение пропало</td>
+<td>«Не нашли код на example.com с &lt;даты&gt;. Пока он не найден, страницы SeoMeow снова главные»</td>
+</tr>
+<tr>
+<td>Доставки</td>
+<td>последние 20: дата, пост, статус, код ответа; «Отправить тестовое событие», «Дослать пропущенные»</td>
+</tr>
+<tr>
+<td>Посты</td>
+<td>«На сайте: N. Ждут страницы: M» со ссылкой на список ждущих</td>
+</tr>
+</tbody></table></div>
+<p>Блог: внешних отличий нет, кроме canonical, редиректа и состава карт сайта. Новых блоков на странице поста в первой версии нет.</p>
+<h2 id="где-живёт-код">Где живёт код<a class="anchor" href="#где-живёт-код" aria-label="Ссылка на раздел: Где живёт код">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Что</th>
+<th>Репозиторий</th>
+<th>Доступ</th>
+<th>Что можно контрибьютору</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Манифест</td>
+<td><code>registry/extensions/site-sync/extension.yaml</code></td>
+<td>открытый</td>
+<td>описание, настройки, <code>contributors</code> с первым PR</td>
+</tr>
+<tr>
+<td>Страница каталога, «Как подключить», блок разработчика</td>
+<td><code>site/src/guides.ts</code> (запись <code>site-sync</code>), <code>site/src/render.ts</code></td>
+<td>открытый</td>
+<td>тексты, превью</td>
+</tr>
+<tr>
+<td>Промпт «Настроить через свой ИИ-чат»</td>
+<td><code>site/src/devprompt.ts</code> <code>siteSyncSetupPrompt</code></td>
+<td>открытый</td>
+<td>да</td>
+</tr>
+<tr>
+<td>Рабочий минимум: сервис доставки, подтверждение домена, план индексации</td>
+<td><code>extensions/site-sync/src</code></td>
+<td>открытый</td>
+<td>да, задачи 3, 6</td>
+</tr>
+<tr>
+<td>MCP: <code>list_posts</code>, <code>get_post</code>, <code>get_extension_setup</code>, <code>draft_extension_settings</code></td>
+<td><code>packages/mcp/src/server.ts</code>, <code>setup.ts</code></td>
+<td>открытый</td>
+<td>да</td>
+</tr>
+<tr>
+<td>SDK: клиент API, проверка подписи, эталонные функции</td>
+<td><code>packages/sdk/src/client.ts</code>, <code>webhook.ts</code>; перенос <code>html.ts</code> и типов события из <code>extensions/site-sync</code></td>
+<td>открытый</td>
+<td>да, задачи 1-2</td>
+</tr>
+<tr>
+<td>Приёмники для сайтов</td>
+<td><code>extensions/site-sync/receivers</code> (Node, Express, Next.js, WordPress)</td>
+<td>открытый</td>
+<td>да, задачи 4-5</td>
+</tr>
+<tr>
+<td>Этот документ</td>
+<td><code>docs/extensions/site-sync.md</code></td>
+<td>открытый</td>
+<td>да</td>
+</tr>
+<tr>
+<td>Подтверждение, таблицы, API, поле <code>siteCanonicalUrl</code></td>
+<td>seo-meow/backend: новый модуль <code>modules/site-sync</code>, <code>modules/extension/service</code>, <code>modules/post/service</code> (<code>PostChangedMessage</code>, <code>PostDetails</code>)</td>
+<td>приватный</td>
+<td>нет, только команда</td>
+</tr>
+<tr>
+<td>Доставщик</td>
+<td>новый сервис <code>site-sync-dispatcher</code> (Rust; крейты <code>content-render</code> из seo-meow/rss и <code>client-extensions</code> из seo-meow/indexnow)</td>
+<td>приватный</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>canonical, редирект, карты сайта, llms.txt, кабинет</td>
+<td>seo-meow/blogs: <code>lib/seo.tsx</code>, <code>app/post/[...slug]/page.tsx</code>, <code>lib/sitemaps.ts</code>, <code>app/llms.txt/route.ts</code>, <code>lib/extensions/render/site-sync.ts</code>, <code>components/cms/extensions/ExtensionsOverview.tsx</code></td>
+<td>приватный</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Пропуск в IndexNow</td>
+<td>seo-meow/indexnow</td>
+<td>приватный</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Уведомления</td>
+<td>seo-meow/post-bot</td>
+<td>приватный</td>
+<td>нет</td>
+</tr>
+</tbody></table></div>
+<h2 id="манифест">Манифест<a class="anchor" href="#манифест" aria-label="Ссылка на раздел: Манифест">#</a></h2>
+<p>Файл: <code>registry/extensions/site-sync/extension.yaml</code>.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Значение</th>
+<th>Почему</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>kind</code></td>
+<td><code>builtin</code></td>
+<td>работает внутри SeoMeow; свои версии - <code>service</code> (см. «Как сделать свою версию»)</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>beta</code> (с 01.12.2026)</td>
+<td>рабочий минимум <code>extensions/site-sync</code> запускается и покрыт тестами; <code>stable</code> - когда доставку, canonical и 301 делает сам SeoMeow (S1-S5)</td>
+</tr>
+<tr>
+<td><code>scopes</code></td>
+<td><code>posts:read</code>, <code>channel:read</code>, <code>webhooks</code></td>
+<td>читать посты и канал, получать вебхуки</td>
+</tr>
+<tr>
+<td><code>events</code></td>
+<td><code>post.changed</code></td>
+<td>единственное событие, которое нужно сайту</td>
+</tr>
+<tr>
+<td><code>contributors</code></td>
+<td>пусто</td>
+<td>появятся с первым PR</td>
+</tr>
+<tr>
+<td><code>settings.site_url</code></td>
+<td>обязательно, https</td>
+<td>хост для подтверждения и сравнения адресов</td>
+</tr>
+<tr>
+<td><code>settings.webhook_url</code></td>
+<td>https, для <code>webhook</code> и <code>wordpress</code></td>
+<td>куда слать; добавлено 01.12.2026, раньше адреса вебхука в настройках не было</td>
+</tr>
+<tr>
+<td><code>settings.post_url_pattern</code></td>
+<td><code>https://example.com/blog/{slug}</code></td>
+<td>адрес страницы, если сайт не вернул <code>url</code></td>
+</tr>
+<tr>
+<td><code>settings.delivery</code></td>
+<td><code>webhook</code> (по умолчанию), <code>wordpress</code>, <code>api_pull</code>, <code>rss_pull</code></td>
+<td><code>api_pull</code> работает уже сегодня без расширения; <code>rss_pull</code> - когда выкатят <code>rss</code></td>
+</tr>
+<tr>
+<td><code>settings.publish_mode</code></td>
+<td><code>publish</code> (по умолчанию), <code>draft</code></td>
+<td>передаётся сайту в <code>data.publish_mode</code>, решает сайт</td>
+</tr>
+<tr>
+<td><code>settings.seomeow_indexing</code></td>
+<td><code>keep</code> (по умолчанию, до 01.12.2026 было <code>canonical_to_site</code>), <code>canonical_to_site</code>, <code>redirect_to_site</code></td>
+<td>безопасный режим по умолчанию: canonical на ещё не созданные страницы выбросил бы посты из поиска</td>
+</tr>
+<tr>
+<td><code>settings.ownership_verification</code></td>
+<td><code>dns_txt</code>, <code>meta_tag</code></td>
+<td>предпочтительный способ для подсказки в кабинете; проходит любой</td>
+</tr>
+</tbody></table></div>
+<p>Поправки 01.12.2026: в описании нет Tilda (у Tilda нет API для создания страниц, а импорт RSS как страниц не проверен), у <code>redirect_to_site</code> нет обещания «IndexNow пингует домен владельца» (см. «Безопасность» и «Риски»).</p>
+<h2 id="включение-выключение-повторное-включение">Включение, выключение, повторное включение<a class="anchor" href="#включение-выключение-повторное-включение" aria-label="Ссылка на раздел: Включение, выключение, повторное включение">#</a></h2>
+<p>Правило всех расширений SeoMeow: выключение не удаляет настроек, полное удаление - отдельная кнопка.</p>
+<p>В рабочем минимуме сегодня так и сделано: <code>npm run enable</code> создаёт секрет при первом включении; <code>npm run disable</code> - ни одного запроса к блогу и к сайту, настройки, секрет, доставленные версии и подтверждение остаются; повторное <code>npm run enable</code> продолжает с того же места без повторной отправки; <code>npm run cli -- reset</code> удаляет всё. Первый опрос после включения отправляет последние <code>--limit</code> постов (по умолчанию 10) как <code>created</code>. В продукте:</p>
+<ol>
+<li><strong>Включение.</strong> Строка <code>site-sync</code> с настройками. Доставка начинается с ближайшего <code>post-changed</code>; старые посты - только по кнопке «Дослать пропущенные». Режим индексации не действует, пока домен не подтверждён.</li>
+<li><strong>Выключение.</strong> Сразу: доставщик подтверждает события канала и ничего не шлёт; <code>siteCanonicalUrl</code> у всех постов и <code>mode_effective</code> в публичном списке - <code>null</code> и <code>keep</code>; блог возвращает canonical на свои страницы, снимает редиректы и <code>noindex</code>, посты возвращаются в sitemap и llms.txt (после обновления кэша страниц); backend шлёт <code>post-changed</code> по постам, которые были на сайте, и IndexNow снова сообщает об адресах SeoMeow. Сайт владельца не трогается: SeoMeow не удаляет страницы, которые уже доставил.</li>
+<li><strong>Повторное включение.</strong> Те же настройки, тот же секрет, тот же токен. Подтверждение проверяется заново до того, как вернутся canonical или редирект. Посты, вышедшие за время выключения, досылаются только по кнопке.</li>
+<li><strong>«Удалить данные расширения».</strong> Удаляет строку установки, <code>site_sync_site</code>, <code>site_sync_secret</code>, <code>site_sync_post</code>, <code>site_sync_delivery</code> канала. Расширение выключено. Сайт владельца не трогается.</li>
+<li><strong>Следа на блоге при выключении нет:</strong> canonical на свою страницу, ни одного редиректа, карты сайта и llms.txt как без расширения, ни одного запроса к сайту владельца.</li>
+</ol>
+<p>Поисковики переиндексируют не сразу: после выключения <code>redirect_to_site</code> страницы SeoMeow возвращаются в выдачу за дни или недели. Кабинет предупреждает об этом в диалоге.</p>
+<h2 id="как-сделать-свою-версию">Как сделать свою версию<a class="anchor" href="#как-сделать-свою-версию" aria-label="Ссылка на раздел: Как сделать свою версию">#</a></h2>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npx create-seomeow-extension my-site-sync --from site-sync --github ваш-логин</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Что получится (проверено 01.12.2026 на этой ветке, генератор из рабочей копии): папка <code>my-site-sync</code> с <code>extension.yaml</code>, где <code>forked_from: site-sync</code>, <code>kind: service</code>, права <code>posts:read</code>, <code>channel:read</code>, <code>webhooks</code>, событие <code>post.changed</code>, <code>status: planned</code>, настройки скопированы из встроенного (<code>site_url</code>, <code>webhook_url</code>, <code>post_url_pattern</code>, <code>delivery</code>, <code>publish_mode</code>, <code>seomeow_indexing</code> с <code>keep</code> по умолчанию, <code>ownership_verification</code>), и сервис на Node (<code>src/server.js</code>) с проверкой подписи вебхуков; <code>npm test</code> проходит (6 из 6, SDK из рабочей копии: <code>npm install ../seomeow-open/packages/sdk</code>, пока он не опубликован в npm).</p>
+<p>Своя версия - отдельный сервис, ядро SeoMeow чужой код не исполняет. Проще всего начать с <code>extensions/site-sync</code>: он уже читает <code>listPosts</code> и <code>getPost</code> открытого API канала, собирает HTML и доставляет пост подписанным вебхуком; своя версия может заменить доставку на API своей CMS (Ghost, Strapi, статический генератор) или поменять формат страницы в приёмнике. canonical со стороны SeoMeow такая версия поставить не может: это делает только встроенное расширение после подтверждения домена. Если сайт хочет быть главным уже сейчас, его страница может указывать canonical на себя, а <code>post_url_pattern</code> пригодится в день запуска.</p>
+<p>Как выпустить версию в каталог: <a href="publish-your-version.html">Как выпустить свою версию для других</a>. Через ИИ-чат: кнопка «Доработать под себя» на странице расширения даёт готовый промпт со ссылкой на этот документ.</p>
+<h2 id="как-проверить-локально">Как проверить локально<a class="anchor" href="#как-проверить-локально" aria-label="Ссылка на раздел: Как проверить локально">#</a></h2>
+<p>Открытая часть (Node 20.19 или новее):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npm install
+npx vitest run extensions/site-sync          # сервис, приёмники, подтверждение домена, план индексации (33 сценария, без сети)
+cd extensions/site-sync &amp;&amp; npm run enable &amp;&amp; npm run demo -- --source fixture &amp;&amp; cd ../..   # весь путь без сети
+cd extensions/site-sync &amp;&amp; npm run test:wordpress &amp;&amp; cd ../..   # настоящий WordPress в Docker (нужен Docker; клон вне $HOME тоже работает)
+# Next.js вживую: скопировать receivers/nextjs/app в пустое приложение Next.js 15, затем
+#   SEOMEOW_SITE_SYNC_SECRET=&lt;секрет&gt; SITE_URL=http://127.0.0.1:3011 npx next build &amp;&amp; npx next start -p 3011
+#   и в extensions/site-sync: SEOMEOW_SITE_SYNC_ALLOW_LOCAL=1 npm run cli -- set webhook_url http://127.0.0.1:3011/api/seomeow &amp;&amp; SEOMEOW_SITE_SYNC_ALLOW_LOCAL=1 npm run sync
+# Express вживую: SEOMEOW_SITE_SYNC_SECRET=&lt;секрет&gt; PORT=3012 node receivers/express/server.mjs, webhook_url http://127.0.0.1:3012/api/seomeow
+npx vitest run site packages/mcp registry   # страница site-sync (beta, шаги, превью настроек), промпт ИИ-чата, этот документ, манифест
+npm run site:build &amp;&amp; python3 -m http.server 8787
+# каталог: http://127.0.0.1:8787/site/#/ext/site-sync, документ: http://127.0.0.1:8787/site/dist/docs/extension-site-sync.html
+npm run typecheck &amp;&amp; npm run registry:validate &amp;&amp; npm test &amp;&amp; npm run check:emoji   # перед PR</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Забор по API (работает сегодня, без ключа; канал любой опубликованный):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>curl -s &quot;https://&lt;канал&gt;.seomeow.com/api/v1/posts?page=0&amp;size=5&quot; | head -c 500
+curl -s &quot;https://&lt;канал&gt;.seomeow.com/api/v1/posts/&lt;slug&gt;&quot; | head -c 500</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Свой приёмник: <code>npm run receiver -- --port 8790</code> поднимает <code>receivers/node/receiver.mjs</code> с секретом этой установки, затем <code>SEOMEOW_SITE_SYNC_ALLOW_LOCAL=1 npm run cli -- set webhook_url http://127.0.0.1:8790/seomeow</code> и <code>npm run sync</code>. Фикстуры вымышленного блога - <code>extensions/site-sync/test/fixtures</code> (версия 1 и версия 2 «на день позже»). Настоящие посты и персональные данные в фикстуры не класть.</p>
+<p>Закрытые части (для команды, после сборки):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code># backend (Testcontainers через colima): подтверждение на заглушке DNS и HTTP, вычисление siteCanonicalUrl, жизненный цикл, API
+./gradlew :site-sync:test &amp;&amp; ./gradlew :extension-service:test
+# доставщик (Rust, Docker): подпись, повторы, фильтр адресов, проверка страницы на локальном HTTP-сервере, без сети
+cargo fmt --all -- --check &amp;&amp; cargo clippy --workspace &amp;&amp; cargo test --all
+# blogs (Node 22): canonical, 301, noindex хабов, карты сайта, llms.txt на моке API; «следа нет» при выключенном
+yarn test   # tests/siteSyncExtension.test.ts</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<h2 id="приёмочные-тесты">Приёмочные тесты<a class="anchor" href="#приёмочные-тесты" aria-label="Ссылка на раздел: Приёмочные тесты">#</a></h2>
+<p>Расширение переходит в <code>beta</code>, когда каждый пункт закреплён автоматическим тестом в указанном репозитории.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Дано</th>
+<th>Когда</th>
+<th>Тогда</th>
+<th>Где</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A1</td>
+<td>TXT <code>_seomeow-verify.example.com</code> с верным кодом</td>
+<td>проверка</td>
+<td><code>verified</code>, <code>method = dns_txt</code></td>
+<td>backend (заглушка DNS)</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>мета-тег с верным кодом на <code>https://example.com/</code></td>
+<td>проверка</td>
+<td><code>verified</code>, <code>method = meta_tag</code></td>
+<td>backend (локальный HTTP)</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>код у <code>www.example.com</code>, а <code>site_url</code> - <code>example.com</code></td>
+<td>проверка</td>
+<td><code>pending</code>: хосты сравниваются точно</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>A4</td>
+<td><code>site_url</code> на <code>127.0.0.1</code>, <code>10.0.0.5</code>, <code>169.254.169.254</code>, <code>[::1]</code>, имя, которое резолвится в частный адрес</td>
+<td>проверка мета-тега</td>
+<td>запрос не уходит, <code>last_error = blocked_address</code></td>
+<td>backend</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>подтверждён, три ежедневные проверки подряд неудачны</td>
+<td>задача проверки</td>
+<td><code>lost</code>, <code>mode_effective = keep</code>, у всех постов <code>siteCanonicalUrl = null</code>, событие для уведомления</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>A6</td>
+<td>режим <code>canonical_to_site</code>, домен подтверждён, <code>page_status = ok</code></td>
+<td>публичный API поста</td>
+<td><code>siteCanonicalUrl</code> = адрес страницы</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>A7</td>
+<td>то же, но расширение выключено</td>
+<td>публичный API поста и <code>/api/v1/extensions</code></td>
+<td><code>siteCanonicalUrl = null</code>, <code>site-sync</code> нет в списке включённых</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>A8</td>
+<td>выключили и включили через 5 дней</td>
+<td>список и API</td>
+<td>те же настройки, секрет и токен; canonical вернулся только после новой проверки</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>A9</td>
+<td>«Удалить данные расширения»</td>
+<td>API</td>
+<td>всё по каналу удалено, расширение выключено</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>чужой канал или без токена</td>
+<td>API кабинета; внутренний API без сервисного токена</td>
+<td>403 / 401 / 401</td>
+<td>backend</td>
+</tr>
+<tr>
+<td>B1</td>
+<td>новый пост, включено, <code>webhook_url</code> задан</td>
+<td><code>post-changed</code> CREATED</td>
+<td>POST с телом по схеме, подпись проходит <code>verifyWebhookSignature</code> из SDK</td>
+<td>доставщик</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>сайт отвечает 500 три раза, потом 200</td>
+<td>доставка</td>
+<td>4 попытки по расписанию, один и тот же <code>id</code>, итог <code>delivered</code></td>
+<td>доставщик</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>сайт отвечает 410</td>
+<td>доставка</td>
+<td><code>gave_up</code> без повторов</td>
+<td>доставщик</td>
+</tr>
+<tr>
+<td>B4</td>
+<td><code>webhook_url</code> на частный адрес или редирект 302 на частный адрес</td>
+<td>доставка</td>
+<td>запрос не уходит или редирект не выполняется, <code>blocked_address</code></td>
+<td>доставщик</td>
+</tr>
+<tr>
+<td>B5</td>
+<td>правка поста без изменения текста, заголовка и тегов</td>
+<td><code>post-changed</code> EDITED</td>
+<td>ничего не отправлено</td>
+<td>доставщик</td>
+</tr>
+<tr>
+<td>B6</td>
+<td>пост скрыт по <code>ads-erid</code> или удалён в Telegram</td>
+<td><code>post-changed</code> EDITED</td>
+<td>событие <code>unpublished</code> без текста</td>
+<td>доставщик</td>
+</tr>
+<tr>
+<td>B7</td>
+<td>сайт ответил <code>{&quot;url&quot;: &quot;https://evil.example/...&quot;}</code> при подтверждённом <code>example.com</code></td>
+<td>доставка</td>
+<td>адрес не принят, берётся <code>post_url_pattern</code></td>
+<td>доставщик</td>
+</tr>
+<tr>
+<td>B8</td>
+<td>страница по адресу отвечает 404</td>
+<td>проверка страницы</td>
+<td><code>page_status = missing</code>, <code>siteCanonicalUrl</code> не появляется</td>
+<td>доставщик, backend</td>
+</tr>
+<tr>
+<td>B9</td>
+<td>расширение выключено</td>
+<td><code>post-changed</code></td>
+<td>ни одного исходящего запроса</td>
+<td>доставщик</td>
+</tr>
+<tr>
+<td>C1</td>
+<td><code>canonical_to_site</code>, у поста <code>siteCanonicalUrl</code></td>
+<td>страница поста</td>
+<td>canonical, <code>og:url</code>, <code>BlogPosting.url</code> - адрес сайта; robots без <code>noindex</code></td>
+<td>blogs</td>
+</tr>
+<tr>
+<td>C2</td>
+<td><code>redirect_to_site</code>, у поста <code>siteCanonicalUrl</code></td>
+<td>GET страницы поста</td>
+<td>301 на адрес сайта, <code>Cache-Control: public, max-age=3600</code></td>
+<td>blogs</td>
+</tr>
+<tr>
+<td>C3</td>
+<td><code>redirect_to_site</code>, все посты переехали</td>
+<td>главная и <code>/blog</code></td>
+<td><code>noindex, follow</code>; карты сайта без хабов и постов</td>
+<td>blogs</td>
+</tr>
+<tr>
+<td>C4</td>
+<td><code>canonical_to_site</code>, 2 из 5 постов с <code>siteCanonicalUrl</code></td>
+<td><code>/sitemap.xml</code>, <code>/llms.txt</code></td>
+<td>3 поста; в llms.txt строка с сайтом автора</td>
+<td>blogs</td>
+</tr>
+<tr>
+<td>C5</td>
+<td>расширение выключено или <code>EXTENSIONS_RENDER</code> не задан</td>
+<td>страница поста, карты сайта, llms.txt</td>
+<td>как без расширения, даже если API вернул <code>siteCanonicalUrl</code></td>
+<td>blogs</td>
+</tr>
+<tr>
+<td>C6</td>
+<td>канал X и канал Y</td>
+<td>страницы постов на их поддоменах</td>
+<td>у каждого только свои адреса (канал по Host)</td>
+<td>blogs, backend</td>
+</tr>
+<tr>
+<td>C7</td>
+<td>карточка: домен не подтверждён</td>
+<td>кабинет</td>
+<td>TXT и мета-тег с кнопками «Скопировать», режимы индексации заблокированы</td>
+<td>blogs</td>
+</tr>
+<tr>
+<td>D1</td>
+<td><code>post-changed</code> с <code>canonicalUrl</code></td>
+<td>indexnow</td>
+<td>адрес не отправлен ни в IndexNow, ни в Google</td>
+<td>indexnow</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>смена режима на <code>canonical_to_site</code></td>
+<td>backend</td>
+<td><code>post-changed</code> по постам с <code>siteCanonicalUrl</code>, IndexNow отправил адреса SeoMeow один раз</td>
+<td>backend, indexnow</td>
+</tr>
+<tr>
+<td>E1</td>
+<td>подтверждение стало <code>lost</code> или 20 доставок подряд <code>gave_up</code></td>
+<td>бот</td>
+<td>одно уведомление владельцу, без повторов чаще раза в сутки</td>
+<td>post-bot</td>
+</tr>
+<tr>
+<td>E2</td>
+<td><code>/extensions</code> при включённом</td>
+<td>бот</td>
+<td>строка «Контент на свой сайт»</td>
+<td>post-bot (уже есть механизм)</td>
+</tr>
+</tbody></table></div>
+<h2 id="безопасность">Безопасность<a class="anchor" href="#безопасность" aria-label="Ссылка на раздел: Безопасность">#</a></h2>
+<ul>
+<li><strong>SSRF.</strong> Адрес вебхука и адрес сайта вводит пользователь. Для каждого исходящего запроса (вебхук, мета-тег, проверка страницы): только <code>https</code>, порт 443, имя резолвится, и ни один адрес не из запрещённых сетей (loopback, частные 10/8, 172.16/12, 192.168/16, link-local и <code>169.254.169.254</code>, CGNAT 100.64/10, <code>0.0.0.0/8</code>, multicast, IPv6 <code>::1</code>, <code>fc00::/7</code>, <code>fe80::/10</code>, IPv4-mapped); соединение идёт на проверенный адрес (защита от DNS rebinding). Вебхук редиректы не выполняет; мета-тег и проверка страницы - до 3 редиректов только в пределах того же хоста. Тайм-аут 10 секунд, тело ответа до 64 КБ (страница - до 512 КБ). Доставщик работает без доступа к базе и внутренним адресам SeoMeow.</li>
+<li><strong>Открытый редирект и чужой контент.</strong> Без подтверждения домена владелец канала мог бы направить 301 с доверенного поддомена <code>*.seomeow.com</code> на фишинговый сайт или отдать canonical постов чужому сайту. Поэтому canonical и редирект - только на подтверждённый хост, адрес из ответа сайта принимается только на этом хосте, подтверждение перепроверяется ежедневно.</li>
+<li><strong>Секрет.</strong> 32 байта случайных, в базе зашифрован, владельцу показывается один раз, ротация с суточным окном двух подписей (<code>v1=...,v1=...</code>, SDK это уже понимает). Секрет не попадает в <code>settings</code> (часть настроек публична).</li>
+<li><strong>Повтор события.</strong> Окно подписи 300 секунд не защищает от повтора внутри окна. Получатель сохраняет <code>id</code> обработанных событий (не меньше суток) и не создаёт дубль; так написано в примерах (задачи 4-6).</li>
+<li><strong>Что уходит на сайт.</strong> Только опубликованное в блоге: пост берётся из публичного API по хосту канала, скрытые и промаркированные <code>ads-erid</code> посты не уходят. HTML собирается SeoMeow из сущностей Telegram, но сайт всё равно пропускает его через свой санитайзер.</li>
+<li><strong>Нагрузка на чужой сайт.</strong> Не больше 2 одновременных запросов на канал, «Дослать пропущенные» - не больше 500 постов за раз, тестовое событие - не чаще 5 раз в 10 минут.</li>
+<li><strong>Slug как имя файла.</strong> Slug становится именем файла и папки на сайте (<code>posts/&lt;slug&gt;.json</code>, <code>blog/&lt;slug&gt;/</code>). Разрешено только <code>^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$</code> без <code>..</code>: сервис не отправляет другие slug (адрес блога задаёт <code>--blog</code>, поэтому ответам API он не доверяет), все четыре приёмника отвечают на них 400, а Node-приёмник ещё раз проверяет, что путь лежит внутри своей папки. До 01.12.2026 правило пропускало <code>.</code> и <code>..</code>: подписанное событие <code>unpublished</code> со slug <code>..</code> удаляло каталог сайта в Node-приёмнике (нужен был действующий секрет). Исправлено, есть тесты.</li>
+<li><strong>Адрес блога.</strong> <code>--blog</code> задаёт тот, кто запускает сервис, но запросы к нему проверяются так же: только https, все адреса публичные (loopback - только с <code>SEOMEOW_SITE_SYNC_ALLOW_LOCAL=1</code>), редиректы не выполняются. Адрес проверяется перед каждым запросом, без закрепления (в отличие от вебхука).</li>
+<li><strong>Размер и рост.</strong> Тело вебхука - не больше 5 МБ во всех приёмниках (Next.js читает поток и обрывает на 5 МБ, 413; WordPress отвечает 413, но тело уже прочитал PHP, предел задаёт <code>post_max_size</code>). Express и Node хранят последние 1000 id событий. Node-приёмник проверяет поля поста перед записью и отвечает 400, а не падает.</li>
+<li><strong>Независимые проверки.</strong> 01.12.2026 код проверили два независимых агента: первый нашёл обход каталога через slug <code>.</code>/<code>..</code>, второй (ревью кода приёмников и сетевой защиты) - пять замечаний среднего приоритета: адрес блога без проверки, диапазоны IPv6 <code>fec0::/10</code>, <code>2002::/16</code>, IPv4-mapped в шестнадцатеричной записи, нет предела тела в Next.js и WordPress, растущий список id в Express, падение Node-приёмника на посте без полей. Всё исправлено, на каждое есть тест. Аудита безопасности человеком нет: перед включением доставки из самого SeoMeow - ревью команды (S1-S3).</li>
+<li><strong>Внутренний API.</strong> внутренний API ядра наружу не открыт; секреты доставщику выдаются только после проверки сервисного токена.</li>
+</ul>
+<p>Уязвимость - по <a href="security.html">правилам безопасности</a>, не в открытом issue.</p>
+<h2 id="риски-и-открытые-вопросы">Риски и открытые вопросы<a class="anchor" href="#риски-и-открытые-вопросы" aria-label="Ссылка на раздел: Риски и открытые вопросы">#</a></h2>
+<ol>
+<li><strong>Ошибка в режиме бьёт по выдаче.</strong> canonical или 301 на несуществующие или другие по содержанию страницы выбрасывают посты из поиска; Google может игнорировать canonical, если страницы отличаются. Защита: <code>keep</code> по умолчанию, проверка 200 каждой страницы, подтверждение домена, диалог с предупреждением. Насколько быстро выдача восстанавливается после выключения, не проверено: это оценка, не обещание.</li>
+<li><strong>IndexNow для домена владельца.</strong> Протокол IndexNow требует файл ключа на том же хосте, что и отправляемые адреса (indexnow.org/documentation). SeoMeow может отправлять адреса сайта, только если владелец положит к себе файл ключа SeoMeow. В первой версии не делаем: адреса своего сайта сайт отправляет сам. Возможное продолжение - отдельный ключ на канал и проверка файла вместе с подтверждением домена.</li>
+<li><strong>Где жить доставщику.</strong> Рекомендация документа - отдельный сервис на Rust (изоляция исходящих запросов, повторное использование <code>content_render.rs</code> и <code>client-extensions</code>). Альтернатива - модуль backend: меньше движущихся частей, но исходящие запросы к чужим адресам из процесса с доступом к базе. Решение команды.</li>
+<li><strong>HTML поста.</strong> Сегодня HTML из дерева <code>content</code> собирают два места: блог (React) и rss (Rust). Вебхук возьмёт вариант rss. Если сайты увидят расхождения с блогом, нужен общий набор тестовых векторов (задача 1 в SDK - эталон для всех трёх).</li>
+<li><strong>Переменная окружения раньше кода.</strong> Если добавить <code>site-sync</code> в <code>SEOMEOW_EXTENSIONS_AVAILABLE</code> до сборки, кабинет покажет рабочий переключатель (он доверяет списку backend), а ничего не произойдёт. Добавлять id только вместе с S1-S4.</li>
+<li><strong>Неоплаченные каналы.</strong> Публичный API отдаёт пост с кодом 402. Доставщик и примеры забора должны читать тело и при 402, или команда решает, что <code>site-sync</code> - только для оплаченных каналов.</li>
+<li><strong>Оценка объёма.</strong> S1-S2 (backend) - 3-4 дня, S3 (доставщик) - 2-3 дня, S4 (блог и кабинет) - 2 дня, S5-S6 - по полдня, плюс ревью безопасности. Это оценка агента, не проверенная командой.</li>
+</ol>
+<h2 id="дорожная-карта">Дорожная карта<a class="anchor" href="#дорожная-карта" aria-label="Ссылка на раздел: Дорожная карта">#</a></h2>
+<ol>
+<li>Решения команды: где жить доставщику (риск 3), только оплаченные или все каналы (риск 6).</li>
+<li>Сделано 01.12: рабочий минимум <code>extensions/site-sync</code> (опрос API, вебхук, приёмники, подтверждение домена, план индексации) - авторы с разработчиком переносят посты на сайт уже сегодня. Дальше задачи для контрибьюторов 1-6.</li>
+<li>S1 (подтверждение, таблицы, API кабинета) и S3 (доставщик) за флагами; тестовый канал команды с тестовым сайтом.</li>
+<li>S2, S4, S5: canonical, редирект, карты сайта, IndexNow. <code>site-sync</code> в <code>SEOMEOW_EXTENSIONS_AVAILABLE</code> на тестовом канале, статус <code>beta</code>.</li>
+<li>Плагин WordPress (задача 5) в каталог как версия от сообщества; отдельный ключ IndexNow на канал (риск 2); несколько сайтов на канал.</li>
+</ol>
+<h3 id="декомпозиция-для-команды-закрытые-репозитории">Декомпозиция для команды (закрытые репозитории)<a class="anchor" href="#декомпозиция-для-команды-закрытые-репозитории" aria-label="Ссылка на раздел: Декомпозиция для команды (закрытые репозитории)">#</a></h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Репозиторий</th>
+<th>Что</th>
+<th>Флаг</th>
+<th>Готово, когда</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>S1</td>
+<td>backend</td>
+<td>модуль <code>site-sync</code>: таблицы, подтверждение (DNS через резолвер с тайм-аутом, мета-тег через HTTP с фильтром адресов), ежедневная перепроверка, секрет, API кабинета, внутренний API с сервисным токеном, удаление по «Удалить данные»</td>
+<td><code>seomeow.site-sync.enabled=false</code> + id не в <code>available</code></td>
+<td>тесты A1-A5, A8-A10</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>backend</td>
+<td><code>siteCanonicalUrl</code> в <code>PostItem</code>/<code>PostDetails</code>, <code>mode_effective</code> в публичном списке, <code>canonicalUrl</code> в <code>PostChangedMessage</code>, повторная рассылка <code>post-changed</code> при смене режима</td>
+<td>тот же</td>
+<td>тесты A6, A7, D2</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>новый сервис <code>site-sync-dispatcher</code></td>
+<td>подписка на <code>post-changed</code>, проверка установки (крейт <code>client-extensions</code>), пост по публичному API, HTML (крейт из <code>content_render.rs</code>), подпись, повторы, журнал, проверка страницы</td>
+<td>сервис не стартует без секции <code>[site_sync]</code> в конфиге</td>
+<td>тесты B1-B9</td>
+</tr>
+<tr>
+<td>S4</td>
+<td>blogs</td>
+<td>canonical, <code>og:url</code>, <code>BlogPosting.url</code>, 301, <code>noindex</code> хабов, фильтр карт сайта и llms.txt; карточка со всеми состояниями</td>
+<td><code>EXTENSIONS_RENDER=1</code>, <code>NEXT_PUBLIC_EXTENSIONS_API=1</code></td>
+<td>тесты C1-C7</td>
+</tr>
+<tr>
+<td>S5</td>
+<td>indexnow</td>
+<td>пропуск адресов с <code>canonicalUrl</code> в обоих индексаторах</td>
+<td>поле необязательное: без него как раньше</td>
+<td>тест D1</td>
+</tr>
+<tr>
+<td>S6</td>
+<td>post-bot</td>
+<td>уведомление о потере подтверждения и о сбоях доставки</td>
+<td><code>EXTENSIONS_SYNC_ENABLED</code></td>
+<td>тест E1</td>
+</tr>
+<tr>
+<td>S7</td>
+<td>seomeow-open</td>
+<td>сделано 01.12: статус <code>beta</code>, рабочий минимум <code>extensions/site-sync</code>, шаги «Как подключить» по факту, промпт ИИ-чата, этот документ</td>
+<td>выключено по умолчанию</td>
+<td>тесты сервиса и витрины, WordPress в Docker</td>
+</tr>
+</tbody></table></div>
+<h2 id="задачи-для-контрибьюторов">Задачи для контрибьюторов<a class="anchor" href="#задачи-для-контрибьюторов" aria-label="Ссылка на раздел: Задачи для контрибьюторов">#</a></h2>
+<p>Все задачи - в открытом репозитории, без доступа к закрытым частям; каждая доводит рабочий минимум до продукта. Перед PR: <code>npm run typecheck &amp;&amp; npm test &amp;&amp; npm run check:emoji</code>, коммит с <code>git commit -s</code>. В тестах и фикстурах только вымышленные посты и каналы.</p>
+<ol>
+<li><strong>SDK: HTML из дерева <code>content</code>.</strong>
+Готово, когда: <code>extensions/site-sync/src/html.ts</code> перенесён в <code>packages/sdk/src/html.ts</code> как <code>contentToHtml(content, { baseUrl })</code> с экспортом из <code>index.ts</code>, сервис берёт его из SDK; поддержаны все узлы API (<code>Block</code>, <code>Paragraph</code>, <code>Heading</code> с размером, <code>Blockquote</code>, <code>Pre</code>, <code>Code</code>, <code>Text</code>, <code>Bold</code>, <code>Italic</code>, <code>Underline</code>, <code>Strikethrough</code>, <code>Spoiler</code>, <code>Url</code>, <code>TextLink</code>, <code>Email</code>, <code>PhoneNumber</code>, <code>Mention</code>, <code>TextMention</code>, <code>Hashtag</code>, <code>Cashtag</code>, <code>BotCommand</code>, <code>SeomeowPostLink</code>, <code>SeomeowChannelLink</code>, <code>Image</code> с <code>alt</code> из <code>/resources</code>, <code>ImageGallery</code>); тест <code>packages/sdk/test/html.test.ts</code> с векторами XSS (<code>&lt;script&gt;</code>, <code>&quot;&gt;&lt;img onerror&gt;</code>, <code>javascript:</code>, <code>data:</code>).</li>
+<li><strong>SDK: типы и разбор события <code>post.changed</code>.</strong>
+Готово, когда: <code>PostChangedData</code> и <code>SyncedPost</code> из <code>extensions/site-sync/src/types.ts</code> перенесены в <code>packages/sdk/src/site-sync.ts</code>, есть <code>parseSiteSyncEvent(body)</code> (проверяет <code>type</code>, <code>schema_version</code>, <code>data.action</code> и обязательные поля поста, иначе <code>SeoMeowError</code>), фикстура <code>packages/sdk/test/fixtures/site-sync-event.json</code> - тело из рабочего минимума на вымышленном посте; приёмники Express и Next.js могут взять разбор из SDK.</li>
+<li><strong>Надёжность сервиса.</strong>
+Готово, когда: <code>npm run watch</code> не запускается вторым экземпляром на том же файле состояния (файл блокировки), журнал <code>.data/deliveries.jsonl</code> ротируется по размеру, есть <code>npm run cli -- resend &lt;slug&gt;</code> (дослать пост заново с новым id) и <code>--since &lt;дата&gt;</code> для первого прохода; тесты на каждое.</li>
+<li><strong>Next.js без диска.</strong>
+Готово, когда: маршрут <code>receivers/nextjs/app/api/seomeow/route.ts</code> сохраняет пост через интерфейс хранилища (файл по умолчанию, пример с KV или Postgres), после сохранения вызывает <code>revalidatePath</code>, <code>unpublished</code> снимает страницу; README по шагам для Vercel; тест обработчика без сети.</li>
+<li><strong>WordPress: картинка записи и настройки.</strong>
+Готово, когда: плагин скачивает <code>preview_image</code> в медиатеку и ставит её картинкой записи (один раз на версию), секрет вводится на странице «Настройки -&gt; SeoMeow» (константа в <code>wp-config.php</code> остаётся приоритетной), есть PHPUnit-тест подписи на векторе из <code>signWebhookPayload</code>; <code>npm run test:wordpress</code> проходит.</li>
+<li><strong>Несколько каналов и сайтов.</strong>
+Готово, когда: один процесс <code>npm run watch</code> обслуживает несколько пар «канал -&gt; сайт» из файла конфигурации, у каждой своё состояние, секрет и журнал; тест на две пары с разными приёмниками.</li>
+<li><strong>Шаблон <code>--from site-sync</code>.</strong>
+Готово, когда: <code>create-seomeow-extension --from site-sync</code> кладёт в <code>src/server.js</code> заготовку <code>onEvent</code> для <code>post.changed</code> с ветками <code>created</code>/<code>edited</code>/<code>unpublished</code> и ответом <code>{&quot;url&quot;: ...}</code>, <code>npm test</code> в сгенерированной папке проверяет эти ветки; тест генератора в <code>packages/create-extension/test</code>.</li>
+<li><strong>Английская версия этого документа.</strong>
+Готово, когда: есть <code>docs/extensions/site-sync.en.md</code> с теми же разделами, ссылка на неё в начале русской версии, тест «each doc has the summary block…» проходит для обоих файлов.</li>
+</ol>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#что-работает-сегодня">Что работает сегодня</a></li><li><a href="#архитектура-рабочего-минимума">Архитектура рабочего минимума</a></li><li><a href="#статус-по-частям">Статус по частям</a></li><li><a href="#что-делает-продукт">Что делает (продукт)</a></li><li><a href="#целевая-архитектура-продукт">Целевая архитектура (продукт)</a></li><li><a href="#модель-данных">Модель данных</a></li><li><a href="#api-и-события">API и события</a></li><li><a href="#правила-индексации-настройки---html">Правила индексации (настройки -&gt; HTML)</a></li><li><a href="#подтверждение-домена">Подтверждение домена</a></li><li><a href="#состояния-интерфейса">Состояния интерфейса</a></li><li><a href="#где-живёт-код">Где живёт код</a></li><li><a href="#манифест">Манифест</a></li><li><a href="#включение-выключение-повторное-включение">Включение, выключение, повторное включение</a></li><li><a href="#как-сделать-свою-версию">Как сделать свою версию</a></li><li><a href="#как-проверить-локально">Как проверить локально</a></li><li><a href="#приёмочные-тесты">Приёмочные тесты</a></li><li><a href="#безопасность">Безопасность</a></li><li><a href="#риски-и-открытые-вопросы">Риски и открытые вопросы</a></li><li><a href="#дорожная-карта">Дорожная карта</a></li><li><a href="#задачи-для-контрибьюторов">Задачи для контрибьюторов</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

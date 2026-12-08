@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расширение SeoMeow за 15 минут · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html" aria-current="page">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">Расширение SeoMeow за 15 минут</h1>
+<blockquote>
+<p><strong>Что:</strong> шаблон расширения: манифест <code>extension.yaml</code> и минимальный сервис на Node, который принимает подписанные вебхуки SeoMeow.
+<strong>Дата:</strong> 2026-11-30, фаза 0.
+<strong>Главное:</strong> сервис работает у вас, SeoMeow его не исполняет. Сейчас расширение читает публичное API канала; вебхуки о событиях (<code>post.changed</code> и др.) и ключи со scope на канал приходят во второй волне — сервис к ним уже готов.</p>
+</blockquote>
+<p>English summary: an extension template with a manifest and a minimal Node webhook service that verifies SeoMeow signatures. Steps below: create, run, send a test event, describe it in the manifest, submit a PR.</p>
+<h2 id="0-что-нужно">0. Что нужно<a class="anchor" href="#0-что-нужно" aria-label="Ссылка на раздел: 0. Что нужно">#</a></h2>
+<p>Node.js 20.19 или новее. Больше ничего: из зависимостей только <code>@seomeow/sdk</code>.</p>
+<h2 id="1-создать-проект-2-минуты">1. Создать проект (2 минуты)<a class="anchor" href="#1-создать-проект-2-минуты" aria-label="Ссылка на раздел: 1. Создать проект (2 минуты)">#</a></h2>
+<p>Через MCP в Claude Code или Cursor (см. <code>docs/mcp.md</code>):</p>
+<blockquote>
+<p>«Создай расширение post-digest в ~/dev/post-digest»</p>
+</blockquote>
+<p>Агент вызовет <code>scaffold_extension</code>. Или вручную: скопируйте эту папку, переименуйте <code>gitignore</code> в <code>.gitignore</code> и замените <code>my-extension</code> на id своего расширения.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>cd ~/dev/post-digest
+npm install
+npm test</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<blockquote>
+<p>Пока <code>@seomeow/sdk</code> не опубликован в npm, <code>scaffold_extension</code> из локальной сборки репозитория подставляет зависимость <code>file:&lt;путь&gt;/packages/sdk</code>.</p>
+</blockquote>
+<h2 id="2-запустить-2-минуты">2. Запустить (2 минуты)<a class="anchor" href="#2-запустить-2-минуты" aria-label="Ссылка на раздел: 2. Запустить (2 минуты)">#</a></h2>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>cp .env.example .env      # задайте SEOMEOW_WEBHOOK_SECRET и, по желанию, SEOMEOW_CHANNEL
+npm start</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>Extension listening on http://localhost:3000
+  health:  GET  http://localhost:3000/health
+  webhook: POST http://localhost:3000/webhooks/seomeow</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<h2 id="3-отправить-тестовое-событие-1-минута">3. Отправить тестовое событие (1 минута)<a class="anchor" href="#3-отправить-тестовое-событие-1-минута" aria-label="Ссылка на раздел: 3. Отправить тестовое событие (1 минута)">#</a></h2>
+<p>Во втором терминале:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npm run send-test-event -- 42-my-post
+# 200 {&quot;received&quot;:true}</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Скрипт подписывает событие тем же способом, что SeoMeow: заголовок <code>X-SeoMeow-Signature: t=&lt;unix&gt;,v1=&lt;hex&gt;</code>, где <code>v1 = HMAC-SHA256(secret, &quot;&lt;t&gt;.&lt;тело запроса&gt;&quot;)</code>. Сервис проверяет подпись и окно времени (5 минут) функцией <code>verifyWebhookSignature</code> из <code>@seomeow/sdk</code> и отвечает:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Ответ</th>
+<th>Когда</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>200</code></td>
+<td>подпись верна, <code>onEvent</code> отработал</td>
+</tr>
+<tr>
+<td><code>401</code></td>
+<td>нет подписи, неверная подпись или устаревшая метка времени</td>
+</tr>
+<tr>
+<td><code>500</code></td>
+<td><code>onEvent</code> упал — SeoMeow повторит доставку</td>
+</tr>
+</tbody></table></div>
+<h2 id="4-написать-логику-5-минут">4. Написать логику (5 минут)<a class="anchor" href="#4-написать-логику-5-минут" aria-label="Ссылка на раздел: 4. Написать логику (5 минут)">#</a></h2>
+<p>Логика — функция <code>onEvent</code> в <code>src/server.js</code>. Пример уже там: на <code>post.changed</code> сервис читает пост через публичное API и печатает ссылку на страницу блога.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>async function onEvent(event) {
+  if (event.type === &quot;post.changed&quot;) {
+    const post = await api.getPost(event.data.slug)
+    // отправить в рассылку, перевести, разметить, проиндексировать…
+  }
+}</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Публичное API доступно уже сейчас и без ключа: <code>createClient(&quot;Имя_Канала&quot;)</code> → <code>getChannel</code>, <code>listPosts</code>, <code>getPost</code>, <code>getPostResources</code>, <code>listTags</code>, <code>searchPosts</code>.</p>
+<p>Формат события (черновик, может измениться до запуска вебхуков):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>{
+  &quot;id&quot;: &quot;evt_...&quot;,
+  &quot;type&quot;: &quot;post.changed&quot;,
+  &quot;schema_version&quot;: 1,
+  &quot;created_at&quot;: &quot;2026-11-30T12:00:00Z&quot;,
+  &quot;channel_id&quot;: &quot;…&quot;,
+  &quot;data&quot;: { &quot;slug&quot;: &quot;42-my-post&quot; }
+}</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<h2 id="5-описать-в-манифесте-3-минуты">5. Описать в манифесте (3 минуты)<a class="anchor" href="#5-описать-в-манифесте-3-минуты" aria-label="Ссылка на раздел: 5. Описать в манифесте (3 минуты)">#</a></h2>
+<p>Заполните <code>extension.yaml</code>:</p>
+<ul>
+<li><code>name</code>, <code>description.ru</code>, <code>description.en</code> — что расширение даёт владельцу канала;</li>
+<li><code>categories</code>: <code>seo</code>, <code>geo</code>, <code>crossposting</code>, <code>analytics</code>, <code>content</code>, <code>embed</code>;</li>
+<li><code>scopes</code> — только нужные; <code>events</code> — на какие события подписаться (нужен scope <code>webhooks</code>);</li>
+<li><code>endpoints.webhook_url</code> — публичный HTTPS-адрес вашего <code>/webhooks/seomeow</code>;</li>
+<li><code>repo</code>, <code>license</code>, <code>homepage</code>;</li>
+<li><code>status</code>: <code>planned</code>, пока сервис не запущен; потом <code>beta</code>, потом <code>stable</code>.</li>
+<li><code>version</code> и <code>changelog</code> — с выхода из <code>planned</code>: каждое изменение поведения поднимает <code>version</code> (semver) и добавляет сверху запись с датой, логинами GitHub в <code>by</code>, ссылкой на PR в <code>pr</code> и изменениями на <code>ru</code> и <code>en</code>. Пример — в комментарии в <code>extension.yaml</code>.</li>
+</ul>
+<p>Проверка: MCP-тул <code>validate_manifest</code> или в репозитории seomeow-open <code>npm run registry:validate</code>.</p>
+<h2 id="6-отправить-в-каталог-2-минуты">6. Отправить в каталог (2 минуты)<a class="anchor" href="#6-отправить-в-каталог-2-минуты" aria-label="Ссылка на раздел: 6. Отправить в каталог (2 минуты)">#</a></h2>
+<ol>
+<li>Форк <code>seo-meow/seomeow-open</code>.</li>
+<li>Положите манифест в <code>registry/extensions/&lt;id&gt;/extension.yaml</code>.</li>
+<li><code>npm run registry:validate &amp;&amp; npm run registry:build</code>, закоммитьте с <code>git commit -s</code>.</li>
+<li>Откройте PR. После ревью команды SeoMeow расширение появится в каталоге с меткой <code>verified</code>.</li>
+</ol>
+<p>Подробнее: <code>CONTRIBUTING.md</code>.</p>
+<h2 id="что-в-шаблоне">Что в шаблоне<a class="anchor" href="#что-в-шаблоне" aria-label="Ссылка на раздел: Что в шаблоне">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Файл</th>
+<th>Что это</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>extension.yaml</code></td>
+<td>манифест расширения</td>
+</tr>
+<tr>
+<td><code>src/app.js</code></td>
+<td>HTTP-обработчик: <code>/health</code>, <code>/webhooks/seomeow</code> с проверкой подписи</td>
+</tr>
+<tr>
+<td><code>src/server.js</code></td>
+<td>запуск сервера и ваша логика <code>onEvent</code></td>
+</tr>
+<tr>
+<td><code>scripts/send-test-event.js</code></td>
+<td>отправка подписанного тестового события</td>
+</tr>
+<tr>
+<td><code>test/app.test.js</code></td>
+<td>тесты на <code>node:test</code> (<code>npm test</code>)</td>
+</tr>
+<tr>
+<td><code>.env.example</code></td>
+<td>переменные окружения</td>
+</tr>
+</tbody></table></div>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#0-что-нужно">0. Что нужно</a></li><li><a href="#1-создать-проект-2-минуты">1. Создать проект (2 минуты)</a></li><li><a href="#2-запустить-2-минуты">2. Запустить (2 минуты)</a></li><li><a href="#3-отправить-тестовое-событие-1-минута">3. Отправить тестовое событие (1 минута)</a></li><li><a href="#4-написать-логику-5-минут">4. Написать логику (5 минут)</a></li><li><a href="#5-описать-в-манифесте-3-минуты">5. Описать в манифесте (3 минуты)</a></li><li><a href="#6-отправить-в-каталог-2-минуты">6. Отправить в каталог (2 минуты)</a></li><li><a href="#что-в-шаблоне">Что в шаблоне</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

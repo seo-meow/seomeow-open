@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расширение custom-domain: блог канала на своём домене · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html" aria-current="page">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">Расширение <code>custom-domain</code>: блог канала на своём домене</h1>
+<blockquote>
+<p><strong>Что:</strong> документация расширения <code>custom-domain</code> для разработчика и его ИИ-агента: что работает сегодня и как это запустить, как устроен рабочий минимум, что осталось до продукта (край сети SeoMeow, canonical на своём домене, модель данных в backend, приёмочные тесты) и какие задачи можно взять в открытом репозитории.
+<strong>Дата:</strong> 2026-12-01. Статус: beta. Работает и проверено вживую: сервис <code>extensions/custom-domain</code> в этом репозитории (без ключа): настройка <code>domain</code>, проверка DNS (CNAME ровно на <code>&lt;канал&gt;.seomeow.com</code> или A/AAAA на адреса блога с TXT-кодом), проверка HTTPS через край сети, ask-эндпоинт для on-demand TLS, конфигурации Caddy, Traefik и nginx, небольшой прокси, включение и выключение с сохранением настроек. Caddy 2.10 и Traefik 3.5 в Docker с созданной сервисом конфигурацией отдали настоящий блог на <code>blog.example.test</code>; сертификат выпущен только для проверенного домена. На краю сети SeoMeow не включено: край (Traefik и Varnish) обслуживает только <code>*.seomeow.com</code> и на чужой домен отдаёт <code>TRAEFIK DEFAULT CERT</code>, а это команда выкатывает вручную, вне репозиториев.
+<strong>Главное:</strong> блогу и backend не нужно знать свой домен: край отправляет запрос с Host <code>&lt;канал&gt;.seomeow.com</code>, и всё, что есть сегодня, работает без правок. Поэтому рабочий минимум целиком в открытом сервисе, а команде остаются два шага: выкатить на край одну из готовых конфигураций (лучше Traefik с HTTP-провайдером, который читает <code>GET /edge/traefik</code>) и, за флагом в блоге, сделать свой домен главным адресом (canonical, 301 с поддомена). Проверка - CNAME ровно на <code>&lt;канал&gt;.seomeow.com</code>: она доказывает доступ к DNS и называет канал, поэтому чужой домен к своему блогу не привязать.</p>
+</blockquote>
+<h2 id="что-делает">Что делает<a class="anchor" href="#что-делает" aria-label="Ссылка на раздел: Что делает">#</a></h2>
+<p><strong>Автору канала.</strong> Блог открывается на его домене, например <code>https://blog.example.com</code>, а не на <code>https://my-shop.seomeow.com</code>. Автор добавляет одну запись в DNS своего домена, сервис проверяет её и разрешает краю сети выпустить сертификат. Кабинет остаётся на старом адресе (вход через <code>auth.seomeow.com</code> настроен на <code>*.seomeow.com</code>).</p>
+<p><strong>Читателю.</strong> Тот же блог по адресу, который он связывает с автором.</p>
+<p><strong>Поисковикам и ИИ-ассистентам.</strong> Сегодня: canonical, sitemap и JSON-LD называют поддомен (блог строит адреса от Host, а край присылает поддомен), поэтому дублей нет, но главным адресом остаётся старый. После следующего шага (блог за флагом): canonical на своём домене, поддомен отвечает 301 на тот же путь, карты сайта и IndexNow сообщают адреса нового домена. Google советует для переезда постоянные редиректы 301 или 308 и держать их как можно дольше, обычно не меньше года (документ «Site Moves and Migrations», обновлён 2026-08-20).</p>
+<p>Что расширение не делает: не регистрирует домены и не меняет DNS автора, не обслуживает почту и другие поддомены автора, не переносит кабинет на свой домен, не переносит отдельные посты на сайт автора (это <code>site-sync</code>) и не показывает ленту-анонс (это <code>embed</code>).</p>
+<h2 id="что-работает-сегодня">Что работает сегодня<a class="anchor" href="#что-работает-сегодня" aria-label="Ссылка на раздел: Что работает сегодня">#</a></h2>
+<p>Из корня репозитория <code>npm ci</code>, затем из <code>extensions/custom-domain</code>:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npm run demo                       # весь поток по живому блогу, результаты в out/
+npm run demo -- --source fixture   # то же на вымышленном блоге на 127.0.0.1, без сети
+npm test                           # 42 теста (vitest из корня репозитория)
+sh edge/caddy-e2e.sh               # Caddy с on-demand TLS в Docker перед живым блогом
+sh edge/traefik-e2e.sh             # созданная конфигурация Traefik в Docker через HTTP-провайдер</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Что видно в <code>npm run demo</code> (прогон 01.12.2026, блог <code>alexandr-palchikov.seomeow.com</code>, домен <code>blog.example.test</code>):</p>
+<ol>
+<li>По умолчанию выключено: статус <code>off</code>, <code>GET /ask?domain=blog.example.test</code> - 404.</li>
+<li><code>enable</code> и домен: статус <code>pending_dns</code>, две записи на выбор: <code>blog.example.test. CNAME alexandr-palchikov.seomeow.com.</code> или A-записи плюс <code>_seomeow-verify.blog.example.test. TXT &quot;seomeow-domain-verification=&lt;код&gt;&quot;</code>.</li>
+<li>Настоящий DNS: записи нет, проверка не проходит, <code>ask</code> - 404.</li>
+<li>Локальная зона DNS (UDP на 127.0.0.1, через <code>node:dns</code>) с этим CNAME: <code>dns_ok (cname)</code>, <code>ask</code> - 200, для другого домена - 404. Настоящий DNS ничей не меняли: положительная проверка с настоящей записью требует домена, которым команда управляет.</li>
+<li>Проверка HTTPS через настоящий край SeoMeow с SNI <code>blog.example.test</code>: <code>edge_default_cert</code> - край ещё не выдаёт сертификатов своим доменам. Это честный ответ на сегодня.</li>
+<li>Прокси сервиса с Host <code>blog.example.test</code>: главная блога 200 (114 526 байт, заголовок «Aleksandr Palchikov», canonical <code>https://alexandr-palchikov.seomeow.com</code>, HSTS <code>max-age=31536000</code> без <code>includeSubDomains</code>), <code>/api/v1/channel</code> 200, <code>/dashboard/extensions</code> - 302 на поддомен, неизвестный хост - 421.</li>
+<li>Проверка HTTPS через прокси: <code>ok</code>.</li>
+<li>Конфигурации края для живых доменов: <code>out/edge/Caddyfile</code>, <code>nginx.conf</code>, <code>traefik.json</code>.</li>
+<li>Выключение: <code>off</code>, <code>ask</code> - 404, прокси - 421, живых доменов 0, <code>check</code> отказывается работать; домен сохранён.</li>
+<li>Повторное включение: тот же домен и тот же TXT-код, статус <code>pending_dns</code>, <code>ask</code> - 404 до новой проверки.</li>
+<li>Новая проверка: <code>dns_ok</code>, <code>ask</code> - 200, прокси - 200.</li>
+</ol>
+<p><code>sh edge/caddy-e2e.sh</code> (01.12.2026): Caddy 2.10.2 в Docker на <code>127.0.0.1:8443</code>, конфигурация из <code>npm run edge -- caddy --issuer internal</code> (внутренний CA Caddy вместо Let&#39;s Encrypt). Первый TLS-запрос на <code>blog.example.test</code>: Caddy спросил <code>/ask</code>, получил 200, выпустил сертификат (<code>DNS:blog.example.test</code>, издатель «Caddy Local Authority»), блог 200 (132 642 байта, <code>via: Varnish/9.0</code>, <code>x-powered-by: Next.js</code>). <code>npm run cli -- probe</code> с корневым сертификатом Caddy: <code>ok</code>, статус <code>active</code>. <code>other.example.test</code>: <code>/ask</code> 404, сертификата нет, TLS-ошибка. После <code>npm run disable</code>: <code>/ask</code> 404, пересобранная конфигурация и <code>caddy reload</code> - 421.</p>
+<p><code>sh edge/traefik-e2e.sh</code> (01.12.2026): Traefik 3.5.3 в Docker на <code>127.0.0.1:9443</code> читает конфигурацию из сервиса (<code>--providers.http.endpoint=.../edge/traefik</code>, опрос раз в 2 секунды). <code>blog.example.test</code>: 200, <code>/api/v1/channel</code> отдаёт <code>baseLink</code> канала (значит, Host переписан и backend нашёл канал), один заголовок HSTS без <code>includeSubDomains</code>, <code>/dashboard/extensions</code> - 302 на поддомен, <code>other.example.test</code> - 404. После <code>npm run disable</code> роутер пропал при следующем опросе: 404 без перезапуска Traefik. Сертификат в этом прогоне не проверялся: конфигурация называет <code>certResolver: letsencrypt</code>, который есть только на настоящем крае.</p>
+<p>Свой домен по шагам (состояние в <code>.data/state.json</code>):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>export SEOMEOW_CUSTOM_DOMAIN_BLOG=https://&lt;канал&gt;.seomeow.com
+npm run enable
+npm run cli -- set domain blog.example.com      # покажет CNAME (и TXT для корневого домена)
+# добавить запись у DNS-провайдера (Cloudflare: &quot;DNS only&quot;), подождать несколько минут
+npm run check                                    # DNS, затем HTTPS через край SeoMeow
+npm run edge -- caddy --out Caddyfile            # или nginx / traefik: конфигурация для живых доменов
+npm run serve -- --proxy-port 8088               # ask-эндпоинт на 127.0.0.1:8797 и прокси на :8088
+npm run cli -- recheck                           # перепроверка всех (по cron); пропавшая запись -&gt; lost
+npm run disable                                  # выключить: домен снят с края, настройки сохранены</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<h2 id="статус-beta">Статус: beta<a class="anchor" href="#статус-beta" aria-label="Ссылка на раздел: Статус: beta">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Часть</th>
+<th>Где</th>
+<th>Что есть сегодня</th>
+<th>Что нужно</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Настройка <code>domain</code>, проверка DNS, HTTPS-проверка, ask, конфигурации края, прокси</td>
+<td><code>extensions/custom-domain</code> (открытый)</td>
+<td>работает, 42 теста, прогоны с Caddy и Traefik</td>
+<td>перенос состояния в backend (D1)</td>
+</tr>
+<tr>
+<td>Маршрут и TLS на краю SeoMeow</td>
+<td>инфраструктура (Traefik, Varnish), конфигурация вне репозиториев</td>
+<td>только <code>*.seomeow.com</code>, сертификат <code>CN=*.seomeow.com</code>; на чужой SNI <code>TRAEFIK DEFAULT CERT</code> и 404</td>
+<td>выкатить созданную конфигурацию (D3, Арсеньев): Traefik HTTP-провайдер на <code>GET /edge/traefik</code> или Caddy перед Traefik с <code>ask</code></td>
+</tr>
+<tr>
+<td>Поиск канала по хосту</td>
+<td>backend: <code>ChannelService.findInfoByDomain</code></td>
+<td>только <code>&lt;канал&gt;.seomeow.com</code>; с backend#37 60405ae суффикс должен заканчивать хост (раньше <code>my-shop.seomeow.com.example.net</code> находил блог <code>my-shop</code>)</td>
+<td>для минимума ничего: край переписывает Host. В продукте - поиск по своему домену (D2), если край перестанет переписывать Host</td>
+</tr>
+<tr>
+<td>Адрес блога для других сервисов</td>
+<td>backend: <code>ChannelInfoConverter</code> (<code>baseLink</code>)</td>
+<td>всегда поддомен</td>
+<td><code>baseLink</code> = свой домен, когда он активен (D2)</td>
+</tr>
+<tr>
+<td>Страницы блога</td>
+<td>blogs: <code>lib/host.ts</code>, <code>utils/canonicalHost.ts</code>, <code>proxy.ts</code></td>
+<td>все абсолютные адреса от Host, то есть за краем - от поддомена</td>
+<td>за флагом: адрес из <code>X-SeoMeow-Custom-Domain</code>, 301 с поддомена, HSTS без <code>includeSubDomains</code> на своём домене (D4)</td>
+</tr>
+<tr>
+<td>Кабинет</td>
+<td>blogs#63: карточка в разделе «Скоро», рендерер без слотов</td>
+<td>переключателя нет</td>
+<td>карточка со статусами сервиса (D4); <code>custom-domain</code> в <code>SEOMEOW_EXTENSIONS_AVAILABLE</code> только вместе с D3</td>
+</tr>
+<tr>
+<td>DNS SeoMeow</td>
+<td>Cloudflare, запись на все <code>*.seomeow.com</code>; seo-meow/dns в архиве</td>
+<td>любой поддомен резолвится в край</td>
+<td>ничего: чужой DNS только читаем</td>
+</tr>
+<tr>
+<td>IndexNow, sitemapper, landing-server, бот</td>
+<td>закрытые репозитории</td>
+<td>адреса поддомена</td>
+<td>после D2 и D4 (D5, D6)</td>
+</tr>
+</tbody></table></div>
+<h2 id="архитектура">Архитектура<a class="anchor" href="#архитектура" aria-label="Ссылка на раздел: Архитектура">#</a></h2>
+<p>Рабочий минимум (всё на схеме, кроме края SeoMeow, запускалось 01.12.2026):</p>
+<p class="hint" data-mermaid-note>Схема в формате Mermaid: GitHub и редакторы с поддержкой Mermaid рисуют её картинкой, здесь показан её текст.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>flowchart LR
+  owner[&quot;Автор: npm run enable, set domain, check&quot;] --&gt; state[(&quot;состояние: домен, TXT-код, проверки, история&quot;)]
+  svc[&quot;сервис custom-domain&quot;] -- &quot;CNAME / A / TXT&quot; --&gt; dns[&quot;DNS автора&quot;]
+  svc -- &quot;TLS с SNI домена, GET /api/v1/channel&quot; --&gt; edgeS[&quot;край SeoMeow&quot;]
+  svc --- state
+  caddy[&quot;Caddy (on-demand TLS)&quot;] -- &quot;GET /ask?domain=&quot; --&gt; svc
+  traefik[&quot;Traefik (HTTP-провайдер)&quot;] -- &quot;GET /edge/traefik&quot; --&gt; svc
+  reader[&quot;Читатель: https://blog.example.com&quot;] --&gt; caddy
+  reader --&gt; traefik
+  caddy -- &quot;Host: my-shop.seomeow.com, X-Forwarded-Host: blog.example.com&quot; --&gt; blog[&quot;блог и API SeoMeow (без правок)&quot;]
+  traefik -- &quot;Host: my-shop.seomeow.com&quot; --&gt; blog</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Как идёт запрос:</p>
+<ol>
+<li>Автор добавляет <code>blog.example.com CNAME my-shop.seomeow.com</code>. <code>npm run check</code> читает CNAME: цель ровно поддомен канала - <code>dns_ok</code>. Домен становится «живым»: включён и прошёл проверку после последнего включения.</li>
+<li>Край спрашивает сервис: Caddy - <code>GET /ask?domain=blog.example.com</code> перед выпуском сертификата (200 только для живых доменов), Traefik - список роутеров <code>GET /edge/traefik</code> (только живые домены), nginx - конфигурация из <code>npm run edge -- nginx</code> и сертификаты через certbot.</li>
+<li>Край отправляет запрос в блог с Host <code>my-shop.seomeow.com</code> и исходным доменом в <code>X-Forwarded-Host</code> и <code>X-SeoMeow-Custom-Domain</code>. Блог, backend, Varnish, <code>/cdn/*</code> и <code>/api/v1/*</code> работают как для поддомена.</li>
+<li>Ответ: HSTS заменяется на <code>max-age=31536000</code> без <code>includeSubDomains</code>; Location с поддоменом переписывается на домен (Caddy, nginx, прокси; у Traefik нет такой функции, см. риски); <code>/dashboard*</code> уводится на поддомен.</li>
+<li><code>npm run check</code> после выпуска сертификата: HTTPS на адреса блога с SNI домена, сертификат должен подходить домену, <code>/api/v1/channel</code> - этого канала. Совпало - <code>active</code>.</li>
+<li><code>npm run cli -- recheck</code> (cron): живой домен без записи становится <code>lost</code> и сразу пропадает из <code>ask</code> и конфигураций.</li>
+</ol>
+<p>Почему проверка не в seo-meow/dns: dns управлял только своей зоной SeoMeow, он в архиве, а чужую зону SeoMeow не контролирует - нужно только прочитать запись.</p>
+<p>Файлы сервиса: <code>src/domain.ts</code> (имена), <code>src/dns.ts</code> (проверка), <code>src/probe.ts</code> (HTTPS), <code>src/state.ts</code> (установки), <code>src/service.ts</code> (поток), <code>src/edge.ts</code> (конфигурации), <code>src/server.ts</code> (ask и конфигурации по HTTP), <code>src/proxy.ts</code> (прокси), <code>src/dnsstub.ts</code> (локальная зона DNS для тестов), <code>src/cli.ts</code>, <code>edge/*.sh</code> (прогоны в Docker).</p>
+<h2 id="проверка-домена">Проверка домена<a class="anchor" href="#проверка-домена" aria-label="Ссылка на раздел: Проверка домена">#</a></h2>
+<ul>
+<li><strong>Поддомен (основной путь).</strong> <code>CNAME</code> с домена ровно на <code>&lt;поддомен канала&gt;.seomeow.com</code>, без учёта регистра и точки в конце. Цель называет канал: человек без доступа к DNS не привяжет домен к своему каналу, а владелец DNS не отдаст его чужому каналу случайно. CNAME на другой блог SeoMeow не проходит, хотя ведёт на те же адреса края.</li>
+<li><strong>Корневой домен.</strong> На корне зоны CNAME быть не может (RFC 1034, раздел 3.6.2). Тогда A/AAAA должны совпасть с адресами <code>&lt;поддомен&gt;.seomeow.com</code>, а канал называет TXT <code>_seomeow-verify.&lt;домен&gt;</code> со значением <code>seomeow-domain-verification=&lt;код&gt;</code> (код создаётся один раз на установку и переживает выключение). Адреса края могут смениться - сервис предупреждает, что CNAME или ALIAS надёжнее.</li>
+<li><strong>Cloudflare с оранжевым облаком.</strong> Адреса из диапазонов Cloudflare (снимок cloudflare.com/ips от 01.12.2026) - подсказка «DNS only».</li>
+<li><strong>Сбой резолвера</strong> (SERVFAIL, тайм-аут) - не прохождение, а «повторите через несколько минут».</li>
+<li><strong>Резолвер.</strong> По умолчанию системный, <code>--dns 1.1.1.1,8.8.8.8</code> или <code>SEOMEOW_CUSTOM_DOMAIN_DNS</code> - свои. В тестах - локальная зона DNS по UDP (<code>src/dnsstub.ts</code>), чтобы проверялся настоящий путь <code>node:dns</code>.</li>
+<li><strong>Перепроверка.</strong> <code>npm run cli -- recheck</code> или <code>npm run serve -- --recheck 3600</code>. В минимуме одна неудача делает живой домен <code>lost</code>; в продукте - три подряд (D1).</li>
+</ul>
+<h2 id="tls-и-край-сети">TLS и край сети<a class="anchor" href="#tls-и-край-сети" aria-label="Ссылка на раздел: TLS и край сети">#</a></h2>
+<ul>
+<li>Сертификат выпускается только для живого домена. Иначе любой, кто направит чужое имя на SeoMeow, заставит край запрашивать сертификаты и съест лимиты Let&#39;s Encrypt (документ «Rate Limits», обновлён 2026-08-05: 300 новых заказов на аккаунт за 3 часа, 50 сертификатов на зарегистрированный домен за 7 дней, 5 неудачных авторизаций на имя в час).</li>
+<li><strong>Traefik (край SeoMeow).</strong> <code>GET /edge/traefik</code> отдаёт динамическую конфигурацию: на домен роутер <code>Host(\</code>blog.example.com`)<code>с</code>tls.certResolver<code>(имя меняется), middleware с HSTS без</code>includeSubDomains<code>, </code>X-Forwarded-Host<code>, </code>X-SeoMeow-Custom-Domain<code>, редирект </code>/dashboard<code>на поддомен и сервис с</code>passHostHeader: false<code>. Пустой список - </code>{}<code>(пустые карты Traefik не принимает, это найдено прогоном). Апстрим по умолчанию</code>https://&lt;канал&gt;.seomeow.com`; на самом крае это внутренний адрес блога, тогда Host нужно задавать явно (см. риски).</li>
+<li><strong>Caddy.</strong> <code>npm run edge -- caddy</code>: глобальный <code>on_demand_tls { ask ... }</code>, один сайт <code>https://</code> с <code>tls { on_demand }</code>, <code>map {host}</code> домен -&gt; поддомен, 421 для неизвестных, апстрим <code>{seomeow_channel_host}:443</code> с <code>tls_server_name</code> (Caddy не принимает плейсхолдер рядом со схемой - найдено прогоном). Новый домен в <code>map</code> - перезагрузка <code>caddy reload</code>; выпуск сертификата управляется <code>ask</code> без перезагрузки.</li>
+<li><strong>nginx.</strong> <code>map $host</code>, сервер на каждый домен с путём к сертификату и строки <code>certbot certonly --webroot</code> для каждого домена. Сертификатов по требованию nginx не умеет. Вживую не запускался, только тесты на текст.</li>
+<li><strong>Прокси сервиса.</strong> <code>npm run serve -- --proxy-port 8088</code> делает то же по HTTP: TLS - дело края перед ним. Для своего сервера автора или стенда.</li>
+</ul>
+<h2 id="индексация-и-адреса">Индексация и адреса<a class="anchor" href="#индексация-и-адреса" aria-label="Ссылка на раздел: Индексация и адреса">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Где</th>
+<th>Сегодня (минимум за своим краем)</th>
+<th>После D4 (блог за флагом)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>https://&lt;поддомен&gt;.seomeow.com/&lt;путь&gt;</code></td>
+<td>блог как сейчас</td>
+<td>301 на <code>https://&lt;домен&gt;/&lt;путь&gt;?&lt;запрос&gt;</code> (кроме кабинета, <code>/api/*</code>, <code>/front-api/*</code>, <code>/_next/*</code>, <code>/cdn/*</code>, <code>/embed</code>, файла ключа IndexNow)</td>
+</tr>
+<tr>
+<td><code>https://&lt;домен&gt;/&lt;путь&gt;</code></td>
+<td>тот же блог</td>
+<td>тот же блог</td>
+</tr>
+<tr>
+<td>canonical, <code>og:url</code>, JSON-LD, sitemap.xml, robots.txt, llms.txt</td>
+<td>поддомен (Host от края)</td>
+<td>домен (блог берёт <code>X-SeoMeow-Custom-Domain</code> от края)</td>
+</tr>
+<tr>
+<td>Картинки</td>
+<td>абсолютные <code>https://&lt;поддомен&gt;/cdn/...</code>, загружаются с поддомена</td>
+<td>от домена</td>
+</tr>
+<tr>
+<td><code>/dashboard*</code> на домене</td>
+<td>302 на поддомен</td>
+<td>302 на поддомен</td>
+</tr>
+<tr>
+<td><code>Strict-Transport-Security</code> на домене</td>
+<td><code>max-age=31536000</code> без <code>includeSubDomains</code> (край заменяет заголовок блога)</td>
+<td>так же</td>
+</tr>
+<tr>
+<td>IndexNow, индекс карт сайтов seomeow.com</td>
+<td>адреса поддомена</td>
+<td>адреса домена (<code>baseLink</code>), блог со своим доменом не в индексе seomeow.com (D6)</td>
+</tr>
+</tbody></table></div>
+<p>Автору после переезда: добавить домен в Google Search Console и Яндекс Вебмастер, отправить новую карту сайта. Сроки перестройки выдачи зависят от поисковика: это не обещание.</p>
+<h2 id="включение-выключение-повторное-включение">Включение, выключение, повторное включение<a class="anchor" href="#включение-выключение-повторное-включение" aria-label="Ссылка на раздел: Включение, выключение, повторное включение">#</a></h2>
+<ol>
+<li><strong>По умолчанию выключено.</strong> Ничего не проверяется, домена нет ни в <code>ask</code>, ни в конфигурациях.</li>
+<li><strong>Включение.</strong> Домен вводится и проверяется; живым он становится только после проверки DNS, которая прошла после этого включения.</li>
+<li><strong>Выключение.</strong> Сразу: <code>ask</code> - 404, <code>GET /edge/*</code> и прокси без домена (Traefik убирает роутер при следующем опросе, Caddy - после <code>caddy reload</code>, прокси - на следующем запросе), <code>check</code> отказывается работать. Домен, TXT-код и история остаются. DNS автора SeoMeow не трогает.</li>
+<li><strong>Повторное включение.</strong> Тот же домен и тот же код, статус <code>pending_dns</code> до новой проверки (тест «on -&gt; domain -&gt; check -&gt; live; off removes it...»).</li>
+<li><strong>«Удалить данные расширения».</strong> <code>npm run cli -- reset</code>: установка удалена, следующее включение - с новым кодом.</li>
+<li><strong>Следа при выключении нет:</strong> блог на поддомене без изменений, край не обслуживает домен.</li>
+</ol>
+<h2 id="модель-данных">Модель данных<a class="anchor" href="#модель-данных" aria-label="Ссылка на раздел: Модель данных">#</a></h2>
+<p>Сегодня (сервис): JSON-файл <code>.data/state.json</code>, по установке на канал: <code>enabled</code>, <code>settings.domain</code>, <code>token</code> (TXT-код), последняя проверка DNS (<code>ok</code>, <code>method</code>, <code>problems</code>, время), последняя HTTPS-проверка (<code>outcome</code>), <code>lostAt</code>, история (до 50 событий) и счётчик <code>rev</code>: проверка DNS засчитывается, только если сделана после последнего включения (время в миллисекундах может совпасть, счётчик - нет). Секретов в файле нет.</p>
+<p>В продукте (D1): таблица в backend рядом с <code>extension_installation</code>:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>create table channel_custom_domain (
+  channel_id      uuid primary key references channels(id) on delete cascade,
+  host            varchar(253) not null,   -- нижний регистр, punycode, без точки в конце
+  token           varchar(64)  not null,   -- TXT-код для корневого домена
+  status          varchar(16)  not null,   -- pending_dns | dns_ok | active | lost
+  method          varchar(8),              -- cname | a_txt
+  last_error      varchar(255),
+  last_checked_at timestamptz,
+  activated_at    timestamptz,
+  lost_since      timestamptz,
+  created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now()
+);
+create unique index channel_custom_domain_host on channel_custom_domain (host);</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p><code>settings.domain</code> - то, что ввёл автор (переживает выключение), строка таблицы - то, что проверяется. Статусы те же, что у сервиса (<code>src/state.ts</code>, <code>statusOf</code>).</p>
+<h2 id="api-и-события">API и события<a class="anchor" href="#api-и-события" aria-label="Ссылка на раздел: API и события">#</a></h2>
+<p>Сервис (<code>npm run serve</code>, слушает <code>127.0.0.1</code>, только чтение):</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Путь</th>
+<th>Что</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET</code></td>
+<td><code>/ask?domain=blog.example.com</code></td>
+<td>200 для живого домена, 404 иначе, 400 не для домена; это <code>ask</code> для Caddy</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/domains</code></td>
+<td><code>[{domain, target, channel}]</code> живых доменов</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/edge/traefik</code></td>
+<td>динамическая конфигурация Traefik (JSON) для HTTP-провайдера</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/edge/caddy</code>, <code>/edge/nginx</code></td>
+<td>текст конфигурации</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/healthz</code></td>
+<td><code>ok</code></td>
+</tr>
+</tbody></table></div>
+<p>В продукте (D1, D2): <code>PUT /api/v1/admin/extensions/custom-domain</code> (общий путь расширений, <code>settings.domain</code>), <code>GET .../custom-domain/domain</code> (статус и запись DNS для кабинета), <code>POST .../custom-domain/check</code> (не чаще раза в 30 секунд); для края - те же <code>ask</code> и <code>edge/traefik</code> во внутреннем API backend с сервисным токеном. Событие <code>persistent://seomeow/channel/channel-updated</code> при <code>active</code>, <code>lost</code>, выключении и включении, когда <code>baseLink</code> начнёт меняться (D2). Вебхуков у расширения нет, поэтому <code>events</code> в манифесте пуст.</p>
+<h2 id="состояния-интерфейса">Состояния интерфейса<a class="anchor" href="#состояния-интерфейса" aria-label="Ссылка на раздел: Состояния интерфейса">#</a></h2>
+<p>Сервис и будущая карточка кабинета (на «вы», как весь кабинет):</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Статус</th>
+<th>Что значит</th>
+<th>Текст в кабинете (план)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>off</code></td>
+<td>выключено</td>
+<td>описание, переключатель; домен сохранён, если был</td>
+</tr>
+<tr>
+<td><code>no_domain</code></td>
+<td>включено, домена нет</td>
+<td>поле «Домен блога», пример <code>blog.example.com</code>, «Лучше поддомен вашего сайта»</td>
+</tr>
+<tr>
+<td><code>pending_dns</code></td>
+<td>ждём запись</td>
+<td>запись <code>CNAME blog.example.com -&gt; my-shop.seomeow.com</code> с кнопками «Скопировать» и «Проверить», найденное и что исправить</td>
+</tr>
+<tr>
+<td><code>dns_ok</code></td>
+<td>DNS в порядке, край может выпускать сертификат</td>
+<td>«DNS в порядке. Выпускаем сертификат»</td>
+</tr>
+<tr>
+<td><code>active</code></td>
+<td>HTTPS-проверка прошла</td>
+<td>«Блог открывается на <a href="https://blog.example.com»" target="_blank" rel="noopener">https://blog.example.com»</a>, кнопка «Отключить домен»</td>
+</tr>
+<tr>
+<td><code>lost</code></td>
+<td>запись пропала, домен снят с края</td>
+<td>«С &lt;даты&gt; запись не находится. Блог снова на <a href="https://my-shop.seomeow.com»" target="_blank" rel="noopener">https://my-shop.seomeow.com»</a>, «Проверить»</td>
+</tr>
+</tbody></table></div>
+<h2 id="где-живёт-код">Где живёт код<a class="anchor" href="#где-живёт-код" aria-label="Ссылка на раздел: Где живёт код">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Что</th>
+<th>Репозиторий</th>
+<th>Доступ</th>
+<th>Что можно контрибьютору</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Сервис: проверка, ask, конфигурации, прокси, CLI, тесты, прогоны в Docker</td>
+<td><code>extensions/custom-domain</code></td>
+<td>открытый</td>
+<td>да, задачи ниже</td>
+</tr>
+<tr>
+<td>Манифест</td>
+<td><code>registry/extensions/custom-domain/extension.yaml</code></td>
+<td>открытый</td>
+<td>описание, настройки, <code>contributors</code> с первым PR</td>
+</tr>
+<tr>
+<td>Страница каталога, «Как подключить», блок разработчика</td>
+<td><code>site/src/guides.ts</code> (запись <code>custom-domain</code>)</td>
+<td>открытый</td>
+<td>тексты</td>
+</tr>
+<tr>
+<td>Промпт «Настроить через свой ИИ-чат»</td>
+<td><code>site/src/devprompt.ts</code> <code>customDomainSetupPrompt</code></td>
+<td>открытый</td>
+<td>да</td>
+</tr>
+<tr>
+<td>MCP</td>
+<td><code>packages/mcp/src/</code></td>
+<td>открытый</td>
+<td>задача 5</td>
+</tr>
+<tr>
+<td>Конфигурация края SeoMeow</td>
+<td>инфраструктура, вне репозиториев</td>
+<td>приватный</td>
+<td>нет: готовые конфигурации - здесь</td>
+</tr>
+<tr>
+<td>Состояние в backend, <code>findInfoByDomain</code>, <code>baseLink</code>, API кабинета</td>
+<td>seo-meow/backend</td>
+<td>приватный</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>canonical от <code>X-SeoMeow-Custom-Domain</code>, 301, HSTS, карточка кабинета</td>
+<td>seo-meow/blogs: <code>lib/host.ts</code>, <code>proxy.ts</code>, <code>next.config.js</code>, <code>components/cms/extensions/</code></td>
+<td>приватный</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>seo-meow/dns</td>
+<td>архив</td>
+<td>-</td>
+<td>не трогать</td>
+</tr>
+</tbody></table></div>
+<h2 id="манифест">Манифест<a class="anchor" href="#манифест" aria-label="Ссылка на раздел: Манифест">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Значение</th>
+<th>Почему</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>kind</code></td>
+<td><code>builtin</code></td>
+<td>на краю SeoMeow домен обслуживает только встроенное расширение</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>beta</code></td>
+<td>рабочий минимум запускается и проверен (01.12.2026); <code>stable</code> - когда край SeoMeow и canonical на домене включены и проверены на канале команды</td>
+</tr>
+<tr>
+<td><code>pricing</code></td>
+<td>не задано</td>
+<td>цена и доступ (оплаченные каналы или все) не решены; витрина пишет «Цена уточняется»</td>
+</tr>
+<tr>
+<td><code>scopes</code></td>
+<td><code>channel:read</code></td>
+<td>читать канал (<code>/api/v1/channel</code>); постов и вебхуков не нужно</td>
+</tr>
+<tr>
+<td><code>events</code></td>
+<td>нет</td>
+<td>вебхуков нет</td>
+</tr>
+<tr>
+<td><code>contributors</code></td>
+<td><code>AleksandrPalchikov</code></td>
+<td>автор рабочего минимума</td>
+</tr>
+<tr>
+<td><code>settings.domain</code></td>
+<td>обязательно, <code>format: hostname</code>, пример <code>blog.example.com</code></td>
+<td>тест сверяет с проверкой имени в сервисе</td>
+</tr>
+</tbody></table></div>
+<h2 id="как-сделать-свою-версию">Как сделать свою версию<a class="anchor" href="#как-сделать-свою-версию" aria-label="Ссылка на раздел: Как сделать свою версию">#</a></h2>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npx create-seomeow-extension my-custom-domain --from custom-domain --github ваш-логин</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Получится папка с <code>extension.yaml</code> (<code>forked_from: custom-domain</code>, настройка <code>domain</code> скопирована) и сервисом из общего шаблона. Проще начать с <code>extensions/custom-domain</code>: скопировать папку и поменять то, что нужно (свой резолвер, свою политику <code>lost</code>, свою конфигурацию края). На краю SeoMeow домен обслуживает только встроенное расширение, но свою версию можно запускать на своём сервере: Caddy, Traefik или nginx с конфигурацией из сервиса отдадут блог на своём домене уже сегодня (canonical останется на поддомене до D4).</p>
+<p>Как выпустить версию в каталог: <a href="publish-your-version.html">Как выпустить свою версию для других</a>.</p>
+<h2 id="как-проверить-локально">Как проверить локально<a class="anchor" href="#как-проверить-локально" aria-label="Ссылка на раздел: Как проверить локально">#</a></h2>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npm ci
+cd extensions/custom-domain
+npm test &amp;&amp; npm run demo -- --source fixture                 # без сети
+npm run demo                                                 # живой блог
+sh edge/caddy-e2e.sh &amp;&amp; sh edge/traefik-e2e.sh               # Docker; DOCKER_HOST учитывается
+cd ../.. &amp;&amp; npm run typecheck &amp;&amp; npm run registry:validate &amp;&amp; npm test &amp;&amp; npm run check:emoji   # перед PR</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>На colima контейнер видит Mac как <code>host.lima.internal</code>, в Docker Desktop - <code>host.docker.internal</code>; скрипты выбирают сами (<code>SEOMEOW_E2E_HOST</code> - вручную). У блога два A-адреса, и 01.12.2026 один из них принимал TCP, но не завершал TLS из этой сети и из VM Docker; скрипты закрепляют в контейнере первый отвечающий адрес, прокси сервиса пробует адреса по очереди с отдельным тайм-аутом на TLS.</p>
+<p>Что видно снаружи сегодня:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>echo | openssl s_client -connect my-shop.seomeow.com:443 -servername blog.example.com 2&gt;/dev/null | openssl x509 -noout -subject   # TRAEFIK DEFAULT CERT</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<h2 id="приёмочные-тесты">Приёмочные тесты<a class="anchor" href="#приёмочные-тесты" aria-label="Ссылка на раздел: Приёмочные тесты">#</a></h2>
+<p>Что уже закреплено тестами сервиса (<code>extensions/custom-domain/test/custom-domain.test.ts</code>) и что остаётся закрытым репозиториям:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Сценарий</th>
+<th>Где</th>
+<th>Статус</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A1</td>
+<td>нормализация: регистр, точка, IDNA; отказ схеме, пути, порту, IP, <code>*.seomeow.com</code>, <code>localhost</code>, одной метке</td>
+<td>сервис</td>
+<td>есть</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>CNAME ровно на поддомен - <code>dns_ok</code>; на другой блог - отказ с подсказкой</td>
+<td>сервис</td>
+<td>есть</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>нет записи; Cloudflare-прокси; чужие адреса; сбой резолвера</td>
+<td>сервис</td>
+<td>есть</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>корневой домен: A/AAAA блога без TXT - отказ, с чужим TXT - отказ, с кодом - <code>a_txt</code></td>
+<td>сервис</td>
+<td>есть</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>настоящий путь <code>node:dns</code> по локальной зоне UDP: цепочка CNAME, TXT, NXDOMAIN</td>
+<td>сервис</td>
+<td>есть</td>
+</tr>
+<tr>
+<td>A6</td>
+<td>по умолчанию выключено: проверки нет, домена на краю нет</td>
+<td>сервис</td>
+<td>есть</td>
+</tr>
+<tr>
+<td>A7</td>
+<td>включить -&gt; домен -&gt; проверка -&gt; живой; выключить -&gt; сразу снят, настройки целы; включить -&gt; нужна новая проверка</td>
+<td>сервис</td>
+<td>есть</td>
+</tr>
+<tr>
+<td>A8</td>
+<td>смена домена требует своей проверки; пропавшая запись -&gt; <code>lost</code> и снят с края; возврат записи -&gt; <code>dns_ok</code></td>
+<td>сервис</td>
+<td>есть</td>
+</tr>
+<tr>
+<td>A9</td>
+<td>один домен - один канал; <code>reset</code> удаляет всё, новый код</td>
+<td>сервис</td>
+<td>есть</td>
+</tr>
+<tr>
+<td>A10</td>
+<td><code>active</code> только после HTTPS-проверки, сделанной после прохождения DNS</td>
+<td>сервис</td>
+<td>есть</td>
+</tr>
+<tr>
+<td>B1</td>
+<td>ask: 200 живому, 404 другим, 400 мусору; конфигурации по HTTP</td>
+<td>сервис</td>
+<td>есть</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>прокси: Host переписан, <code>X-Forwarded-Host</code>, HSTS, Location, <code>/dashboard</code> 302, 421 чужому; выключено - 421 сразу</td>
+<td>сервис</td>
+<td>есть</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>HTTPS-проверка: <code>ok</code>, <code>edge_default_cert</code>, <code>cert_mismatch</code> (сертификаты из openssl), <code>http_error</code>, <code>wrong_blog</code>, <code>unreachable</code></td>
+<td>сервис</td>
+<td>есть</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>Caddy: сертификат по требованию только живому домену; после выключения 421</td>
+<td><code>edge/caddy-e2e.sh</code></td>
+<td>прогон 01.12</td>
+</tr>
+<tr>
+<td>B5</td>
+<td>Traefik: роутер, Host, HSTS, <code>/dashboard</code>; после выключения роутер пропадает</td>
+<td><code>edge/traefik-e2e.sh</code></td>
+<td>прогон 01.12</td>
+</tr>
+<tr>
+<td>C1</td>
+<td>край SeoMeow выпускает сертификат Let&#39;s Encrypt (на стенде - Pebble) только живым доменам</td>
+<td>край</td>
+<td>нет (D3)</td>
+</tr>
+<tr>
+<td>D1</td>
+<td>блог за флагом: canonical, sitemap, JSON-LD от <code>X-SeoMeow-Custom-Domain</code>; 301 с поддомена, исключённые пути; HSTS</td>
+<td>blogs</td>
+<td>нет (D4)</td>
+</tr>
+<tr>
+<td>D2</td>
+<td><code>baseLink</code> = домен при <code>active</code>, <code>channel-updated</code>; IndexNow на новом хосте; индекс карт сайтов без такого блога</td>
+<td>backend, indexnow, landing-server</td>
+<td>нет (D2, D6)</td>
+</tr>
+<tr>
+<td>E1</td>
+<td>бот: уведомление при <code>active</code> и <code>lost</code></td>
+<td>post-bot</td>
+<td>нет (D5)</td>
+</tr>
+</tbody></table></div>
+<h2 id="безопасность">Безопасность<a class="anchor" href="#безопасность" aria-label="Ссылка на раздел: Безопасность">#</a></h2>
+<ul>
+<li><strong>Захват чужого домена.</strong> Привязать можно только домен, чей DNS указывает CNAME ровно на поддомен этого канала, или (корень) A-записи блога плюс TXT с кодом этой установки. Один домен - одна установка.</li>
+<li><strong>Сертификаты по требованию.</strong> <code>ask</code> и конфигурации содержат только живые домены, поэтому край не выпускает сертификаты на произвольные имена.</li>
+<li><strong>HTTPS-проверка не ходит по адресу автора.</strong> Она подключается к адресам <code>&lt;канал&gt;.seomeow.com</code>, а домен передаёт только как SNI и Host. Направить её во внутреннюю сеть через свой DNS нельзя.</li>
+<li><strong>Хост вне списка.</strong> Прокси и Caddy отвечают 421, Traefik - 404. <code>rewriteLocation</code> переписывает только точный поддомен канала (<code>my-shop.seomeow.com.evil.test</code> не трогается, тест). В backend с 60405ae суффикс <code>.seomeow.com</code> должен заканчивать хост.</li>
+<li><strong>HSTS.</strong> На своём домене без <code>includeSubDomains</code>: заголовок блога сломал бы автору http на всех поддоменах его домена на год.</li>
+<li><strong>Кабинет и cookies.</strong> <code>/dashboard*</code> на домене уводится на поддомен; cookies входа остаются на поддомене.</li>
+<li><strong>Сервис.</strong> Слушает <code>127.0.0.1</code>, ничего не меняет по HTTP; изменения - только через CLI владельца (в продукте - API кабинета с Keycloak). В e2e-скриптах сервис временно слушает все интерфейсы, чтобы его видел контейнер.</li>
+<li>Независимого ревью безопасности не было, только самопроверка и тесты.</li>
+</ul>
+<p>Уязвимость - по <a href="security.html">правилам безопасности</a>, не в открытом issue.</p>
+<h2 id="риски-и-открытые-вопросы">Риски и открытые вопросы<a class="anchor" href="#риски-и-открытые-вопросы" aria-label="Ссылка на раздел: Риски и открытые вопросы">#</a></h2>
+<ol>
+<li><strong>Край SeoMeow - решение и работа Арсеньева.</strong> Что выкатывать: Traefik HTTP-провайдер на <code>GET /edge/traefik</code> (ближе всего к текущему краю) или Caddy с <code>ask</code> перед Traefik. Где будет жить сервис (рядом с краем, внутренняя сеть) и кто держит его состояние, пока его нет в backend.</li>
+<li><strong>Host на внутреннем апстриме Traefik.</strong> <code>passHostHeader: false</code> отправляет хост из адреса апстрима. С апстримом <code>https://&lt;канал&gt;.seomeow.com</code> это поддомен (проверено), а с внутренним адресом (<code>http://varnish</code>) Host станет <code>varnish</code>. Тогда нужен заголовок Host через middleware или апстрим по имени поддомена; на стенде не проверялось.</li>
+<li><strong>Location в Traefik.</strong> Переписать редирект ответа Traefik не умеет без плагина; блог сам редиректит только неканонические хосты, которые край не присылает, но это нужно держать в голове.</li>
+<li><strong>Canonical на поддомене.</strong> Пока D4 не сделан, главным адресом в поиске остаётся поддомен. Для автора это значит: блог открывается на домене, но SEO-эффект переезда ещё не наступил.</li>
+<li><strong>Кому доступно.</strong> Только оплаченным каналам или всем; публичный API отдаёт неоплаченный канал с 402. Решение владельца продукта.</li>
+<li><strong>Что отдавать на домене после выключения.</strong> Сейчас 421/404. Альтернатива - 301 на поддомен, пока CNAME смотрит на SeoMeow. Решение команды.</li>
+<li><strong><code>SEOMEOW_EXTENSIONS_AVAILABLE</code>.</strong> Добавлять <code>custom-domain</code> только вместе с D3: иначе кабинет покажет переключатель, после которого домен не откроется.</li>
+</ol>
+<h2 id="дорожная-карта">Дорожная карта<a class="anchor" href="#дорожная-карта" aria-label="Ссылка на раздел: Дорожная карта">#</a></h2>
+<ol>
+<li>Решения: край (риск 1), доступность (риск 5), поведение после выключения (риск 6).</li>
+<li>D3: сервис рядом с краем, Traefik читает <code>GET /edge/traefik</code> на стенде (Pebble вместо Let&#39;s Encrypt), тестовый домен команды с настоящим CNAME.</li>
+<li>D4: canonical и 301 в блоге за флагом; карточка кабинета.</li>
+<li>D1, D2: состояние в backend, API кабинета, <code>baseLink</code>, события; сервис читает установки из backend вместо файла.</li>
+<li>D5, D6: бот, индекс карт сайтов, IndexNow. Затем <code>stable</code>.</li>
+</ol>
+<h3 id="декомпозиция-для-команды-закрытые-репозитории">Декомпозиция для команды (закрытые репозитории)<a class="anchor" href="#декомпозиция-для-команды-закрытые-репозитории" aria-label="Ссылка на раздел: Декомпозиция для команды (закрытые репозитории)">#</a></h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Репозиторий</th>
+<th>Что</th>
+<th>Флаг</th>
+<th>Готово, когда</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>D1</td>
+<td>backend</td>
+<td>таблица <code>channel_custom_domain</code>, API кабинета (<code>settings.domain</code>, статус, «Проверить»), фоновые проверки, «Удалить данные»</td>
+<td><code>seomeow.custom-domain.enabled=false</code> + id не в <code>available</code></td>
+<td>тесты A1-A10 повторены в backend</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>backend</td>
+<td><code>baseLink</code> = домен при <code>active</code>, <code>channel-updated</code>, внутренний API <code>ask</code> и <code>edge/traefik</code> с сервисным токеном</td>
+<td>тот же</td>
+<td>тест D2</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>край</td>
+<td>Traefik HTTP-провайдер на сервис (или Caddy с <code>ask</code>), сертификаты HTTP-01 только живым доменам</td>
+<td>провайдер не подключён</td>
+<td>стенд C1</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>blogs</td>
+<td>адрес из <code>X-SeoMeow-Custom-Domain</code> для абсолютных ссылок, 301 с поддомена, HSTS без <code>includeSubDomains</code>, карточка со статусами</td>
+<td><code>CUSTOM_DOMAIN_CANONICAL=0</code> по умолчанию</td>
+<td>тест D1</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>post-bot</td>
+<td>уведомления о <code>active</code> и <code>lost</code></td>
+<td><code>EXTENSIONS_SYNC_ENABLED</code></td>
+<td>тест E1</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>landing-server, indexnow</td>
+<td>индекс карт сайтов без блогов со своим доменом; IndexNow на новом хосте</td>
+<td>поле <code>customDomain</code> необязательное</td>
+<td>тест D2</td>
+</tr>
+</tbody></table></div>
+<h2 id="задачи-для-контрибьюторов">Задачи для контрибьюторов<a class="anchor" href="#задачи-для-контрибьюторов" aria-label="Ссылка на раздел: Задачи для контрибьюторов">#</a></h2>
+<p>Все задачи - в открытом репозитории, без доступа к закрытым частям. Перед PR: <code>npm run typecheck &amp;&amp; npm test &amp;&amp; npm run check:emoji</code>, коммит с <code>git commit -s</code>. В тестах только вымышленные домены (<code>example.com</code>, <code>example.test</code>, <code>пример.рф</code>) и каналы.</p>
+<ol>
+<li><strong>Перепроверка с порогом.</strong>
+Готово, когда: <code>lost</code> ставится после N неудачных проверок подряд (по умолчанию 3, <code>SEOMEOW_CUSTOM_DOMAIN_LOST_AFTER</code>), а не после одной; счётчик в состоянии сбрасывается при прохождении; тесты на 1, 2, 3 неудачи и на сброс.</li>
+<li><strong>Два резолвера.</strong>
+Готово, когда: <code>--dns 1.1.1.1,8.8.8.8</code> спрашивает каждый сервер отдельно и засчитывает проверку, только если оба ответа проходят; при расхождении - понятная проблема «резолверы ещё видят разное»; тест на двух локальных зонах <code>dnsstub</code>.</li>
+<li><strong>Public Suffix List для корня.</strong>
+Готово, когда: <code>looksLikeApex</code> определяет корень по PSL (<code>example.co.uk</code> - корень, <code>blog.example.co.uk</code> - нет; снимок списка с датой), подсказки DNS используют его; тесты.</li>
+<li><strong>Готовые инструкции по провайдерам.</strong>
+Готово, когда: <code>npm run cli -- set domain</code> для Cloudflare, REG.RU, Timeweb и Beget показывает, что вписать в «Имя» и «Значение» (по NS домена), каждая инструкция проверена по документации провайдера со ссылкой и датой.</li>
+<li><strong>MCP: тул <code>check_custom_domain</code>.</strong>
+Готово, когда: в <code>packages/mcp</code> есть тул только для чтения, который вызывает <code>checkDns</code> сервиса через фиксированный DoH-резолвер (без адресов от пользователя) и отвечает, что исправить; тесты на подменённом <code>fetch</code>.</li>
+<li><strong>Хранилище SQLite.</strong>
+Готово, когда: <code>fileStore</code> можно заменить на <code>sqliteStore</code> (<code>node:sqlite</code>) с тем же интерфейсом <code>StateStore</code>, несколько процессов не теряют изменений; тест на параллельные записи.</li>
+<li><strong>Метрики сервиса.</strong>
+Готово, когда: <code>GET /metrics</code> (Prometheus) - число живых доменов по статусам, число <code>ask</code> 200/404, время проверок; тест.</li>
+<li><strong>nginx вживую.</strong>
+Готово, когда: <code>edge/nginx-e2e.sh</code> поднимает nginx в Docker с самоподписанным сертификатом и конфигурацией из <code>npm run edge -- nginx</code>, блог открывается на <code>blog.example.test</code>, после выключения и перезагрузки - нет; результат в README.</li>
+</ol>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#что-делает">Что делает</a></li><li><a href="#что-работает-сегодня">Что работает сегодня</a></li><li><a href="#статус-beta">Статус: beta</a></li><li><a href="#архитектура">Архитектура</a></li><li><a href="#проверка-домена">Проверка домена</a></li><li><a href="#tls-и-край-сети">TLS и край сети</a></li><li><a href="#индексация-и-адреса">Индексация и адреса</a></li><li><a href="#включение-выключение-повторное-включение">Включение, выключение, повторное включение</a></li><li><a href="#модель-данных">Модель данных</a></li><li><a href="#api-и-события">API и события</a></li><li><a href="#состояния-интерфейса">Состояния интерфейса</a></li><li><a href="#где-живёт-код">Где живёт код</a></li><li><a href="#манифест">Манифест</a></li><li><a href="#как-сделать-свою-версию">Как сделать свою версию</a></li><li><a href="#как-проверить-локально">Как проверить локально</a></li><li><a href="#приёмочные-тесты">Приёмочные тесты</a></li><li><a href="#безопасность">Безопасность</a></li><li><a href="#риски-и-открытые-вопросы">Риски и открытые вопросы</a></li><li><a href="#дорожная-карта">Дорожная карта</a></li><li><a href="#задачи-для-контрибьюторов">Задачи для контрибьюторов</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

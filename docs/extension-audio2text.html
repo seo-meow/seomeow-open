@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расширение audio2text: аудио и видео в текст · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html" aria-current="page">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">Расширение <code>audio2text</code>: аудио и видео в текст</h1>
+<blockquote>
+<p><strong>Что:</strong> документация расширения <code>audio2text</code> для разработчика и его ИИ-агента: что работает сегодня и как это запустить, как устроен сервис, что проверено на живых блогах, чего ещё нет и кто за это отвечает, задачи для контрибьюторов.
+<strong>Дата:</strong> 2026-12-01. Статус: beta, версия 0.1.1. Рабочий минимум - отдельный сервис <code>extensions/audio2text</code> в этом репозитории (ветка <code>feat/phase-0</code>, PR #1). Выключен по умолчанию, ничего не мёржилось и не выкатывалось.
+<strong>Главное:</strong> сервис уже сегодня находит в постах блога голосовые, кружки и видео через публичный API и CDN блога, расшифровывает каждую запись один раз выбранным движком (локальный whisper.cpp без ключа или любой совместимый с OpenAI адрес по ключу; без движка - демо с пометкой) и пишет то, что блог показал бы под постом: блок расшифровки (HTML), разметку <code>AudioObject</code> / <code>VideoObject</code> с <code>transcript</code> и JSON ресурса. Проверено 01.12.2026 на двух живых блогах: 9 настоящих записей, 18 минут речи. В самом блоге блока пока нет: backend не хранит расшифровки, блог их не выводит, это шаги команды (V1-V4 ниже).</p>
+</blockquote>
+<h2 id="что-делает">Что делает<a class="anchor" href="#что-делает" aria-label="Ссылка на раздел: Что делает">#</a></h2>
+<p><strong>Автору канала.</strong> Голосовые, кружки, аудио и видео из постов канала превращаются в текст, который можно поставить под пост. Новые записи (опубликованные после первого включения) идут сами, уже опубликованные - только с настройкой «Расшифровать уже опубликованные» (<code>transcribe_archive</code>), а с платным внешним движком ещё и после подтверждения (<code>--confirm</code>). Записи длиннее предела (по умолчанию 10 минут) не расшифровываются. Расшифровку отдельного поста можно скрыть. В Telegram ничего не публикуется и не меняется.</p>
+<p><strong>Читателю.</strong> Под постом блок «Расшифровка голосового · 3:23» (вид записи и длина) с текстом по абзацам и отметками времени и пометкой «Сделана автоматически, возможны ошибки». По умолчанию блок свёрнут, но текст есть в HTML страницы (<code>&lt;details&gt;</code>, как у расшифровки YouTube).</p>
+<p><strong>Поисковикам и ИИ-ассистентам.</strong> Текст на странице поста и разметка schema.org: <code>AudioObject</code> (голосовое, аудио) или <code>VideoObject</code> (кружок, видео) с <code>transcript</code>, длиной, адресом файла и кадром-превью, привязанные к <code>BlogPosting</code> поста по его адресу. Важно: блог сегодня закрывает от поисковиков пост, где меньше 150 букв и цифр (<code>noindex</code>), а пост с голосовым и подписью «Мысли вслух» именно такой. Польза для поиска появится, когда блог выведет текст на странице и посчитает его в этом правиле (V4).</p>
+<p>Чего нет в этой версии: блока в самом блоге, хранения в backend, кнопки в кабинете, постов из голосовых без подписи (они сегодня вообще не становятся постами), плеера записи, правки текста автором.</p>
+<h2 id="что-работает-сегодня">Что работает сегодня<a class="anchor" href="#что-работает-сегодня" aria-label="Ссылка на раздел: Что работает сегодня">#</a></h2>
+<p>Node 20+ (проверено на 22.22.3), из корня репозитория после <code>npm install</code>:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>cd extensions/audio2text
+npm run demo                 # весь путь без сети и ключа: выдуманный блог, движок-заглушка, out/demo/</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p><code>demo</code> находит в выдуманном блоге голосовое (1:40), кружок (0:18), видео (2:05), фото (не запись) и голосовое на 15 минут (длиннее предела), «расшифровывает» три записи заглушкой и пишет <code>out/demo/demo-blog.seomeow.com/index.html</code> (так блок выглядел бы под постом), <code>blocks/*.html</code> и <code>resources/*.json</code>. Вместо текста - фраза «Демо-режим: ... это не текст записи», у блока <code>data-demo=&quot;true&quot;</code>, разметки для поисковиков нет.</p>
+<p>Свой блог:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npm run enable -- --blog &lt;канал&gt;                      # выключено по умолчанию; блог запоминается, дальше --blog не нужен
+npm run scan -- --limit 40                            # какие посты с записями: вид, тип, размер, архив или новый; ничего не скачивается
+npm run cli -- set transcribe_archive true            # посты, опубликованные до первого включения, - это архив
+npm run cli -- set media_kinds voice,video_note,video # по умолчанию голосовые и кружки
+npm run transcribe -- --limit 40                      # или --slug &lt;slug&gt; (можно несколько), --force, --confirm
+npm run build                                         # блоки и превью из сохранённых расшифровок, без движка
+npm run cli -- hide &lt;slug&gt;                            # скрыть расшифровку поста (сохраняется); show - вернуть
+npm run disable                                       # вывод всех блогов удаляется; настройки, блог и расшифровки остаются
+npm run cli -- forget                                 # удалить сохранённые расшифровки; reset - всё, включая сохранённый блог</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Блог (<code>&lt;канал&gt;</code> - имя канала, <code>@имя</code>, ссылка t.me, хост или адрес блога): <code>enable</code>, <code>scan</code> или <code>transcribe</code> с <code>--blog</code> сохраняют его в <code>.data/state.json</code>, и все следующие команды (<code>build</code>, <code>hide</code>, <code>show</code>, <code>status</code>, следующий <code>scan</code>) работают с ним. <code>--blog</code> у других команд действует только на эту команду, сохранённый блог не меняется (сервис пишет об этом строкой <code>note:</code>). <code>SEOMEOW_AUDIO2TEXT_BLOG</code> учитывается, только пока блог не сохранён. Блога по умолчанию нет: без него <code>scan</code>, <code>transcribe</code>, <code>build</code>, <code>hide</code> и <code>show</code> останавливаются с кодом 2, не сделав ни одного запроса. <code>disable</code>, <code>enable</code>, <code>forget</code> и <code>reset</code> действуют на вывод всех блогов, по которым есть сохранённые расшифровки, а не одного.</p>
+<p>Граница архива - момент первого включения. Она сохраняется при выключении и включении: посты, вышедшие, пока расширение было выключено, считаются новыми и расшифровываются при следующем прогоне (в пределах <code>max_duration_minutes</code> и минут за прогон). Сбрасывает границу только <code>reset</code>. <code>status</code> показывает её строкой <code>archive:</code>.</p>
+<p>Коды выхода: 0 - готово, 1 - ошибка, 2 - настройка или запуск, 3 - расширение выключено (ничего не запрошено), 4 - нужно подтверждение (архив с платным внешним движком).</p>
+<h3 id="движок-распознавания">Движок распознавания<a class="anchor" href="#движок-распознавания" aria-label="Ссылка на раздел: Движок распознавания">#</a></h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Движок</th>
+<th>Как подключить</th>
+<th>Куда уходит запись</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>mock</code></td>
+<td>ничего не задано</td>
+<td>никуда: заглушка «Демо», разметки нет</td>
+</tr>
+<tr>
+<td><code>whispercpp</code></td>
+<td><code>brew install whisper-cpp ffmpeg</code> (Linux: собрать whisper.cpp, <code>apt install ffmpeg</code>), модель ggml с <a href="https://huggingface.co/ggerganov/whisper.cpp" target="_blank" rel="noopener">https://huggingface.co/ggerganov/whisper.cpp</a> (<code>ggml-large-v3-turbo.bin</code> 1,6 ГБ - для русского заметно лучше <code>ggml-small.bin</code>), путь в <code>SEOMEOW_AUDIO2TEXT_WHISPER_MODEL</code></td>
+<td>не покидает компьютер, ключ не нужен, работает из любой сети</td>
+</tr>
+<tr>
+<td><code>openai</code></td>
+<td><code>OPENAI_BASE_URL</code> на любой <code>POST /audio/transcriptions</code>. Свой <code>whisper-server</code> из whisper.cpp (<code>--inference-path /v1/audio/transcriptions --convert -l auto</code>), faster-whisper или speaches на 127.0.0.1 - без ключа. Внешний (OpenAI <code>whisper-1</code>, Groq) - только с <code>SEOMEOW_AUDIO2TEXT_PROVIDER=openai</code> и <code>OPENAI_API_KEY</code>. Модель - <code>SEOMEOW_AUDIO2TEXT_MODEL</code></td>
+<td>этому провайдеру; сервер на 127.0.0.1 считается локальным</td>
+</tr>
+</tbody></table></div>
+<p>Выбор: <code>SEOMEOW_AUDIO2TEXT_PROVIDER</code>; если не задан - <code>openai</code> только при <code>OPENAI_BASE_URL</code> на 127.0.0.1, <code>whispercpp</code>, если задан путь к модели, иначе <code>mock</code>. <strong>Платный внешний движок сам не выбирается никогда:</strong> <code>OPENAI_API_KEY</code>, который уже лежит в окружении для других программ, не используется, пока нет <code>SEOMEOW_AUDIO2TEXT_PROVIDER=openai</code>; <code>status</code> пишет об этом строкой <code>note:</code>. С внешним движком каждая новая запись (не архив) уходит провайдеру без <code>--confirm</code>: подтверждение спрашивается только для архива, а расход ограничивают <code>max_duration_minutes</code> и <code>SEOMEOW_AUDIO2TEXT_MAX_MINUTES_PER_RUN</code>. Все переменные - в <code>extensions/audio2text/.env.example</code>; файл <code>.env</code> рядом читается, ключи не печатаются и не коммитятся.</p>
+<h2 id="статус-beta">Статус: beta<a class="anchor" href="#статус-beta" aria-label="Ссылка на раздел: Статус: beta">#</a></h2>
+<p>С 01.12.2026, было <code>planned</code>: рабочий минимум собран, проверен на двух живых блогах и покрыт тестами. «Бета» значит: сервис работает у того, кто его запустил, а в продукте SeoMeow (кабинет, блог) расширения пока нет.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Часть</th>
+<th>Сегодня</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Поиск записей, скачивание, длина и вид</td>
+<td>работает в <code>extensions/audio2text</code> через публичный API и CDN</td>
+</tr>
+<tr>
+<td>Распознавание</td>
+<td>работает: whisper.cpp локально, любой OpenAI-совместимый адрес; облачный ключ OpenAI не проверялся (нет ключа)</td>
+</tr>
+<tr>
+<td>Блок, JSON-LD, ресурс</td>
+<td>пишутся в <code>out/&lt;блог&gt;/</code>; в блоге не выводятся</td>
+</tr>
+<tr>
+<td>Хранение в SeoMeow, задача по всем каналам</td>
+<td>нет (V1-V3)</td>
+</tr>
+<tr>
+<td>Блок в блоге и правило <code>noindex</code></td>
+<td>нет (V4); рендерер блога <code>lib/extensions/render/audio2text.ts</code> пустой</td>
+</tr>
+<tr>
+<td>Кабинет, бот</td>
+<td>нет (V5, V6); backend не знает id <code>audio2text</code>, <code>PUT</code> отвечает 404</td>
+</tr>
+</tbody></table></div>
+<h3 id="проверено-вживую-01122026">Проверено вживую 01.12.2026<a class="anchor" href="#проверено-вживую-01122026" aria-label="Ссылка на раздел: Проверено вживую 01.12.2026">#</a></h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Что</th>
+<th>Результат</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Блог <code>alexandr-palchikov.seomeow.com</code>, 40 последних постов, whisper.cpp 1.9.6 + <code>ggml-large-v3-turbo.bin</code>, Apple M3 Pro</td>
+<td>найдено 8 записей (3 голосовых <code>audio/ogg</code>, 5 видео <code>video/mp4</code>); расшифровано 7 общей длиной 10,96 мин (голосовые 3:23, 3:09, 1:01; видео 2:48, 0:24, 0:07, 0:05); видео 183 (518 МБ) пропущено по пределу размера</td>
+</tr>
+<tr>
+<td>Скорость</td>
+<td>распознавание голосового 3:23 - 17,6 с; весь прогон - 839 с, почти всё время - первое скачивание больших видео с CDN (CDN тянет файл из Telegram)</td>
+</tr>
+<tr>
+<td>Повторный прогон</td>
+<td>все 7 - <code>kept</code>, ни одного вызова движка, 39 с</td>
+</tr>
+<tr>
+<td>Выключение и включение</td>
+<td><code>disable</code> удалил вывод, <code>transcribe</code> при выключенном - код 3; <code>enable</code> вернул 7 блоков без движка</td>
+</tr>
+<tr>
+<td>Блог <code>themistervo.seomeow.com</code>, движок <code>openai</code> через <code>whisper-server</code> на 127.0.0.1</td>
+<td>голосовые 1516 (3:27) и 1506 (1:57) расшифрованы на русском</td>
+</tr>
+<tr>
+<td>0.1.1: <code>themistervo.seomeow.com</code> в чистой папке, <code>--blog</code> только у <code>enable</code>, whisper.cpp 1.9.6 + <code>ggml-large-v3-turbo.bin</code></td>
+<td><code>scan</code> до включения - код 3; <code>enable -- --blog themistervo</code> сохранил блог; <code>scan</code>, <code>transcribe</code> (2 голосовых, 5,4 мин), <code>hide 1506-...</code>, <code>show</code>, <code>build</code> без <code>--blog</code> - код 0 и нужный блог; <code>disable</code> удалил <code>out/themistervo.seomeow.com</code> (папка <code>out</code> пуста); <code>transcribe</code> при выключенном - код 3; <code>enable</code> без <code>--blog</code> вернул 2 блока без движка; граница архива после выключения и включения та же; с <code>OPENAI_API_KEY</code> в окружении движок остался whisper.cpp, <code>status</code> написал, что ключ не используется</td>
+</tr>
+<tr>
+<td>Качество</td>
+<td>связный русский текст с пунктуацией; ошибки в именах и редких словах («КМЭФ» вместо «ПМЭФ», «мистера Вор»); на 4-секундном видео без речи движок выдал «Thank you.» - такую расшифровку надо скрыть (<code>hide</code>), отсечение записей без речи - задача 3</td>
+</tr>
+</tbody></table></div>
+<p>Находки прогона (исправлены в коде, закреплены тестами):</p>
+<ol>
+<li><code>whisper-server</code> без языка в запросе по умолчанию переводит речь на английский: первый прогон 1516 вернул «Good morning. ...». Свой сервер надо запускать с <code>-l auto</code> или задавать <code>SEOMEOW_AUDIO2TEXT_LANGUAGE</code>. OpenAI сам определяет язык, если его не передать.</li>
+<li>Движок режет речь на куски и посреди слова («шиз» + «отеория»): куски склеиваются как есть, с пробелом из самого движка, а не через пробел.</li>
+<li>CDN отвечает 504 на сообщение без файла (текстовые посты) и <code>Content-Range: bytes 0-0/*</code> (без размера) при первом обращении к файлу: такие номера идут в <code>unavailable</code>, а размер проверяется при скачивании.</li>
+<li>CDN однажды оборвал скачивание большого видео (<code>terminated</code>): это <code>download_failed</code> у одной записи, прогон идёт дальше.</li>
+<li>Скачивание видео 187 (148 МБ) через CDN однажды повисло без движения на 15 минут: теперь у скачивания есть предел <code>SEOMEOW_AUDIO2TEXT_DOWNLOAD_TIMEOUT_S</code> (900 с), дальше - <code>timeout</code> у этой записи, сохранённая расшифровка не трогается (проверено на живом блоге с пределом 1 с).</li>
+<li>Имя канала без домена (<code>SEOMEOW_AUDIO2TEXT_BLOG=alexandr-palchikov</code>) уходило на <code>https://alexandr-palchikov</code>: теперь имя, <code>@имя</code> и ссылка t.me превращаются в адрес блога так же, как в SDK (<code>channelBaseUrl</code>).</li>
+<li>(0.1.1, нашёл независимый проверяющий) Блог не запоминался: <code>--blog</code> был только у <code>scan</code> и <code>transcribe</code>, а <code>build</code>, <code>hide</code>, <code>disable</code> и <code>enable</code> без него работали с блогом по умолчанию (личным каналом автора репозитория). На другом канале <code>hide</code> отвечал «no stored transcript», <code>disable</code> писал «вывод удалён», а папка оставалась, <code>enable</code> отвечал «no transcripts yet» при двух сохранённых расшифровках. Теперь блог сохраняется в <code>state.json</code>, блога по умолчанию нет, <code>disable</code> и <code>enable</code> проходят по всем блогам с расшифровками.</li>
+<li>(0.1.1) <code>OPENAI_API_KEY</code>, лежащий в окружении для других программ, сам выбирал платный внешний движок, и новые записи уходили провайдеру без <code>--confirm</code>. Теперь внешний движок - только при <code>SEOMEOW_AUDIO2TEXT_PROVIDER=openai</code>.</li>
+<li>(0.1.1) Каждое <code>enable</code> после <code>disable</code> переносило границу архива, и посты за время выключения без <code>transcribe_archive</code> не расшифровывались. Теперь граница - первое включение; поведение записано в документе и в <code>status</code>.</li>
+</ol>
+<p>Артефакты прогона (журналы команд, расшифровки JSON, блоки, превью, скриншот) лежат у команды SeoMeow вне репозитория; повторить можно командами выше на любом открытом блоге.</p>
+<h2 id="архитектура">Архитектура<a class="anchor" href="#архитектура" aria-label="Ссылка на раздел: Архитектура">#</a></h2>
+<p>Сегодня (этот сервис) и путь в продукт (пунктиром - то, чего ещё нет):</p>
+<p class="hint" data-mermaid-note>Схема в формате Mermaid: GitHub и редакторы с поддержкой Mermaid рисуют её картинкой, здесь показан её текст.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>flowchart LR
+  subgraph open[&quot;Открытый репозиторий: extensions/audio2text&quot;]
+    scan[&quot;scan: /resources + запрос 1 байта к /cdn/m/N&quot;] --&gt; dl[&quot;download: файл с CDN блога, предел размера&quot;]
+    dl --&gt; facts[&quot;длина и вид: OGG granule, MP4 mvhd/tkhd, ffprobe&quot;]
+    facts --&gt; stt[&quot;движок: mock / whisper.cpp / OpenAI-совместимый&quot;]
+    stt --&gt; store[(&quot;.data/transcripts/host/N.json&quot;)]
+    store --&gt; out[&quot;out/host: index.html, blocks/*.html (HTML + JSON-LD), resources/*.json&quot;]
+  end
+  api[&quot;блог: /api/v1/posts, /posts/slug, /resources&quot;] --&gt; scan
+  cdn[&quot;CDN блога: /cdn/m/N&quot;] --&gt; scan
+  cdn --&gt; dl
+  out -.-&gt; v4[&quot;V4 blogs: блок под постом, правило noindex&quot;]
+  store -.-&gt; v1[&quot;V1/V3 backend: TG_MEDIA в posts_resources, задача с лимитами&quot;]
+  stt -.-&gt; v2[&quot;V2 transcript: POST /api/speech на том же адаптере движка&quot;]</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Модули (<code>extensions/audio2text/src</code>): <code>media.ts</code> (номера сообщений, запрос одного байта, скачивание с пределом, длина и форма из контейнера без декодирования), <code>stt.ts</code> (движки и выбор), <code>service.ts</code> (правила настроек, архив, подтверждение, повтор, вывод), <code>render.ts</code> (блок, JSON-LD, ресурс, превью), <code>store.ts</code> (расшифровки), <code>state.ts</code> (вкл/выкл и настройки по схеме манифеста), <code>fixtures.ts</code> (выдуманный блог), <code>cli.ts</code>, <code>net.ts</code> (fetch, переживающий мёртвый адрес DNS), <code>env.ts</code> (<code>.env</code>).</p>
+<h3 id="как-сервис-находит-записи">Как сервис находит записи<a class="anchor" href="#как-сервис-находит-записи" aria-label="Ссылка на раздел: Как сервис находит записи">#</a></h3>
+<p>В открытом API нет признака «голосовое»: <code>GET /api/v1/posts/{slug}/resources</code> у голосового поста 192 отдаёт <code>{&quot;id&quot;:&quot;192&quot;,&quot;type&quot;:&quot;ImageResource&quot;}</code> - это номер сообщения в Telegram. Сервис берёт номера ресурсов и число в начале slug и спрашивает <code>GET /cdn/m/&lt;номер&gt;</code> с <code>Range: bytes=0-0</code> на хосте блога:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Ответ CDN</th>
+<th>Что это</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>audio/ogg</code>, <code>audio/opus</code></td>
+<td>голосовое (Telegram пишет их в OGG Opus)</td>
+</tr>
+<tr>
+<td>другие <code>audio/*</code> (mpeg, mp4, m4a, wav, webm, flac, aac)</td>
+<td>аудиофайл</td>
+</tr>
+<tr>
+<td><code>video/mp4</code>, <code>video/quicktime</code>, <code>video/webm</code></td>
+<td>видео; после скачивания квадратный кадр (<code>tkhd</code>) - кружок</td>
+</tr>
+<tr>
+<td><code>image/*</code>, 404</td>
+<td>не запись</td>
+</tr>
+<tr>
+<td>5xx</td>
+<td><code>unavailable</code> (на 01.12.2026 - 504 у сообщений без файла)</td>
+</tr>
+</tbody></table></div>
+<p>Длина: у OGG - позиция последней страницы минус pre-skip на 48 кГц, у MP4 - <code>mvhd</code>, у прочих - <code>ffprobe</code>. Без длины запись не отправляется (<code>no_duration</code>).</p>
+<h3 id="что-выдаёт">Что выдаёт<a class="anchor" href="#что-выдаёт" aria-label="Ссылка на раздел: Что выдаёт">#</a></h3>
+<p>Блок (<code>blocks/&lt;slug&gt;.html</code>), свёрнут или развёрнут по настройке <code>display</code>:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>&lt;details class=&quot;seomeow-transcript&quot; data-extension=&quot;audio2text&quot; data-kind=&quot;voice&quot; data-message=&quot;192&quot;&gt;
+  &lt;summary&gt;Расшифровка голосового · 3:24&lt;/summary&gt;
+  &lt;div class=&quot;seomeow-transcript__text&quot; lang=&quot;ru&quot;&gt;
+    &lt;p data-start=&quot;0.0&quot;&gt;&lt;span class=&quot;seomeow-transcript__time&quot;&gt;0:00&lt;/span&gt; Мысли вслух в это пятничное утро из Петербурга. ...&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;p class=&quot;seomeow-transcript__note&quot;&gt;Сделана автоматически, возможны ошибки.&lt;/p&gt;
+&lt;/details&gt;
+&lt;script type=&quot;application/ld+json&quot;&gt;{&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:&quot;BlogPosting&quot;,&quot;@id&quot;:&quot;https://&lt;блог&gt;/post/192-...&quot;,&quot;associatedMedia&quot;:[{&quot;@type&quot;:&quot;AudioObject&quot;,&quot;duration&quot;:&quot;PT3M24S&quot;,&quot;transcript&quot;:&quot;...&quot;}]}&lt;/script&gt;</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Ресурс (<code>resources/&lt;slug&gt;.json</code>) - форма, которую мог бы отдавать <code>/api/v1/posts/{slug}/resources</code> после V1-V3 (предложение, сегодня так не отвечает): <code>{&quot;type&quot;:&quot;TgMediaResource&quot;,&quot;id&quot;:&quot;192&quot;,&quot;kind&quot;:&quot;voice&quot;,&quot;durationSec&quot;:204,&quot;mimeType&quot;:&quot;audio/ogg&quot;,&quot;transcript&quot;:&quot;...&quot;,&quot;transcriptLanguage&quot;:&quot;ru&quot;,&quot;engine&quot;:&quot;whispercpp:ggml-large-v3-turbo.bin&quot;,&quot;demo&quot;:false}</code>.</p>
+<h2 id="где-живёт-код">Где живёт код<a class="anchor" href="#где-живёт-код" aria-label="Ссылка на раздел: Где живёт код">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Что</th>
+<th>Где</th>
+<th>Открыт</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Сервис, тесты, <code>.env.example</code>, README</td>
+<td><code>extensions/audio2text/</code> в этом репозитории</td>
+<td>да</td>
+</tr>
+<tr>
+<td>Манифест, страница каталога, промпты</td>
+<td><code>registry/extensions/audio2text/extension.yaml</code>, <code>site/src/guides.ts</code>, <code>site/src/devprompt.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Публичный API постов и ресурсов, CDN <code>/cdn/m/&lt;номер&gt;</code></td>
+<td>backend, cdn</td>
+<td>нет, пользуемся только открытыми адресами</td>
+</tr>
+<tr>
+<td>Очередь расшифровок YouTube (образец для V3), <code>TranscriptDetails.tsx</code> (образец для V4), правило <code>noindex</code> (<code>lib/thinPost.ts</code>)</td>
+<td>backend, blogs</td>
+<td>нет</td>
+</tr>
+</tbody></table></div>
+<h2 id="манифест">Манифест<a class="anchor" href="#манифест" aria-label="Ссылка на раздел: Манифест">#</a></h2>
+<p>Файл: <code>registry/extensions/audio2text/extension.yaml</code>.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Значение</th>
+<th>Почему</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>kind</code></td>
+<td><code>builtin</code></td>
+<td>в продукте расшифровки будут храниться и выводиться внутри SeoMeow; сегодня работу делает открытый сервис</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>beta</code> (с 01.12.2026, было <code>planned</code>)</td>
+<td>рабочий минимум собран, проверен на живых блогах и покрыт тестами</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td><code>0.1.0</code>, история в <code>changelog</code></td>
+<td>первая версия с кодом</td>
+</tr>
+<tr>
+<td><code>pricing</code></td>
+<td>не задано</td>
+<td>цена не решена; витрина пишет «Цена уточняется»</td>
+</tr>
+<tr>
+<td><code>contributors</code></td>
+<td><code>[AleksandrPalchikov]</code></td>
+<td>первый код расширения</td>
+</tr>
+<tr>
+<td><code>scopes</code></td>
+<td><code>posts:read</code></td>
+<td>читать посты и их ресурсы</td>
+</tr>
+<tr>
+<td><code>events</code></td>
+<td>нет</td>
+<td>сервис опрашивает API (вебхуки - задача 6)</td>
+</tr>
+</tbody></table></div>
+<h2 id="включение-выключение-повторное-включение">Включение, выключение, повторное включение<a class="anchor" href="#включение-выключение-повторное-включение" aria-label="Ссылка на раздел: Включение, выключение, повторное включение">#</a></h2>
+<p>Настройки - из манифеста <code>registry/extensions/audio2text/extension.yaml</code>, сервис проверяет их той же схемой, что и каталог:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Настройка</th>
+<th>По умолчанию</th>
+<th>Что делает в сервисе</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>media_kinds</code></td>
+<td><code>voice</code>, <code>video_note</code></td>
+<td>какие виды расшифровывать; видео скачивается, если отмечен кружок или видео, вид уточняется по кадру</td>
+</tr>
+<tr>
+<td><code>max_duration_minutes</code></td>
+<td>10 (1-60)</td>
+<td>длиннее - <code>too_long</code>, движку не отправляется</td>
+</tr>
+<tr>
+<td><code>display</code></td>
+<td><code>collapsed</code></td>
+<td><code>&lt;details&gt;</code> или <code>&lt;details open&gt;</code></td>
+</tr>
+<tr>
+<td><code>transcribe_archive</code></td>
+<td><code>false</code></td>
+<td>посты старше первого включения идут только с ним (или названные <code>--slug</code>); с платным внешним движком - ещё и <code>--confirm</code></td>
+</tr>
+</tbody></table></div>
+<p>Предохранители окружения: <code>SEOMEOW_AUDIO2TEXT_MAX_MB</code> (100: больше - <code>too_large</code> до скачивания или во время), <code>SEOMEOW_AUDIO2TEXT_DOWNLOAD_TIMEOUT_S</code> (900: зависшее скачивание - <code>timeout</code>), <code>SEOMEOW_AUDIO2TEXT_MAX_MINUTES_PER_RUN</code> (60 минут речи за прогон, дальше - <code>run_limit</code>).</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Состояние</th>
+<th>Что происходит</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>выключено (по умолчанию)</td>
+<td><code>scan</code>, <code>transcribe</code> - код 3 без единого запроса; <code>build</code> удаляет вывод</td>
+</tr>
+<tr>
+<td>включено</td>
+<td>новые посты - сами, архив - по настройке; уже расшифрованное (тот же размер файла) не отправляется повторно</td>
+</tr>
+<tr>
+<td>выключено после работы</td>
+<td>вывод удалён у всех блогов с расшифровками (<code>disable</code> перечисляет удалённые папки); настройки, сохранённый блог, граница архива и расшифровки сохранены</td>
+</tr>
+<tr>
+<td>включено снова</td>
+<td>блоки всех блогов возвращаются из сохранённого без вызова движка, настройки те же; граница архива прежняя, посты за время выключения - новые</td>
+</tr>
+<tr>
+<td><code>hide &lt;slug&gt;</code></td>
+<td>расшифровка сохранена, но пропадает из блока, ресурса и разметки; переживает <code>--force</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="как-сделать-свою-версию">Как сделать свою версию<a class="anchor" href="#как-сделать-свою-версию" aria-label="Ссылка на раздел: Как сделать свою версию">#</a></h2>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npx create-seomeow-extension my-audio2text --from audio2text --github ваш-логин</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Генератор даёт сервис-шаблон с настройками этого манифеста (<code>forked_from: audio2text</code>, <code>kind: service</code>). Проще начать с самого сервиса: скопируйте <code>extensions/audio2text</code> и меняйте движок (<code>src/stt.ts</code>: один объект с <code>transcribe(input)</code>), вид блока (<code>src/render.ts</code>) или правила (<code>src/service.ts</code>). Своя версия - отдельный сервис, ядро SeoMeow чужой код не исполняет. Если доработка полезна всем, её место - PR в <code>extensions/audio2text</code>. Как выпустить версию в каталог: <a href="publish-your-version.html">Как выпустить свою версию для других</a>.</p>
+<h2 id="безопасность">Безопасность<a class="anchor" href="#безопасность" aria-label="Ссылка на раздел: Безопасность">#</a></h2>
+<ul>
+<li>Адрес файла строит сервис: origin блога + <code>/cdn/m/</code> + целое число. Ссылки из текста поста не используются, редиректы не принимаются (<code>redirect: manual</code>, 3xx - ошибка), адрес блога - только https (http - только 127.0.0.1).</li>
+<li>Размер ограничен до скачивания (<code>Content-Length</code>) и во время чтения; длина - до отправки движку; минуты - на прогон.</li>
+<li>Внешние программы (<code>ffmpeg</code>, <code>ffprobe</code>, <code>whisper-cli</code>) запускаются через <code>execFile</code> без оболочки, с таймаутом, во временной папке, которая удаляется.</li>
+<li>Текст движка экранируется в HTML; в JSON-LD <code>&lt;</code> заменяется на <code>&lt;</code>, чтобы расшифровка не закрыла тег. Тест с <code>&lt;/script&gt;&lt;script&gt;alert(1)</code> и <code>&lt;img onerror&gt;</code>.</li>
+<li>Заглушка никогда не попадает в разметку для поисковиков, у блока пометка «Демо».</li>
+<li>Ключи только из окружения или <code>.env</code> (в <code>.gitignore</code>), не печатаются; <code>state.json</code> и расшифровки пишутся с правами 0600.</li>
+<li>Языковая модель как движок не используется: расшифровка не идёт ни в какую модель, инъекция голосом некуда.</li>
+<li>Независимого ревью безопасности этого сервиса не было, только самопроверка и тесты.</li>
+</ul>
+<h2 id="как-проверить-локально">Как проверить локально<a class="anchor" href="#как-проверить-локально" aria-label="Ссылка на раздел: Как проверить локально">#</a></h2>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npx vitest run extensions/audio2text    # из корня, без сети и без движка
+cd extensions/audio2text &amp;&amp; npm run demo  # весь путь на выдуманном блоге
+npm run enable -- --blog &lt;канал&gt; &amp;&amp; npm run scan -- --limit 20   # живой блог, только чтение</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Проверка CDN руками: <code>curl -s -o /dev/null -D - -r 0-0 https://&lt;канал&gt;.seomeow.com/cdn/m/&lt;номер&gt;</code> - <code>content-type</code> и <code>content-range</code>.</p>
+<p>38 тестов на выдуманном блоге и заглушках движка: длина OGG и MP4, кружок по кадру, ffprobe и его отсутствие, адрес только из числа, запрос одного байта, отказ от редиректа, предел размера (заявленный и при чтении), таймаут скачивания, адрес блога из имени канала, <code>@имени</code> и ссылки t.me, настройки по схеме, счастливый путь (голосовое и кружок, фото пропущено, длинное пропущено, видео без отметки пропущено), видео с <code>VideoObject</code> и кадром, выключено (код 3, ноль запросов), архив и <code>--slug</code>, новые посты сами, <code>--confirm</code> для платного внешнего движка, повтор без движка и <code>--force</code>, выключение и включение с сохранением, ошибки CDN и движка по записи, мёртвый блог, предел минут, скрытие (и после <code>--force</code>), демо без ключа и без разметки, команда <code>demo</code>, движок OpenAI (multipart, verbose_json, ключ, https), whisper.cpp (аргументы ffmpeg и whisper-cli, сегменты в секундах, нет модели, нет ffmpeg), экранирование, склейка кусков посреди слова; с 0.1.1 - блог сохраняется <code>enable --blog</code> и <code>transcribe</code>, <code>hide</code>, <code>show</code>, <code>build</code>, <code>disable</code>, <code>enable</code> без <code>--blog</code> работают с ним, без блога - код 2 и ноль запросов, <code>--blog</code> у <code>build</code> только на эту команду, переменная окружения - только пока блог не сохранён, <code>disable</code> удаляет вывод двух блогов и <code>enable</code> возвращает оба, <code>reset</code> стирает сохранённый блог, в коде и <code>.env.example</code> нет канала по умолчанию, граница архива переживает выключение (пост за время выключения - новый), <code>OPENAI_API_KEY</code> сам не выбирает внешний движок.</p>
+<h2 id="дорожная-карта">Дорожная карта<a class="anchor" href="#дорожная-карта" aria-label="Ссылка на раздел: Дорожная карта">#</a></h2>
+<p>Чего нет и кто за это отвечает:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Шаг</th>
+<th>Где</th>
+<th>Кто</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Решение о движке для продукта: свой whisper.cpp / faster-whisper на сервере SeoMeow (запись не уходит наружу, нужно железо) или внешний API (плата за минуту), цена расширения и лимит минут</td>
+<td>-</td>
+<td>Алекс и команда (решение)</td>
+</tr>
+<tr>
+<td>Ключ или сервер движка в окружении продукта</td>
+<td>инфраструктура</td>
+<td>Абрамов, Арсеньев (ключ, инфра)</td>
+</tr>
+<tr>
+<td>V1: запись голосовых, кружков, аудио и видео в <code>posts_resources</code> (тип <code>TG_MEDIA</code>: номер, вид, длина, тип) при разборе сообщения</td>
+<td>backend (закрытый)</td>
+<td>команда</td>
+</tr>
+<tr>
+<td>V2: <code>POST /api/speech</code> в <code>seo-meow/transcript</code> на тех же адаптерах движка, что <code>stt.ts</code></td>
+<td>transcript (закрытый)</td>
+<td>команда; адаптеры - открытые</td>
+</tr>
+<tr>
+<td>V3: задача расшифровки по образцу очереди YouTube (<code>ai_job_claims</code>, выключение по каналу, лимиты, расход) и <code>TgMediaResource</code> в открытом API</td>
+<td>backend</td>
+<td>команда</td>
+</tr>
+<tr>
+<td>V4: блок под постом (<code>&lt;details&gt;</code> как <code>TranscriptDetails</code>) и расшифровка в правиле <code>noindex</code> на странице и в карте сайта</td>
+<td>blogs (закрытый)</td>
+<td>команда</td>
+</tr>
+<tr>
+<td>V5: карточка кабинета (очередь, архив с подтверждением, скрыть у поста), V6: уведомление в боте</td>
+<td>blogs, post-bot</td>
+<td>команда</td>
+</tr>
+<tr>
+<td>Чужие голоса в записях: нужна ли оговорка или согласие</td>
+<td>-</td>
+<td>Алекс (решение)</td>
+</tr>
+</tbody></table></div>
+<p>Порядок выкладки: не добавлять <code>audio2text</code> в <code>SEOMEOW_EXTENSIONS_AVAILABLE</code>, пока нет V1-V4, иначе кабинет покажет переключатель, за которым ничего не происходит.</p>
+<h2 id="задачи-для-контрибьюторов">Задачи для контрибьюторов<a class="anchor" href="#задачи-для-контрибьюторов" aria-label="Ссылка на раздел: Задачи для контрибьюторов">#</a></h2>
+<ol>
+<li><strong>Виды ресурсов в SDK и MCP.</strong> <code>getPostResources</code> типизирован только картинками и YouTube, MCP <code>get_post</code> подписывает любой ресурс, кроме картинки, как YouTube. Готово, когда: тип <code>TgMediaResource</code> в <code>packages/sdk/src/types.ts</code>, MCP выводит вид и длину записи, тест на неизвестный тип ресурса.</li>
+<li><strong>Скорость скачивания.</strong> Первое обращение к большому видео на CDN идёт минутами. Готово, когда: видео больше N МБ скачивается диапазонами с повтором оборванного куска, а для движка из видео берётся только звук (<code>ffmpeg -vn</code>) до отправки; тест на обрыв посреди файла.</li>
+<li><strong>Записи без речи.</strong> На видео без речи whisper выдаёт «Thank you.» или «Продолжение следует». Готово, когда: VAD whisper.cpp (<code>--vad</code>) или проверка доли речи отсекает такие записи с причиной <code>no_speech</code>, тест на тишине.</li>
+<li><strong>Качество на русском.</strong> Готово, когда: набор из 10 открытых записей с выверенным текстом и скрипт, считающий WER для <code>ggml-small</code>, <code>large-v3-turbo</code> и одного облачного движка; таблица в этом документе.</li>
+<li><strong>Свой сервер распознавания.</strong> Готово, когда: <code>docker compose</code> с faster-whisper или whisper-server за <code>OPENAI_BASE_URL</code> (без исходящей сети у контейнера), инструкция и прогон <code>transcribe</code> через него.</li>
+<li><strong>Вебхуки вместо опроса.</strong> Готово, когда: команда <code>watch</code> раз в N минут берёт только посты новее последнего прогона (или принимает подписанный вебхук <code>post.created</code> через <code>verifyWebhookSignature</code> из SDK), тест на повтор без двойной отправки.</li>
+<li><strong>Глоссарий имён.</strong> Движок путает имена и названия («КМЭФ»). Готово, когда: настройка с подсказкой (<code>prompt</code> у OpenAI, <code>--prompt</code> у whisper-cli) из тегов и имён канала, тест, что подсказка уходит движку.</li>
+<li><strong>Вставка на свой сайт.</strong> Готово, когда: <code>blocks/*.html</code> подхватывает <code>site-sync</code> (или пример для Next.js) и ставит блок под пост на сайте автора.</li>
+</ol>
+<p>Новое в коде - с тестом на выдуманном блоге, тексты без длинного тире и эмодзи, свой GitHub-логин - в <code>contributors</code> манифеста с первым PR.</p>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#что-делает">Что делает</a></li><li><a href="#что-работает-сегодня">Что работает сегодня</a></li><li><a href="#статус-beta">Статус: beta</a></li><li><a href="#архитектура">Архитектура</a></li><li><a href="#где-живёт-код">Где живёт код</a></li><li><a href="#манифест">Манифест</a></li><li><a href="#включение-выключение-повторное-включение">Включение, выключение, повторное включение</a></li><li><a href="#как-сделать-свою-версию">Как сделать свою версию</a></li><li><a href="#безопасность">Безопасность</a></li><li><a href="#как-проверить-локально">Как проверить локально</a></li><li><a href="#дорожная-карта">Дорожная карта</a></li><li><a href="#задачи-для-контрибьюторов">Задачи для контрибьюторов</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

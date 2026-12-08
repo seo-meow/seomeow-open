@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расширение indexnow: быстрая индексация новых постов · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html" aria-current="page">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">Расширение <code>indexnow</code>: быстрая индексация новых постов</h1>
+<blockquote>
+<p><strong>Что:</strong> документация расширения <code>indexnow</code> для разработчика и его ИИ-агента: что оно делает, как устроено, где код, как сделать свою версию, проверить её и предложить правку.
+<strong>Дата:</strong> 2026-11-30. Статус: stable (работает в продакшене для всех блогов); выключение по каналу - на ревью, флаги выключены.
+<strong>Главное:</strong> каждый новый или изменённый пост блога сервис <code>indexnow</code> (Rust, приватный репозиторий <code>seo-meow/indexnow</code>) отправляет поисковикам по протоколу IndexNow (Яндекс, Bing, Naver, Seznam, Yep, Amazon), а Google получает обновлённую карту сайта. Расширение включено по умолчанию; автор может выключить его в кабинете, и тогда сервис пропускает посты этого канала. Настроек нет. В открытом репозитории - манифест, страница каталога, MCP и SDK; сам сервис и ключ IndexNow закрыты.</p>
+</blockquote>
+<h2 id="что-делает">Что делает<a class="anchor" href="#что-делает" aria-label="Ссылка на раздел: Что делает">#</a></h2>
+<p><strong>Автору канала.</strong> Ничего настраивать не нужно: как только канал подключён к SeoMeow и у него есть блог <code>https://&lt;канал&gt;.seomeow.com</code>, каждый новый или изменённый пост уходит в поисковики сам. Если блог тестовый или закрытый, автор выключает «IndexNow» в кабинете (<code>/dashboard/extensions</code>), и посты перестают отправляться. Включить обратно можно там же. <strong>Сегодня это бета:</strong> выключение заработает после мёржа backend#37 и indexnow#22 и включения флагов (см. «Статус»), а пока посты всех каналов отправляются, и витрина пишет «выключение в кабинете - скоро».</p>
+<p><strong>Читателю.</strong> Новый пост быстрее появляется в Яндексе и Bing: поисковику не нужно ждать, пока он сам обойдёт блог. Часть ИИ-ассистентов ищет по индексу Bing (например, Microsoft Copilot). Когда и что проиндексировать, решает поисковик: IndexNow - это уведомление, не гарантия.</p>
+<p><strong>Поисковикам.</strong> IndexNow-запрос с адресом поста, ключом и адресом файла ключа <code>https://&lt;канал&gt;.seomeow.com/indexnow-&lt;ключ&gt;.txt</code> на том же хосте. Поисковик скачивает файл ключа и сверяет. Google не участвует в IndexNow, поэтому ему отправляется карта сайта канала <code>&lt;blog&gt;/sitemap.xml</code> (расширение <code>sitemap</code>, основа, всегда включено).</p>
+<h2 id="статус-stable-выключение-по-каналу---на-ревью">Статус: stable, выключение по каналу - на ревью<a class="anchor" href="#статус-stable-выключение-по-каналу---на-ревью" aria-label="Ссылка на раздел: Статус: stable, выключение по каналу - на ревью">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Часть</th>
+<th>Где</th>
+<th>Что работает в коде и покрыто тестами</th>
+<th>Флаг (по умолчанию)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Отправка в поисковики</td>
+<td>seo-meow/indexnow (приватный), <code>indexer-indexnow</code>, <code>indexer-google</code></td>
+<td>работает в продакшене для всех каналов: IndexNow GET (JSON POST для Amazon), хост в нижнем регистре, повторы, 30 с на запрос, 403/422 - отказ без повтора</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Пропуск каналов, где расширение выключено</td>
+<td>seo-meow/indexnow, PR #22, крейт <code>client-extensions</code></td>
+<td>список выключивших каналов из внутреннего API backend раз в 60 с; такой пост подтверждается без запроса (<code>status=&quot;extension_off&quot;</code>); сбой backend - последний список; до первого ответа очередь не читается</td>
+<td>секция <code>[extensions]</code> в конфиге (нет - индексируются все)</td>
+</tr>
+<tr>
+<td>Включено по умолчанию</td>
+<td>backend (приватный), модуль <code>extension</code>, PR #37</td>
+<td><code>seomeow.extensions.default-on=indexnow</code>: канал без строки включён, выключение пишет строку и историю, «Удалить данные» снова включает</td>
+<td><code>SEOMEOW_EXTENSIONS_ENABLED</code> выключен</td>
+</tr>
+<tr>
+<td>Карточка в кабинете</td>
+<td>blogs (приватный), PR #63</td>
+<td>тумблер, текст «Включено» или «Выключено» с последствиями для поиска; без «Удалить данные расширения»</td>
+<td><code>NEXT_PUBLIC_EXTENSIONS_API</code> выключен</td>
+</tr>
+<tr>
+<td>Строка в боте (<code>/extensions</code>)</td>
+<td>post-bot (приватный), PR #36</td>
+<td>«IndexNow» в списке включённых, пока расширение включено; кода под indexnow нет, бот берёт состояние у backend</td>
+<td><code>EXTENSIONS_SYNC_ENABLED</code> выключен</td>
+</tr>
+<tr>
+<td>Манифест, страница каталога, промпт ИИ-чата, MCP</td>
+<td>seomeow-open (открытый)</td>
+<td>«Как подключить», блок разработчика, <code>get_extension_setup</code> для <code>indexnow</code></td>
+<td>нет</td>
+</tr>
+</tbody></table></div>
+<p>Что <strong>не</strong> работает сегодня: истории отправок по каналу нет нигде (сервис хранит только счётчики Prometheus), поэтому кабинет показывает состояние, а не список отправленных страниц.</p>
+<h2 id="архитектура">Архитектура<a class="anchor" href="#архитектура" aria-label="Ссылка на раздел: Архитектура">#</a></h2>
+<p class="hint" data-mermaid-note>Схема в формате Mermaid: GitHub и редакторы с поддержкой Mermaid рисуют её картинкой, здесь показан её текст.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>flowchart LR
+  tg[&quot;Telegram-канал&quot;] --&gt; bot[&quot;post-bot / crawl-bot&quot;]
+  bot -- &quot;Pulsar seomeow/tg/message&quot; --&gt; backend[(&quot;backend: посты, extension_installation&quot;)]
+  backend -- &quot;Pulsar post/post-changed: link, channel.id, baseLink&quot; --&gt; idx[&quot;indexer-indexnow, контейнер на каждый поисковик&quot;]
+  backend -- &quot;Pulsar post/post-changed&quot; --&gt; google[&quot;indexer-google&quot;]
+  idx -- &quot;раз в 60 с: GET /internal-api/v1/extensions/installations?extensionId=indexnow&amp;enabled=false&quot; --&gt; backend
+  google -- &quot;тот же список&quot; --&gt; backend
+  idx -- &quot;IndexNow: url, key, keyLocation&quot; --&gt; engines[&quot;Яндекс, Bing, Naver, Seznam, Yep, Amazon&quot;]
+  engines -- &quot;GET /indexnow-ключ.txt&quot; --&gt; blogs[&quot;blogs: файл ключа на каждом хосте блога&quot;]
+  google -- &quot;sitemaps.submit: baseLink/sitemap.xml&quot; --&gt; gsc[&quot;Google Search Console&quot;]
+  owner[&quot;Автор: кабинет /dashboard/extensions&quot;] -- &quot;PUT /api/v1/admin/extensions/indexnow&quot; --&gt; backend</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Поток данных:</p>
+<ol>
+<li>Пост пришёл из Telegram или изменился. Backend сохраняет его и пишет в Pulsar-топик <code>persistent://seomeow/post/post-changed</code> сообщение <code>{ &quot;link&quot;: &quot;&lt;адрес поста&gt;&quot;, &quot;channel&quot;: { &quot;id&quot;: &quot;&lt;uuid&gt;&quot;, &quot;name&quot;: &quot;...&quot;, &quot;baseLink&quot;: &quot;https://&lt;канал&gt;.seomeow.com&quot; } }</code>. Тихая пересборка поста сообщения не шлёт.</li>
+<li>На топик подписаны контейнеры <code>indexer-indexnow &lt;поисковик&gt;</code> (подписка <code>indexer-&lt;поисковик&gt;</code>, тип Shared) и <code>indexer-google</code>. Каждый получает каждое сообщение.</li>
+<li>Перед запросом индексатор смотрит <code>channel.id</code> в списке каналов, выключивших расширение. Есть в списке - сообщение подтверждается без запроса. Нет - отправка.</li>
+<li><code>indexer-indexnow</code>: адрес поста и <code>keyLocation = &lt;baseLink&gt;/indexnow-&lt;ключ&gt;.txt</code>, хост в нижнем регистре, параметры с percent-encoding. Отказ поисковика 403/422 подтверждается без повтора, 429 ждёт и повторяет, остальные ошибки - повтор, потом <code>nack</code> и в конце dead letter topic.</li>
+<li><code>indexer-google</code>: <code>&lt;baseLink&gt;/sitemap.xml</code> в Google Search Console.</li>
+<li>Список выключивших: в backend <code>indexnow</code> в <code>seomeow.extensions.default-on</code>, поэтому канал, который ничего не сохранял, включён, а <code>enabled=false</code> возвращает ровно выключивших сами. Индексатор читает все страницы по 200 строк раз в 60 с. 404 (расширения на backend выключены) - индексируются все. Ошибка - остаётся последний список: он меняется только через backend, а пока backend лежит, переключить нельзя. До первого ответа индексатор не читает очередь: сообщения ждут в Pulsar.</li>
+</ol>
+<p><strong>События.</strong> В манифесте <code>events</code> нет: это поле означает вебхуки, а встроенный сервис получает новые и изменённые посты из внутренней очереди. Сторонняя версия подпишется на <code>post.changed</code> вебхуком со второй волной (ключи, установки, вебхуки): тогда в её манифесте будут <code>events: [post.changed]</code> и право <code>webhooks</code>.</p>
+<h2 id="где-живёт-код">Где живёт код<a class="anchor" href="#где-живёт-код" aria-label="Ссылка на раздел: Где живёт код">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Что</th>
+<th>Репозиторий</th>
+<th>Путь</th>
+<th>Контрибьютор может менять</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Манифест</td>
+<td>seomeow-open (открытый)</td>
+<td><code>registry/extensions/indexnow/extension.yaml</code></td>
+<td>да, через PR с ревью</td>
+</tr>
+<tr>
+<td>Страница в каталоге, «Как подключить», блок разработчика</td>
+<td>seomeow-open</td>
+<td><code>site/src/guides.ts</code>, <code>site/src/render.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Промпт «Настроить через свой ИИ-чат»</td>
+<td>seomeow-open</td>
+<td><code>site/src/devprompt.ts</code> (<code>indexnowSetupPrompt</code>)</td>
+<td>да</td>
+</tr>
+<tr>
+<td>Шаги через MCP (<code>get_extension_setup</code>)</td>
+<td>seomeow-open</td>
+<td><code>packages/mcp/src/setup.ts</code> (берёт <code>site/src/guides.ts</code>)</td>
+<td>да</td>
+</tr>
+<tr>
+<td>Тесты каталога, промпта и MCP</td>
+<td>seomeow-open</td>
+<td><code>site/test/site.test.ts</code>, <code>site/test/platform.test.ts</code>, <code>packages/mcp/test/server.test.ts</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Индексаторы, клиенты поисковиков, список выключивших</td>
+<td>seo-meow/indexnow (приватный)</td>
+<td><code>services/indexer-indexnow/src/main.rs</code>, <code>services/indexer-google/src/main.rs</code>, <code>crates/client-indexnow</code>, <code>crates/client-extensions</code></td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Ключ IndexNow, файл ключа</td>
+<td>blogs (приватный)</td>
+<td><code>public/indexnow-&lt;ключ&gt;.txt</code></td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Хранение включения, default-on, внутренний API</td>
+<td>backend (приватный)</td>
+<td><code>modules/extension</code></td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Карточка кабинета</td>
+<td>blogs (приватный)</td>
+<td><code>components/cms/extensions/ExtensionsOverview.tsx</code>, <code>lib/extensions/channel.ts</code> (<code>indexnowCardView</code>)</td>
+<td>нет</td>
+</tr>
+<tr>
+<td><code>/extensions</code> в боте</td>
+<td>post-bot (приватный)</td>
+<td><code>services/bot/src/extensions.rs</code></td>
+<td>нет</td>
+</tr>
+</tbody></table></div>
+<p>Сервис и ключ закрыты: ключ доказывает поисковикам, что отправитель владеет хостом блога. Правку самой отправки (новый поисковик, другое поведение при ошибке) предлагайте через форму «Обратная связь и идеи» на странице расширения или в PR к манифесту с описанием: команда сделает свою часть.</p>
+<h2 id="манифест">Манифест<a class="anchor" href="#манифест" aria-label="Ссылка на раздел: Манифест">#</a></h2>
+<p>Файл: <code>registry/extensions/indexnow/extension.yaml</code>.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Значение</th>
+<th>Зачем</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code></td>
+<td><code>indexnow</code></td>
+<td>имя папки, ключ в API расширений и в <code>extensionId</code> внутреннего API</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td><code>builtin</code></td>
+<td>встроенный модуль SeoMeow</td>
+</tr>
+<tr>
+<td><code>categories</code></td>
+<td><code>seo</code></td>
+<td>раздел каталога</td>
+</tr>
+<tr>
+<td><code>sources</code></td>
+<td><code>telegram</code></td>
+<td>откуда посты</td>
+</tr>
+<tr>
+<td><code>scopes</code></td>
+<td><code>posts:read</code></td>
+<td>сервис знает только адрес поста; публичный API не вызывает</td>
+</tr>
+<tr>
+<td><code>events</code></td>
+<td>нет</td>
+<td><code>events</code> - это вебхуки; встроенный сервис читает внутреннюю очередь <code>post-changed</code></td>
+</tr>
+<tr>
+<td><code>settings</code></td>
+<td>нет</td>
+<td>настраивать нечего, только включить или выключить</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>stable</code></td>
+<td>работает в продакшене</td>
+</tr>
+<tr>
+<td><code>author</code></td>
+<td>SeoMeow (<code>seo-meow</code>)</td>
+<td>встроенное расширение</td>
+</tr>
+<tr>
+<td><code>contributors</code></td>
+<td>alesharik, AlexanderAbramovPav, ArmoredGull, AleksandrPalchikov</td>
+<td>все, у кого есть коммиты в <code>seo-meow/indexnow</code>, по их числу; ArmoredGull - внешний разработчик (2 коммита, апрель 2025); логины и источники в <code>registry/contributors.json</code></td>
+</tr>
+</tbody></table></div>
+<h3 id="настройки-settings">Настройки (<code>settings</code>)<a class="anchor" href="#настройки-settings" aria-label="Ссылка на раздел: Настройки (settings)">#</a></h3>
+<p>Нет. Состояние «включено или выключено» хранит backend в <code>extension_installation</code> (<code>enabled</code>), не в настройках.</p>
+<h2 id="включение-выключение-повторное-включение">Включение, выключение, повторное включение<a class="anchor" href="#включение-выключение-повторное-включение" aria-label="Ссылка на раздел: Включение, выключение, повторное включение">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Действие</th>
+<th>Что происходит</th>
+<th>Через сколько видно</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>По умолчанию</td>
+<td>строки нет, канал включён: кабинет показывает тумблер включённым, бот - «IndexNow» в списке, публичный <code>GET /api/v1/extensions</code> отдаёт <code>indexnow</code></td>
+<td>сразу</td>
+</tr>
+<tr>
+<td>Выключить</td>
+<td>backend пишет строку <code>enabled=false</code> и строку истории <code>disable</code>; индексаторы перестают отправлять посты канала</td>
+<td>до 60 с (период чтения списка) плюс сообщения, которые уже были в обработке</td>
+</tr>
+<tr>
+<td>Включить снова</td>
+<td><code>enabled=true</code>, строка истории <code>enable</code>; отправка продолжается со следующего поста</td>
+<td>до 60 с</td>
+</tr>
+<tr>
+<td>Посты за время выключения</td>
+<td>задним числом не отправляются; поисковики найдут их по карте сайта при обходе</td>
+<td>-</td>
+</tr>
+<tr>
+<td>«Удалить данные расширения»</td>
+<td>в кабинете кнопки нет: настроек нет, а удаление строки снова включает расширение. Через API <code>DELETE /api/v1/admin/extensions/indexnow/data</code> - канал снова включён</td>
+<td>сразу</td>
+</tr>
+</tbody></table></div>
+<p>След выключения: в блоге у <code>indexnow</code> и так ничего не рисуется, кабинет показывает «Выключено», бот не пишет «IndexNow». Уже отправленные адреса остаются у поисковиков: их не отзывает ни один протокол.</p>
+<h2 id="как-сделать-свою-версию">Как сделать свою версию<a class="anchor" href="#как-сделать-свою-версию" aria-label="Ссылка на раздел: Как сделать свою версию">#</a></h2>
+<p>Ключ IndexNow лежит на хосте блога и принадлежит SeoMeow, поэтому своя версия не может отправлять адреса <code>*.seomeow.com</code> от своего ключа: поисковик проверит <code>keyLocation</code> на том же хосте. Своя версия имеет смысл для своего сайта автора (например, зеркало блога на своём домене) или для другого способа уведомления.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npx create-seomeow-extension my-indexnow --from indexnow --github ваш-логин</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Что получится (проверено на этой ветке): папка <code>my-indexnow</code> с <code>extension.yaml</code>, где <code>forked_from: indexnow</code>, <code>kind: service</code>, права <code>posts:read</code> и <code>webhooks</code>, событие <code>post.changed</code>, <code>endpoints.webhook_url</code>, и сервис на Node (<code>src/server.js</code>) с проверкой подписи вебхуков и тестами; <code>npm test</code> проходит. Логика - в <code>onEvent</code>: взять адрес поста из события, перевести адрес на свой домен и отправить IndexNow-запрос со своим ключом, который лежит на своём домене.</p>
+<p>Что повторить из встроенного сервиса: хост в нижнем регистре (Naver отвечает 422 на смешанный регистр), percent-encoding параметров, 403/422 - не повторять, 429 - подождать, срок на запрос (30 с), не отправлять, когда автор выключил версию. Вебхуки от SeoMeow придут со второй волной; до неё событие можно проверить локально: <code>npm run send-test-event -- 42-test</code>.</p>
+<p>Как выпустить версию в каталог: <a href="publish-your-version.html">Как выпустить свою версию для других</a>. Через ИИ-чат: кнопка «Доработать под себя» на странице расширения даёт готовый промпт.</p>
+<h2 id="как-проверить-локально">Как проверить локально<a class="anchor" href="#как-проверить-локально" aria-label="Ссылка на раздел: Как проверить локально">#</a></h2>
+<p>Открытая часть (Node 20.19 или новее):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npm install
+npx vitest run site packages/mcp registry   # страница indexnow, промпт ИИ-чата, MCP get_extension_setup, манифест
+npm run site:build &amp;&amp; python3 -m http.server 8787
+# каталог: http://127.0.0.1:8787/site/  -&gt;  карточка IndexNow
+npm run typecheck &amp;&amp; npm run registry:validate &amp;&amp; npm test &amp;&amp; npm run check:emoji   # перед PR</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Мок ответа внутреннего API для своей версии или теста (так backend отвечает индексатору; канал <code>…0a</code> выключил расширение):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>{ &quot;items&quot;: [ { &quot;channelId&quot;: &quot;00000000-0000-0000-0000-00000000000a&quot;, &quot;id&quot;: &quot;indexnow&quot;, &quot;enabled&quot;: false, &quot;settings&quot;: {}, &quot;core&quot;: false } ], &quot;nextPage&quot;: null, &quot;prevPage&quot;: null, &quot;totalItems&quot;: 1 }</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>404 этого адреса значит «расширения на backend выключены, индексировать всех».</p>
+<p>Сервис (только для команды, нужен доступ к <code>seo-meow/indexnow</code>; Rust ставить не обязательно, есть Docker):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>docker run --rm -v &quot;$PWD&quot;:/src -w /src rust:latest bash -c \
+  'apt-get update -qq &amp;&amp; apt-get install -y -qq protobuf-compiler &amp;&amp; cargo test --all'
+# без сети: поисковики, indexnow.org, Google и backend заменены локальными TCP-серверами в тестах</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<h2 id="безопасность">Безопасность<a class="anchor" href="#безопасность" aria-label="Ссылка на раздел: Безопасность">#</a></h2>
+<ul>
+<li>Индексатор ходит только на <code>backend_url</code> из своей конфигурации; адрес проверяется (только http или https с хостом), путь фиксирован, <code>extension_id</code> - по шаблону <code>^[a-z0-9-]{2,64}$</code>. SSRF через данные канала нет: из сообщения берётся только <code>channel.id</code>.</li>
+<li>Токен внутреннего API (<code>INTERNAL_API_TOKEN</code>) читается только из окружения, в лог не пишется, уходит заголовком <code>X-Internal-Token</code> только на <code>backend_url</code>.</li>
+<li>Ответ backend больше 8 МБ на страницу или больше 1000 страниц отбрасывается целиком; половина списка никогда не используется.</li>
+<li>Сбой backend не включает индексацию выключившим: остаётся последний известный список, а до первого ответа очередь не читается.</li>
+<li>Ключ IndexNow не секрет (он публикуется на хосте блога), но подменить его может только тот, кто управляет хостом.</li>
+<li><strong>Неверный или пустой токен.</strong> Если backend требует <code>INTERNAL_API_TOKEN</code>, а у индексаторов его нет или он другой, backend отвечает 401/403. До первого ответа индексатор не читает очередь, поэтому при секции <code>[extensions]</code> и неверном токене не индексируется ни один канал (IndexNow и Google), пока токен не исправят. Это ERROR (одно событие Sentry на серию отказов), счётчик <code>indexnow_extension_switch_read_errors_total{kind=&quot;token&quot;}</code> и показатель <code>indexnow_extension_switch_token_rejected</code> (1, пока отказ) - на него ставится алерт. Порядок выкладки: сначала токен в окружении индексаторов, потом требование токена в backend (backend#38).</li>
+<li><strong>Известное ограничение: страницы по смещению.</strong> Список читается страницами <code>page</code>/<code>size</code>. Если канал переключается, пока страницы читаются, строки сдвигаются, и один выключивший канал может быть пропущен на один цикл (60 с); следующее чтение это исправит. Нужно больше 200 выключивших каналов. Убирается курсором (keyset) в backend.</li>
+</ul>
+<p>Уязвимость - по <a href="security.html">правилам безопасности</a>, не в открытом issue.</p>
+<h2 id="дорожная-карта">Дорожная карта<a class="anchor" href="#дорожная-карта" aria-label="Ссылка на раздел: Дорожная карта">#</a></h2>
+<ol>
+<li>Ревью и мёрж: backend#37 (default-on), seo-meow/indexnow#22 (пропуск выключивших), blogs#63 (карточка), затем включение флагов на стенде и <code>[extensions]</code> в конфиге индексаторов.</li>
+<li>История отправок по каналу: последние отправленные адреса и ответы поисковиков в карточке кабинета. Нужно хранение на стороне сервиса или backend.</li>
+<li>Отправка при включении расширения после перерыва: по желанию автора отправить посты, опубликованные пока оно было выключено.</li>
+<li>Строка в <code>/extensions</code> бота с датой последней отправки - после пункта 2.</li>
+<li>Курсор вместо страниц по смещению во внутреннем API <code>installations</code> (см. «Безопасность»).</li>
+</ol>
+<h2 id="задачи-для-контрибьюторов">Задачи для контрибьюторов<a class="anchor" href="#задачи-для-контрибьюторов" aria-label="Ссылка на раздел: Задачи для контрибьюторов">#</a></h2>
+<p>Все задачи - в открытом репозитории, без доступа к ядру. Перед PR: <code>npm run typecheck &amp;&amp; npm test &amp;&amp; npm run check:emoji</code>, коммит с <code>git commit -s</code>.</p>
+<ol>
+<li><strong>Адрес IndexNow-запроса в SDK.</strong> Своим версиям нужен тот же запрос, что делает встроенный сервис.
+Готово, когда: в <code>packages/sdk/src/url.ts</code> есть <code>indexNowRequestUrl({ api, url, key, keyLocation })</code>: хост <code>url</code> и <code>keyLocation</code> в нижнем регистре (путь и имя файла ключа не меняются), параметры с percent-encoding (пробел как <code>%20</code>); тесты в <code>packages/sdk/test</code> на <code>https://My-Blog.seomeow.com/post/1-A</code> и на строку без хоста.</li>
+<li><strong>Пример своей версии для своего домена.</strong> Пример в <code>examples/</code> на шаблоне: вебхук <code>post.changed</code> → адрес на своём домене → IndexNow с ключом, файл ключа отдаётся тем же сервером.
+Готово, когда: пример запускается одной командой без ключей SeoMeow, тест с локальным мок-поисковиком проверяет адрес запроса и то, что 422 не повторяется; эта страница ссылается на пример.</li>
+<li><strong>Список поисковиков на странице расширения.</strong> Сейчас в тексте перечислены основные.
+Готово, когда: блок разработчика показывает поисковики из статического списка в <code>site/src/guides.ts</code> со ссылками на их документацию IndexNow, тест в <code>site/test/site.test.ts</code>, без запросов к indexnow.org при сборке.</li>
+<li><strong>Проверка поста в карте сайта через MCP.</strong> Автор спрашивает ИИ-чат «попал ли пост в sitemap».
+Готово, когда: тул <code>check_sitemap</code> в <code>packages/mcp</code> берёт канал и slug, читает <code>https://&lt;канал&gt;.seomeow.com/sitemap.xml</code> (только хосты <code>*.seomeow.com</code>, как остальные тулы), отвечает есть или нет; тест с моком fetch и тест на чужой хост.</li>
+<li><strong>Английская версия этой страницы.</strong>
+Готово, когда: <code>docs/extensions/indexnow.en.md</code> повторяет разделы, сайт собирает её и ссылается со страницы на английском, проверка ссылок проходит.</li>
+</ol>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#что-делает">Что делает</a></li><li><a href="#статус-stable-выключение-по-каналу---на-ревью">Статус: stable, выключение по каналу - на ревью</a></li><li><a href="#архитектура">Архитектура</a></li><li><a href="#где-живёт-код">Где живёт код</a></li><li><a href="#манифест">Манифест</a></li><li><a href="#включение-выключение-повторное-включение">Включение, выключение, повторное включение</a></li><li><a href="#как-сделать-свою-версию">Как сделать свою версию</a></li><li><a href="#как-проверить-локально">Как проверить локально</a></li><li><a href="#безопасность">Безопасность</a></li><li><a href="#дорожная-карта">Дорожная карта</a></li><li><a href="#задачи-для-контрибьюторов">Задачи для контрибьюторов</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

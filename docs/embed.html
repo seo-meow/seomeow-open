@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Канал на вашем сайте: @seomeow/embed · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html" aria-current="page">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">Канал на вашем сайте: <code>@seomeow/embed</code></h1>
+<blockquote>
+<p><strong>Что:</strong> лента последних постов Telegram-канала на любом сайте. Карточки ведут на страницы блога канала на SeoMeow.
+<strong>Дата:</strong> 2026-11-30, версия 0.1.0 (beta).
+<strong>Главное:</strong> три способа — web component, тег <code>&lt;script&gt;</code>, <code>&lt;iframe&gt;</code>. Без cookies, загрузка только когда виджет близко к экрану, около 4 КБ gzip.</p>
+</blockquote>
+<p><code>channel</code> — имя канала в Telegram (<code>Alexandr_Palchikov</code>), ссылка <code>https://t.me/...</code> или адрес блога (<code>alexandr-palchikov.seomeow.com</code>, свой домен).</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Атрибут</th>
+<th>Значения</th>
+<th>По умолчанию</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>channel</code></td>
+<td>имя канала, ссылка t.me или адрес блога</td>
+<td>обязателен</td>
+</tr>
+<tr>
+<td><code>limit</code></td>
+<td>1–20</td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>theme</code></td>
+<td><code>light</code>, <code>dark</code>, <code>auto</code> (по теме системы)</td>
+<td><code>auto</code></td>
+</tr>
+<tr>
+<td><code>lang</code></td>
+<td><code>ru</code>, <code>en</code></td>
+<td>язык страницы, иначе <code>ru</code></td>
+</tr>
+</tbody></table></div>
+<p>Каждая карточка: заголовок, дата, короткое описание, картинка (если есть) и ссылка на страницу поста <code>https://&lt;канал&gt;.seomeow.com/post/&lt;slug&gt;</code>. В шапке — название канала, число подписчиков и кнопка «Подписаться в Telegram».</p>
+<blockquote>
+<p>Адрес CDN ниже заработает после публикации пакета в npm. До этого соберите пакет (<code>npm run build</code>) и возьмите файлы из <code>packages/embed/dist/</code>.</p>
+</blockquote>
+<h2 id="обычный-html">Обычный HTML<a class="anchor" href="#обычный-html" aria-label="Ссылка на раздел: Обычный HTML">#</a></h2>
+<p>Вариант 1, тег script: виджет появится на месте тега.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>&lt;script
+  src=&quot;https://cdn.jsdelivr.net/npm/@seomeow/embed@0.1.0/dist/seomeow-embed.js&quot;
+  data-channel=&quot;Alexandr_Palchikov&quot;
+  data-limit=&quot;5&quot;
+  data-theme=&quot;auto&quot;
+  data-lang=&quot;ru&quot;
+  async&gt;&lt;/script&gt;</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Чтобы вставить виджет в конкретный блок, добавьте <code>data-target=&quot;#news&quot;</code> (CSS-селектор контейнера).</p>
+<p>Вариант 2, web component: элемент можно поставить куда угодно, скрипт подключается один раз.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>&lt;script src=&quot;https://cdn.jsdelivr.net/npm/@seomeow/embed@0.1.0/dist/seomeow-embed.js&quot; async&gt;&lt;/script&gt;
+
+&lt;seomeow-feed channel=&quot;Alexandr_Palchikov&quot; limit=&quot;3&quot; theme=&quot;light&quot; lang=&quot;ru&quot;&gt;&lt;/seomeow-feed&gt;</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Цвета и шрифт меняются CSS-переменными:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>seomeow-feed {
+  --seomeow-accent: #e4572e;
+  --seomeow-radius: 8px;
+  --seomeow-font: &quot;Inter&quot;, sans-serif;
+  /* также: --seomeow-bg, --seomeow-fg, --seomeow-muted, --seomeow-border, --seomeow-accent-fg */
+}</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>По умолчанию цвета взяты из дизайн-системы SeoMeow (<a href="design-system.html">design-system.md</a>): светлая тема <code>#ffffff</code> / <code>#18181b</code>, акцент <code>#422ad5</code>; тёмная <code>#171717</code> / <code>#e5e5e5</code>, акцент <code>#818cf8</code>. Радиус 16px. Все пары текста проходят WCAG AA. Если посты не загрузились из-за сети, виджет показывает кнопку «Повторить». <code>prefers-reduced-motion</code> отключает анимацию.</p>
+<h2 id="tilda">Tilda<a class="anchor" href="#tilda" aria-label="Ссылка на раздел: Tilda">#</a></h2>
+<ol>
+<li>Добавьте блок <strong>T123 «HTML-код»</strong> (раздел «Другое»).</li>
+<li>Вставьте код варианта 1 (тег script) и опубликуйте страницу.</li>
+</ol>
+<p>Если нужен iframe (например, в Zero Block), используйте вариант из раздела «iframe».</p>
+<h2 id="wordpress">WordPress<a class="anchor" href="#wordpress" aria-label="Ссылка на раздел: WordPress">#</a></h2>
+<ul>
+<li><strong>Блочный редактор:</strong> блок <strong>«Произвольный HTML» (Custom HTML)</strong> → код варианта 1 или 2.</li>
+<li><strong>Тема или виджеты:</strong> тот же код в виджет «HTML» в сайдбаре или подвале.</li>
+<li><strong>WordPress.com на тарифах без плагинов</strong> вырезает <code>&lt;script&gt;</code>: используйте iframe.</li>
+</ul>
+<h2 id="iframe-конструкторы-где-нельзя-вставить-script">iframe (конструкторы, где нельзя вставить script)<a class="anchor" href="#iframe-конструкторы-где-нельзя-вставить-script" aria-label="Ссылка на раздел: iframe (конструкторы, где нельзя вставить script)">#</a></h2>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>&lt;iframe
+  src=&quot;https://extensions.seomeow.com/embed/iframe.html?channel=Alexandr_Palchikov&amp;limit=5&amp;theme=auto&amp;lang=ru&quot;
+  title=&quot;Посты канала&quot;
+  loading=&quot;lazy&quot;
+  style=&quot;width:100%;height:640px;border:0&quot;&gt;&lt;/iframe&gt;</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Адрес <code>https://extensions.seomeow.com</code> — витрина расширений, страница iframe лежит в ней по пути <code>/embed/iframe.html</code>. Адрес пока не утверждён и заработает после первого деплоя витрины. Можно разместить <code>iframe.html</code> и <code>seomeow-embed.js</code> из пакета <code>@seomeow/embed</code> (папка <code>dist/</code>) у себя рядом друг с другом.</p>
+<p>Страница iframe показывает только блоги SeoMeow: имя канала, ссылку <code>t.me</code> или адрес <code>https://&lt;канал&gt;.seomeow.com</code>. Для блога на своём домене разместите <code>iframe.html</code> у себя и добавьте хост в список <code>ALLOWED_HOSTS</code> внутри файла.</p>
+<p>Страница iframe сообщает свою высоту родительской странице. Чтобы iframe подстраивал высоту автоматически, добавьте рядом:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>&lt;script&gt;
+  window.addEventListener(&quot;message&quot;, function (e) {
+    if (e.data &amp;&amp; e.data.type === &quot;seomeow:resize&quot;) {
+      document.querySelectorAll('iframe[src*=&quot;iframe.html&quot;]').forEach(function (f) {
+        if (f.contentWindow === e.source) f.style.height = e.data.height + &quot;px&quot;;
+      });
+    }
+  });
+&lt;/script&gt;</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<blockquote>
+<p>Хост для <code>iframe.html</code> пока не выбран: jsDelivr отдаёт HTML как текст, поэтому страницу iframe нужно разместить на своём сервере. Файлы: <code>iframe.html</code> и <code>seomeow-embed.js</code> из <code>packages/embed/dist/</code> (положите их рядом).</p>
+</blockquote>
+<h2 id="nextjs-app-router">Next.js (App Router)<a class="anchor" href="#nextjs-app-router" aria-label="Ссылка на раздел: Next.js (App Router)">#</a></h2>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npm install @seomeow/embed</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>// components/ChannelFeed.tsx
+&quot;use client&quot;
+
+import { useEffect } from &quot;react&quot;
+
+declare module &quot;react&quot; {
+  namespace JSX {
+    interface IntrinsicElements {
+      &quot;seomeow-feed&quot;: React.DetailedHTMLProps&lt;React.HTMLAttributes&lt;HTMLElement&gt;, HTMLElement&gt; &amp; {
+        channel: string
+        limit?: number | string
+        theme?: &quot;light&quot; | &quot;dark&quot; | &quot;auto&quot;
+        lang?: &quot;ru&quot; | &quot;en&quot;
+      }
+    }
+  }
+}
+
+export function ChannelFeed({ channel, limit = 5 }: { channel: string; limit?: number }) {
+  useEffect(() =&gt; {
+    // Registers &lt;seomeow-feed&gt; in the browser only.
+    void import(&quot;@seomeow/embed&quot;)
+  }, [])
+  return &lt;seomeow-feed channel={channel} limit={limit} theme=&quot;auto&quot; lang=&quot;ru&quot; /&gt;
+}</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>// app/page.tsx
+import { ChannelFeed } from &quot;@/components/ChannelFeed&quot;
+
+export default function Page() {
+  return &lt;ChannelFeed channel=&quot;Alexandr_Palchikov&quot; limit={3} /&gt;
+}</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<h2 id="включение-и-выключение">Включение и выключение<a class="anchor" href="#включение-и-выключение" aria-label="Ссылка на раздел: Включение и выключение">#</a></h2>
+<p>Лента показывается, пока у канала включено расширение «Канал на вашем сайте» (кабинет блога, «Расширения»). Виджет спрашивает у блога <code>GET /api/v1/extensions</code>:</p>
+<ul>
+<li><code>embed</code> включено: обычная лента;</li>
+<li>выключено: строка «Лента отключена автором» и ссылка на блог, без ошибок и без постов. Сайты, где остался код, не ломаются;</li>
+<li>сервер ещё не знает расширений (404), сеть или ответ не разобрать: обычная лента, как до появления расширений.</li>
+</ul>
+<p>Настройки (число постов, тема, язык) хранятся в кабинете; при повторном включении они те же, а код в кабинете собирается из них.</p>
+<h2 id="для-поисковиков-noscript">Для поисковиков: <code>&lt;noscript&gt;</code><a class="anchor" href="#для-поисковиков-noscript" aria-label="Ссылка на раздел: Для поисковиков: &lt;noscript&gt;">#</a></h2>
+<p>Карточки виджета — обычные ссылки <code>&lt;a href&gt;</code> на канонические страницы постов, без <code>nofollow</code>. Виджет рисуется скриптом, поэтому в код из кабинета, витрины и MCP добавлен блок <code>&lt;noscript&gt;</code>: ссылки на последние посты (в кабинете) и на блог. Читатель с JavaScript его не видит, а поисковик или ИИ-краулер без JavaScript видит ссылки. Блок можно удалить, виджет от этого не зависит.</p>
+<h2 id="integrity-sri">Integrity (SRI)<a class="anchor" href="#integrity-sri" aria-label="Ссылка на раздел: Integrity (SRI)">#</a></h2>
+<p>После публикации версии в npm к тегу скрипта можно добавить <code>integrity=&quot;sha384-…&quot;</code> и <code>crossorigin=&quot;anonymous&quot;</code>: браузер выполнит файл с CDN, только если он совпадает побайтно. Значение для каждой версии печатает релиз (RELEASE.md, раздел 3); код из кабинета и витрины подставит его сам, когда его впишут.</p>
+<h2 id="события">События<a class="anchor" href="#события" aria-label="Ссылка на раздел: События">#</a></h2>
+<p><code>&lt;seomeow-feed&gt;</code> отправляет <code>seomeow:load</code> (<code>detail.posts</code> — число постов), <code>seomeow:disabled</code> (автор выключил расширение) и <code>seomeow:error</code> (<code>detail.error</code>).</p>
+<h2 id="приватность-и-производительность">Приватность и производительность<a class="anchor" href="#приватность-и-производительность" aria-label="Ссылка на раздел: Приватность и производительность">#</a></h2>
+<ul>
+<li>Запросы только к публичному API блога канала (<code>/api/v1/channel</code>, <code>/api/v1/posts</code>, <code>/api/v1/extensions</code>), <code>credentials: &quot;omit&quot;</code>: виджет не ставит и не отправляет cookies.</li>
+<li>Данные загружаются, когда виджет оказывается в 200 px от видимой области; картинки — <code>loading=&quot;lazy&quot;</code>.</li>
+<li>Shadow DOM: стили сайта не ломают виджет, стили виджета не влияют на сайт.</li>
+<li>Текст постов выводится как текст, не как HTML.</li>
+<li>Размер: <code>seomeow-embed.js</code> около 4 КБ gzip (проверяется при сборке, лимит 15 КБ).</li>
+</ul>
+<h2 id="демо">Демо<a class="anchor" href="#демо" aria-label="Ссылка на раздел: Демо">#</a></h2>
+<p><code>examples/embed-demo.html</code>: все три способа на одной странице. Запуск: <code>npm run build</code>, затем <code>python3 -m http.server</code> в корне репозитория и откройте <code>http://localhost:8000/examples/embed-demo.html</code>.</p>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#обычный-html">Обычный HTML</a></li><li><a href="#tilda">Tilda</a></li><li><a href="#wordpress">WordPress</a></li><li><a href="#iframe-конструкторы-где-нельзя-вставить-script">iframe (конструкторы, где нельзя вставить script)</a></li><li><a href="#nextjs-app-router">Next.js (App Router)</a></li><li><a href="#включение-и-выключение">Включение и выключение</a></li><li><a href="#для-поисковиков-noscript">Для поисковиков: &lt;noscript&gt;</a></li><li><a href="#integrity-sri">Integrity (SRI)</a></li><li><a href="#события">События</a></li><li><a href="#приватность-и-производительность">Приватность и производительность</a></li><li><a href="#демо">Демо</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

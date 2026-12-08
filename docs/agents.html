@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AGENTS.md: how an AI agent works in seomeow-open · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html" aria-current="page">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">AGENTS.md: how an AI agent works in seomeow-open</h1>
+<blockquote>
+<p><strong>What:</strong> rules and commands for Claude Code, Codex, Cursor and other AI agents working in this repository.
+<strong>Main points:</strong></p>
+<ul>
+<li>This is the open part of SeoMeow: extension catalog, SDK, MCP server, embed widget, extension template, marketplace site. The SeoMeow core is private and is not here.</li>
+<li>Extensions run on the developer&#39;s side and use the public API. Never add code that expects to run inside SeoMeow.</li>
+<li>Before you say &quot;done&quot;: <code>npm run typecheck &amp;&amp; npm run registry:validate &amp;&amp; npm test</code> must pass, and <code>registry/index.json</code> must be rebuilt if a manifest changed.</li>
+<li>Start here: <a href="start-here.html">docs/oss/START-HERE.md</a> (Russian: clone, MCP, create-seomeow-extension, rules, review, verified badge, community). All 18 extensions with status, code location and docs: <a href="extensions.html">docs/extensions/README.md</a>.</li>
+</ul>
+</blockquote>
+<h2 id="start-here">Start here<a class="anchor" href="#start-here" aria-label="Link to section: Start here">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Read</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="start-here.html">docs/oss/START-HERE.md</a></td>
+<td>first task in this repository: setup, MCP for Claude Code / Cursor / Codex, what an outside contributor can and cannot change, rules, PR and review</td>
+</tr>
+<tr>
+<td><a href="extensions.html">docs/extensions/README.md</a></td>
+<td>picking an extension or a task: status, what works today, where the code lives, link to <code>docs/extensions/&lt;id&gt;.md</code> and its &quot;Задачи для контрибьюторов&quot;</td>
+</tr>
+<tr>
+<td><code>docs/extensions/&lt;id&gt;.md</code></td>
+<td>working on one extension: architecture, manifest, lifecycle, local testing, security, tasks with acceptance criteria</td>
+</tr>
+</tbody></table></div>
+<h2 id="commands">Commands<a class="anchor" href="#commands" aria-label="Link to section: Commands">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>npm install</code></td>
+<td>install all workspaces (Node 20.19+)</td>
+</tr>
+<tr>
+<td><code>npm run build</code></td>
+<td>build sdk, embed, mcp, create-extension</td>
+</tr>
+<tr>
+<td><code>npm run typecheck</code></td>
+<td>TypeScript, no emit</td>
+</tr>
+<tr>
+<td><code>npm test</code></td>
+<td>vitest for all packages, registry, site; then the template&#39;s own node tests</td>
+</tr>
+<tr>
+<td><code>npm run registry:validate</code></td>
+<td>check every <code>registry/extensions/*/extension.yaml</code> against the schema</td>
+</tr>
+<tr>
+<td><code>npm run registry:build</code></td>
+<td>regenerate <code>registry/index.json</code> (commit it; CI fails on a stale index)</td>
+</tr>
+<tr>
+<td><code>npm run site:build</code></td>
+<td>rebuild the index and the marketplace into <code>site/dist</code></td>
+</tr>
+<tr>
+<td><code>python3 -m http.server 8787</code></td>
+<td>serve the repo root; the marketplace is at <a href="http://127.0.0.1:8787/site/" target="_blank" rel="noopener">http://127.0.0.1:8787/site/</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="structure">Structure<a class="anchor" href="#structure" aria-label="Link to section: Structure">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>registry/schema/extension.schema.json</code></td>
+<td>manifest schema (source of truth; <code>packages/sdk/src/manifest.ts</code> mirrors it, a test keeps them in sync)</td>
+</tr>
+<tr>
+<td><code>registry/extensions/&lt;id&gt;/extension.yaml</code></td>
+<td>one manifest per extension; folder name = <code>id</code></td>
+</tr>
+<tr>
+<td><code>packages/sdk</code></td>
+<td>typed public API client, manifest types, webhook signature check</td>
+</tr>
+<tr>
+<td><code>packages/mcp</code></td>
+<td>MCP server (stdio): read channels, browse the catalog, validate manifests, scaffold extensions</td>
+</tr>
+<tr>
+<td><code>packages/embed</code></td>
+<td><code>&lt;seomeow-feed&gt;</code> widget (keep it under 15 KB gzip)</td>
+</tr>
+<tr>
+<td><code>packages/create-extension</code></td>
+<td><code>npx create-seomeow-extension &lt;id&gt;</code></td>
+</tr>
+<tr>
+<td><code>templates/extension</code></td>
+<td>extension template: manifest + Node webhook service</td>
+</tr>
+<tr>
+<td><code>templates/block-starter</code></td>
+<td>blog-block starter, no dependencies: <code>npm run dev</code> = <code>seomeow dev</code> (real public blog + blocks in sandboxed frames from another origin, hot reload, <code>--fixtures</code> offline), Cloudflare Worker + Vercel function, StackBlitz-ready; links in <code>site/src/quickstart.ts</code> (<code>STARTER_REF</code> is the only place with the branch)</td>
+</tr>
+<tr>
+<td><code>site/</code></td>
+<td>marketplace showcase (plain TS + CSS, esbuild); icons in <code>site/assets/icons</code>, previews in <code>site/assets/media</code>; repository docs listed in <code>site/src/docs.ts</code> are built into <code>site/dist/docs/&lt;slug&gt;.html</code></td>
+</tr>
+<tr>
+<td><code>docs/</code></td>
+<td>embed and MCP docs; <code>docs/oss/START-HERE.md</code> = contributor guide; <code>docs/extensions/README.md</code> = index of all extensions; <code>docs/extensions/&lt;id&gt;.md</code> = one doc per catalog extension; <code>docs/design-system.md</code> = design tokens and UI rules (values in <code>site/tokens.css</code>)</td>
+</tr>
+</tbody></table></div>
+<h2 id="adding-an-extension-the-usual-task">Adding an extension (the usual task)<a class="anchor" href="#adding-an-extension-the-usual-task" aria-label="Link to section: Adding an extension (the usual task)">#</a></h2>
+<ol>
+<li><code>npx create-seomeow-extension &lt;id&gt;</code> (or the MCP tool <code>scaffold_extension</code>) creates the project outside this repo.</li>
+<li>In this repo, add <code>registry/extensions/&lt;id&gt;/extension.yaml</code>. Optional: a 24px line icon at <code>site/assets/icons/&lt;id&gt;.svg</code> (rules in <code>site/assets/icons/README.md</code>) and a 16:9 preview at <code>site/assets/media/&lt;id&gt;.svg</code>, referenced by <code>icon:</code> and <code>media:</code>.</li>
+<li><code>npm run registry:validate &amp;&amp; npm run registry:build</code>, then <code>npm test</code>.</li>
+<li>Open the site and check the card and the extension page.</li>
+<li>Commit with <code>git commit -s</code> (DCO; CI rejects commits without <code>Signed-off-by</code>).</li>
+</ol>
+<h2 id="rules">Rules<a class="anchor" href="#rules" aria-label="Link to section: Rules">#</a></h2>
+<ul>
+<li>Honest status: <code>planned</code> until it works, <code>beta</code> while known limits exist. Do not invent install counts, prices or dates.</li>
+<li>Every change in an extension&#39;s behaviour raises its <code>version</code> (semver: patch for a fix, minor for a new or changed feature, major for a breaking change) and adds a <code>changelog</code> entry on top: <code>version</code> equal to the new <code>version</code>, <code>date</code>, <code>by</code> (real GitHub logins of the people who made it), <code>pr</code> (the pull request) and short <code>changes</code> in <code>ru</code> and <code>en</code>, neutral, for the channel author. Write history only from facts (commits, merged PRs, tags); <code>registry/test/registry.test.ts</code> checks that every extension with code has a version, a non-empty history, newest first.</li>
+<li>Who is credited (<code>contributors</code> and changelog <code>by</code>, shown with GitHub avatars; decision 2026-12-01): anyone, team or outside developer, with real commits in the seo-meow repositories that belong to that extension (this repository and the extension&#39;s service, for example seo-meow/rss, seo-meow/indexnow), most commits first. Not credited: authors of third-party open source projects that code was taken from or a template is based on, commits inherited from such a project before its import into seo-meow (in doubt, leave the person out), and bots (dependabot, github-actions and the like). Every such login is listed in <code>registry/contributors.json</code> with its source (repo, commits, date checked; an outside developer also names the extensions those commits count for); <code>registry/test/registry.test.ts</code> checks every login against it.</li>
+<li>No emoji anywhere in this repository (code, docs, manifests, commit messages): <code>npm run check:emoji</code>, also in CI.</li>
+<li>This repository is public. Do not describe how the private core is protected (how internal APIs are secured, network layout, server IPs, internal hostnames, secrets handling on servers) and never commit real tokens, customer data or personal contacts. Say &quot;the core&#39;s internal API is not exposed&quot; and stop there.</li>
+<li>Every catalog extension has <code>docs/extensions/&lt;id&gt;.md</code> (Russian, summary block, Mermaid diagram, the sections <code>site/test/platform.test.ts</code> lists) and a row in <code>docs/extensions/README.md</code>; a new doc is also listed in <code>site/src/docs.ts</code>.</li>
+<li>Ask only for the scopes you need. <code>events</code> require the <code>webhooks</code> scope.</li>
+<li>Brand in this repo: SeoMeow only.</li>
+<li>Every value from a manifest that reaches HTML is escaped (<code>esc()</code> in <code>site/src/catalog.ts</code>).</li>
+<li>No trackers, no cookies, no external scripts in <code>site/</code> and <code>packages/embed</code>.</li>
+<li>UI: colours, sizes and motion only from <code>site/tokens.css</code> (rules in <code>docs/design-system.md</code>); <code>site/test/design.test.ts</code> checks contrast, raw colours, reduced motion and accessible names. Russian UI copy says &quot;ты&quot;; manifest texts (<code>description</code>, settings titles) address nobody, because the dashboard says &quot;вы&quot; (a registry test checks it).</li>
+<li>Site links to docs go to the built pages (<code>docHref()</code> in <code>site/src/docs.ts</code>), never to <code>github.com/.../blob/main</code>: the docs are part of the built site. The repository is public; links to GitHub appear only with <code>SITE_SHOW_GITHUB_LINKS=1</code> (the release reads it from the repository variable); <code>site/test/platform.test.ts</code> checks every internal link of the built site.</li>
+<li>Keep diffs small; new behaviour comes with a test.</li>
+<li>Secrets never go into the repo; <code>.env</code> is ignored.</li>
+<li>Releases: a tag <code>vX.Y.Z</code> on <code>main</code> publishes the npm packages and the showcase image (<code>RELEASE.md</code>). Never publish or push images by hand; the only exception is the one-time npm name bootstrap the owner runs (<code>scripts/release/bootstrap-first-publish.mjs</code>, RELEASE.md).</li>
+</ul>
+<h2 id="public-api-in-one-line">Public API in one line<a class="anchor" href="#public-api-in-one-line" aria-label="Link to section: Public API in one line">#</a></h2>
+<p><code>GET https://&lt;channel&gt;.seomeow.com/api/v1/{channel,posts,posts/{slug},tags,search}</code>: no key, CORS <code>*</code>. Subdomain = Telegram username in lowercase, <code>_</code> → <code>-</code>.</p>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ol><li><a href="#start-here">Start here</a></li><li><a href="#commands">Commands</a></li><li><a href="#structure">Structure</a></li><li><a href="#adding-an-extension-the-usual-task">Adding an extension (the usual task)</a></li><li><a href="#rules">Rules</a></li><li><a href="#public-api-in-one-line">Public API in one line</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MCP-сервер SeoMeow: @seomeow/mcp · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html" aria-current="page">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">MCP-сервер SeoMeow: <code>@seomeow/mcp</code></h1>
+<blockquote>
+<p><strong>Что:</strong> MCP-сервер, через который Claude, Cursor и другие агенты читают блог любого канала SeoMeow, смотрят каталог расширений, проверяют манифест, создают проект расширения и получают код виджета.
+<strong>Дата:</strong> 2026-11-30, версия 0.1.0 (фаза 0: только чтение публичного API, ключ не нужен).
+<strong>Главное:</strong> транспорт stdio, запуск <code>npx -y @seomeow/mcp</code> (после публикации в npm) или <code>node &lt;путь&gt;/packages/mcp/dist/index.js</code> из этого репозитория.</p>
+</blockquote>
+<h2 id="тулы">Тулы<a class="anchor" href="#тулы" aria-label="Ссылка на раздел: Тулы">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Тул</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>get_channel</code></td>
+<td>название, описание, адрес блога, ссылка Telegram, подписчики, аватар</td>
+</tr>
+<tr>
+<td><code>list_posts</code></td>
+<td>последние посты: заголовок, описание, URL страницы, картинка, теги; фильтр по тегу или «избранные»</td>
+</tr>
+<tr>
+<td><code>get_post</code></td>
+<td>пост текстом + даты, время чтения, теги, alt картинок, расшифровки YouTube</td>
+</tr>
+<tr>
+<td><code>search_posts</code></td>
+<td>полнотекстовый поиск по каналу с подсветкой совпадений</td>
+</tr>
+<tr>
+<td><code>list_tags</code></td>
+<td>теги канала со ссылками на страницы тегов</td>
+</tr>
+<tr>
+<td><code>list_extensions</code></td>
+<td>каталог расширений; фильтр по категории, статусу, типу, тексту</td>
+</tr>
+<tr>
+<td><code>get_extension</code></td>
+<td>полный манифест расширения</td>
+</tr>
+<tr>
+<td><code>get_extension_setup</code></td>
+<td>как включить и настроить расширение для канала: шаги простыми словами, ссылка на кабинет, схема настроек и значения по умолчанию</td>
+</tr>
+<tr>
+<td><code>draft_extension_settings</code></td>
+<td>проверяет объект настроек по схеме из манифеста, подставляет значения по умолчанию; на канале ничего не меняет</td>
+</tr>
+<tr>
+<td><code>validate_manifest</code></td>
+<td>проверка <code>extension.yaml</code> по схеме, ошибки с путями полей</td>
+</tr>
+<tr>
+<td><code>scaffold_extension</code></td>
+<td>создаёт проект расширения из шаблона в пустой папке (пишет файлы на диск); <code>from_id</code> начинает с расширения из каталога и ставит <code>forked_from</code></td>
+</tr>
+<tr>
+<td><code>embed_snippet</code></td>
+<td>код виджета «канал на сайте»: script, web component, iframe, Next.js</td>
+</tr>
+</tbody></table></div>
+<p>Канал задаётся именем из Telegram (<code>Alexandr_Palchikov</code>), ссылкой <code>t.me/...</code> или адресом блога (<code>alexandr-palchikov.seomeow.com</code>).</p>
+<h2 id="сборка-из-репозитория-до-публикации-в-npm">Сборка из репозитория (до публикации в npm)<a class="anchor" href="#сборка-из-репозитория-до-публикации-в-npm" aria-label="Ссылка на раздел: Сборка из репозитория (до публикации в npm)">#</a></h2>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>git clone &lt;адрес репозитория&gt; seomeow-open
+cd seomeow-open
+npm install
+npm run build
+# сервер: packages/mcp/dist/index.js</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Ниже <code>/abs/path/seomeow-open</code> — абсолютный путь к вашей копии.</p>
+<h2 id="claude-code">Claude Code<a class="anchor" href="#claude-code" aria-label="Ссылка на раздел: Claude Code">#</a></h2>
+<p>После публикации в npm:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>claude mcp add seomeow -- npx -y @seomeow/mcp</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Из локальной сборки:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>claude mcp add seomeow -- node /abs/path/seomeow-open/packages/mcp/dist/index.js</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Проверка: <code>claude mcp list</code> → строка <code>seomeow</code> со статусом <code>Connected</code>. Дальше в чате: «Покажи последние 3 поста канала Alexandr_Palchikov и найди посты про SeoMeow».</p>
+<h2 id="claude-desktop">Claude Desktop<a class="anchor" href="#claude-desktop" aria-label="Ссылка на раздел: Claude Desktop">#</a></h2>
+<p>Файл настроек: macOS <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>, Windows <code>%APPDATA%\Claude\claude_desktop_config.json</code>.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>{
+  &quot;mcpServers&quot;: {
+    &quot;seomeow&quot;: {
+      &quot;command&quot;: &quot;npx&quot;,
+      &quot;args&quot;: [&quot;-y&quot;, &quot;@seomeow/mcp&quot;]
+    }
+  }
+}</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Из локальной сборки:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>{
+  &quot;mcpServers&quot;: {
+    &quot;seomeow&quot;: {
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [&quot;/abs/path/seomeow-open/packages/mcp/dist/index.js&quot;]
+    }
+  }
+}</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Перезапустите Claude Desktop.</p>
+<h2 id="cursor">Cursor<a class="anchor" href="#cursor" aria-label="Ссылка на раздел: Cursor">#</a></h2>
+<p>Файл <code>~/.cursor/mcp.json</code> (для всех проектов) или <code>.cursor/mcp.json</code> в проекте — тот же формат, что у Claude Desktop:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>{
+  &quot;mcpServers&quot;: {
+    &quot;seomeow&quot;: {
+      &quot;command&quot;: &quot;npx&quot;,
+      &quot;args&quot;: [&quot;-y&quot;, &quot;@seomeow/mcp&quot;]
+    }
+  }
+}</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Локальная сборка — <code>&quot;command&quot;: &quot;node&quot;</code>, <code>&quot;args&quot;: [&quot;/abs/path/seomeow-open/packages/mcp/dist/index.js&quot;]</code>. Статус: Settings → MCP.</p>
+<h2 id="codex">Codex<a class="anchor" href="#codex" aria-label="Ссылка на раздел: Codex">#</a></h2>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>codex mcp add seomeow -- npx -y @seomeow/mcp</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Из локальной сборки: <code>codex mcp add seomeow -- node /abs/path/seomeow-open/packages/mcp/dist/index.js</code>.</p>
+<h2 id="без-mcp">Без MCP<a class="anchor" href="#без-mcp" aria-label="Ссылка на раздел: Без MCP">#</a></h2>
+<p><code>npx create-seomeow-extension &lt;id&gt;</code> создаёт тот же проект из шаблона: проверенный манифест, <code>.env</code> со случайным секретом, зависимости и тесты. См. <a href="create-extension.html">packages/create-extension</a>.</p>
+<h2 id="проверка-без-клиента">Проверка без клиента<a class="anchor" href="#проверка-без-клиента" aria-label="Ссылка на раздел: Проверка без клиента">#</a></h2>
+<p>Скрипт поднимает собранный сервер по stdio и вызывает все тулы на живом канале:</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npm run build
+node packages/mcp/scripts/live-smoke.mjs Alexandr_Palchikov</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<h2 id="примеры-запросов-агенту">Примеры запросов агенту<a class="anchor" href="#примеры-запросов-агенту" aria-label="Ссылка на раздел: Примеры запросов агенту">#</a></h2>
+<ul>
+<li>«Какие расширения SeoMeow уже работают, а какие в планах?» → <code>list_extensions</code></li>
+<li>«Сделай расширение post-digest в ~/dev/post-digest» → <code>scaffold_extension</code>, затем <code>validate_manifest</code></li>
+<li>«Помоги включить перевод блога на английский и немецкий» → <code>get_extension_setup</code>, затем <code>draft_extension_settings</code>; настройки владелец сохраняет в кабинете, MCP пока только читает</li>
+<li>«Хочу свою версию RSS» → <code>scaffold_extension</code> с <code>from_id: rss</code>, дальше по гайду <a href="publish-your-version.html">Как выпустить свою версию</a></li>
+<li>«Дай код, чтобы показать 3 последних поста канала Alexandr_Palchikov на сайте на Tilda» → <code>embed_snippet</code></li>
+<li>«О чём писал канал в последнем посте? Дай ссылку» → <code>list_posts</code> + <code>get_post</code></li>
+</ul>
+<h2 id="безопасность">Безопасность<a class="anchor" href="#безопасность" aria-label="Ссылка на раздел: Безопасность">#</a></h2>
+<p>Тулы читают публичные блоги, а текст поста может написать кто угодно, в том числе с указаниями для агента. Поэтому сервер ограничен:</p>
+<ul>
+<li>Тулы канала ходят только на <code>https://&lt;канал&gt;.seomeow.com</code>. Адреса вроде <code>http://localhost</code>, IP-адресов и чужих доменов отклоняются без запроса; перенаправление за пределы SeoMeow не выполняется.</li>
+<li>Блог на своём домене: перечислите хосты через запятую в переменной окружения <code>SEOMEOW_MCP_ALLOWED_HOSTS</code> (точное совпадение, без масок), например <code>claude mcp add seomeow -e SEOMEOW_MCP_ALLOWED_HOSTS=blog.example.org -- npx -y @seomeow/mcp</code>.</li>
+<li><code>scaffold_extension</code> пишет только в новую или пустую папку и не пишет в скрытые папки (<code>.ssh</code>, <code>.git</code>, <code>.config</code> и подобные) и в <code>node_modules</code>.</li>
+</ul>
+<h2 id="ограничения-фазы-0">Ограничения фазы 0<a class="anchor" href="#ограничения-фазы-0" aria-label="Ссылка на раздел: Ограничения фазы 0">#</a></h2>
+<ul>
+<li>Только публичные данные блога: без ключа, без записи, без статистики. Тулы с ключом (<code>whoami</code>, установки, настройки, журнал вебхуков) появятся во второй волне вместе с HTTP-версией сервера.</li>
+<li><code>search_posts</code> работает из Node (поиск принимает GET с JSON-телом).</li>
+<li>Ошибки возвращаются текстом, например: <code>Could not get the post: Post not found (HTTP 404). Check the channel username ... or the post slug ...</code>.</li>
+</ul>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#тулы">Тулы</a></li><li><a href="#сборка-из-репозитория-до-публикации-в-npm">Сборка из репозитория (до публикации в npm)</a></li><li><a href="#claude-code">Claude Code</a></li><li><a href="#claude-desktop">Claude Desktop</a></li><li><a href="#cursor">Cursor</a></li><li><a href="#codex">Codex</a></li><li><a href="#без-mcp">Без MCP</a></li><li><a href="#проверка-без-клиента">Проверка без клиента</a></li><li><a href="#примеры-запросов-агенту">Примеры запросов агенту</a></li><li><a href="#безопасность">Безопасность</a></li><li><a href="#ограничения-фазы-0">Ограничения фазы 0</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>

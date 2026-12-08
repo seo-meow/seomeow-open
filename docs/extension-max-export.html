@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расширение max-export: перенос истории Telegram-канала в MAX · SeoMeow</title>
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../assets/seomeow-logo.png">
+<link rel="preload" href="../fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tokens.css?v=d902ebb4">
+<link rel="stylesheet" href="../styles.css?v=dd788adf">
+<script>
+  (function () {
+    var t = null
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("seomeow-site-theme") } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t
+  })()
+</script>
+<script src="docs.js?v=66923d7f" defer></script>
+</head>
+<body class="doc-body">
+<a class="skip" href="#doc">Перейти к содержимому</a>
+<header class="topbar">
+  <nav class="wrap topbar-inner" aria-label="Основное меню">
+    <a class="brand" href="../index.html#/" title="SeoMeow">
+      <img class="brand-mark" src="../assets/seomeow-logo.png" alt="" width="40" height="40">
+      <span class="brand-name">SeoMeow</span>
+    </a>
+    <div class="nav">
+      <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    </div>
+    <div class="nav-right">
+      <a class="hdr-icon" href="../index.html#/?search" data-search aria-label="Поиск" title="Поиск" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <button type="button" class="hdr-icon hdr-theme" data-theme-toggle aria-label="Переключить тему" title="Переключить тему"><svg class="i-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fseo-meow.github.io%2Fseomeow-open%2F" data-login><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span class="btn-login-text">Войти</span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span>Подключить<span class="btn-cta-tail"> канал</span></span></a>
+      <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+    </div>
+  </nav>
+  <div class="wrap mobile-nav" id="mobile-nav" hidden>
+    <a href="../index.html#/">Каталог</a>
+      <a href="../index.html#/build">Сделать своё</a>
+      <a href="index.html" data-nav="docs">Документация</a>
+    <button type="button" class="mobile-lang mobile-theme" data-theme-toggle>Переключить тему</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Документация"><ul role="list"><li><a href="index.html">Документация</a></li><li><a href="start-here.html">С чего начать контрибьютору</a></li><li><a href="extensions.html">Расширения: статус и документы</a></li><li><a href="block-starter.html">Блок на блоге за минуту</a></li><li><a href="extension-guide.html">Расширение за 15 минут</a></li><li><a href="publish-your-version.html">Как выпустить свою версию для других</a></li><li><a href="mcp.html">MCP-сервер</a></li><li><a href="embed.html">Канал на вашем сайте</a></li><li><a href="extension-embed.html">Расширение embed</a></li><li><a href="extension-rss.html">Расширение rss</a></li><li><a href="extension-indexnow.html">Расширение indexnow</a></li><li><a href="extension-youtube-transcript.html">Расширение youtube-transcript</a></li><li><a href="extension-ai-alt.html">Расширение ai-alt</a></li><li><a href="extension-insights.html">Расширение insights</a></li><li><a href="extension-max-export.html" aria-current="page">Расширение max-export</a></li><li><a href="extension-is-ai-ready.html">Расширение is-ai-ready</a></li><li><a href="extension-sitemap.html">Расширение sitemap</a></li><li><a href="extension-llms-txt.html">Расширение llms-txt</a></li><li><a href="extension-ads-erid.html">Расширение ads-erid</a></li><li><a href="extension-comments.html">Расширение comments</a></li><li><a href="extension-site-sync.html">Расширение site-sync</a></li><li><a href="extension-custom-domain.html">Расширение custom-domain</a></li><li><a href="extension-translate.html">Расширение translate</a></li><li><a href="extension-book.html">Расширение book</a></li><li><a href="extension-avatar.html">Расширение avatar</a></li><li><a href="extension-audio2text.html">Расширение audio2text</a></li><li><a href="create-extension.html">create-seomeow-extension</a></li><li><a href="rfc-0001.html">RFC 0001: репозитории расширений и изоляция ядра</a></li><li><a href="rfc-0002.html">RFC 0002: режим разработчика и блоки на блоге</a></li><li><a href="agents.html">AGENTS.md</a></li><li><a href="contributing.html">Участие в проекте</a></li><li><a href="design-system.html">Дизайн-система</a></li><li><a href="overview.html">О проекте</a></li><li><a href="overview-en.html">О проекте (English)</a></li><li><a href="mcp-package.html">@seomeow/mcp</a></li><li><a href="embed-package.html">@seomeow/embed</a></li><li><a href="security.html">Безопасность</a></li><li><a href="code-of-conduct.html">Кодекс поведения</a></li></ul></nav>
+  <main id="doc" class="doc" tabindex="-1">
+    <p class="doc-back"><a class="back" href="index.html">← Документация</a></p>
+    <article class="prose">
+<h1 id="top" tabindex="-1">Расширение <code>max-export</code>: перенос истории Telegram-канала в MAX</h1>
+<blockquote>
+<p><strong>Что:</strong> документация расширения <code>max-export</code> для разработчика и его ИИ-агента: что оно делает, как устроено, где код, как сделать свою версию, проверить её и предложить правку.
+<strong>Дата:</strong> 2026-12-01. Статус: beta. Сам перенос написан давно (отдельный бот, репозиторий tg-to-max-bot). Связь с кабинетом SeoMeow (переключатель владельца, ссылка из кабинета, карточка) написана и покрыта тестами, но всё на ревью и за флагами. Публичная ссылка на бота неизвестна, поэтому кнопка «Открыть бота в MAX» везде неактивна с пометкой «скоро».
+<strong>Главное:</strong> владелец канала включает «Экспорт в MAX» в кабинете блога и нажимает «Открыть бота в MAX». Бот SeoMeow в MAX сразу знает его Telegram-канал (ссылка подписана backend), просит выбрать канал MAX, где бот администратор, и переносит историю: текст с оформлением, фото, видео, документы, группы медиа, закреплённые сообщения. Перенос разовый: новые посты сами не идут, живой кросспостинг - отдельное будущее расширение (<code>max-crosspost</code>, описано ниже). Выключение в кабинете запрещает боту переносить канал, перенесённое остаётся в MAX. В открытом репозитории - манифест, страница каталога, промпт ИИ-чата и эта документация; бот, backend и кабинет закрыты.</p>
+</blockquote>
+<h2 id="что-делает">Что делает<a class="anchor" href="#что-делает" aria-label="Ссылка на раздел: Что делает">#</a></h2>
+<p><strong>Автору канала.</strong> Канал в MAX с той же историей без ручного копирования. Порядок:</p>
+<ol>
+<li>Кабинет блога, раздел «Расширения», карточка «Экспорт в MAX»: включить расширение (по умолчанию выключено).</li>
+<li>Кнопка «Открыть бота в MAX» открывает <code>https://max.ru/&lt;бот&gt;?start=&lt;payload&gt;</code>. В <code>payload</code> username Telegram-канала и срок, подписанные backend: бот сразу берёт этот канал, присылать ссылку не нужно. Ссылка работает сутки.</li>
+<li>Добавить бота администратором в свой канал MAX, в чате с ботом выбрать этот канал (нет в списке - «Обновить список»).</li>
+<li>Бот переносит сообщения и раз в 5 секунд обновляет «Выполнено N из M». В конце - «Экспорт завершён».</li>
+</ol>
+<p>Что переносится: текст с оформлением (HTML), фото, видео, аудио, документы, контакты, геолокации, группы медиа (альбомы), закреплённые сообщения закрепляются и в MAX. Что нет: опросы, кубики, стикеры (текст такого сообщения переносится, сообщение без текста пропускается). Большие файлы: в README бота заявлен лимит 50 МБ (<code>MAX_MEDIA_SIZE</code>), но в коде проверки нет - что будет с файлом больше лимита MAX, не проверено.</p>
+<p><strong>Читателю.</strong> Канал автора в MAX с полной историей.</p>
+<p><strong>Поисковикам и ИИ-ассистентам.</strong> Ничего: на блог расширение не влияет, ссылок на блог в перенесённые посты бот не добавляет (идея - в «Задачах для контрибьюторов»).</p>
+<h2 id="статус-beta">Статус: beta<a class="anchor" href="#статус-beta" aria-label="Ссылка на раздел: Статус: beta">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Часть</th>
+<th>Где</th>
+<th>Что работает в коде и покрыто тестами</th>
+<th>Флаг (по умолчанию)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Перенос</td>
+<td>tg-to-max-bot (приватный, Rust): <code>services/bot</code>, <code>services/tg-exporter</code>, <code>crates/*</code></td>
+<td>диалог <code>AskChannel</code> -&gt; <code>AskMaxTarget</code> -&gt; <code>Processing</code> -&gt; <code>Success</code>, задачи в Postgres с блокировкой, FLOOD_WAIT, повторы при загрузке в MAX, соответствие сообщений для альбомов, продолжение с последнего обработанного после перезапуска, прогресс</td>
+<td>работает сам по себе; где и как бот запущен сейчас, не подтверждено (<code>max.seomeow.com</code> 01.12.2026 не ответил)</td>
+</tr>
+<tr>
+<td>Канал MAX только свой</td>
+<td>tg-to-max-bot PR #2: <code>bot.rs</code> <code>target_refusal</code></td>
+<td>отказ, если канал MAX не активен, не принадлежит пользователю или бот в нём не администратор; раньше «не ваш» и «не админ» только писались, а перенос шёл</td>
+<td>без флага (исправление)</td>
+</tr>
+<tr>
+<td>Переключатель владельца</td>
+<td>tg-to-max-bot PR #2: <code>seomeow.rs</code></td>
+<td>перед переносом канала с username и ещё раз перед самым стартом бот читает <code>GET /api/v1/extensions</code> блога: выключено - отказ, 404 <code>channel-not-found</code> - как раньше, любой другой ответ - отказ «попробуйте позже»</td>
+<td>секция <code>[seomeow]</code> в конфиге бота отсутствует</td>
+</tr>
+<tr>
+<td>Ссылка из кабинета</td>
+<td>backend PR #37: <code>MaxExportStartLink.kt</code>, <code>MaxExportLinkService.kt</code>, <code>AdminMaxExportController.kt</code>; бот PR #2 <code>parse_start_link</code></td>
+<td><code>GET /api/v1/admin/extensions/max-export/start-link</code> только владельцу, подпись HMAC-SHA256, сутки, один тестовый вектор в Kotlin и Rust</td>
+<td>backend: <code>SEOMEOW_EXTENSIONS_ENABLED</code>, <code>..._MAXEXPORT_BOTURL</code>, <code>..._LINKSECRET</code> не заданы (404); бот: <code>seomeow.link_secret</code> не задан</td>
+</tr>
+<tr>
+<td>Только владелец</td>
+<td>бот PR #2</td>
+<td><code>require_owner_link = true</code>: канал SeoMeow с включённым расширением переносится только по ссылке владельца</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>Карточка в кабинете</td>
+<td>blogs PR #63: <code>lib/extensions/maxExport.ts</code>, <code>components/cms/extensions/ExtensionsOverview.tsx</code></td>
+<td>шаги, ссылка из backend при включённом расширении, «скоро» без ссылки, выключено - что это значит, без «Удалить данные расширения»</td>
+<td><code>NEXT_PUBLIC_EXTENSIONS_API</code> выключен: карточка показывает шаги и неактивную кнопку</td>
+</tr>
+<tr>
+<td>Манифест, страница каталога, промпт ИИ-чата</td>
+<td>seomeow-open (открытый)</td>
+<td>«Как подключить», блок разработчика, <code>get_extension_setup</code>, промпт без настроек</td>
+<td>нет</td>
+</tr>
+</tbody></table></div>
+<p>Что <strong>не</strong> работает сегодня: ни одного переноса через кабинет не было (флаги выключены, ветки не смёржены, ссылка на бота неизвестна). Бот в <code>/extensions</code> бота SeoMeow (post-bot) покажет «Экспорт в MAX» обычной строкой включённого расширения, отдельной логики там нет.</p>
+<h2 id="архитектура">Архитектура<a class="anchor" href="#архитектура" aria-label="Ссылка на раздел: Архитектура">#</a></h2>
+<p class="hint" data-mermaid-note>Схема в формате Mermaid: GitHub и редакторы с поддержкой Mermaid рисуют её картинкой, здесь показан её текст.</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>flowchart LR
+  owner[&quot;Автор: кабинет /dashboard/extensions&quot;] -- &quot;PUT /api/v1/admin/extensions/max-export {enabled}&quot; --&gt; backend[(&quot;backend: extension_installation&quot;)]
+  owner -- &quot;GET /api/v1/admin/extensions/max-export/start-link&quot; --&gt; backend
+  backend -- &quot;url: https://max.ru/&lt;бот&gt;?start=&lt;payload&gt;, сутки&quot; --&gt; owner
+  owner -- &quot;диплинк, bot_started с payload&quot; --&gt; bot[&quot;tg-to-max-bot: bot (MAX Bot API, вебхук max.seomeow.com)&quot;]
+  bot -- &quot;проверка подписи общим секретом&quot; --&gt; bot
+  bot -- &quot;GET /api/v1/extensions, X-Host: &lt;блог&gt;.seomeow.com&quot; --&gt; backend
+  bot -- &quot;MTProto: канал по username, число сообщений&quot; --&gt; tg[&quot;Telegram&quot;]
+  bot -- &quot;задача, диалог&quot; --&gt; db[(&quot;Postgres бота&quot;)]
+  exporter[&quot;tg-to-max-bot: tg-exporter&quot;] -- &quot;берёт задачу с блокировкой&quot; --&gt; db
+  exporter -- &quot;сообщения и медиа потоком&quot; --&gt; tg
+  exporter -- &quot;сообщения, медиа, закрепы&quot; --&gt; max[&quot;MAX: канал автора&quot;]
+  bot -- &quot;прогресс, «Экспорт завершён»&quot; --&gt; user[&quot;Автор в MAX&quot;]</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Поток данных:</p>
+<ol>
+<li><p><strong>Включение.</strong> backend хранит строку <code>max-export</code> в <code>extension_installation</code>. Расширение включается вручную: строки нет - выключено (его нет в <code>seomeow.extensions.default-on</code>). Настроек нет.</p>
+</li>
+<li><p><strong>Ссылка.</strong> Кабинет просит у backend ссылку только при включённом расширении. backend отвечает только владельцу канала текущего хоста (как остальные admin-эндпоинты: без токена 401, чужой канал 403), с <code>Cache-Control: no-store</code>. Ничего не хранится.</p>
+</li>
+<li><p><strong>Формат <code>payload</code> (версия 1).</strong> base64url без <code>=</code> от <code>0x01 | срок (u32, unix-секунды, big endian) | username Telegram (ASCII, нижний регистр, 4-32 символа [a-z0-9_]) | mac</code>, где <code>mac</code> - первые 12 байт HMAC-SHA256 по <code>&quot;seomeow-max-export:&quot; + всё перед mac</code>, ключ - общий секрет (от 32 символов). Не длиннее 66 символов: MAX передаёт до 128. Вектор для тестов: секрет <code>0123456789abcdef0123456789abcdef</code>, username <code>seomeow_test</code>, срок <code>2026-01-01T00:00:00Z</code> дают <code>AWlVuQBzZW9tZW93X3Rlc3Tz1nOgE--h1XOsTHk</code>.</p>
+</li>
+<li><p><strong>Старт.</strong> MAX присылает боту <code>bot_started</code> с <code>payload</code> (или текст <code>/start &lt;payload&gt;</code>). Бот сначала проверяет подпись (за постоянное время), потом срок: просроченная ссылка - «Ссылка из кабинета SeoMeow устарела…», чужая - «Ссылка не подошла…», и обычный вопрос про канал.</p>
+</li>
+<li><p><strong>Решение по каналу.</strong> Для любого канала с username (по ссылке из кабинета или присланного вручную) бот спрашивает backend про блог <code>username.replace(&#39;_&#39;,&#39;-&#39;)</code> + <code>.seomeow.com</code>:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Ответ backend</th>
+<th>По ссылке владельца</th>
+<th>Вручную, <code>require_owner_link=false</code></th>
+<th>Вручную, <code>require_owner_link=true</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>200, <code>max-export</code> есть</td>
+<td>перенос</td>
+<td>перенос</td>
+<td>отказ «экспорт запускает владелец»</td>
+</tr>
+<tr>
+<td>200, <code>max-export</code> нет</td>
+<td>отказ «выключен в кабинете»</td>
+<td>отказ</td>
+<td>отказ</td>
+</tr>
+<tr>
+<td>404 <code>channel-not-found</code> (не блог SeoMeow)</td>
+<td>перенос</td>
+<td>перенос (как раньше)</td>
+<td>перенос</td>
+</tr>
+<tr>
+<td>другой 404 (расширения выключены на backend), ошибка, таймаут, не тот ответ</td>
+<td>отказ «попробуйте через пару минут»</td>
+<td>отказ</td>
+<td>отказ</td>
+</tr>
+</tbody></table></div>
+<p>Канал без username (закрытый, по invite-ссылке) блогом SeoMeow быть не может: решение не спрашивается. Перед самым стартом переноса (канал MAX выбран) бот спрашивает backend ещё раз: выключено или нет ответа - отказ. Поэтому секцию <code>[seomeow]</code> включают только после включения расширений на backend.</p>
+</li>
+<li><p><strong>Канал MAX.</strong> Список - каналы, где пользователь владелец и бот участник. Выбор проверяется заново: активен, принадлежит пользователю, бот администратор; любой отказ останавливает перенос.</p>
+</li>
+<li><p><strong>Перенос.</strong> <code>tg-exporter</code> берёт задачу с блокировкой в БД, читает сообщения пачками, конвертирует (<code>tg-max-message-converter</code>) и отправляет в MAX, запоминает соответствие сообщений (<code>message_mappings</code>, по задаче: так собираются альбомы) и последнее обработанное (перезапуск продолжает с него), закрепляет закреплённые. Бот раз в 5 секунд обновляет сообщение о прогрессе.</p>
+</li>
+</ol>
+<p><strong>События.</strong> В манифесте <code>events</code> нет: поле означает вебхуки SeoMeow, а встроенный бот читает историю из Telegram сам. Живой кросспостинг будет слушать события (см. «Дорожная карта»).</p>
+<h2 id="где-живёт-код">Где живёт код<a class="anchor" href="#где-живёт-код" aria-label="Ссылка на раздел: Где живёт код">#</a></h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Таблица"><table>
+<thead>
+<tr>
+<th>Что</th>
+<th>Репозиторий</th>
+<th>Путь</th>
+<th>Контрибьютор может менять</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Манифест</td>
+<td>seomeow-open (открытый)</td>
+<td><code>registry/extensions/max-export/extension.yaml</code></td>
+<td>да, через PR с ревью</td>
+</tr>
+<tr>
+<td>Страница каталога: «Как подключить», блок разработчика</td>
+<td>seomeow-open</td>
+<td><code>site/src/guides.ts</code> (<code>&quot;max-export&quot;</code>), <code>site/src/config.ts</code> (<code>MAX_BOT_URL</code>)</td>
+<td>да</td>
+</tr>
+<tr>
+<td>Промпт «Настроить через свой ИИ-чат»</td>
+<td>seomeow-open</td>
+<td><code>site/src/devprompt.ts</code> (<code>maxExportSetupPrompt</code>)</td>
+<td>да</td>
+</tr>
+<tr>
+<td>MCP <code>get_extension_setup</code></td>
+<td>seomeow-open</td>
+<td><code>packages/mcp/src/setup.ts</code> (берёт шаги из <code>guides.ts</code>)</td>
+<td>да</td>
+</tr>
+<tr>
+<td>Эта документация</td>
+<td>seomeow-open</td>
+<td><code>docs/extensions/max-export.md</code></td>
+<td>да</td>
+</tr>
+<tr>
+<td>Бот и диалог</td>
+<td>tg-to-max-bot (приватный)</td>
+<td><code>services/bot/src/bot.rs</code>, <code>messages.rs</code>, <code>seomeow.rs</code>, <code>config.rs</code></td>
+<td>нет, только команда SeoMeow</td>
+</tr>
+<tr>
+<td>Перенос сообщений</td>
+<td>tg-to-max-bot</td>
+<td><code>services/tg-exporter/src/handler.rs</code>, <code>looper.rs</code>, <code>crates/tg-max-message-converter</code></td>
+<td>нет</td>
+</tr>
+<tr>
+<td>База бота</td>
+<td>tg-to-max-bot</td>
+<td><code>crates/database</code> (Diesel, миграции)</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Ссылка для владельца</td>
+<td>backend (приватный)</td>
+<td><code>modules/extension/service/.../maxexport/*</code>, <code>controller/AdminMaxExportController.kt</code></td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Карточка в кабинете</td>
+<td>blogs (приватный)</td>
+<td><code>lib/extensions/maxExport.ts</code>, <code>components/cms/extensions/ExtensionsOverview.tsx</code> (<code>MaxExportCard</code>)</td>
+<td>нет</td>
+</tr>
+</tbody></table></div>
+<p>Внешний разработчик меняет тексты, шаги, промпт, документацию и пишет свою версию (ниже). Поведение бота и формат ссылки меняются только PR команды в приватные репозитории; предложить - через форму обратной связи на странице расширения или issue здесь.</p>
+<h2 id="манифест">Манифест<a class="anchor" href="#манифест" aria-label="Ссылка на раздел: Манифест">#</a></h2>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>id: max-export
+kind: builtin
+categories: [crossposting]
+sources: [telegram, max]
+scopes: [channel:read]
+status: beta
+contributors: [alesharik, AleksandrPalchikov]</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<ul>
+<li><code>scopes: [channel:read]</code> - бот читает у SeoMeow только публичное: включено ли расширение у блога. Историю канала он берёт из Telegram сам, не через API постов, поэтому <code>posts:read</code> убран.</li>
+<li><code>events</code> - нет. <code>settings</code> - нет: в карточке только переключатель и кнопка.</li>
+<li><code>status: beta</code> - до ревью, запуска флагов и публикации ссылки на бота. <code>stable</code> - после первого переноса через кабинет.</li>
+</ul>
+<h2 id="включение-выключение-повторное-включение">Включение, выключение, повторное включение<a class="anchor" href="#включение-выключение-повторное-включение" aria-label="Ссылка на раздел: Включение, выключение, повторное включение">#</a></h2>
+<ul>
+<li><strong>Включить.</strong> Кабинет пишет строку <code>enabled: true</code>. Карточка запрашивает ссылку и показывает активную кнопку (если бот настроен у backend, иначе «скоро»). Бот начинает переносить канал.</li>
+<li><strong>Выключить.</strong> Строка остаётся, <code>enabled: false</code>. Кабинет больше не даёт ссылку (409 <code>extension-turned-off</code>), старая ссылка до конца суток тоже не сработает: бот спрашивает backend при каждом старте. Бот отказывает в переносе канала по любому пути. Уже идущий перенос доходит до конца: решение принимается до создания задачи. Перенесённые посты остаются в MAX: это канал автора, SeoMeow их не трогает.</li>
+<li><strong>Включить снова.</strong> Можно запустить перенос заново. Повторный перенос того же канала создаёт новую задачу и переносит историю ещё раз (соответствие сообщений ведётся в пределах задачи), поэтому в тот же канал MAX посты придут повторно - об этом стоит предупреждать.</li>
+<li><strong>Удалить данные.</strong> Кнопки нет: настроек у расширения нет, а данные бота (диалоги, задачи, соответствие сообщений) живут в его базе и кнопкой кабинета не удаляются. Убрать их - запрос команде.</li>
+</ul>
+<h2 id="как-сделать-свою-версию">Как сделать свою версию<a class="anchor" href="#как-сделать-свою-версию" aria-label="Ссылка на раздел: Как сделать свою версию">#</a></h2>
+<p>Встроенный бот закрыт, поэтому своя версия - отдельный сервис. Два честных варианта: свой перенос истории (свой бот MAX + чтение Telegram своим аккаунтом или из экспорта Telegram Desktop) или живой кросспостинг новых постов, когда SeoMeow откроет вебхуки (вторая волна).</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npx create-seomeow-extension my-max-export --from max-export --github ваш-логин</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Что получится (проверено 01.12.2026 на этой ветке, генератор из рабочей копии): папка <code>my-max-export</code> с <code>extension.yaml</code>, где <code>forked_from: max-export</code>, <code>kind: service</code>, права <code>posts:read</code>, <code>channel:read</code>, <code>webhooks</code>, событие <code>post.changed</code>, <code>status: planned</code>, и сервис на Node (<code>src/server.js</code>) с проверкой подписи вебхуков и тестами; <code>npm test</code> проходит (6 из 6, SDK поставлен из рабочей копии: <code>npm install ../seomeow-open/packages/sdk</code>, пока он не опубликован в npm). Описание копируется из встроенного (<code>Разовый перенос… Запуск из кабинета блога…</code>): перепишите под свою версию.</p>
+<p>Что повторить из встроенного: переносить только в канал MAX, владелец которого - этот пользователь, и только с ботом-администратором; не переносить чужой Telegram-канал (проверяйте владельца, как ссылка из кабинета); уважать выключение у владельца (<code>GET /api/v1/extensions</code> блога); не дублировать сообщения после перезапуска (последнее обработанное); не показывать пользователю тексты внутренних ошибок. Диплинк MAX: <code>https://max.ru/&lt;бот&gt;?start=&lt;payload&gt;</code>, <code>payload</code> до 128 символов (<a href="https://dev.max.ru/help/deeplinks/" target="_blank" rel="noopener">документация MAX</a>).</p>
+<p>Для живого кросспостинга логика - в <code>onEvent</code> на <code>post.changed</code>; до второй волны событие проверяется локально: <code>npm run send-test-event -- 42-test</code>.</p>
+<p>Как выпустить версию в каталог: <a href="publish-your-version.html">Как выпустить свою версию для других</a>. Через ИИ-чат: кнопка «Доработать под себя» на странице расширения даёт готовый промпт.</p>
+<h2 id="как-проверить-локально">Как проверить локально<a class="anchor" href="#как-проверить-локально" aria-label="Ссылка на раздел: Как проверить локально">#</a></h2>
+<p>Открытая часть (Node 20.19 или новее):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code>npm install
+npx vitest run site packages/mcp registry   # страница max-export, кнопка «скоро», промпт ИИ-чата, документ, манифест
+npm run site:build &amp;&amp; python3 -m http.server 8787
+# каталог: http://127.0.0.1:8787/site/#/ext/max-export
+npm run typecheck &amp;&amp; npm run registry:validate &amp;&amp; npm test &amp;&amp; npm run check:emoji   # перед PR</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Закрытые части (только для команды):</p>
+<div class="code"><pre tabindex="0" aria-label="Код"><code># tg-to-max-bot (Rust; SDK MAX приватный, в CI через SSH-ключ; локально через Docker и токен gh)
+cargo fmt --all -- --check &amp;&amp; cargo clippy --workspace &amp;&amp; cargo test --all
+#   services/bot: вектор payload, подмена любого символа, срок, чужой секрет, ответы backend на локальной
+#   HTTP-заглушке (200 вкл/выкл, 404, 503, нет backend) с проверкой X-Host, матрица решений, отказы по каналу MAX
+# backend (Testcontainers через colima)
+./gradlew :extension-service:test --tests '*MaxExport*' &amp;&amp; ./gradlew test --tests '*ExtensionSecurityTest*'
+# blogs (Node 22)
+yarn test   # tests/maxExportExtension.test.ts</code></pre><button type="button" class="btn btn-sm copy" data-copy data-copied="Скопировано" data-failed="Выдели и скопируй вручную">Скопировать</button></div>
+<p>Моки: в боте backend подменяется локальным TCP-сервером, MAX и Telegram не вызываются (решения вынесены в чистые функции); в backend - Postgres в Testcontainers и фиксированные часы; в blogs - чистые функции карточки и ответы API.</p>
+<h2 id="безопасность">Безопасность<a class="anchor" href="#безопасность" aria-label="Ссылка на раздел: Безопасность">#</a></h2>
+<ul>
+<li><strong>Исправлено в tg-to-max-bot PR #2:</strong> раньше бот писал «Этот канал не ваш» и «Необходимо добавить бота как админа», но перенос запускал. Прислав ссылку на чужой канал MAX, где бот администратор, можно было залить в него любой Telegram-канал. Теперь каждый отказ останавливает перенос.</li>
+<li><strong>Исправлено там же:</strong> пользователю уходил текст внутренней ошибки (<code>Произошла ошибка: …</code>: база, SQL, API). Теперь только общий текст, ошибка - в Sentry и лог.</li>
+<li><strong>Ссылка из кабинета</strong> выдаётся только владельцу, подписана (HMAC-SHA256, 96 бит), живёт сутки и не кэшируется. Кто получит чужую ссылку до истечения срока, сможет перенести этот канал в свой канал MAX: ссылку не стоит пересылать. Выключение расширения отзывает все ссылки сразу.</li>
+<li><strong>Чужие каналы.</strong> Без <code>require_owner_link</code> любой может перенести любой публичный Telegram-канал (так было и до расширения). <code>require_owner_link = true</code> закрывает это для каналов SeoMeow с включённым расширением; для остальных каналов бот не знает владельца.</li>
+<li><strong>Открыто, вне этого PR:</strong> бот принимает invite-ссылки на закрытые каналы и вступает в них своим аккаунтом Telegram, после чего может перенести закрытый канал. Нужно решение команды (запретить invite-ссылки или проверять права пользователя). Файл сессии Telegram (<code>session.tg</code>) - доступ к аккаунту сервиса, хранить как секрет. Секрет вебхука MAX сравнивается обычным <code>!=</code> (не за постоянное время), риск низкий.</li>
+<li><strong>Fail-closed.</strong> Если backend не ответил или ответил не про канал (любой 404, кроме <code>channel-not-found</code>), бот не переносит канал: выключение владельца не обходится сбоем. Решение повторяется перед самым стартом, поэтому ожидание на выборе канала MAX выключение не обходит.</li>
+<li><strong>Логи.</strong> Ссылка работает сутки, поэтому бот не пишет в лог содержимое обновлений MAX (только тип).</li>
+<li><strong>Независимая проверка</strong> (Codex gpt-6-astra, 01.12.2026): три находки - проверка только при создании задачи (high), любой 404 разрешал перенос (medium), ссылка в отладочном логе (medium); все исправлены в tg-to-max-bot PR #2 (d685d17).</li>
+</ul>
+<p>Уязвимость - по <a href="security.html">правилам безопасности</a>, не в открытом issue.</p>
+<h2 id="дорожная-карта">Дорожная карта<a class="anchor" href="#дорожная-карта" aria-label="Ссылка на раздел: Дорожная карта">#</a></h2>
+<ol>
+<li>Ревью и мёрж: tg-to-max-bot#2, backend#37, blogs#59, #61, #63; <code>max-export</code> в <code>SEOMEOW_EXTENSIONS_AVAILABLE</code>.</li>
+<li>Опубликовать ссылку на бота (<code>MAX_BOT_URL</code> в <code>site/src/config.ts</code> и <code>lib/extensions/channel.ts</code> в blogs), задать общий секрет у backend и бота, включить секцию <code>[seomeow]</code>; решить, включать ли <code>require_owner_link</code>.</li>
+<li>Первый перенос через кабинет, затем статус <code>stable</code>.</li>
+<li>Предупреждение перед повторным переносом в тот же канал MAX (сейчас посты придут ещё раз).</li>
+<li><strong>Живой кросспостинг - отдельное расширение <code>max-crosspost</code> (в каталоге его пока нет).</strong> Набросок: новые и изменённые посты канала сразу уходят в выбранный канал MAX. Источник - событие <code>post.changed</code> (вебхуки второй волны) или внутренняя очередь сообщений Telegram у SeoMeow; конвертер сообщений из tg-to-max-bot уже есть, таблицу соответствия (сейчас она по задаче) нужно сделать постоянной, чтобы править и удалять пост в MAX. Настройки: канал MAX, задержка, добавлять ли ссылку на пост в блоге. Включение так же через кабинет и ссылку владельца. Это продуктовое решение команды: сроков нет.</li>
+</ol>
+<h2 id="задачи-для-контрибьюторов">Задачи для контрибьюторов<a class="anchor" href="#задачи-для-контрибьюторов" aria-label="Ссылка на раздел: Задачи для контрибьюторов">#</a></h2>
+<p>Все задачи - в открытом репозитории, без доступа к закрытым частям. Перед PR: <code>npm run typecheck &amp;&amp; npm test &amp;&amp; npm run check:emoji</code>, коммит с <code>git commit -s</code>.</p>
+<ol>
+<li><strong>SDK: ссылка запуска бота.</strong> Своим версиям (свой бот MAX) нужен тот же формат, что у встроенного.
+Готово, когда: в <code>packages/sdk/src</code> есть <code>makeMaxStartPayload(username, expiresAt, secret)</code> и <code>parseMaxStartPayload(payload, secret, now)</code> с ответами <code>valid | expired | invalid</code> по формату из раздела «Архитектура» (Web Crypto, без зависимостей); тест в <code>packages/sdk/test</code> закрепляет вектор <code>AWlVuQBzZW9tZW93X3Rlc3Tz1nOgE--h1XOsTHk</code>, подмену любого символа, срок и длину не больше 66 символов.</li>
+<li><strong>Промпт ИИ-чата на английском без русских названий.</strong> Английский промпт <code>max-export</code> называет карточку по-русски.
+Готово, когда: <code>maxExportSetupPrompt</code> на английском пишет название и по-русски, и по-английски («Экспорт в MAX» / «Export to MAX»), тест в <code>site/test/platform.test.ts</code>.</li>
+<li><strong>Описание своей версии без фраз встроенного.</strong> <code>--from max-export</code> копирует «Запуск из кабинета блога кнопкой…».
+Готово, когда: генератор (<code>packages/mcp/src/scaffold.ts</code>, <code>scaffoldExtension</code>: там описание копируется из встроенного; <code>forkDefaults</code> отдаёт только <code>id</code> и <code>name</code>) убирает из описания форка предложения про кабинет и «Открыть бота» или ставит заглушку; тест на <code>--from max-export</code> в <code>packages/create-extension/test</code>.</li>
+<li><strong>Пометка «скоро» понятна программе экранного доступа.</strong> Неактивная кнопка «Открыть бота в MAX» сейчас объясняется только видимой пометкой.
+Готово, когда: на странице расширения у неактивной кнопки есть <code>aria-describedby</code> на текст «Ссылка на бота появится после запуска», тест в <code>site/test/site.test.ts</code>, проверка <code>npm run site:build</code>.</li>
+<li><strong>Английская версия этой страницы.</strong>
+Готово, когда: есть <code>docs/extensions/max-export.en.md</code> с теми же разделами и вектором, ссылка на неё в начале русской версии, тест «each doc has the summary block…» проходит для обоих файлов.</li>
+</ol>
+
+    </article>
+    
+  </main>
+  <nav class="doc-toc" aria-labelledby="toc-title"><h2 id="toc-title">На этой странице</h2><ol><li><a href="#что-делает">Что делает</a></li><li><a href="#статус-beta">Статус: beta</a></li><li><a href="#архитектура">Архитектура</a></li><li><a href="#где-живёт-код">Где живёт код</a></li><li><a href="#манифест">Манифест</a></li><li><a href="#включение-выключение-повторное-включение">Включение, выключение, повторное включение</a></li><li><a href="#как-сделать-свою-версию">Как сделать свою версию</a></li><li><a href="#как-проверить-локально">Как проверить локально</a></li><li><a href="#безопасность">Безопасность</a></li><li><a href="#дорожная-карта">Дорожная карта</a></li><li><a href="#задачи-для-контрибьюторов">Задачи для контрибьюторов</a></li></ol></nav>
+</div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="https://seomeow.com" target="_blank" rel="noopener"><img src="../assets/seomeow-logo.png" alt="" width="22" height="22"><span>SeoMeow</span></a>
+    <span>SeoMeow Open · Apache-2.0 · без cookies и трекеров</span>
+    <a href="../llms.txt">llms.txt</a>
+  </div>
+</footer>
+</body>
+</html>
