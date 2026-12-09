@@ -35,6 +35,11 @@ npm run cli -- post 10 --source fixture             # post 10: 5 comments shown,
 npm run demo -- --source fixture --posts 3          # 10 ok, 11 empty, 12 no_discussion
 ```
 
+The catalog's "See an example" page (`demo/comments/` of the site build) is one real post of
+alexandr-palchikov.seomeow.com with its discussion, saved in `demo/alexandr_palchikov/` (commenters cut to
+"First L.", no profile links, no photos): `npx tsx --conditions=source src/demo-site.ts snapshot` reads it
+again, `npx tsx --conditions=source src/demo-site.ts build out` writes the page offline.
+
 Settings: `view`,
 `show_names`, `min_length`, `hide_links`, `moderation`, `max_per_post`, `show_avatars` (same keys and defaults as
 `registry/extensions/comments/extension.yaml`; a test keeps them in sync). Environment: `.env.example`.

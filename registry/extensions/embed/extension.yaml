@@ -3,6 +3,11 @@ id: embed
 name: Канал на вашем сайте
 icon: site/assets/icons/embed.svg
 media: [site/assets/media/embed.svg]
+# Live examples: the "See an example" button on the extension page (an https address that answers, or a marketplace demo path).
+examples:
+  - title: { ru: "Лента канала на стороннем сайте", en: "A channel's feed on another site" }
+    url: "demo/embed/"
+    note: { ru: "Виджет показывает последние посты блога Alexandr_Palchikov прямо сейчас", en: "The widget shows the latest posts of the Alexandr_Palchikov blog live" }
 description:
   ru: "Лента последних постов канала на любом сайте: готовый код из кабинета вставляется в Tilda, WordPress или любой конструктор. Посты ведут на страницы блога."
   en: "The channel's latest posts on any website: the ready-made code from the dashboard goes into Tilda, WordPress or any site builder. Posts link to the blog's pages."
@@ -82,3 +87,4 @@ settings:
 homepage: https://seomeow.com
 license: Apache-2.0
 status: beta
+rank: 40

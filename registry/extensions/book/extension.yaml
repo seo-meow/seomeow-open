@@ -3,6 +3,20 @@ id: book
 name: Книга из Telegram-канала
 icon: site/assets/icons/book.svg
 media: [site/assets/media/book.svg]
+# Live examples: the "See an example" button on the extension page (an https address that answers, or a marketplace demo path).
+examples:
+  - title: { ru: "Книга из канала Александра Пальчикова", en: "A book from Aleksandr Palchikov's channel" }
+    url: "demo/book/alex/book.pdf"
+    note: { ru: "Сюжетный режим: модель выстроила арку из 31 поста живого канала, связки помечены «От редактора», тексты - слова автора, исправлены только опечатки", en: "Story mode: the model built an arc from 31 posts of a live channel, bridges marked as the editor's note, the texts are the author's with only typos fixed" }
+  - title: { ru: "Та же книга в EPUB", en: "The same book as EPUB" }
+    url: "demo/book/alex/book.epub"
+    note: { ru: "Для читалок; содержание в конце, книга открывается завязкой", en: "For e-readers; the contents come last, the book opens on the hook" }
+  - title: { ru: "Книга в PDF", en: "The book as PDF" }
+    url: "demo/book/book.pdf"
+    note: { ru: "Собрана из постов выдуманного демо-блога, без модели", en: "Made from the posts of a made-up demo blog, no model" }
+  - title: { ru: "Книга в EPUB", en: "The book as EPUB" }
+    url: "demo/book/book.epub"
+    note: { ru: "Тот же демо-блог: для читалок", en: "The same demo blog: for e-readers" }
 description:
   ru: "Книга из постов канала за период или по тегам: главы по темам или по месяцам, редактура моделью по желанию (модель старается сохранить голос, правки перечитать), обложка из названия и аватара. EPUB, PDF A5 и PDF для типографии с вылетами 3 мм. Реклама не попадает; если постов больше 400, сервис пишет «первые N из M». Бета: открытый сервис собирает книгу через публичный API; модель - по ключу, без ключа демо без редактуры. Кнопки в кабинете SeoMeow пока нет. Цена не решена."
   en: "A book from the channel's posts for a period or by tags: chapters by topic or by month, optional AI editing (the model tries to keep the voice; reread the edits), a cover from the title and avatar. EPUB, A5 PDF and a print PDF with 3 mm bleed. Ads never go in; over 400 posts, the service says 'the first N of M'. Beta: an open service builds the book through the public API; the model needs a key, a demo without editing otherwise. No button in the SeoMeow dashboard yet. Pricing not decided."
@@ -12,8 +26,24 @@ author:
   url: https://seomeow.com
 # Contributors: add your GitHub login here with your first PR to this extension.
 contributors: [AleksandrPalchikov]
-version: 0.1.1
+version: 0.2.0
 changelog:
+  - version: 0.2.0
+    date: 2026-12-08
+    by: [AleksandrPalchikov]
+    changes:
+      ru:
+        - "Сюжетный режим (structure story, --plan story): модель по заголовкам, датам, тегам и началам постов строит арку - завязка с самого острого поста, нарастание, поворот, развязка; цепляющие названия глав и связки до двух предложений с пометкой «От редактора»"
+        - "План проверяется: порядок стадий, связки не длиннее двух предложений, ни одного числа, которого нет в выбранных постах; план сохраняется в story-plan.json и собирается повторно без модели (--story-plan)"
+        - "Правка «Только опечатки» (editing typos): слова автора не заменяются - каждая правка сверяется по словам, лишняя возвращается к оригиналу; нецензурные слова убираются"
+        - "--exclude-words: посты с указанными словами не попадают ни в книгу, ни к модели; стоимость модели в report.json, если ее сообщает провайдер (OpenRouter)"
+        - "Пример: книга из канала Александра Пальчикова в PDF и EPUB"
+      en:
+        - "Story mode (structure story, --plan story): from titles, dates, tags and the start of each post the model builds an arc - a setup that opens on the sharpest post, rising, a turn, a resolution; catchy chapter titles and bridges of at most two sentences marked as the editor's note"
+        - "The plan is checked: stage order, bridges of at most two sentences, no number that the chosen posts lack; it is saved to story-plan.json and rebuilds without a model (--story-plan)"
+        - "Typos-only editing (editing typos): the author's words are not replaced - every edit is checked word by word, an overreaching one goes back to the original; obscene words are removed"
+        - "--exclude-words: posts with the given words go neither into the book nor to the model; the model cost in report.json when the provider reports it (OpenRouter)"
+        - "Example: a book from Aleksandr Palchikov's channel as PDF and EPUB"
   - version: 0.1.1
     date: 2026-12-01
     by: [AleksandrPalchikov]
@@ -101,6 +131,12 @@ settings:
           x-en:
             title: Chronologically
             description: By month; by year when there are more than 200 posts.
+        - const: story
+          title: Сюжетом
+          description: "Модель видит заголовки, даты, теги и начала постов и строит арку: завязка с самого острого поста, нарастание, поворот, развязка. Перед главами - связки до двух предложений с пометкой «От редактора». Модель берет не все посты. Нужен ключ модели или сохраненный план."
+          x-en:
+            title: As a story
+            description: "The model sees titles, dates, tags and the start of each post and builds an arc: a setup that opens on the sharpest post, rising, a turn, a resolution. Before each chapter a bridge of at most two sentences marked as the editor's note. Not every post goes in. Needs a model key or a saved plan."
     editing:
       type: string
       title: Редактура
@@ -118,6 +154,12 @@ settings:
           x-en:
             title: Light
             description: Typos, repetition, punctuation. Needs a model key; without one only extra spaces are removed.
+        - const: typos
+          title: Только опечатки
+          description: Модель исправляет только опечатки и убирает нецензурные слова; каждая правка проверяется, слова автора не заменяются. Без ключа - только лишние пробелы и нецензурные слова.
+          x-en:
+            title: Typos only
+            description: The model fixes typos only and removes obscene words; every edit is checked, the author's words are not replaced. Without a key, only extra spaces and obscene words.
         - const: deep
           title: Глубоко
           description: Плотнее текст и структура. Модель старается сохранить голос автора, но может стереть разговорные слова и поменять смысл - правки нужно перечитать.
@@ -175,3 +217,4 @@ settings:
       pattern: "^(source|[a-z]{2})$"
 homepage: https://seomeow.com
 status: beta
+rank: 70

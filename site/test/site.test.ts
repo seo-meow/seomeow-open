@@ -7,7 +7,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 import { buildIndex, loadRegistry } from "../../registry/src/index.js"
 import { EXTENSIONS_DIR, INDEX_FILE } from "../../registry/scripts/paths.js"
 import { buildSite } from "../scripts/build.js"
-import { featured, isInstalled, recentlyAdded } from "../src/catalog.js"
+import { isInstalled, isLive, sortExtensions } from "../src/catalog.js"
 import { DEFAULT_SITE_URL, loginUrl, MAX_BOT_URL, siteLoginUrl, siteUrl } from "../src/config.js"
 import { AGENT_TOOLS, customizeId, devPrompt, MAX_PROMPT_LINES, MCP_COMMANDS } from "../src/devprompt.js"
 import { guideFor } from "../src/guides.js"
@@ -437,12 +437,12 @@ describe("icons, previews, catalog shelves, developer prompt", () => {
     }
   })
 
-  it("featured has one per topic with no repeats; recently added follows meta dates; installed filter", () => {
-    const fav = featured(registry.extensions, "ru")
-    expect(new Set(fav.map((e) => e.id)).size).toBe(fav.length)
-    expect(fav.every((e) => e.status !== "planned")).toBe(true)
+  it("default order: live first, then by rank; newest-first follows meta dates; installed filter", () => {
+    const order = sortExtensions(registry.extensions, "ru")
+    const firstOther = order.findIndex((e) => !isLive(e))
+    expect(order.slice(firstOther).some(isLive)).toBe(false)
     const meta = { added: Object.fromEntries(registry.extensions.map((e) => [e.id, e.id === "book" ? "2027-01-01" : "2026-11-30"])) }
-    expect(recentlyAdded(registry.extensions, "ru", meta)[0]!.id).toBe("book")
+    expect(sortExtensions(registry.extensions, "ru", "new", meta)[0]!.id).toBe("book")
     const on = filterExtensions(registry.extensions, { installed: "on" })
     expect(on.length).toBeGreaterThan(0)
     expect(on.every(isInstalled)).toBe(true)
@@ -550,6 +550,7 @@ describe("app in a DOM", () => {
   })
 })
 
+// Every build makes the demos too (about 1 100 vacancy pages of the jobs archive): 20-30 s on a busy machine.
 describe("site build", () => {
   it("copies the current registry/index.json next to app.js", async () => {
     const out = mkdtempSync(join(tmpdir(), "seomeow-site-"))
@@ -564,7 +565,7 @@ describe("site build", () => {
     for (const ext of registry.extensions) {
       if (ext.icon?.startsWith("site/")) expect(existsSync(join(out, ext.icon.slice(5)))).toBe(true)
     }
-  })
+  }, 60_000)
 
   it("puts the configured public address into the canonical link and llms.txt", async () => {
     const out = mkdtempSync(join(tmpdir(), "seomeow-site-url-"))
@@ -580,14 +581,14 @@ describe("site build", () => {
     const login = loginUrl("https://catalog.example.org/").replaceAll("&", "&amp;")
     expect(html).toContain(`href="${login}"`)
     expect(readFileSync(join(out, "docs", "index.html"), "utf8")).toContain(`href="${login}"`)
-  })
+  }, 60_000)
 
   it("SITE_LOGIN_URL replaces the login link", async () => {
     const out = mkdtempSync(join(tmpdir(), "seomeow-site-login-"))
     await buildSite(out, { quiet: true, login: "https://login.example.org/start" })
     expect(readFileSync(join(out, "index.html"), "utf8")).toContain('href="https://login.example.org/start" data-login')
     expect(() => siteLoginUrl("javascript:alert(1)", DEFAULT_SITE_URL)).toThrow()
-  })
+  }, 60_000)
 })
 
 describe("public address config", () => {
@@ -597,7 +598,7 @@ describe("public address config", () => {
     expect(siteUrl("https://x.example/")).toBe("https://x.example")
     expect(() => siteUrl("javascript:alert(1)")).toThrow()
     expect(() => siteUrl("not a url")).toThrow()
-  })
+  }, 60_000)
 
   it("docs spell out the same default address as site/src/config.ts", () => {
     // Change DEFAULT_SITE_URL and this test lists the files to update.

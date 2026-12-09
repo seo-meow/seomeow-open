@@ -15,8 +15,13 @@
     "site/src/**/*.ts",
     "site/test/**/*.ts",
     "site/scripts/**/*.ts",
+    "site/insights-demo/**/*.ts",
+    "site/demo-pages/**/*.ts",
     "scripts/**/*.ts",
     "extensions/*/src/**/*.ts",
-    "extensions/*/test/**/*.ts"
+    "extensions/*/test/**/*.ts",
+    "workers/*/src/**/*.ts",
+    "workers/*/test/**/*.ts",
+    "workers/*/scripts/**/*.ts"
   ]
 }

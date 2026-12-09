@@ -3,6 +3,10 @@ id: custom-domain
 name: Свой домен
 icon: site/assets/icons/custom-domain.svg
 media: [site/assets/media/custom-domain.svg]
+examples:
+  - title: { ru: "Блог на своём домене", en: "A blog on its own domain" }
+    url: "demo/custom-domain/"
+    note: { ru: "Блог Alexandr_Palchikov через прокси сервиса на тестовом домене, запись DNS, проверки и конфиги Caddy, nginx, Traefik из одного запуска 9 декабря 2026", en: "The Alexandr_Palchikov blog through the service proxy on a test domain, the DNS record, checks and Caddy, nginx, Traefik configs from one run on 9 December 2026" }
 description:
   ru: "Блог канала открывается на своём домене (например blog.example.com) вместо поддомена seomeow.com: CNAME-запись на адрес блога, проверка DNS, сертификат только для проверенного домена. Бета: открытый сервис проверяет домен и готовит конфигурацию Caddy, Traefik или nginx (проверено вживую). На краю сети SeoMeow пока не включено: сегодня блог открывается на своём домене только за своим сервером. Canonical пока на поддомене."
   en: "The channel's blog opens on a domain of its own (for example blog.example.com) instead of a seomeow.com subdomain: a CNAME record to the blog, a DNS check, a certificate only for a checked domain. Beta: an open service checks the domain and generates a Caddy, Traefik or nginx config (run live). Not on at SeoMeow's edge yet: today the blog opens on its own domain only behind the owner's server. Canonical stays on the subdomain for now."
@@ -34,6 +38,7 @@ sources: [telegram]
 scopes: [channel:read]
 homepage: https://seomeow.com
 status: beta
+rank: 60
 settings:
   type: object
   required: [domain]

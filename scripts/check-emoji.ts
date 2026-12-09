@@ -34,7 +34,7 @@ export const ROOTS = [
 
 // out and .data: local output of extensions (extensions/*/.gitignore), may hold real users' text.
 const SKIP_DIRS = new Set(["node_modules", "dist", ".git", "coverage", "out", ".data"])
-const BINARY = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".woff", ".woff2", ".ttf", ".otf", ".pdf"])
+const BINARY = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".woff", ".woff2", ".ttf", ".otf", ".pdf", ".epub", ".gz"])
 const EMOJI = /[\p{Extended_Pictographic}\p{Emoji_Presentation}\u{FE0F}\u{20E3}\u{2713}\u{2714}\u{2705}\u{2611}]/gu
 
 export interface EmojiHit {

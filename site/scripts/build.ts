@@ -1,11 +1,12 @@
 import { execFileSync } from "node:child_process"
 import { createHash } from "node:crypto"
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
-import { dirname, join } from "node:path"
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { dirname, join, relative, sep } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { build } from "esbuild"
 import { DEFAULT_LOGIN_URL, DEFAULT_SITE_URL, feedbackApiBase, githubBlobUrl, showGithubLinks, siteLoginUrl, siteUrl } from "../src/config.js"
 import { DOCS } from "../src/docs.js"
+import { buildDemos } from "./demos.js"
 import { buildDocs } from "./docs.js"
 
 export const SITE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..")
@@ -20,11 +21,13 @@ export const INDEX_FILE = join(REPO_DIR, "registry", "index.json")
  * `site/index.html` itself loads `dist/app.js`, so the site also works served from the repo root.
  *   docs/<slug>.html, docs/docs.js  repository docs as site pages (site/src/docs.ts, scripts/docs.ts)
  *   manifests/<id>.yaml, schema/extension.schema.json  manifest files the pages link to
+ *   demo/<id>/      live examples behind "See an example" (scripts/demos.ts); `demos: false` skips them
+ *   fd-demo.js      fake-door counting for the demo pages (src/fakedoor-demo.ts), added to each of them
  * `url` is the public address of the marketplace (env SITE_URL, else DEFAULT_SITE_URL from
  * src/config.ts): it becomes the canonical link in index.html and replaces the default in llms.txt.
  * `showGithub` (env SITE_SHOW_GITHUB_LINKS, default off) shows links to GitHub (the repository is
  * public). `feedbackApi` (env SITE_FEEDBACK_API_BASE) is where the
- * feedback form posts.
+ * feedback form posts; the fake-door events go to `<feedbackApi>/events` (workers/fake-door).
  */
 export async function buildSite(
   outDir = join(SITE_DIR, "dist"),
@@ -34,7 +37,8 @@ export async function buildSite(
     showGithub = showGithubLinks(process.env.SITE_SHOW_GITHUB_LINKS),
     feedbackApi = process.env.SITE_FEEDBACK_API_BASE,
     login = process.env.SITE_LOGIN_URL,
-  }: { quiet?: boolean; url?: string; showGithub?: boolean; feedbackApi?: string; login?: string } = {},
+    demos = true,
+  }: { quiet?: boolean; url?: string; showGithub?: boolean; feedbackApi?: string; login?: string; demos?: boolean } = {},
 ): Promise<void> {
   const base = siteUrl(url)
   const feedbackBase = feedbackApiBase(feedbackApi)
@@ -98,11 +102,52 @@ export async function buildSite(
   html = html.replaceAll(`href="${DEFAULT_LOGIN_URL.replaceAll("&", "&amp;")}"`, `href="${loginHref.replaceAll("&", "&amp;")}"`)
   if (!showGithub) html = withoutGithubLinks(html)
   writeFileSync(join(outDir, "index.html"), html)
+  if (demos) {
+    await buildDemos(outDir, { quiet, siteUrl: base })
+    await build({
+      define,
+      entryPoints: [join(SITE_DIR, "src", "fakedoor-demo.ts")],
+      outfile: join(outDir, "fd-demo.js"),
+      bundle: true,
+      minify: true,
+      format: "iife",
+      target: "es2020",
+      conditions: ["source"],
+      legalComments: "none",
+      logLevel: quiet ? "silent" : "info",
+    })
+    injectDemoTracker(outDir)
+  }
   if (!quiet) {
     console.log(
       `Site built in ${outDir} for ${base}: ${index.count} extension(s), ${DOCS.length} doc page(s), GitHub links ${showGithub ? "on" : "off"}, feedback API ${feedbackBase ?? "not set"}.`,
     )
   }
+}
+
+/**
+ * Adds `<script src="<relative>/fd-demo.js" defer>` to every HTML page under `<outDir>/demo`, so a
+ * press of a demo's call to action is counted (src/fakedoor-demo.ts). Returns the pages changed.
+ */
+export function injectDemoTracker(outDir: string): string[] {
+  const changed: string[] = []
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name)
+      if (entry.isDirectory()) walk(path)
+      else if (entry.name.endsWith(".html")) {
+        const html = readFileSync(path, "utf8")
+        if (html.includes("fd-demo.js") || !html.includes("</body>")) continue
+        const depth = relative(outDir, dirname(path)).split(sep).length
+        const tag = `<script src="${"../".repeat(depth)}fd-demo.js" defer></script>`
+        writeFileSync(path, html.replace(/<\/body>(?![\s\S]*<\/body>)/, `${tag}\n</body>`))
+        changed.push(path)
+      }
+    }
+  }
+  const demoDir = join(outDir, "demo")
+  if (existsSync(demoDir)) walk(demoDir)
+  return changed
 }
 
 /** index.html without links to the (private) repository: the nav link goes, the noscript note points to registry.json. */

@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: jobs
+name: "Вакансии из канала"
+icon: site/assets/icons/jobs.svg
+media: [site/assets/media/jobs.svg]
+# Live examples: the "See an example" button on the extension page (an https address that answers, or a marketplace demo path).
+examples:
+  - title: { ru: "Exec Select - вакансия CFO", en: "Exec Select - CFO vacancy" }
+    url: "demo/jobs/execselect/?v=563-chief-financial-officer-cfo"
+    note: { ru: "Сайт вакансий из 100 постов канала (сохранены 8 декабря 2026), выбранная вакансия открыта справа", en: "A vacancy site from 100 posts of the channel (saved on 8 December 2026), the chosen vacancy open on the right" }
+  - title: { ru: "talients.agency - список вакансий", en: "talients.agency - the vacancy list" }
+    url: "demo/jobs/talients/"
+    note: { ru: "Канал агентства: вакансии вперемешку со статьями, статьи на сайт не попали", en: "An agency channel: vacancies among articles, the articles stay out" }
+  - title: { ru: "Зулия Лоикова HR - Ozon Банк, главный экономист", en: "Zulia Loikova HR - Ozon Bank, chief economist" }
+    url: "demo/jobs/zulialoikova/?v=8102-glavnyy-ekonomist-po-podgotovke"
+    note: { ru: "Канал HR-эксперта: вакансии вперемешку с новостями и советами", en: "An HR expert channel: vacancies among news and tips" }
+description:
+  ru: "Сайт вакансий из постов канала: список с фильтрами (город, удалёнка, зарплата, тег), страница на вакансию с разметкой Google Jobs и ссылкой на пост, sitemap.xml, llms.txt. Поля только из поста, у каждого виден источник; закрытые и устаревшие помечены, реклама не попадает. Бета: открытый сервис через публичный API; модель по ключу переписывает описание, без ключа разбор правилами. Кнопки в кабинете SeoMeow нет. Цена не решена."
+  en: "A vacancy site from the channel's posts: a list with filters (city, remote, salary, tag), a page per vacancy with Google Jobs markup and a link to the post, sitemap.xml, llms.txt. Fields only from the post, each with its source; closed and stale ones marked, ads stay out. Beta: an open service through the public API; a model with a key rewrites the description, rules without one. No SeoMeow dashboard button. Pricing not decided."
+author:
+  name: SeoMeow
+  github: seo-meow
+  url: https://seomeow.com
+# Contributors: add your GitHub login here with your first PR to this extension.
+contributors: [AleksandrPalchikov]
+version: 0.1.1
+changelog:
+  - version: 0.1.1
+    date: 2026-12-09
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/6
+    changes:
+      ru:
+        - "Демо-сайты в витрине: телефоны, личные почты и личные @имена из постов скрыты, у страниц noindex и canonical на адрес демо, без JobPosting и кнопки «Откликнуться», статус «открыта» на дату снимка"
+        - "Должность, компания, город и уровень от модели берутся, только если значение есть в её цитате из поста"
+        - "Если часть постов не загрузилась, прошлый сайт остаётся целым, а сборка завершается с ошибкой"
+      en:
+        - "Marketplace demo sites: phones, personal e-mails and personal @names from the posts are masked, pages have noindex and a canonical on the demo address, no JobPosting and no apply button, the open status is as of the snapshot date"
+        - "Title, company, city and level from the model are kept only when the value is in its quote from the post"
+        - "When some posts fail to load, the earlier site stays whole and the build exits with an error"
+  - version: 0.1.0
+    date: 2026-12-08
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/6
+    changes:
+      ru:
+        - "Первая версия (бета): открытый сервис extensions/jobs читает посты канала через публичный API, без рекламы (ADS, USER_ADS) и скрытых модерацией, находит посты с вакансиями и делит подборки на отдельные вакансии"
+        - "Поля вакансии (должность, компания, город, формат, занятость, зарплата и валюта, требования, обязанности, условия, контакт, дата) только из текста поста, у каждого источник и цитата; модель по ключу переписывает описание, числа и ссылки сверяются с постом"
+        - "Сайт вакансий: список с фильтрами, страница на вакансию с JSON-LD JobPosting, ссылкой на пост и пометкой закрытых и устаревших, sitemap.xml, llms.txt, светлая и тёмная тема"
+      en:
+        - "First version (beta): the open extensions/jobs service reads the channel's posts through the public API, without ads (ADS, USER_ADS) and posts hidden by moderation, finds vacancy posts and splits digests into separate vacancies"
+        - "Vacancy fields (title, company, city, format, employment, salary and currency, requirements, responsibilities, conditions, contact, date) only from the post text, each with its source and quote; a model with a key rewrites the description, numbers and links are checked against the post"
+        - "The vacancy site: a list with filters, a page per vacancy with JSON-LD JobPosting, a link to the post and closed and stale ones marked, sitemap.xml, llms.txt, light and dark theme"
+kind: builtin
+categories: [content, seo]
+sources: [telegram]
+scopes: [posts:read, channel:read]
+settings:
+  type: object
+  properties:
+    valid_days:
+      type: integer
+      title: Сколько дней вакансия открыта
+      description: "После этого срока от даты поста вакансия помечается устаревшей и уходит из sitemap и разметки Google Jobs. Закрытой её делает сам пост («закрыто», «уже нашли»)."
+      x-en:
+        title: Days a vacancy stays open
+        description: "After this many days from the post date a vacancy is marked stale and leaves the sitemap and the Google Jobs markup. The post itself closes it (\"closed\", \"position filled\")."
+      minimum: 1
+      maximum: 365
+      default: 30
+    scan_posts:
+      type: integer
+      title: Сколько последних постов просматривать
+      description: "Посты под тегами вакансий (#вакансия, #jobs, #hiring) читаются сверх этого числа."
+      x-en:
+        title: Latest posts to read
+        description: "Posts under vacancy tags (#вакансия, #jobs, #hiring) are read on top of this number."
+      minimum: 1
+      maximum: 1000
+      default: 100
+    rewrite_with_model:
+      type: boolean
+      title: Переписывать описание моделью
+      description: "Нужен ключ модели. Без него описание собирается из найденных полей по шаблону."
+      x-en:
+        title: Rewrite the description with a model
+        description: "Needs a model key. Without one the description is built from the fields found, by a template."
+      default: true
+homepage: https://seomeow.com
+status: beta
+rank: 10

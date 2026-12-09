@@ -58,6 +58,33 @@ function safeHref(url: string | undefined): string | null {
   return url && /^https?:\/\//i.test(url) ? url : null
 }
 
+/** An example's address: https as is, a marketplace demo path (demo/...) next to the built site. */
+export function exampleHref(url: string): string | null {
+  if (/^https:\/\//i.test(url)) return url
+  return /^demo\/[A-Za-z0-9._\-/?=&]+$/.test(url) && !url.includes("..") ? distHref(url) : null
+}
+
+/**
+ * "See an example" next to the main button: one example is a link, several are a menu of cases.
+ * Both open in a new tab. No examples, no button.
+ */
+export function examplesButton(ext: ExtensionManifest, lang: Lang): string {
+  const t = STRINGS[lang]
+  const items = (ext.examples ?? []).flatMap((e) => {
+    const href = exampleHref(e.url)
+    return href ? [{ href, title: e.title[lang], note: e.note?.[lang] }] : []
+  })
+  if (!items.length) return ""
+  if (items.length === 1) {
+    const [one] = items
+    return `<a class="btn btn-lg btn-example" href="${esc(one!.href)}" target="_blank" rel="noopener" title="${esc(one!.title)}" data-example data-track="detail-example" data-track-ext="${esc(ext.id)}">${esc(t.exampleCta)}${UI_ICONS.external}</a>`
+  }
+  const links = items
+    .map((i) => `<a class="examples-item" href="${esc(i.href)}" target="_blank" rel="noopener" data-track="example-item" data-track-ext="${esc(ext.id)}"><span class="examples-title">${esc(i.title)}${UI_ICONS.external}</span>${i.note ? `<span class="examples-note">${esc(i.note)}</span>` : ""}</a>`)
+    .join("")
+  return `<details class="examples" data-examples><summary class="btn btn-lg btn-example" data-track="detail-example" data-track-ext="${esc(ext.id)}">${esc(t.exampleCta)}${UI_ICONS.chevron}</summary><div class="examples-menu" role="group" aria-label="${esc(t.examplesMenu)}">${links}</div></details>`
+}
+
 /** The manifest file as served by the site (dist/manifests/<id>.yaml); GitHub only when GitHub links are on. */
 export function manifestUrl(id: string): string {
   const path = `registry/extensions/${encodeURIComponent(id)}/extension.yaml`
@@ -330,7 +357,7 @@ function devBlock(ext: ExtensionManifest, lang: Lang): string {
     <h3 id="dev-mcp-title">${esc(t.devMcpTitle)}</h3>
     <p class="hint">${esc(t.devMcpText)}</p>
     ${mcp}
-    <p class="dev-mcp-actions"><button type="button" class="btn" data-dev-open="customize" data-dev-ext="${esc(ext.id)}">${UI_ICONS.wrench}${esc(t.devCustomize)}</button></p>
+    <p class="dev-mcp-actions"><button type="button" class="btn" data-dev-open="customize" data-dev-ext="${esc(ext.id)}" data-track="dev-customize" data-track-ext="${esc(ext.id)}">${UI_ICONS.wrench}${esc(t.devCustomize)}</button></p>
   </section>
   ${copyBlock(JSON.stringify(ext, null, 2), lang)}
 </details>`
@@ -351,7 +378,7 @@ export function renderDetail(registry: RegistryIndex, id: string, lang: Lang, ch
   const action = !guide.action
     ? ""
     : guide.action.href && safeHref(guide.action.href)
-      ? `<p><a class="btn btn-primary" href="${esc(guide.action.href)}" target="_blank" rel="noopener">${esc(guide.action.label[lang])}</a></p>`
+      ? `<p><a class="btn btn-primary" href="${esc(guide.action.href)}" target="_blank" rel="noopener" data-track="guide-action" data-track-ext="${esc(ext.id)}">${esc(guide.action.label[lang])}</a></p>`
       : `<p><button type="button" class="btn btn-primary" disabled data-action-soon>${esc(guide.action.label[lang])} <span class="btn-soon">${esc(t.actionSoon)}</span></button></p>`
   const steps = guide.steps.map((s) => `<li>${esc(s[lang])}</li>`).join("")
   const widget =
@@ -366,7 +393,8 @@ export function renderDetail(registry: RegistryIndex, id: string, lang: Lang, ch
       ${badges(ext, lang, registry)}
     </div>
     <div class="detail-actions">
-      <button type="button" class="btn btn-go btn-lg" data-connect-jump aria-controls="connect">${esc(connectCtaLabel(ext, lang))}${UI_ICONS.arrow}</button>
+      ${examplesButton(ext, lang)}
+      <button type="button" class="btn btn-go btn-lg" data-connect-jump aria-controls="connect" data-track="${guideFor(ext).developer && !isCoreExtension(ext.id) && ext.status !== "planned" ? "detail-run-local" : "detail-connect"}" data-track-ext="${esc(ext.id)}">${esc(connectCtaLabel(ext, lang))}${UI_ICONS.arrow}</button>
     </div>
   </header>
   <div class="detail-media">${previewHtml(ext, lang, true)}</div>
@@ -469,7 +497,7 @@ export function renderConnect(ext: ExtensionManifest, lang: Lang, channel = ""):
   const chatButtons = (Object.keys(CHAT_LINKS) as ChatKey[])
     .map(
       (key) =>
-        `<a class="btn btn-lg flow-chat" href="${esc(data.chats[key].href)}" target="_blank" rel="noopener" data-connect-open="${key}" data-prefilled="${data.chats[key].prefilled}">${brandIcon(CHAT_LINKS[key].icon)}<span>${esc(CHAT_LINKS[key].name)}</span></a>`,
+        `<a class="btn btn-lg flow-chat" href="${esc(data.chats[key].href)}" target="_blank" rel="noopener" data-connect-open="${key}" data-prefilled="${data.chats[key].prefilled}" data-track="connect-chat" data-track-ext="${esc(ext.id)}">${brandIcon(CHAT_LINKS[key].icon)}<span>${esc(CHAT_LINKS[key].name)}</span></a>`,
     )
     .join("")
   const auto = guide.mode === "auto"
@@ -482,11 +510,11 @@ export function renderConnect(ext: ExtensionManifest, lang: Lang, channel = ""):
       ? `<h3>${esc(t.connectStep3Developer)}</h3>
         <p class="flow-line">${esc(t.connectStep3DeveloperText)}</p>
         ${copyBlock(developerRunCommand(ext.id, developer.demo), lang)}
-        ${docHrefDev ? `<div class="flow-actions"><a class="btn btn-lg" href="${esc(docHrefDev)}" data-connect-doc>${esc(t.connectStep3DeveloperDoc)}</a></div>` : ""}
+        ${docHrefDev ? `<div class="flow-actions"><a class="btn btn-lg" href="${esc(docHrefDev)}" data-connect-doc data-track="connect-doc" data-track-ext="${esc(ext.id)}">${esc(t.connectStep3DeveloperDoc)}</a></div>` : ""}
         <p class="flow-line" data-connect-later>${esc(t.connectStep3DeveloperLater)}</p>`
       : `<h3>${esc(auto ? t.connectStep3Auto : t.connectStep3)}</h3>
         <p class="flow-line">${esc(auto ? (guide.step3Note?.[lang] ?? t.connectStep3AutoText) : t.connectStep3Text)}</p>
-        <div class="flow-actions"><a class="btn btn-lg" href="${esc(data.dashboard)}" target="_blank" rel="noopener" data-connect-dashboard><img class="flow-logo" src="assets/seomeow-logo.png" alt="" width="20" height="20">${esc(t.connectOpenDashboard)}</a></div>`
+        <div class="flow-actions"><a class="btn btn-lg" href="${esc(data.dashboard)}" target="_blank" rel="noopener" data-connect-dashboard data-track="connect-dashboard" data-track-ext="${esc(ext.id)}"><img class="flow-logo" src="assets/seomeow-logo.png" alt="" width="20" height="20">${esc(t.connectOpenDashboard)}</a></div>`
   const title = planned ? t.connectTitlePlanned : developer ? t.connectTitleDeveloper : t.connectTitle
   return `<section class="panel connect-flow" id="connect" aria-labelledby="connect-title" data-connect data-ext="${esc(ext.id)}">
   <h2 id="connect-title">${esc(title)}</h2>
@@ -504,7 +532,7 @@ export function renderConnect(ext: ExtensionManifest, lang: Lang, channel = ""):
           <button type="button" class="prompt-more" data-prompt-toggle aria-expanded="false" aria-controls="connect-prompt">${esc(t.connectShowAll)}</button>
         </div>
         <div class="flow-actions">
-          <button type="button" class="btn btn-go btn-lg flow-copy" data-connect-copy>${UI_ICONS.copy}<span data-connect-copy-label>${esc(t.copy)}</span></button>
+          <button type="button" class="btn btn-go btn-lg flow-copy" data-connect-copy data-track="connect-copy" data-track-ext="${esc(ext.id)}">${UI_ICONS.copy}<span data-connect-copy-label>${esc(t.copy)}</span></button>
         </div>
       </div>
     </li>
@@ -644,7 +672,7 @@ export function forksBlock(registry: RegistryIndex, ext: ExtensionManifest, lang
   <h2 id="forks-title">${esc(t.forksTitle)}</h2>
   ${list}
   <p class="fork-actions">
-    <button type="button" class="btn" data-dev-open="customize" data-dev-ext="${esc(ext.id)}">${UI_ICONS.wrench}${esc(t.forksCta)}</button>
+    <button type="button" class="btn" data-dev-open="customize" data-dev-ext="${esc(ext.id)}" data-track="forks-customize" data-track-ext="${esc(ext.id)}">${UI_ICONS.wrench}${esc(t.forksCta)}</button>
     ${extensionDocLink(ext.id, t.devDocs)}
     <a class="btn" href="${esc(docHref("publish-your-version"))}">${esc(t.buildPublishLink)}</a>
     ${share}

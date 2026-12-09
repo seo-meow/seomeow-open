@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "count": 18,
+  "count": 20,
   "extensions": [
     {
       "id": "ads-erid",
@@ -8,6 +8,19 @@
       "icon": "site/assets/icons/ads-erid.svg",
       "media": [
         "site/assets/media/ads-erid.svg"
+      ],
+      "examples": [
+        {
+          "title": {
+            "ru": "Пост с erid в Telegram и его нет в блоге",
+            "en": "A post with an erid in Telegram, missing on the blog"
+          },
+          "url": "demo/ads-erid/",
+          "note": {
+            "ru": "Публичный канал whrdata, 2 декабря 2026: рекламный пост остался в Telegram, в блоге, карте сайта и llms.txt его нет",
+            "en": "The public whrdata channel, 2 December 2026: the ad stays in Telegram and is not on the blog, in the sitemap or in llms.txt"
+          }
+        }
       ],
       "description": {
         "ru": "Находит в постах рекламную маркировку (токен erid в тексте или ссылках, ИНН рекламодателя) и не публикует такие посты в блоге - их нет на сайте, в карте сайта и в llms.txt. В Telegram пост остаётся.",
@@ -68,7 +81,8 @@
         "posts:read"
       ],
       "homepage": "https://seomeow.com",
-      "status": "stable"
+      "status": "stable",
+      "rank": 5
     },
     {
       "id": "ai-alt",
@@ -76,6 +90,30 @@
       "icon": "site/assets/icons/ai-alt.svg",
       "media": [
         "site/assets/media/ai-alt.svg"
+      ],
+      "examples": [
+        {
+          "title": {
+            "ru": "Картинка с описанием от ИИ и без него",
+            "en": "A picture with an AI description and one without"
+          },
+          "url": "demo/ai-alt/",
+          "note": {
+            "ru": "Что слышит программа экранного доступа на двух постах блога Alexandr_Palchikov; новые описания на паузе с января 2026",
+            "en": "What a screen reader hears on two posts of the Alexandr_Palchikov blog; new descriptions paused since January 2026"
+          }
+        },
+        {
+          "title": {
+            "ru": "Пост блога с описанием картинки",
+            "en": "A blog post with an image description"
+          },
+          "url": "https://alexandr-palchikov.seomeow.com/post/158-shpagat-mezhdu-sibiryu-kelnom-prisazhivaytes",
+          "note": {
+            "ru": "Атрибут alt у фото: «Пакеты с кедровым кофе и информационные листы на столе.»",
+            "en": "The photo's alt attribute: a description of coffee packs and info sheets, in Russian"
+          }
+        }
       ],
       "description": {
         "ru": "Описания картинок в постах (атрибут alt), написанные ИИ, - по ним картинки понимают поисковики, ИИ-ассистенты и программы экранного доступа. Бета: новые описания сейчас не создаются (пауза с января 2026), блог показывает только сделанные раньше. Включено для каждого блога по умолчанию; выключение по каналу на ревью.",
@@ -155,7 +193,8 @@
         "posts:read"
       ],
       "homepage": "https://seomeow.com",
-      "status": "beta"
+      "status": "beta",
+      "rank": 110
     },
     {
       "id": "audio2text",
@@ -163,6 +202,19 @@
       "icon": "site/assets/icons/audio2text.svg",
       "media": [
         "site/assets/media/audio2text.svg"
+      ],
+      "examples": [
+        {
+          "title": {
+            "ru": "Голосовые посты блога с расшифровкой",
+            "en": "Voice posts of a blog with their transcripts"
+          },
+          "url": "demo/audio2text/",
+          "note": {
+            "ru": "Два голосовых блога Alexandr_Palchikov, расшифрованные сервисом через локальный whisper.cpp 9 декабря 2026, без правок",
+            "en": "Two voice posts of the Alexandr_Palchikov blog, transcribed by the service with local whisper.cpp on 9 December 2026, unedited"
+          }
+        }
       ],
       "description": {
         "ru": "Расшифровка голосовых, кружков, аудио и видео из постов канала в текст под постом: запись можно прочитать без звука, а поисковики и ИИ-ассистенты видят её содержание. Бета: открытый сервис находит записи через публичный API и CDN блога, расшифровывает их выбранным движком (локальный whisper.cpp без ключа или совместимый с OpenAI API по ключу; без движка демо) и готовит блок расшифровки и разметку для страницы поста. В самом блоге блока пока нет. Цена не решена.",
@@ -341,7 +393,8 @@
         }
       },
       "homepage": "https://seomeow.com",
-      "status": "beta"
+      "status": "beta",
+      "rank": 90
     },
     {
       "id": "avatar",
@@ -349,6 +402,19 @@
       "icon": "site/assets/icons/avatar.svg",
       "media": [
         "site/assets/media/avatar.svg"
+      ],
+      "examples": [
+        {
+          "title": {
+            "ru": "Разбор демо-канала",
+            "en": "A demo channel report"
+          },
+          "url": "demo/avatar/report.html",
+          "note": {
+            "ru": "Выдуманный демо-канал, правила без модели",
+            "en": "A made-up demo channel, rules without a model"
+          }
+        }
       ],
       "description": {
         "ru": "Вопрос к постам своего канала: ответ только по найденным постам со ссылками, от лица автора или как ассистент; нет ответа в постах - так и сказано. Разбор: теги, тон, как менялся по месяцам, что заходит (просмотры из ленты Telegram), идеи постов. Бета: открытый сервис на компьютере владельца через публичный API; модель по ключу, без ключа - подходящие посты и разбор без модели; инструменты MCP для своего ИИ-чата. Кнопки в кабинете SeoMeow нет. Цена не решена.",
@@ -572,7 +638,8 @@
         }
       },
       "homepage": "https://seomeow.com",
-      "status": "beta"
+      "status": "beta",
+      "rank": 80
     },
     {
       "id": "book",
@@ -580,6 +647,52 @@
       "icon": "site/assets/icons/book.svg",
       "media": [
         "site/assets/media/book.svg"
+      ],
+      "examples": [
+        {
+          "title": {
+            "ru": "Книга из канала Александра Пальчикова",
+            "en": "A book from Aleksandr Palchikov's channel"
+          },
+          "url": "demo/book/alex/book.pdf",
+          "note": {
+            "ru": "Сюжетный режим: модель выстроила арку из 31 поста живого канала, связки помечены «От редактора», тексты - слова автора, исправлены только опечатки",
+            "en": "Story mode: the model built an arc from 31 posts of a live channel, bridges marked as the editor's note, the texts are the author's with only typos fixed"
+          }
+        },
+        {
+          "title": {
+            "ru": "Та же книга в EPUB",
+            "en": "The same book as EPUB"
+          },
+          "url": "demo/book/alex/book.epub",
+          "note": {
+            "ru": "Для читалок; содержание в конце, книга открывается завязкой",
+            "en": "For e-readers; the contents come last, the book opens on the hook"
+          }
+        },
+        {
+          "title": {
+            "ru": "Книга в PDF",
+            "en": "The book as PDF"
+          },
+          "url": "demo/book/book.pdf",
+          "note": {
+            "ru": "Собрана из постов выдуманного демо-блога, без модели",
+            "en": "Made from the posts of a made-up demo blog, no model"
+          }
+        },
+        {
+          "title": {
+            "ru": "Книга в EPUB",
+            "en": "The book as EPUB"
+          },
+          "url": "demo/book/book.epub",
+          "note": {
+            "ru": "Тот же демо-блог: для читалок",
+            "en": "The same demo blog: for e-readers"
+          }
+        }
       ],
       "description": {
         "ru": "Книга из постов канала за период или по тегам: главы по темам или по месяцам, редактура моделью по желанию (модель старается сохранить голос, правки перечитать), обложка из названия и аватара. EPUB, PDF A5 и PDF для типографии с вылетами 3 мм. Реклама не попадает; если постов больше 400, сервис пишет «первые N из M». Бета: открытый сервис собирает книгу через публичный API; модель - по ключу, без ключа демо без редактуры. Кнопки в кабинете SeoMeow пока нет. Цена не решена.",
@@ -593,8 +706,31 @@
       "contributors": [
         "AleksandrPalchikov"
       ],
-      "version": "0.1.1",
+      "version": "0.2.0",
       "changelog": [
+        {
+          "version": "0.2.0",
+          "date": "2026-12-08",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "changes": {
+            "ru": [
+              "Сюжетный режим (structure story, --plan story): модель по заголовкам, датам, тегам и началам постов строит арку - завязка с самого острого поста, нарастание, поворот, развязка; цепляющие названия глав и связки до двух предложений с пометкой «От редактора»",
+              "План проверяется: порядок стадий, связки не длиннее двух предложений, ни одного числа, которого нет в выбранных постах; план сохраняется в story-plan.json и собирается повторно без модели (--story-plan)",
+              "Правка «Только опечатки» (editing typos): слова автора не заменяются - каждая правка сверяется по словам, лишняя возвращается к оригиналу; нецензурные слова убираются",
+              "--exclude-words: посты с указанными словами не попадают ни в книгу, ни к модели; стоимость модели в report.json, если ее сообщает провайдер (OpenRouter)",
+              "Пример: книга из канала Александра Пальчикова в PDF и EPUB"
+            ],
+            "en": [
+              "Story mode (structure story, --plan story): from titles, dates, tags and the start of each post the model builds an arc - a setup that opens on the sharpest post, rising, a turn, a resolution; catchy chapter titles and bridges of at most two sentences marked as the editor's note",
+              "The plan is checked: stage order, bridges of at most two sentences, no number that the chosen posts lack; it is saved to story-plan.json and rebuilds without a model (--story-plan)",
+              "Typos-only editing (editing typos): the author's words are not replaced - every edit is checked word by word, an overreaching one goes back to the original; obscene words are removed",
+              "--exclude-words: posts with the given words go neither into the book nor to the model; the model cost in report.json when the provider reports it (OpenRouter)",
+              "Example: a book from Aleksandr Palchikov's channel as PDF and EPUB"
+            ]
+          }
+        },
         {
           "version": "0.1.1",
           "date": "2026-12-01",
@@ -720,6 +856,15 @@
                   "title": "Chronologically",
                   "description": "By month; by year when there are more than 200 posts."
                 }
+              },
+              {
+                "const": "story",
+                "title": "Сюжетом",
+                "description": "Модель видит заголовки, даты, теги и начала постов и строит арку: завязка с самого острого поста, нарастание, поворот, развязка. Перед главами - связки до двух предложений с пометкой «От редактора». Модель берет не все посты. Нужен ключ модели или сохраненный план.",
+                "x-en": {
+                  "title": "As a story",
+                  "description": "The model sees titles, dates, tags and the start of each post and builds an arc: a setup that opens on the sharpest post, rising, a turn, a resolution. Before each chapter a bridge of at most two sentences marked as the editor's note. Not every post goes in. Needs a model key or a saved plan."
+                }
               }
             ]
           },
@@ -745,6 +890,15 @@
                 "x-en": {
                   "title": "Light",
                   "description": "Typos, repetition, punctuation. Needs a model key; without one only extra spaces are removed."
+                }
+              },
+              {
+                "const": "typos",
+                "title": "Только опечатки",
+                "description": "Модель исправляет только опечатки и убирает нецензурные слова; каждая правка проверяется, слова автора не заменяются. Без ключа - только лишние пробелы и нецензурные слова.",
+                "x-en": {
+                  "title": "Typos only",
+                  "description": "The model fixes typos only and removes obscene words; every edit is checked, the author's words are not replaced. Without a key, only extra spaces and obscene words."
                 }
               },
               {
@@ -837,7 +991,8 @@
         }
       },
       "homepage": "https://seomeow.com",
-      "status": "beta"
+      "status": "beta",
+      "rank": 70
     },
     {
       "id": "comments",
@@ -845,6 +1000,19 @@
       "icon": "site/assets/icons/comments.svg",
       "media": [
         "site/assets/media/comments.svg"
+      ],
+      "examples": [
+        {
+          "title": {
+            "ru": "Пост блога с обсуждением из Telegram",
+            "en": "A blog post with its Telegram discussion"
+          },
+          "url": "demo/comments/",
+          "note": {
+            "ru": "Настоящий пост блога Alexandr_Palchikov: список в HTML с разметкой, виджет Telegram и что видит поисковик",
+            "en": "A real post of the Alexandr_Palchikov blog: the list in HTML with markup, the Telegram widget and what a search engine sees"
+          }
+        }
       ],
       "description": {
         "ru": "Обсуждение поста из Telegram (ответы в группе обсуждений канала) под этим постом на сайте: официальным виджетом Telegram или списком в HTML страницы с разметкой schema.org Comment внутри BlogPosting. Бета: сервис в открытом репозитории работает без ключа; в блогах SeoMeow включается после решения команды.",
@@ -1059,7 +1227,109 @@
         }
       },
       "homepage": "https://seomeow.com",
-      "status": "beta"
+      "status": "beta",
+      "rank": 30
+    },
+    {
+      "id": "crosspost",
+      "name": "Кросспостинг",
+      "icon": "site/assets/icons/crosspost.svg",
+      "media": [
+        "site/assets/media/crosspost.svg"
+      ],
+      "examples": [
+        {
+          "title": {
+            "ru": "Один пост на 11 платформах",
+            "en": "One post on 11 platforms"
+          },
+          "url": "demo/crosspost/",
+          "note": {
+            "ru": "Сохранённый публичный пост с фото: вид в каждой сети, треды, формат, время и правка. Ничего не отправляется.",
+            "en": "A saved public post with a photo: the look on each network, threads, format, timing and editing. Nothing is sent."
+          }
+        }
+      ],
+      "description": {
+        "ru": "Посты блога в форматах 11 платформ. Автоадаптеры: Bluesky, Mastodon, Threads, LinkedIn, Facebook-страницы. VK, MAX, Дзен, ОК, X и Instagram - текст для копирования с объяснением ограничений API. Бета: запуск у себя, dry-run по умолчанию, отправка только с токеном и флагом, журнал против дублей. В кабинете SeoMeow не включается.",
+        "en": "Blog posts in 11 platform formats. Auto adapters: Bluesky, Mastodon, Threads, LinkedIn, Facebook Pages. VK, MAX, Dzen, OK, X and Instagram offer copyable text with API access restrictions explained. Beta: self-hosted, dry-run by default, sending needs a token and a flag, a journal prevents duplicates. Not available in the SeoMeow dashboard."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "github": "seo-meow",
+        "url": "https://seomeow.com"
+      },
+      "contributors": [
+        "AleksandrPalchikov"
+      ],
+      "version": "0.2.0",
+      "changelog": [
+        {
+          "version": "0.2.0",
+          "date": "2026-12-09",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "changes": {
+            "ru": [
+              "Время публикации по каждой площадке: сразу, задержка или дата с часовым поясом. Mastodon и Facebook-страницы откладывают пост сами, остальные - локальная очередь.",
+              "Варианты формата (полностью или тредом, анонс со ссылкой, коротко) и свой текст по площадке с проверкой лимита.",
+              "Пример: настоящие логотипы площадок, вид поста в каждой сети, правка, время и прикрепление файла без отправки.",
+              "Надёжность: журнал по ID поста и в папке пакета, ожидание готовности контейнера Threads, команда reconcile, быстрый проход по новым постам."
+            ],
+            "en": [
+              "Publish time per platform: now, a delay or a date with a time zone. Mastodon and Facebook Pages schedule natively, the rest use a local queue.",
+              "Format variants (full or thread, teaser with a link, short) and custom text per platform with a limit check.",
+              "Example: real platform logos, how the post looks on each network, editing, timing and attaching a file without sending.",
+              "Reliability: journal keyed by post ID and kept in the package folder, waiting for a ready Threads container, a reconcile command, a fast scan of new posts."
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2026-12-09",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "changes": {
+            "ru": [
+              "Первая локальная бета: пять автоадаптеров, шесть ручных форматов, dry-run, журнал отправки и пример без сети. Живые публикации не проверялись; PR ещё нет."
+            ],
+            "en": [
+              "First local beta: five auto adapters, six manual formats, dry-run, a delivery journal and an offline example. Live publishing has not been tested; no PR yet."
+            ]
+          }
+        }
+      ],
+      "kind": "builtin",
+      "categories": [
+        "crossposting",
+        "content"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read"
+      ],
+      "settings": {
+        "type": "object",
+        "properties": {
+          "dry_run": {
+            "type": "boolean",
+            "title": "Предпросмотр без отправки",
+            "description": "По умолчанию отправка выключена. Внешний сервис требует отдельный флаг --publish и токены в окружении.",
+            "x-en": {
+              "title": "Preview without sending",
+              "description": "Sending is off by default. The external service requires a separate --publish flag and tokens in the environment."
+            },
+            "default": true
+          }
+        }
+      },
+      "homepage": "https://seomeow.com",
+      "status": "beta",
+      "rank": 11
     },
     {
       "id": "custom-domain",
@@ -1067,6 +1337,19 @@
       "icon": "site/assets/icons/custom-domain.svg",
       "media": [
         "site/assets/media/custom-domain.svg"
+      ],
+      "examples": [
+        {
+          "title": {
+            "ru": "Блог на своём домене",
+            "en": "A blog on its own domain"
+          },
+          "url": "demo/custom-domain/",
+          "note": {
+            "ru": "Блог Alexandr_Palchikov через прокси сервиса на тестовом домене, запись DNS, проверки и конфиги Caddy, nginx, Traefik из одного запуска 9 декабря 2026",
+            "en": "The Alexandr_Palchikov blog through the service proxy on a test domain, the DNS record, checks and Caddy, nginx, Traefik configs from one run on 9 December 2026"
+          }
+        }
       ],
       "description": {
         "ru": "Блог канала открывается на своём домене (например blog.example.com) вместо поддомена seomeow.com: CNAME-запись на адрес блога, проверка DNS, сертификат только для проверенного домена. Бета: открытый сервис проверяет домен и готовит конфигурацию Caddy, Traefik или nginx (проверено вживую). На краю сети SeoMeow пока не включено: сегодня блог открывается на своём домене только за своим сервером. Canonical пока на поддомене.",
@@ -1115,6 +1398,7 @@
       ],
       "homepage": "https://seomeow.com",
       "status": "beta",
+      "rank": 60,
       "settings": {
         "type": "object",
         "required": [
@@ -1143,6 +1427,19 @@
       "icon": "site/assets/icons/embed.svg",
       "media": [
         "site/assets/media/embed.svg"
+      ],
+      "examples": [
+        {
+          "title": {
+            "ru": "Лента канала на стороннем сайте",
+            "en": "A channel's feed on another site"
+          },
+          "url": "demo/embed/",
+          "note": {
+            "ru": "Виджет показывает последние посты блога Alexandr_Palchikov прямо сейчас",
+            "en": "The widget shows the latest posts of the Alexandr_Palchikov blog live"
+          }
+        }
       ],
       "description": {
         "ru": "Лента последних постов канала на любом сайте: готовый код из кабинета вставляется в Tilda, WordPress или любой конструктор. Посты ведут на страницы блога.",
@@ -1263,7 +1560,8 @@
       },
       "homepage": "https://seomeow.com",
       "license": "Apache-2.0",
-      "status": "beta"
+      "status": "beta",
+      "rank": 40
     },
     {
       "id": "indexnow",
@@ -1271,6 +1569,19 @@
       "icon": "site/assets/icons/indexnow.svg",
       "media": [
         "site/assets/media/indexnow.svg"
+      ],
+      "examples": [
+        {
+          "title": {
+            "ru": "Какие запросы уходят поисковикам после поста",
+            "en": "The requests search engines get after a post"
+          },
+          "url": "demo/indexnow/",
+          "note": {
+            "ru": "Пост блога Alexandr_Palchikov и 6 запросов IndexNow, собранных клиентом сервиса локально; ключ скрыт, ответов поисковиков нет",
+            "en": "A post of the Alexandr_Palchikov blog and the 6 IndexNow requests the service client made locally; the key is hidden, no engine answers"
+          }
+        }
       ],
       "description": {
         "ru": "Сообщает поисковикам о новых и изменённых постах по протоколу IndexNow (Яндекс, Bing и другие участники протокола), а Google получает обновлённую карту сайта, чтобы страницы индексировались быстрее. Включено для каждого блога по умолчанию; выключение по каналу на ревью, пока работает у всех.",
@@ -1415,7 +1726,8 @@
         "posts:read"
       ],
       "homepage": "https://seomeow.com",
-      "status": "stable"
+      "status": "stable",
+      "rank": 2
     },
     {
       "id": "insights",
@@ -1528,8 +1840,22 @@
           }
         }
       },
+      "examples": [
+        {
+          "title": {
+            "ru": "Канал Aleksandr Palchikov - отчёт за 12 месяцев",
+            "en": "Aleksandr Palchikov's channel - a 12-month report"
+          },
+          "url": "demo/insights/",
+          "note": {
+            "ru": "Только открытые данные (лента t.me/s, API блога, подсказки Яндекса и Google), сохранены 8 декабря 2026; без данных кабинета",
+            "en": "Public data only (the t.me/s feed, the blog API, Yandex and Google suggestions), saved on 8 December 2026; no dashboard data"
+          }
+        }
+      ],
       "homepage": "https://seomeow.com",
-      "status": "beta"
+      "status": "beta",
+      "rank": 120
     },
     {
       "id": "is-ai-ready",
@@ -1537,6 +1863,19 @@
       "icon": "site/assets/icons/is-ai-ready.svg",
       "media": [
         "site/assets/media/is-ai-ready.svg"
+      ],
+      "examples": [
+        {
+          "title": {
+            "ru": "Проверка на seomeow.com",
+            "en": "The check on seomeow.com"
+          },
+          "url": "https://seomeow.com/is-ai-ready",
+          "note": {
+            "ru": "Страница пока в оформлении GolOps",
+            "en": "The page is in GolOps design for now"
+          }
+        }
       ],
       "description": {
         "ru": "Проверка готовности блога к ИИ-поиску - что видят ИИ-ассистенты и поисковики на главной странице блога (заголовки, описание, разметка, читаемость, robots.txt, sitemap, llms.txt) и что поправить. Запуск из кабинета блога кнопкой «Проверить блог» (бета: кнопка появится после запуска; сама проверка работает по ссылке уже сейчас): проверка открывается на seomeow.com/is-ai-ready, страница пока в оформлении GolOps.",
@@ -1648,7 +1987,160 @@
         "channel:read"
       ],
       "homepage": "https://seomeow.com",
-      "status": "beta"
+      "status": "beta",
+      "rank": 130
+    },
+    {
+      "id": "jobs",
+      "name": "Вакансии из канала",
+      "icon": "site/assets/icons/jobs.svg",
+      "media": [
+        "site/assets/media/jobs.svg"
+      ],
+      "examples": [
+        {
+          "title": {
+            "ru": "Exec Select - вакансия CFO",
+            "en": "Exec Select - CFO vacancy"
+          },
+          "url": "demo/jobs/execselect/?v=563-chief-financial-officer-cfo",
+          "note": {
+            "ru": "Сайт вакансий из 100 постов канала (сохранены 8 декабря 2026), выбранная вакансия открыта справа",
+            "en": "A vacancy site from 100 posts of the channel (saved on 8 December 2026), the chosen vacancy open on the right"
+          }
+        },
+        {
+          "title": {
+            "ru": "talients.agency - список вакансий",
+            "en": "talients.agency - the vacancy list"
+          },
+          "url": "demo/jobs/talients/",
+          "note": {
+            "ru": "Канал агентства: вакансии вперемешку со статьями, статьи на сайт не попали",
+            "en": "An agency channel: vacancies among articles, the articles stay out"
+          }
+        },
+        {
+          "title": {
+            "ru": "Зулия Лоикова HR - Ozon Банк, главный экономист",
+            "en": "Zulia Loikova HR - Ozon Bank, chief economist"
+          },
+          "url": "demo/jobs/zulialoikova/?v=8102-glavnyy-ekonomist-po-podgotovke",
+          "note": {
+            "ru": "Канал HR-эксперта: вакансии вперемешку с новостями и советами",
+            "en": "An HR expert channel: vacancies among news and tips"
+          }
+        }
+      ],
+      "description": {
+        "ru": "Сайт вакансий из постов канала: список с фильтрами (город, удалёнка, зарплата, тег), страница на вакансию с разметкой Google Jobs и ссылкой на пост, sitemap.xml, llms.txt. Поля только из поста, у каждого виден источник; закрытые и устаревшие помечены, реклама не попадает. Бета: открытый сервис через публичный API; модель по ключу переписывает описание, без ключа разбор правилами. Кнопки в кабинете SeoMeow нет. Цена не решена.",
+        "en": "A vacancy site from the channel's posts: a list with filters (city, remote, salary, tag), a page per vacancy with Google Jobs markup and a link to the post, sitemap.xml, llms.txt. Fields only from the post, each with its source; closed and stale ones marked, ads stay out. Beta: an open service through the public API; a model with a key rewrites the description, rules without one. No SeoMeow dashboard button. Pricing not decided."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "github": "seo-meow",
+        "url": "https://seomeow.com"
+      },
+      "contributors": [
+        "AleksandrPalchikov"
+      ],
+      "version": "0.1.1",
+      "changelog": [
+        {
+          "version": "0.1.1",
+          "date": "2026-12-09",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/6",
+          "changes": {
+            "ru": [
+              "Демо-сайты в витрине: телефоны, личные почты и личные @имена из постов скрыты, у страниц noindex и canonical на адрес демо, без JobPosting и кнопки «Откликнуться», статус «открыта» на дату снимка",
+              "Должность, компания, город и уровень от модели берутся, только если значение есть в её цитате из поста",
+              "Если часть постов не загрузилась, прошлый сайт остаётся целым, а сборка завершается с ошибкой"
+            ],
+            "en": [
+              "Marketplace demo sites: phones, personal e-mails and personal @names from the posts are masked, pages have noindex and a canonical on the demo address, no JobPosting and no apply button, the open status is as of the snapshot date",
+              "Title, company, city and level from the model are kept only when the value is in its quote from the post",
+              "When some posts fail to load, the earlier site stays whole and the build exits with an error"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2026-12-08",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/6",
+          "changes": {
+            "ru": [
+              "Первая версия (бета): открытый сервис extensions/jobs читает посты канала через публичный API, без рекламы (ADS, USER_ADS) и скрытых модерацией, находит посты с вакансиями и делит подборки на отдельные вакансии",
+              "Поля вакансии (должность, компания, город, формат, занятость, зарплата и валюта, требования, обязанности, условия, контакт, дата) только из текста поста, у каждого источник и цитата; модель по ключу переписывает описание, числа и ссылки сверяются с постом",
+              "Сайт вакансий: список с фильтрами, страница на вакансию с JSON-LD JobPosting, ссылкой на пост и пометкой закрытых и устаревших, sitemap.xml, llms.txt, светлая и тёмная тема"
+            ],
+            "en": [
+              "First version (beta): the open extensions/jobs service reads the channel's posts through the public API, without ads (ADS, USER_ADS) and posts hidden by moderation, finds vacancy posts and splits digests into separate vacancies",
+              "Vacancy fields (title, company, city, format, employment, salary and currency, requirements, responsibilities, conditions, contact, date) only from the post text, each with its source and quote; a model with a key rewrites the description, numbers and links are checked against the post",
+              "The vacancy site: a list with filters, a page per vacancy with JSON-LD JobPosting, a link to the post and closed and stale ones marked, sitemap.xml, llms.txt, light and dark theme"
+            ]
+          }
+        }
+      ],
+      "kind": "builtin",
+      "categories": [
+        "content",
+        "seo"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read",
+        "channel:read"
+      ],
+      "settings": {
+        "type": "object",
+        "properties": {
+          "valid_days": {
+            "type": "integer",
+            "title": "Сколько дней вакансия открыта",
+            "description": "После этого срока от даты поста вакансия помечается устаревшей и уходит из sitemap и разметки Google Jobs. Закрытой её делает сам пост («закрыто», «уже нашли»).",
+            "x-en": {
+              "title": "Days a vacancy stays open",
+              "description": "After this many days from the post date a vacancy is marked stale and leaves the sitemap and the Google Jobs markup. The post itself closes it (\"closed\", \"position filled\")."
+            },
+            "minimum": 1,
+            "maximum": 365,
+            "default": 30
+          },
+          "scan_posts": {
+            "type": "integer",
+            "title": "Сколько последних постов просматривать",
+            "description": "Посты под тегами вакансий (#вакансия, #jobs, #hiring) читаются сверх этого числа.",
+            "x-en": {
+              "title": "Latest posts to read",
+              "description": "Posts under vacancy tags (#вакансия, #jobs, #hiring) are read on top of this number."
+            },
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100
+          },
+          "rewrite_with_model": {
+            "type": "boolean",
+            "title": "Переписывать описание моделью",
+            "description": "Нужен ключ модели. Без него описание собирается из найденных полей по шаблону.",
+            "x-en": {
+              "title": "Rewrite the description with a model",
+              "description": "Needs a model key. Without one the description is built from the fields found, by a template."
+            },
+            "default": true
+          }
+        }
+      },
+      "homepage": "https://seomeow.com",
+      "status": "beta",
+      "rank": 10
     },
     {
       "id": "llms-txt",
@@ -1656,6 +2148,15 @@
       "icon": "site/assets/icons/llms-txt.svg",
       "media": [
         "site/assets/media/llms-txt.svg"
+      ],
+      "examples": [
+        {
+          "title": {
+            "ru": "llms.txt блога Александра Пальчикова",
+            "en": "Aleksandr Palchikov's blog llms.txt"
+          },
+          "url": "https://alexandr-palchikov.seomeow.com/llms.txt"
+        }
       ],
       "description": {
         "ru": "Файл /llms.txt на адресе блога — описание канала и навигация по постам в формате, удобном для ИИ-ассистентов и ИИ-поиска.",
@@ -1736,7 +2237,8 @@
         "channel:read"
       ],
       "homepage": "https://seomeow.com",
-      "status": "stable"
+      "status": "stable",
+      "rank": 3
     },
     {
       "id": "max-export",
@@ -1808,7 +2310,8 @@
         "channel:read"
       ],
       "homepage": "https://seomeow.com",
-      "status": "beta"
+      "status": "beta",
+      "rank": 140
     },
     {
       "id": "rss",
@@ -1816,6 +2319,19 @@
       "icon": "site/assets/icons/rss.svg",
       "media": [
         "site/assets/media/rss.svg"
+      ],
+      "examples": [
+        {
+          "title": {
+            "ru": "Ленты блога Александра Пальчикова",
+            "en": "Aleksandr Palchikov's blog feeds"
+          },
+          "url": "demo/rss/",
+          "note": {
+            "ru": "RSS, Atom и JSON Feed, которые сервис лент собрал из публичных постов блога 9 декабря 2026; в самом блоге расширение пока выключено",
+            "en": "RSS, Atom and JSON Feed the feed service built from the blog's public posts on 9 December 2026; the extension is still off on the blog itself"
+          }
+        }
       ],
       "description": {
         "ru": "Лента новых постов блога для RSS-читалок, Telegram-ботов и рассылок. В ленте полный текст поста или только его начало со ссылкой на блог.",
@@ -1911,7 +2427,8 @@
         }
       },
       "homepage": "https://seomeow.com",
-      "status": "beta"
+      "status": "beta",
+      "rank": 100
     },
     {
       "id": "site-sync",
@@ -1919,6 +2436,19 @@
       "icon": "site/assets/icons/site-sync.svg",
       "media": [
         "site/assets/media/site-sync.svg"
+      ],
+      "examples": [
+        {
+          "title": {
+            "ru": "Посты блога на сайте автора",
+            "en": "Blog posts on the author's own site"
+          },
+          "url": "demo/site-sync/",
+          "note": {
+            "ru": "Три свежих поста блога Alexandr_Palchikov, доставленные вебхуком и записанные приёмником для Node, 9 декабря 2026",
+            "en": "The three newest posts of the Alexandr_Palchikov blog, delivered by webhook and written by the Node receiver, 9 December 2026"
+          }
+        }
       ],
       "description": {
         "ru": "Каждый новый или изменённый пост целиком попадает на сайт владельца канала отдельной страницей: подписанным вебхуком с полным постом. Готовые приёмники: WordPress (плагин), Next.js, Express и любой сервер на Node. Бета: доставка работает как отдельный открытый сервис по публичному API блога; в кабинете SeoMeow переключателя пока нет. Страница SeoMeow остаётся в поиске; canonical и редирект на сайт - только после подтверждения владения доменом, блог их пока не применяет.",
@@ -2169,7 +2699,8 @@
         }
       },
       "homepage": "https://seomeow.com",
-      "status": "beta"
+      "status": "beta",
+      "rank": 50
     },
     {
       "id": "sitemap",
@@ -2177,6 +2708,30 @@
       "icon": "site/assets/icons/sitemap.svg",
       "media": [
         "site/assets/media/sitemap.svg"
+      ],
+      "examples": [
+        {
+          "title": {
+            "ru": "sitemap.xml блога Александра Пальчикова",
+            "en": "Aleksandr Palchikov's blog sitemap.xml"
+          },
+          "url": "https://alexandr-palchikov.seomeow.com/sitemap.xml",
+          "note": {
+            "ru": "Свежие посты и разделы",
+            "en": "Recent posts and sections"
+          }
+        },
+        {
+          "title": {
+            "ru": "sitemap-archive.xml того же блога",
+            "en": "sitemap-archive.xml of the same blog"
+          },
+          "url": "https://alexandr-palchikov.seomeow.com/sitemap-archive.xml",
+          "note": {
+            "ru": "Старые посты",
+            "en": "Older posts"
+          }
+        }
       ],
       "description": {
         "ru": "Автоматическая карта сайта блога для поисковиков - sitemap.xml со свежими постами и разделами и sitemap-archive.xml со старыми постами, обе в robots.txt. Посты, закрытые от поиска, в карту не попадают.",
@@ -2304,7 +2859,8 @@
         "posts:read"
       ],
       "homepage": "https://seomeow.com",
-      "status": "stable"
+      "status": "stable",
+      "rank": 1
     },
     {
       "id": "translate",
@@ -2312,6 +2868,19 @@
       "icon": "site/assets/icons/translate.svg",
       "media": [
         "site/assets/media/translate.svg"
+      ],
+      "examples": [
+        {
+          "title": {
+            "ru": "Пост блога на английском и немецком",
+            "en": "A blog post in English and German"
+          },
+          "url": "demo/translate/",
+          "note": {
+            "ru": "Настоящий пост блога Alexandr_Palchikov рядом с переводами, которые сделал сам сервис (модель gpt-4o-mini), сохранено 9 декабря 2026",
+            "en": "A real post of the Alexandr_Palchikov blog next to the translations the service made (model gpt-4o-mini), saved on 9 December 2026"
+          }
+        }
       ],
       "description": {
         "ru": "Версии блога на выбранных языках (<канал>.seomeow.com/en/...): свои страницы, hreflang, карта сайта и llms.txt на каждый язык, чтобы канал находили поиск и ИИ-ассистенты в других странах. Перевод с адаптацией под культуру и списком терминов, которые не переводятся. Бета: открытый сервис переводит посты через публичный API и собирает эти страницы; модель - по ключу, без ключа демо-режим. В самом блоге адресов /en/ пока нет. Цена не решена: отдельно или в Basic.",
@@ -2475,6 +3044,7 @@
       },
       "homepage": "https://seomeow.com",
       "status": "beta",
+      "rank": 20,
       "pricing": "paid"
     },
     {
@@ -2483,6 +3053,19 @@
       "icon": "site/assets/icons/youtube-transcript.svg",
       "media": [
         "site/assets/media/youtube-transcript.svg"
+      ],
+      "examples": [
+        {
+          "title": {
+            "ru": "Пост с видео YouTube и расшифровкой",
+            "en": "A post with a YouTube video and its transcript"
+          },
+          "url": "https://alexandr-palchikov.seomeow.com/post/96-modu-psikhoterapevtov",
+          "note": {
+            "ru": "Блок «Полный транскрипт видео» под видео",
+            "en": "The \"Full video transcript\" block under the video"
+          }
+        }
       ],
       "description": {
         "ru": "Если в посте есть ссылка на видео YouTube, под видео в блоге появляется его полная расшифровка текстом - видео можно прочитать, а не только посмотреть. Включено для каждого блога по умолчанию; выключение по каналу на ревью, пока работает у всех. Цена уточняется: сейчас работает бесплатно для всех блогов.",
@@ -2581,6 +3164,7 @@
       ],
       "homepage": "https://seomeow.com",
       "status": "stable",
+      "rank": 4,
       "pricing": "paid"
     }
   ]

@@ -1,0 +1,21 @@
+# Fake-door receiver (README.md). Placeholders only: nothing here points to a real account.
+name = "seomeow-fake-door"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# Serve it on the same host as SITE_FEEDBACK_API_BASE, path /events (and /report):
+# routes = [
+#   { pattern = "<feedback-api-host>/events", zone_name = "<zone>" },
+#   { pattern = "<feedback-api-host>/report", zone_name = "<zone>" },
+# ]
+
+[vars]
+ALLOWED_ORIGINS = "https://extensions.seomeow.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "seomeow-fake-door"
+database_id = "<D1_DATABASE_ID>"
+
+# REPORT_TOKEN is a secret: wrangler secret put REPORT_TOKEN

@@ -3,6 +3,10 @@ id: audio2text
 name: Аудио и видео в текст
 icon: site/assets/icons/audio2text.svg
 media: [site/assets/media/audio2text.svg]
+examples:
+  - title: { ru: "Голосовые посты блога с расшифровкой", en: "Voice posts of a blog with their transcripts" }
+    url: "demo/audio2text/"
+    note: { ru: "Два голосовых блога Alexandr_Palchikov, расшифрованные сервисом через локальный whisper.cpp 9 декабря 2026, без правок", en: "Two voice posts of the Alexandr_Palchikov blog, transcribed by the service with local whisper.cpp on 9 December 2026, unedited" }
 description:
   ru: "Расшифровка голосовых, кружков, аудио и видео из постов канала в текст под постом: запись можно прочитать без звука, а поисковики и ИИ-ассистенты видят её содержание. Бета: открытый сервис находит записи через публичный API и CDN блога, расшифровывает их выбранным движком (локальный whisper.cpp без ключа или совместимый с OpenAI API по ключу; без движка демо) и готовит блок расшифровки и разметку для страницы поста. В самом блоге блока пока нет. Цена не решена."
   en: "Voice messages, round videos, audio and video from channel posts as text under the post: readable without sound and visible to search engines and AI assistants. Beta: an open service finds recordings through the public API and the blog CDN, transcribes them with the chosen engine (local whisper.cpp, no key, or an OpenAI-compatible API; a demo without one) and prepares the transcript block and markup for the post page. The blog shows no block yet. Pricing not decided."
@@ -122,3 +126,4 @@ settings:
       default: false
 homepage: https://seomeow.com
 status: beta
+rank: 90

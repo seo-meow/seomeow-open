@@ -30,6 +30,8 @@ export interface BookChapter {
   file: string
   anchor: string
   posts: BookPost[]
+  /** Story books: the editor's bridge before the chapter (not the author's words). */
+  bridge?: string
 }
 
 export interface Book {
@@ -50,7 +52,12 @@ export interface Book {
   coverRaster?: { data: Buffer; mediaType: "image/png" | "image/jpeg"; ext: "png" | "jpg" }
   stats: { posts: number; chars: number; pages_a5: number; images: number }
   notes: string[]
+  /** A story book: chapters open with bridges, and the contents go to the end of the print book. */
+  story: boolean
 }
+
+/** The label over an editor's bridge, so a reader never takes it for the author's words. */
+export const BRIDGE_LABEL: Record<string, string> = { ru: "От редактора", en: "Editor's note" }
 
 const norm = (s: string) => s.replace(/\s+/g, " ").replace(/[\s.!?:;,-]+$/, "").trim().toLowerCase()
 
@@ -127,7 +134,7 @@ export async function assemble(i: AssembleInput): Promise<Book> {
       const { title } = postTitle(p)
       return { slug: p.slug, anchor, title, date: p.createdAt, dateLabel: formatDate(p.createdAt, lang), url: `${i.channel.baseLink.replace(/\/+$/, "")}/post/${encodeURIComponent(p.slug)}`, html: "", printHtml: "", chars: 0 }
     })
-    chapters.push({ title: c.title, file, anchor: `chapter-${ci + 1}`, posts })
+    chapters.push({ title: c.title, file, anchor: `chapter-${ci + 1}`, posts, ...(c.bridge ? { bridge: c.bridge } : {}) })
   })
   const bySlug = new Map(i.plan.chapters.flatMap((c) => c.posts).map((p) => [p.slug, p]))
   // Images first, in reading order, so every post sees the same names in both outputs.
@@ -158,10 +165,11 @@ export async function assemble(i: AssembleInput): Promise<Book> {
       chars += bp.chars
     }
   const allPosts = chapters.flatMap((c) => c.posts)
-  const first = allPosts[0]?.date
-  const last = allPosts.at(-1)?.date
+  const dates = allPosts.map((p) => p.date).sort((a, b) => Date.parse(a) - Date.parse(b))
+  const first = dates[0]
+  const last = dates.at(-1)
   const periodLabel = first && last ? T[lang as "ru" | "en"]?.period(formatDate(first, lang), formatDate(last, lang)) ?? `${first.slice(0, 10)} - ${last.slice(0, 10)}` : ""
-  const title = i.title?.trim() || i.channel.name
+  const title = i.title?.trim() || i.plan.bookTitle?.trim() || i.channel.name
   const author = i.author?.trim() || i.channel.name
   const avatar = i.channel.image && i.images ? await i.images.get(i.channel.image, "avatar") : null
   const footer = i.channel.tgLink.replace(/^https?:\/\//, "")
@@ -180,6 +188,7 @@ export async function assemble(i: AssembleInput): Promise<Book> {
     coverSvg: coverSvg({ title, author: author === title ? (T[lang as "ru" | "en"] ?? T.en).by : author, subtitle: periodLabel, footer, avatar }),
     stats: { posts: allPosts.length, chars, pages_a5: Math.max(1, Math.ceil(chars / 2000)), images: resolved.size },
     notes: i.notes,
+    story: i.plan.method === "story-model" || i.plan.method === "story-file",
   }
 }
 

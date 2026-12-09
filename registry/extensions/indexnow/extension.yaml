@@ -3,6 +3,10 @@ id: indexnow
 name: IndexNow
 icon: site/assets/icons/indexnow.svg
 media: [site/assets/media/indexnow.svg]
+examples:
+  - title: { ru: "Какие запросы уходят поисковикам после поста", en: "The requests search engines get after a post" }
+    url: "demo/indexnow/"
+    note: { ru: "Пост блога Alexandr_Palchikov и 6 запросов IndexNow, собранных клиентом сервиса локально; ключ скрыт, ответов поисковиков нет", en: "A post of the Alexandr_Palchikov blog and the 6 IndexNow requests the service client made locally; the key is hidden, no engine answers" }
 description:
   ru: Сообщает поисковикам о новых и изменённых постах по протоколу IndexNow (Яндекс, Bing и другие участники протокола), а Google получает обновлённую карту сайта, чтобы страницы индексировались быстрее. Включено для каждого блога по умолчанию; выключение по каналу на ревью, пока работает у всех.
   en: Notifies search engines about new and updated posts via the IndexNow protocol (Yandex, Bing and other participating engines) and sends Google the updated sitemap, so pages get indexed faster. On for every blog by default; turning it off per channel is in review, for now it works for everyone.
@@ -91,3 +95,4 @@ sources: [telegram]
 scopes: [posts:read]
 homepage: https://seomeow.com
 status: stable
+rank: 2

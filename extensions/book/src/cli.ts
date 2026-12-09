@@ -12,8 +12,13 @@
  *
  * Common: --blog <channel|host|url>, --source api|fixture, --out <dir>, --title, --author,
  * --cover-file <jpg|png>, --no-images, --max-posts N (default 400), --max-pages N (default 60).
+ * Story: --plan story|thematic|chronological (this run's structure), --story-plan <story-plan.json>
+ * (a saved plan, no model call), --story-posts MIN-MAX (default 12-60), --voice-file <txt> (style
+ * rules for titles and bridges), --exclude-words <txt> (one word per line: posts with any of them
+ * stay out; keep that file outside the repository).
  * When a limit cuts the book, estimate and build print a "warning:" line saying "the first N of M".
  */
+import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
 
@@ -24,7 +29,8 @@ import { checkBlogUrl, resilientFetch } from "./net.js"
 import { findChrome } from "./print.js"
 import { chooseProvider, ConfigError, type Provider } from "./providers.js"
 import { BlogError, type BuildReport, BookService, ConfirmationNeeded, ExtensionOffError } from "./service.js"
-import { fileStore, Installation, memoryStore, SettingsError, settingKeys } from "./state.js"
+import { fileStore, Installation, memoryStore, SettingsError, settingKeys, type Structure } from "./state.js"
+import { StoryError, type StoryPlanFile } from "./story.js"
 
 type Env = Record<string, string | undefined>
 type Print = (s: string) => void
@@ -79,6 +85,9 @@ function warn(r: { warnings: string[] }, print: Print): void {
 
 function summary(r: BuildReport, dir: string, print: Print): void {
   print(`book: ${r.posts}${r.truncated ? ` of ${r.matched} matching` : ""} posts, ${r.chars} characters, about ${r.pages_a5} A5 pages, ${r.plan.chapters.length} chapters (${r.plan.method})`)
+  if (r.plan.left_out) print(`story: ${r.plan.chapters.reduce((n, c) => n + c.posts, 0)} posts in the story, ${r.plan.left_out.length} left out; plan saved to ${join(dir, "story-plan.json")}`)
+  if (r.excluded_by_words) print(`left out by --exclude-words: ${r.excluded_by_words}`)
+  if (r.model_usage) print(`model: ${r.model_usage.calls} calls, ${r.model_usage.prompt_tokens} + ${r.model_usage.completion_tokens} tokens${r.model_usage.cost_usd !== null ? `, ${r.model_usage.cost_usd.toFixed(4)} USD` : ""}`)
   print(`left out: ads ${r.excluded.ads}, hidden ${r.excluded.violation}, forwarded ${r.excluded.forwarded}, outside the period ${r.excluded.out_of_period}, failed ${r.excluded.failed}`)
   print(`editing: ${r.editing} with ${r.provider}${r.demo && r.editing !== "as_is" ? " - demo, no model: only extra spaces removed" : ""}; ${JSON.stringify(r.edits)}`)
   for (const o of r.outputs) print(`  ${join(dir, o.file)}  ${Math.round(o.bytes / 1024)} KB${o.pages ? `, ${o.pages} pages` : ""}`)
@@ -110,8 +119,35 @@ export async function main(argv: string[], env: Env = process.env, print: Print 
     })()
     const outDir = flag(a, "out") ?? join(outRoot, demo ? "demo" : sub)
     const chrome = deps.chrome !== undefined ? deps.chrome : findChrome(env)
+    const readText = (k: string) => {
+      const f = flag(a, k)
+      if (!f) return undefined
+      try {
+        return readFileSync(f, "utf8")
+      } catch (e) {
+        throw new SettingsError(`--${k} ${f}: ${(e as NodeJS.ErrnoException).code ?? (e as Error).message}`)
+      }
+    }
+    const planFlag = flag(a, "plan")
+    if (planFlag !== undefined && !["story", "thematic", "chronological"].includes(planFlag)) throw new SettingsError("--plan: story, thematic or chronological")
+    const storyPosts = flag(a, "story-posts")
+    const range = storyPosts ? /^(\d+)-(\d+)$/.exec(storyPosts) : null
+    if (storyPosts && (!range || Number(range[1]) < 4 || Number(range[1]) > Number(range[2]))) throw new SettingsError("--story-posts: MIN-MAX, for example 20-40 (MIN at least 4)")
+    const storyPlanText = readText("story-plan")
+    let storyPlan: StoryPlanFile | undefined
+    if (storyPlanText !== undefined)
+      try {
+        storyPlan = JSON.parse(storyPlanText) as StoryPlanFile
+        if (!Array.isArray(storyPlan.chapters)) throw new Error("no chapters")
+      } catch (e) {
+        throw new SettingsError(`--story-plan: not a story plan (${(e as Error).message})`)
+      }
+    const excludeWords = readText("exclude-words")
+      ?.split(/\r?\n/)
+      .map((l) => l.replace(/#.*$/, "").trim())
+      .filter(Boolean)
     const makeService = () => {
-      const provider = deps.provider ?? chooseProvider(env)
+      const provider = deps.provider ?? (storyPlan && !env.SEOMEOW_BOOK_PROVIDER ? chooseProvider({ ...env, SEOMEOW_BOOK_PROVIDER: env.OPENAI_API_KEY || env.ANTHROPIC_API_KEY || env.OPENAI_BASE_URL ? undefined : "mock" }) : chooseProvider(env))
       return new BookService({
         blog,
         installation,
@@ -129,6 +165,10 @@ export async function main(argv: string[], env: Env = process.env, print: Print 
         author: flag(a, "author"),
         coverFile: flag(a, "cover-file"),
         now: deps.now,
+        structure: planFlag as Structure | undefined,
+        storyPlan,
+        story: { ...(range ? { minPosts: Number(range[1]), maxPosts: Number(range[2]) } : {}), voice: readText("voice-file") },
+        excludeWords,
       })
     }
     const json = (v: unknown) => print(JSON.stringify(v, null, 2))
@@ -213,6 +253,10 @@ export async function main(argv: string[], env: Env = process.env, print: Print 
     if (e instanceof SettingsError || e instanceof ConfigError) {
       print(`error: ${e.message}`)
       return 2
+    }
+    if (e instanceof StoryError) {
+      print(`story plan: ${e.message}`)
+      return 1
     }
     if (e instanceof BlogError) {
       print(`blog error: ${e.message}`)

@@ -1,0 +1,79 @@
+{
+  "book_title": "Подписан на две страны",
+  "model": "anthropic/claude-opus-5.5",
+  "chapters": [
+    {
+      "stage": "setup",
+      "title": "Свалил - значит красавчик?",
+      "bridge": "Принято считать, что уехал - значит победил. Автор проверил это на себе, с двумя чемоданами и зачем-то гитарой.",
+      "posts": [
+        "44-glubina-glubinishcha-to-kakaya",
+        "45-prodolzheniyechast-2",
+        "120-glava-2-moskva-25-dekabrya-2018",
+        "121",
+        "55-marafon-sprint"
+      ]
+    },
+    {
+      "stage": "rising",
+      "title": "Мосты под санкциями",
+      "bridge": "Контракт подписан, жизнь вроде бы налажена. Но терять Россию в себе автор не хочет, поэтому берется строить мосты там, где их обычно сжигают.",
+      "posts": [
+        "50-prodolzheniye",
+        "117-mosty",
+        "157-shpagat-mezhdu-sibiryu-kelnom-prisazhivaytes",
+        "188-pomnite-trek-dostavkoy-kedrovogo",
+        "58-analog-green-card-usa-blue-card-germany-rf"
+      ]
+    },
+    {
+      "stage": "rising",
+      "title": "Конструкция гнилая",
+      "bridge": "Снаружи все выглядит как успех. Изнутри все трещит, и ток бьет каждый день.",
+      "posts": [
+        "122-glava-4-koloss-dushi",
+        "123-glava-5-proverka-prochnost",
+        "124-glava-6-vybor",
+        "64-neopredelennost-ne-khorosho",
+        "37-nebolshoy-setap-kalibrovki-nemu-prishel-bol-kogda-vykhodil-toy-vashey"
+      ]
+    },
+    {
+      "stage": "turn",
+      "title": "Я трус",
+      "bridge": "Когда все рассыпалось, бороться за старую жизнь стало бессмысленно. Оставалось честно посмотреть в зеркало и разгрузить ржавую баржу.",
+      "posts": [
+        "83-trus",
+        "70-1-otrava-nesbyvshikhsya-ozhidaniy",
+        "71-2-prezhde-nevozmozhno-dalshe-ne-ponyatno",
+        "72-3-my-ne-konstanty-my-peremennyye-vremeni",
+        "75-5-urovne-tela-oshchushcheniy-kompas-mozhno-opisat-kak-to-tak",
+        "87-bazis-autentichnost-uyazvimost"
+      ]
+    },
+    {
+      "stage": "turn",
+      "title": "Закон джунглей и евразийский подход",
+      "bridge": "Новый компас найден внутри. Теперь его надо сверить с миром, где прав тот, кто сильнее.",
+      "posts": [
+        "81-dvukhyadernost-bez-protivorechiy",
+        "110-otritsaniye-statistiki",
+        "98-reshil-novosti-prochest-posledniye-dney-5",
+        "178-menya-sobaki--indikator-otsenki-urovenya-svobody-obshchestva",
+        "191-post-patsifistov-netakus-komu-stydno-prochim"
+      ]
+    },
+    {
+      "stage": "resolution",
+      "title": "Ответ на зов",
+      "bridge": "Решение пришло на крыльце, под пение птиц. Сложно было годами, а просто - за один вечер.",
+      "posts": [
+        "130-otvet-zov",
+        "200-posledniye-neskolko-let-byl-podpisan-srazu-dve-strany",
+        "173-raznostoronnost-mezhdunarodnom-interprayze",
+        "203-posledniy-god-rabotayu-nad-proyektom-kotoryy",
+        "201-luxury-kovorking-svezhem"
+      ]
+    }
+  ]
+}

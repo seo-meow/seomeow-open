@@ -82,6 +82,18 @@ describe("validateManifest", () => {
     expect(loadRegistry(dir).errors.join()).toContain("/changelog/1")
   })
 
+  it("examples: https on a real host or a marketplace demo path, titles in both languages", () => {
+    const ex = (url: string) => ({ title: { ru: "Пример", en: "Example" }, url })
+    const ok = { ...valid, examples: [ex("https://blog.seomeow.com/sitemap.xml"), { ...ex("demo/jobs/execselect/?v=563-cfo"), note: { ru: "Заметка", en: "A note" } }, ex("demo/book/book.pdf")] }
+    expect(validateManifest(ok)).toMatchObject({ valid: true, errors: [] })
+    for (const url of ["http://blog.seomeow.com/", "https://example.com/demo", "https://localhost/x", "https://blog.test/", "/demo/jobs/", "demo/../secret", "javascript:alert(1)", "ftp://x.org/a", "demo/jobs/a b", "https://", "./demo/jobs/"]) {
+      expect(validateManifest({ ...valid, examples: [ex(url)] }).valid, url).toBe(false)
+    }
+    expect(validateManifest({ ...valid, examples: [{ title: { ru: "Только по-русски" }, url: "demo/x/" }] }).valid).toBe(false)
+    expect(validateManifest({ ...valid, examples: [] }).valid).toBe(false)
+    expect(validateManifest({ ...valid, examples: [{ ...ex("demo/x/"), extra: 1 }] }).valid).toBe(false)
+  })
+
   it("accepts author.github, contributors and forked_from, and rejects bad logins", () => {
     const ok = { ...valid, author: { name: "Dev", github: "dev-person" }, contributors: ["alesharik", "A1-b"], forked_from: "rss" }
     expect(validateManifest(ok)).toMatchObject({ valid: true, errors: [] })

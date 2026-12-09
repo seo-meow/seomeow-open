@@ -3,6 +3,10 @@ id: translate
 name: Перевод блога на другие языки
 icon: site/assets/icons/translate.svg
 media: [site/assets/media/translate.svg]
+examples:
+  - title: { ru: "Пост блога на английском и немецком", en: "A blog post in English and German" }
+    url: "demo/translate/"
+    note: { ru: "Настоящий пост блога Alexandr_Palchikov рядом с переводами, которые сделал сам сервис (модель gpt-4o-mini), сохранено 9 декабря 2026", en: "A real post of the Alexandr_Palchikov blog next to the translations the service made (model gpt-4o-mini), saved on 9 December 2026" }
 description:
   ru: "Версии блога на выбранных языках (<канал>.seomeow.com/en/...): свои страницы, hreflang, карта сайта и llms.txt на каждый язык, чтобы канал находили поиск и ИИ-ассистенты в других странах. Перевод с адаптацией под культуру и списком терминов, которые не переводятся. Бета: открытый сервис переводит посты через публичный API и собирает эти страницы; модель - по ключу, без ключа демо-режим. В самом блоге адресов /en/ пока нет. Цена не решена: отдельно или в Basic."
   en: "Versions of the blog in the chosen languages (<channel>.seomeow.com/en/...): their own pages, hreflang, a sitemap and llms.txt per language, so search and AI assistants in other countries find the channel. Translation adapted to the culture, with terms that stay untranslated. Beta: an open service translates posts through the public API and builds these pages; the model needs a key, demo mode without one. The blog itself has no /en/ addresses yet. Pricing not decided: add-on or Basic."
@@ -105,4 +109,5 @@ settings:
       default: false
 homepage: https://seomeow.com
 status: beta
+rank: 20
 pricing: paid

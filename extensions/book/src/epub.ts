@@ -5,7 +5,7 @@
  * table of contents (chapters and posts), one XHTML per chapter, images inside the file, a colophon
  * and one stylesheet. No scripts, no remote resources.
  */
-import { type Book, colophon } from "./book.js"
+import { type Book, BRIDGE_LABEL, colophon } from "./book.js"
 import { escapeXml } from "./xhtml.js"
 import { writeZip, type ZipInput } from "./zip.js"
 
@@ -27,6 +27,8 @@ pre { white-space: pre-wrap; }
 .cover { margin: 0; padding: 0; text-align: center; }
 .cover img { max-width: 100%; height: 100%; }
 nav ol { list-style: none; padding-left: 1em; }
+.bridge { margin: 0 1.5em 2em; text-align: center; font-style: italic; }
+.bridge .label { font-style: normal; font-size: 0.75em; letter-spacing: 0.1em; text-transform: uppercase; color: #777; }
 `
 
 function doc(lang: string, title: string, body: string, opts: { epubNs?: boolean; bodyClass?: string } = {}): string {
@@ -57,7 +59,7 @@ ${p.html}
 </section>`,
     )
     .join("\n")
-  return doc(b.language, c.title, `<section id="${c.anchor}">\n<h1>${escapeXml(c.title)}</h1>\n${posts}\n</section>`, { epubNs: true })
+  return doc(b.language, c.title, `<section id="${c.anchor}">\n<h1>${escapeXml(c.title)}</h1>\n${c.bridge ? `<aside class="bridge" epub:type="preamble"><p class="label">${BRIDGE_LABEL[b.language] ?? BRIDGE_LABEL.en}</p><p>${escapeXml(c.bridge)}</p></aside>\n` : ""}${posts}\n</section>`, { epubNs: true })
 }
 
 export function navXhtml(b: Book): string {
@@ -111,7 +113,9 @@ export function epubFiles(b: Book): { files: EpubFile[]; spine: string[] } {
     { name: "colophon.xhtml", data: doc(b.language, b.language === "ru" ? "О книге" : "About this book", colophon(b)), mediaType: "application/xhtml+xml", id: "colophon" },
     ...b.images.map((img, i) => ({ name: img.href, data: img.data, mediaType: img.mediaType, id: `img${i + 1}` })),
   ]
-  const spine = ["cover", "title", "nav", ...b.chapters.map((_, i) => `ch${i + 1}`), "colophon"]
+  const chapters = b.chapters.map((_, i) => `ch${i + 1}`)
+  // A story opens on its hook: the contents page comes after the chapters (the reader's menu still has it).
+  const spine = b.story ? ["cover", "title", ...chapters, "nav", "colophon"] : ["cover", "title", "nav", ...chapters, "colophon"]
   return { files, spine }
 }
 

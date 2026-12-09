@@ -1,0 +1,25 @@
+{
+  "blog": "https://alexandr-palchikov.seomeow.com",
+  "savedAt": "2026-12-09",
+  "note": "The alt texts are what the blog serves today: GET /api/v1/posts/<slug>/resources and the alt attribute of the post picture on the live page. The ai-alt task that writes new descriptions is paused since 4 January 2026, so of 32 post pictures checked on this blog one has a description; the rest get the blog's generic \"Фотография поста\". Pictures are downscaled copies of the blog CDN files.",
+  "images": [
+    {
+      "slug": "158-shpagat-mezhdu-sibiryu-kelnom-prisazhivaytes",
+      "title": "Шпагат между Сибирью и Кельном. Присаживайтесь.",
+      "createdAt": "2025-07-18T10:31:13Z",
+      "file": "158.jpg",
+      "resources": "https://alexandr-palchikov.seomeow.com/api/v1/posts/158-shpagat-mezhdu-sibiryu-kelnom-prisazhivaytes/resources",
+      "alt": "Пакеты с кедровым кофе и информационные листы на столе.",
+      "pageAlt": "Пакеты с кедровым кофе и информационные листы на столе."
+    },
+    {
+      "slug": "203-posledniy-god-rabotayu-nad-proyektom-kotoryy",
+      "title": "Последний год работаю над проектом, который...",
+      "createdAt": "2026-09-03T19:25:28Z",
+      "file": "203.jpg",
+      "resources": "https://alexandr-palchikov.seomeow.com/api/v1/posts/203-posledniy-god-rabotayu-nad-proyektom-kotoryy/resources",
+      "alt": null,
+      "pageAlt": "Фотография поста"
+    }
+  ]
+}

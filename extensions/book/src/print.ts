@@ -17,7 +17,7 @@ import { tmpdir } from "node:os"
 import { delimiter, join } from "node:path"
 import { pathToFileURL } from "node:url"
 
-import { type Book, colophon } from "./book.js"
+import { type Book, BRIDGE_LABEL, colophon } from "./book.js"
 import { escapeXml } from "./xhtml.js"
 
 export type PrintVariant = "pdf" | "print_pdf"
@@ -53,6 +53,9 @@ pre, code { font-family: "Courier New", monospace; font-size: 9pt; }
 pre { white-space: pre-wrap; }
 .u { text-decoration: underline; }
 .colophon { break-before: page; font-size: 9pt; color: #333; }
+.bridge { margin: -4mm 8mm 9mm; text-align: center; font-style: italic; font-size: 10pt; color: #333; }
+.bridge .label { font-style: normal; font-size: 7.5pt; letter-spacing: 0.12em; text-transform: uppercase; color: #777; margin-bottom: 1.5mm; }
+.toc.end { break-before: page; }
 `
 }
 
@@ -61,11 +64,15 @@ export function printHtml(b: Book, variant: PrintVariant, coverHref: string): st
   const toc = b.chapters
     .map((c) => `<li><a href="#${c.anchor}">${escapeXml(c.title)}</a><ol>${c.posts.map((p) => `<li><a href="#${p.anchor}">${escapeXml(p.title)}</a></li>`).join("")}</ol></li>`)
     .join("\n")
+  // A story opens on its hook: the contents go to the end of the book.
+  const tocHtml = `<nav class="toc${b.story ? " end" : ""}"><h1 style="break-before: auto; margin-top: 0">${ru ? "Содержание" : "Contents"}</h1><ol>
+${toc}
+</ol></nav>`
   const chapters = b.chapters
     .map(
       (c) => `<section id="${c.anchor}">
 <h1>${escapeXml(c.title)}</h1>
-${c.posts
+${c.bridge ? `<aside class="bridge"><p class="label">${BRIDGE_LABEL[b.language] ?? BRIDGE_LABEL.en}</p><p>${escapeXml(c.bridge)}</p></aside>\n` : ""}${c.posts
   .map(
     (p) => `<article id="${p.anchor}">
 <h2>${escapeXml(p.title)}</h2>
@@ -90,10 +97,9 @@ ${css(variant)}</style>
 <body>
 <div class="cover"><img src="${escapeXml(coverHref)}" alt="${escapeXml(b.title)}"/></div>
 <div class="title-page"><p class="t">${escapeXml(b.title)}</p><p>${escapeXml(b.byline)}</p><p>${escapeXml(b.periodLabel)}</p></div>
-<nav class="toc"><h1 style="break-before: auto; margin-top: 0">${ru ? "Содержание" : "Contents"}</h1><ol>
-${toc}
-</ol></nav>
+${b.story ? "" : tocHtml}
 ${chapters}
+${b.story ? tocHtml : ""}
 <section class="colophon">
 ${colophon(b)}
 </section>

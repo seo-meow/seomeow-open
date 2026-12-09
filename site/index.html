@@ -45,7 +45,7 @@
     </a>
     <div class="nav">
       <a href="#/" data-nav="catalog" data-i18n="nav-catalog">Каталог</a>
-      <a href="#/build" data-nav="build" data-i18n="nav-build">Сделать своё</a>
+      <a href="#/build" data-nav="build" data-i18n="nav-build" data-track="nav-build">Сделать своё</a>
       <a href="dist/docs/index.html" data-docs data-i18n="nav-docs">Документация</a>
       <a href="https://github.com/seo-meow/seomeow-open" data-repo data-i18n="nav-github" target="_blank" rel="noopener">GitHub</a>
     </div>
@@ -58,11 +58,11 @@
         <svg class="i-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
       </button>
       <button type="button" class="hdr-icon hdr-lang" data-lang-toggle lang="en" aria-label="EN: switch to English" title="English">EN</button>
-      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fextensions.seomeow.com%2F" data-login>
+      <a class="btn-login" href="https://auth.seomeow.com/realms/seomeow-user/protocol/openid-connect/auth?client_id=website&amp;response_type=code&amp;scope=openid&amp;redirect_uri=https%3A%2F%2Fextensions.seomeow.com%2F" data-login data-track="nav-login">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>
         <span class="btn-login-text" data-i18n="nav-login">Войти</span>
       </a>
-      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener"><span><span data-i18n="nav-cta">Подключить</span><span class="btn-cta-tail" data-i18n="nav-cta-tail"> канал</span></span></a>
+      <a class="btn-cta" href="https://t.me/seomeowbot" target="_blank" rel="noopener" data-track="nav-cta"><span><span data-i18n="nav-cta">Подключить</span><span class="btn-cta-tail" data-i18n="nav-cta-tail"> канал</span></span></a>
       <button type="button" class="hdr-icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Меню">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
       </button>
@@ -70,7 +70,7 @@
   </nav>
   <div class="wrap mobile-nav" id="mobile-nav" hidden>
     <a href="#/" data-nav="catalog" data-i18n="nav-catalog">Каталог</a>
-    <a href="#/build" data-nav="build" data-i18n="nav-build">Сделать своё</a>
+    <a href="#/build" data-nav="build" data-i18n="nav-build" data-track="nav-build">Сделать своё</a>
     <a href="dist/docs/index.html" data-docs data-i18n="nav-docs">Документация</a>
     <a href="https://github.com/seo-meow/seomeow-open" data-repo data-i18n="nav-github" target="_blank" rel="noopener">GitHub</a>
     <button type="button" class="mobile-lang" data-lang-toggle="full" lang="en">English</button>
@@ -83,6 +83,9 @@
 </main>
 <dialog id="dev-modal" class="modal" aria-labelledby="dev-modal-title" aria-modal="true">
   <div class="modal-body" data-dev-modal-body></div>
+</dialog>
+<dialog id="fd-modal" class="modal modal-sm" aria-labelledby="fd-title" aria-modal="true">
+  <div class="modal-body" data-fd-body></div>
 </dialog>
 <footer class="footer">
   <div class="wrap footer-inner">

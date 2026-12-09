@@ -3,6 +3,10 @@ id: llms-txt
 name: llms.txt
 icon: site/assets/icons/llms-txt.svg
 media: [site/assets/media/llms-txt.svg]
+# Live examples: the "See an example" button on the extension page (an https address that answers, or a marketplace demo path).
+examples:
+  - title: { ru: "llms.txt блога Александра Пальчикова", en: "Aleksandr Palchikov's blog llms.txt" }
+    url: "https://alexandr-palchikov.seomeow.com/llms.txt"
 description:
   ru: Файл /llms.txt на адресе блога — описание канала и навигация по постам в формате, удобном для ИИ-ассистентов и ИИ-поиска.
   en: An /llms.txt file on the blog that describes the channel and lists its posts in a format convenient for AI assistants and AI search.
@@ -53,3 +57,4 @@ sources: [telegram]
 scopes: [posts:read, channel:read]
 homepage: https://seomeow.com
 status: stable
+rank: 3

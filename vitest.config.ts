@@ -8,7 +8,7 @@ export default defineConfig({
   resolve: { conditions },
   ssr: { resolve: { conditions, externalConditions: conditions } },
   test: {
-    include: ["packages/*/test/**/*.test.ts", "registry/test/**/*.test.ts", "site/test/**/*.test.ts", "scripts/test/**/*.test.ts", "templates/extension/test/**/*.test.ts", "extensions/*/test/**/*.test.ts"],
+    include: ["packages/*/test/**/*.test.ts", "registry/test/**/*.test.ts", "site/test/**/*.test.ts", "scripts/test/**/*.test.ts", "templates/extension/test/**/*.test.ts", "extensions/*/test/**/*.test.ts", "workers/*/test/**/*.test.ts"],
     environment: "node",
     testTimeout: 20_000,
   },

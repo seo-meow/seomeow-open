@@ -11,8 +11,8 @@ import { dirname, join } from "node:path"
 import { loadRegistry, validateSettings } from "@seomeow/registry"
 import type { ExtensionManifest } from "@seomeow/sdk"
 
-export type Structure = "thematic" | "chronological"
-export type Editing = "as_is" | "light" | "deep"
+export type Structure = "thematic" | "chronological" | "story"
+export type Editing = "as_is" | "light" | "deep" | "typos"
 export type Format = "pdf" | "epub" | "print_pdf"
 
 export interface BookScope {

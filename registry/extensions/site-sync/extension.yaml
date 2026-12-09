@@ -3,6 +3,10 @@ id: site-sync
 name: Контент на свой сайт
 icon: site/assets/icons/site-sync.svg
 media: [site/assets/media/site-sync.svg]
+examples:
+  - title: { ru: "Посты блога на сайте автора", en: "Blog posts on the author's own site" }
+    url: "demo/site-sync/"
+    note: { ru: "Три свежих поста блога Alexandr_Palchikov, доставленные вебхуком и записанные приёмником для Node, 9 декабря 2026", en: "The three newest posts of the Alexandr_Palchikov blog, delivered by webhook and written by the Node receiver, 9 December 2026" }
 description:
   ru: "Каждый новый или изменённый пост целиком попадает на сайт владельца канала отдельной страницей: подписанным вебхуком с полным постом. Готовые приёмники: WordPress (плагин), Next.js, Express и любой сервер на Node. Бета: доставка работает как отдельный открытый сервис по публичному API блога; в кабинете SeoMeow переключателя пока нет. Страница SeoMeow остаётся в поиске; canonical и редирект на сайт - только после подтверждения владения доменом, блог их пока не применяет."
   en: "Every new or edited post goes to the channel owner's website in full, as a page of its own: a signed webhook with the whole post. Ready receivers: WordPress (a plugin), Next.js, Express and any Node server. Beta: delivery works as a separate open service over the blog's public API; the SeoMeow dashboard has no switch for it yet. The SeoMeow page stays in search; canonical and redirect to the site only after the domain ownership check, and the blog does not apply them yet."
@@ -165,3 +169,4 @@ settings:
             title: Meta tag on the site
 homepage: https://seomeow.com
 status: beta
+rank: 50

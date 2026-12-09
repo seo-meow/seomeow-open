@@ -22,7 +22,10 @@
     "registry:validate": "tsx --conditions=source registry/scripts/validate.ts",
     "registry:build": "tsx --conditions=source registry/scripts/build.ts",
     "site:build": "npm run registry:build --silent && tsx --conditions=source site/scripts/build.ts",
+    "site:demos": "tsx --conditions=source site/scripts/demos.ts",
+    "site:insights-snapshot": "tsx site/insights-demo/snapshot.ts",
     "check:emoji": "tsx scripts/check-emoji.ts",
+    "fakedoor:report": "tsx workers/fake-door/scripts/report.ts",
     "mcp:smoke": "node packages/mcp/scripts/live-smoke.mjs",
     "test:template": "npm run build -w @seomeow/sdk --silent && node --test templates/extension/test/*.test.js",
     "test:starter": "npm test --prefix templates/block-starter"

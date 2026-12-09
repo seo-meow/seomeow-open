@@ -31,29 +31,11 @@ export interface Filters {
 }
 
 export const EMPTY_FILTERS: Filters = { query: "", category: "", status: "", installed: "all", sort: "featured" }
-const STATUS_ORDER: ExtensionStatus[] = ["stable", "beta", "planned"]
 
-/** Display order: the most useful for a channel owner first; the rest alphabetically. */
-const FEATURED = [
-  "max-export",
-  "indexnow",
-  "embed",
-  "translate",
-  "comments",
-  "site-sync",
-  "avatar",
-  "book",
-  "youtube-transcript",
-  "ai-alt",
-  "llms-txt",
-  "sitemap",
-  "ads-erid",
-  "rss",
-  "is-ai-ready",
-  "custom-domain",
-  "audio2text",
-]
-const rank = (id: string) => (FEATURED.includes(id) ? FEATURED.indexOf(id) : FEATURED.length)
+/** Live extensions already work on every blog, so they lead the list. */
+export const isLive = (ext: ExtensionManifest) => ext.status === "stable"
+/** Value order for a channel owner, set by `rank` in the manifest (smaller is higher); unranked last. */
+const rank = (ext: ExtensionManifest) => ext.rank ?? 1000
 
 export function esc(value: unknown): string {
   return String(value ?? "")
@@ -95,6 +77,8 @@ export const UI_ICONS = {
   moon: I('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
   close: I('<path d="M6 6l12 12M18 6L6 18"/>'),
   arrow: I('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  external: I('<path d="M14 4.5h5.5V10M19.5 4.5L11 13"/><path d="M17 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 4 18.5v-10A1.5 1.5 0 0 1 5.5 7H10"/>'),
+  chevron: I('<path d="M6 9l6 6 6-6"/>'),
   wrench: I('<path d="M14.5 6.5a4 4 0 0 0 5 5L13 18a2.1 2.1 0 0 1-3-3l6.5-6.5"/><path d="M14.5 6.5L17 4l3 3-2.5 2.5"/>'),
   copy: I('<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>'),
   paste: I('<rect x="6" y="4.5" width="12" height="16" rx="2"/><path d="M9.5 4.5V3.5h5v1M9 10h6M9 13.5h6M9 17h3"/>'),
@@ -163,10 +147,10 @@ export function sortExtensions(list: ExtensionManifest[], lang: Lang, sort: Sort
   const added = (e: ExtensionManifest) => meta.added?.[e.id] ?? "9999"
   return [...list].sort((a, b) => {
     if (sort === "az") return displayName(a, lang).localeCompare(displayName(b, lang), lang)
-    if (sort === "new") return added(b).localeCompare(added(a)) || rank(a.id) - rank(b.id)
+    if (sort === "new") return added(b).localeCompare(added(a)) || rank(a) - rank(b)
     return (
-      STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status) ||
-      rank(a.id) - rank(b.id) ||
+      Number(isLive(b)) - Number(isLive(a)) ||
+      rank(a) - rank(b) ||
       displayName(a, lang).localeCompare(displayName(b, lang), lang)
     )
   })
@@ -197,21 +181,6 @@ export function filterExtensions(list: ExtensionManifest[], filters: Partial<Fil
 
 export function isFiltered(filters: Filters): boolean {
   return Boolean(filters.query || filters.category || filters.status || filters.installed !== "all" || filters.sort !== "featured")
-}
-
-/** One extension per topic, the best-ranked working one, no repeats. */
-export function featured(list: ExtensionManifest[], lang: Lang): ExtensionManifest[] {
-  const picked: ExtensionManifest[] = []
-  const pool = sortExtensions(list.filter((e) => e.status !== "planned"), lang)
-  for (const topic of TOPICS) {
-    const ext = pool.find((e) => topic.match(e) && !picked.includes(e))
-    if (ext) picked.push(ext)
-  }
-  return picked.slice(0, 4)
-}
-
-export function recentlyAdded(list: ExtensionManifest[], lang: Lang, meta: SiteMeta): ExtensionManifest[] {
-  return sortExtensions(list, lang, "new", meta).slice(0, 4)
 }
 
 // ---------- cards ----------
@@ -249,7 +218,7 @@ export function actionHtml(ext: ExtensionManifest, lang: Lang): string {
   if (ext.status === "planned") return `<span class="act act-soon">${esc(t.actSoon)}</span>`
   if (isInstalled(ext)) return `<span class="act act-done">${UI_ICONS.check}${esc(t.actDone)}</span>`
   const label = ext.kind === "builtin" ? t.actConnect : t.actView
-  return `<a class="act act-go" href="${extHref(ext.id)}" tabindex="-1">${esc(label)}</a>`
+  return `<a class="act act-go" href="${extHref(ext.id)}" tabindex="-1" data-track="card-open" data-track-ext="${esc(ext.id)}">${esc(label)}</a>`
 }
 
 /**
@@ -299,7 +268,7 @@ export function renderCard(ext: ExtensionManifest, lang: Lang): string {
   <div class="card-body">
     <div class="card-head">${iconTile(ext, "sm")}
       <div class="card-titles">
-        <h3 class="card-title"><a class="card-link" href="${extHref(ext.id)}">${esc(name)}</a>${verifiedBadge(ext, lang)}</h3>
+        <h3 class="card-title"><a class="card-link" href="${extHref(ext.id)}" data-track="card-open" data-track-ext="${esc(ext.id)}">${esc(name)}</a>${verifiedBadge(ext, lang)}</h3>
         <p class="card-by">${builtin ? esc(by) : by}${status}${dev}${core}${price}${fork}</p>
       </div>
     </div>
@@ -318,19 +287,19 @@ export function renderResults(registry: RegistryIndex, lang: Lang, filters: Filt
   const all = registry.extensions
   const shown = sortExtensions(filterExtensions(all, filters), lang, filters.sort, meta)
   if (shown.length === 0) {
-    return `<div class="empty"><p>${esc(t.empty)}</p><div class="empty-actions"><button type="button" class="btn" data-reset>${esc(t.resetFilters)}</button><button type="button" class="btn btn-primary" data-dev-open="new">${esc(t.devOpen)}</button></div></div>`
+    return `<div class="empty"><p>${esc(t.empty)}</p><div class="empty-actions"><button type="button" class="btn" data-reset>${esc(t.resetFilters)}</button><button type="button" class="btn btn-primary" data-dev-open="new" data-track="empty-create">${esc(t.devOpen)}</button></div></div>`
   }
   if (isFiltered(filters)) {
     return `<p class="result-count" role="status">${esc(t.results(shown.length))}</p>${renderGrid(shown, lang)}`
   }
-  const section = (title: string, sub: string, list: ExtensionManifest[]) =>
+  // One list, every extension exactly once: live ones first, then the rest by rank.
+  const section = (key: string, title: string, sub: string, list: ExtensionManifest[]) =>
     list.length
-      ? `<section class="shelf"><h2 class="shelf-title">${esc(title)}${sub ? ` <span>· ${esc(sub)}</span>` : ""}</h2>${renderGrid(list, lang)}</section>`
+      ? `<section class="shelf" data-shelf="${key}"><h2 class="shelf-title">${esc(title)} <span class="shelf-n">${list.length}</span></h2>${sub ? `<p class="shelf-sub">${esc(sub)}</p>` : ""}${renderGrid(list, lang)}</section>`
       : ""
   return [
-    section(t.shelfFeatured, t.shelfFeaturedSub, featured(all, lang)),
-    section(t.shelfNew, "", recentlyAdded(all, lang, meta)),
-    section(t.shelfAll, String(all.length), shown),
+    section("live", t.shelfLive, t.shelfLiveSub, shown.filter(isLive)),
+    section("more", t.shelfMore, t.shelfMoreSub, shown.filter((e) => !isLive(e))),
   ].join("")
 }
 
@@ -393,8 +362,8 @@ export function renderHome(registry: RegistryIndex, lang: Lang, filters: Filters
   <p class="lead">${esc(t.heroLeadA)} ${logo("telegram-logo.svg", "Telegram")}Telegram${esc(t.heroLeadB)} ${logo("google-logo.svg", "Google")}Google, ${logo("yandex-logo.svg", "Яндекс")}${esc(t.yandex)}, ${logo("bing-logo.svg", "Bing")}Bing ${esc(t.heroLeadC)}</p>
   <p class="hero-tagline">${esc(t.heroTagline)}</p>
   <div class="hero-actions">
-    <a class="btn btn-primary btn-lg" href="https://t.me/seomeowbot" target="_blank" rel="noopener">${esc(t.connectChannel)}</a>
-    <button type="button" class="btn btn-lg" data-dev-open="new">${esc(t.devOpen)}</button>
+    <a class="btn btn-primary btn-lg" href="https://t.me/seomeowbot" target="_blank" rel="noopener" data-track="hero-connect">${esc(t.connectChannel)}</a>
+    <button type="button" class="btn btn-lg" data-dev-open="new" data-track="hero-create">${esc(t.devOpen)}</button>
   </div>
 </section>
 <div class="catalog">

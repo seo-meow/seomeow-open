@@ -1,0 +1,15 @@
+{
+  "blog": "https://alexandr-palchikov.seomeow.com",
+  "domain": "blog.example.test",
+  "savedAt": "2026-12-09",
+  "generatedBy": "cd extensions/custom-domain && npm run demo (live blog, test domain blog.example.test). The DNS check ran against a local DNS zone with the CNAME, because nobody owns blog.example.test; the probe of SeoMeow's edge is real. The picture is the blog's home page opened through the service's proxy (npm run serve) with Host blog.example.test; cropped above the blog's consent banner. Edge configs: npm run edge -- caddy|nginx|traefik from the same state.",
+  "records": {
+    "cname": "blog.example.test.  CNAME  alexandr-palchikov.seomeow.com.",
+    "txt": "_seomeow-verify.blog.example.test.  TXT  \"seomeow-domain-verification=b3841005d58f2338706772904904f38c\""
+  },
+  "steps": [
+    { "what": "DNS: CNAME blog.example.test -> alexandr-palchikov.seomeow.com", "result": "ok", "detail": "status dns_ok (local DNS zone with the record)" },
+    { "what": "Proxy of the service with Host blog.example.test", "result": "ok", "detail": "home page 200, title \"Aleksandr Palchikov\", HSTS max-age=31536000; /dashboard redirects to the seomeow.com address; another domain gets 421" },
+    { "what": "HTTPS through SeoMeow's edge", "result": "not yet", "detail": "the edge has no certificate for the domain: custom domains are not switched on at SeoMeow's edge yet, so today the domain works behind the owner's own server with the generated config" }
+  ]
+}

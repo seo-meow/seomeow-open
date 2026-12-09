@@ -3,7 +3,9 @@ import { type Installed, renderToolbar, type SiteMeta, type SortKey, TOPICS } fr
 import { defineSeoMeowFeed } from "@seomeow/embed"
 import { copyText, currentTheme, setMobileNav, toggleTheme } from "./chrome.js"
 import { AGENT_TOOLS, type AgentTool } from "./devprompt.js"
-import { FEEDBACK_API_BASE, LOGIN_URL, SHOW_GITHUB_LINKS } from "./config.js"
+import { FAKE_DOOR_GROUP_URL, FEEDBACK_API_BASE, LOGIN_URL, SHOW_GITHUB_LINKS } from "./config.js"
+import { createFakeDoor, type FakeDoor } from "./fakedoor.js"
+import { displayName } from "./guides.js"
 import { docHref, setDistBase } from "./docs.js"
 import { type Lang, LANGS, REPO_URL, STRINGS } from "./i18n.js"
 import { type ChatKey, CHAT_LINKS } from "./devprompt.js"
@@ -115,6 +117,8 @@ export interface App {
 export interface MountOptions {
   feedbackBase?: string | null
   fetch?: typeof fetch
+  /** sendBeacon for the fake-door events (src/fakedoor.ts); the browser's own by default. */
+  beacon?: Pick<Navigator, "sendBeacon">
 }
 
 /** Mounts the marketplace into `root` (the <main> element) with already-loaded registry data. */
@@ -136,6 +140,18 @@ export function mount(
   const dialog = document.getElementById("dev-modal") as HTMLDialogElement | null
   const modalBody = dialog?.querySelector<HTMLElement>("[data-dev-modal-body]") ?? null
   let opener: HTMLElement | null = null
+  // Fake-door analytics: counts presses of [data-track] buttons, gated ones open the request popup.
+  // Registered first and in the capture phase, so a gated press stops before the button's own handler.
+  const fakeDoor: FakeDoor = createFakeDoor({
+    base: feedbackBase,
+    groupUrl: FAKE_DOOR_GROUP_URL,
+    lang: () => lang,
+    findExt: (id) => registry.extensions.find((e) => e.id === id),
+    extName: (ext) => displayName(ext, lang),
+    dialog: document.getElementById("fd-modal") as HTMLDialogElement | null,
+    beacon: options.beacon,
+  })
+  document.addEventListener("click", (event) => fakeDoor.onClick(event), true)
 
   /** Re-renders every developer kit on screen (the modal and the build page) from `modal` state. */
   function refreshKits(from?: HTMLElement | null, focusSelector?: string): void {
@@ -307,6 +323,12 @@ export function mount(
     }
   })
   document.addEventListener("keydown", (event) => {
+    const openMenu = event.key === "Escape" ? document.querySelector<HTMLDetailsElement>("details[data-examples][open]") : null
+    if (openMenu) {
+      openMenu.open = false
+      openMenu.querySelector<HTMLElement>("summary")?.focus()
+      return
+    }
     const setupTab = (event.target as HTMLElement).closest?.<HTMLElement>("[data-setup-tool]")
     if (setupTab && (event.key === "ArrowRight" || event.key === "ArrowLeft")) {
       const i = AGENT_TOOLS.indexOf(setup.tool)
@@ -400,8 +422,14 @@ export function mount(
       }
       const known = registry.extensions.some((e) => e.id === route.id)
       if (known && route.open && !dialog?.open) {
-        if (route.open === "setup") openSetup(route.id)
-        else openModal("customize", route.id)
+        if (route.open === "setup") {
+          // A link to ?open=setup (a demo page, the docs, a shared address) is a press too.
+          const fromDemo = /\/demo\//.test(document.referrer)
+          const id = route.id
+          const gated = fakeDoor.press(fromDemo ? "demo-setup" : "open-setup", id, () => openSetup(id))
+          if (gated) syncModalHash(null, id)
+          else openSetup(id)
+        } else openModal("customize", route.id)
       }
     } else {
       root.innerHTML = renderBuild(lang, registry, modal)
@@ -572,6 +600,10 @@ export function mount(
   })
   document.addEventListener("click", (event) => {
     const target = event.target as HTMLElement
+    // The examples menu closes on a click outside it and after a case is opened.
+    document.querySelectorAll<HTMLDetailsElement>("details[data-examples][open]").forEach((menu) => {
+      if (!menu.contains(target) || target.closest(".examples-item")) menu.open = false
+    })
     if (target.closest("[data-changelog-jump]")) {
       event.preventDefault()
       const section = document.getElementById("changelog")

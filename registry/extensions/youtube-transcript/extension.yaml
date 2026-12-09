@@ -3,6 +3,11 @@ id: youtube-transcript
 name: Расшифровка YouTube
 icon: site/assets/icons/youtube-transcript.svg
 media: [site/assets/media/youtube-transcript.svg]
+# Live examples: the "See an example" button on the extension page (an https address that answers, or a marketplace demo path).
+examples:
+  - title: { ru: "Пост с видео YouTube и расшифровкой", en: "A post with a YouTube video and its transcript" }
+    url: "https://alexandr-palchikov.seomeow.com/post/96-modu-psikhoterapevtov"
+    note: { ru: "Блок «Полный транскрипт видео» под видео", en: "The \"Full video transcript\" block under the video" }
 description:
   ru: 'Если в посте есть ссылка на видео YouTube, под видео в блоге появляется его полная расшифровка текстом - видео можно прочитать, а не только посмотреть. Включено для каждого блога по умолчанию; выключение по каналу на ревью, пока работает у всех. Цена уточняется: сейчас работает бесплатно для всех блогов.'
   en: 'When a post links a YouTube video, the blog shows the video''s full transcript as text under it, so the video can be read, not only watched. On for every blog by default; turning it off per channel is in review, for now it works for everyone. Price to be confirmed: today it works free of charge for every blog.'
@@ -65,4 +70,5 @@ sources: [telegram]
 scopes: [posts:read]
 homepage: https://seomeow.com
 status: stable
+rank: 4
 pricing: paid

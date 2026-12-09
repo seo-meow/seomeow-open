@@ -1,0 +1,18 @@
+{
+  "name": "@seomeow/ext-jobs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The jobs extension as a separate service: reads a SeoMeow channel's posts through the public API, leaves out ads and posts hidden by moderation, finds vacancy posts (splitting digests into separate vacancies), extracts the fields only from the post text with a source and a quote for each (a pluggable OpenAI-compatible model rewrites the description and every value is checked against the post; without a key, rules and a template description), and writes a static vacancy site: a list with filters, a page per vacancy with JSON-LD JobPosting, sitemap.xml and llms.txt.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "cli": "tsx --conditions=source src/cli.ts",
+    "status": "tsx --conditions=source src/cli.ts status",
+    "build": "tsx --conditions=source src/cli.ts build",
+    "demo": "tsx --conditions=source src/cli.ts demo",
+    "serve": "tsx --conditions=source src/cli.ts serve",
+    "snapshot": "tsx --conditions=source src/cli.ts snapshot",
+    "test": "cd ../.. && vitest run extensions/jobs"
+  }
+}

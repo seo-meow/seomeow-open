@@ -1,0 +1,69 @@
+{
+  "savedAt": "2026-12-09",
+  "post": {
+    "title": "Да здравствует Мирный атом для военного ИИ.",
+    "url": "https://alexandr-palchikov.seomeow.com/post/205-zdravstvuyet-mirnyy-atom-voyennogo-ii",
+    "publishedAt": "2026-10-21T17:43:26Z",
+    "source": "https://alexandr-palchikov.seomeow.com/api/v1/posts/205-zdravstvuyet-mirnyy-atom-voyennogo-ii"
+  },
+  "engines": "https://www.indexnow.org/searchengines.json (each engine's meta.json gives its api), read 9 December 2026; internetarchive is left out, as the service skips it",
+  "generatedBy": "client-indexnow from seo-meow/indexnow (commit ee98f53): IndexNowClient::submit_url, the call the indexer makes on post.changed, run against a local listener that records the request and answers 200; nothing reached a search engine. The key is the literal KEY: the blog's real key lives on the server.",
+  "note": "No engine answers are shown: none were received.",
+  "requests": [
+    {
+      "api": "https://www.bing.com/indexnow",
+      "body": null,
+      "contentType": null,
+      "method": "GET",
+      "url": "https://www.bing.com/indexnow?url=https%3A%2F%2Falexandr-palchikov.seomeow.com%2Fpost%2F205-zdravstvuyet-mirnyy-atom-voyennogo-ii&key=KEY&keyLocation=https%3A%2F%2Falexandr-palchikov.seomeow.com%2Findexnow-KEY.txt",
+      "engine": "Bing"
+    },
+    {
+      "api": "https://yandex.com/indexnow",
+      "body": null,
+      "contentType": null,
+      "method": "GET",
+      "url": "https://yandex.com/indexnow?url=https%3A%2F%2Falexandr-palchikov.seomeow.com%2Fpost%2F205-zdravstvuyet-mirnyy-atom-voyennogo-ii&key=KEY&keyLocation=https%3A%2F%2Falexandr-palchikov.seomeow.com%2Findexnow-KEY.txt",
+      "engine": "Яндекс"
+    },
+    {
+      "api": "https://search.seznam.cz/indexnow",
+      "body": null,
+      "contentType": null,
+      "method": "GET",
+      "url": "https://search.seznam.cz/indexnow?url=https%3A%2F%2Falexandr-palchikov.seomeow.com%2Fpost%2F205-zdravstvuyet-mirnyy-atom-voyennogo-ii&key=KEY&keyLocation=https%3A%2F%2Falexandr-palchikov.seomeow.com%2Findexnow-KEY.txt",
+      "engine": "Seznam"
+    },
+    {
+      "api": "https://searchadvisor.naver.com/indexnow",
+      "body": null,
+      "contentType": null,
+      "method": "GET",
+      "url": "https://searchadvisor.naver.com/indexnow?url=https%3A%2F%2Falexandr-palchikov.seomeow.com%2Fpost%2F205-zdravstvuyet-mirnyy-atom-voyennogo-ii&key=KEY&keyLocation=https%3A%2F%2Falexandr-palchikov.seomeow.com%2Findexnow-KEY.txt",
+      "engine": "Naver"
+    },
+    {
+      "api": "https://indexnow.yep.com/indexnow",
+      "body": null,
+      "contentType": null,
+      "method": "GET",
+      "url": "https://indexnow.yep.com/indexnow?url=https%3A%2F%2Falexandr-palchikov.seomeow.com%2Fpost%2F205-zdravstvuyet-mirnyy-atom-voyennogo-ii&key=KEY&keyLocation=https%3A%2F%2Falexandr-palchikov.seomeow.com%2Findexnow-KEY.txt",
+      "engine": "Yep"
+    },
+    {
+      "api": "https://indexnow.amazonbot.amazon/indexnow",
+      "body": {
+        "host": "alexandr-palchikov.seomeow.com",
+        "key": "KEY",
+        "keyLocation": "https://alexandr-palchikov.seomeow.com/indexnow-KEY.txt",
+        "urlList": [
+          "https://alexandr-palchikov.seomeow.com/post/205-zdravstvuyet-mirnyy-atom-voyennogo-ii"
+        ]
+      },
+      "contentType": "application/json; charset=utf-8",
+      "method": "POST",
+      "url": "https://indexnow.amazonbot.amazon/indexnow",
+      "engine": "Amazon"
+    }
+  ]
+}

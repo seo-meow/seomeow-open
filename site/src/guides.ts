@@ -50,7 +50,7 @@ export interface Guide {
    * block runs the service (`demo`: the command inside extensions/<id>) instead of sending the
    * author to the dashboard.
    */
-  developer?: { demo: string }
+  developer?: { demo: string; local?: boolean }
   /**
    * The price is not decided yet. The pill shows the manifest's pricing with "price to be
    * confirmed" (paid: «Платно, цена уточняется»; none: «Цена уточняется»), never a bare «Платно».
@@ -989,6 +989,69 @@ export const GUIDES: Record<string, Guide> = {
       },
     ],
   },
+  crosspost: {
+    nameEn: "Crossposting",
+    mode: "manual",
+    developer: { demo: "npm run demo", local: true },
+    pricePending: true,
+    modeLabel: { ru: "Бета: запусти у себя, в кабинете SeoMeow не включается", en: "Beta: run it yourself, unavailable in the SeoMeow dashboard" },
+    steps: [
+      { ru: "Код подготовлен локально в ветке feat/crosspost. После получения этой ветки: npm install в корне, затем cd extensions/crosspost. Публикации в аккаунты проверены только моками.", en: "Code is prepared locally on feat/crosspost. After obtaining this branch: npm install at the root, then cd extensions/crosspost. Account publishing is tested with mocks only." },
+      { ru: "Запусти npm run demo: сохранённый пост в форматах 11 платформ, без сети и без ключей. Посмотри пример выше: переключай платформы и копируй текст.", en: "Run npm run demo: a saved post in 11 platform formats, offline and without keys. In the example above, switch platforms and copy text." },
+      { ru: "Для своего блога: npm run sync -- --blog <канал>.seomeow.com --after <ISO-дата> --targets bluesky. Это dry-run. Дата обязательна, чтобы не отправить архив случайно.", en: "For your blog: npm run sync -- --blog <channel>.seomeow.com --after <ISO-date> --targets bluesky. This is a dry-run. The date is required to avoid sending the archive accidentally." },
+      { ru: "Автоадаптеры: Bluesky, Mastodon, Threads, LinkedIn и Facebook-страницы. Укажи только свои токены в окружении по документу, проверь dry-run. Отправка требует явного --publish; npm run watch с теми же параметрами опрашивает блог раз в минуту. Журнал state защищает от дублей и блокирует повтор при потерянном ответе.", en: "Auto adapters: Bluesky, Mastodon, Threads, LinkedIn and Facebook Pages. Set only your own tokens in the environment as documented and inspect the dry-run. Sending requires --publish; npm run watch with the same options polls the blog every minute. The state journal prevents duplicates and blocks retries after an uncertain response." },
+      { ru: "VK, MAX, Дзен, ОК, X и Instagram - ручной режим. У VK ограничено право wall, у MAX верификация бизнеса, у X платный API, Instagram требует professional account. Условия и источники - в документе. Ничего не отправляй, пока не проверишь текст и целевой аккаунт.", en: "VK, MAX, Dzen, OK, X and Instagram use manual mode. VK restricts wall access, MAX requires business verification, X has a paid API, and Instagram requires a professional account. See the doc for conditions and sources. Verify the text and target account before sending." },
+    ],
+    widget: "settings-preview",
+    devNotes: [{ label: { ru: "Проверка", en: "Validation" }, text: { ru: "Пять HTTP-адаптеров проверяются моками. Текст, ссылки, хэштеги, изображения JPEG/PNG, треды и журнал работают локально; видео остаётся по ссылке на оригинал. Реальные аккаунты и токены не использовались. Интеграции в кабинете нет. Цена расширения не решена.", en: "Five HTTP adapters are checked with mocks. Text, links, hashtags, JPEG/PNG images, threads and the journal work locally; video remains at the original link. Real accounts and tokens were not used. No dashboard integration. Extension pricing is undecided." } }],
+  },
+  jobs: {
+    nameEn: "Vacancies from your channel",
+    mode: "manual",
+    developer: { demo: "npm run demo" },
+    pricePending: true,
+    modeLabel: {
+      ru: "Бета: открытый сервис собирает сайт вакансий из постов канала; в блоге и кабинете SeoMeow - после шага команды",
+      en: "Beta: an open service builds a vacancy site from the channel's posts; in the SeoMeow blog and dashboard - after the team's step",
+    },
+    steps: [
+      CONNECT_CHANNEL,
+      GET_SERVICE,
+      {
+        ru: "Помечай вакансии в канале тегом #вакансия (или #jobs, #hiring) и пиши поля подписями: «Компания:», «Город:», «Формат:», «Зарплата:», «Требования:», «Контакт:». Сервис находит вакансии и без тега, но с ним точнее. Чего нет в посте, того не будет на сайте: поля не придумываются.",
+        en: "Mark vacancies in the channel with #вакансия (or #jobs, #hiring) and write fields with labels: «Компания:», «Город:», «Формат:», «Зарплата:», «Требования:», «Контакт:». The service finds vacancies without a tag too, but a tag makes it more accurate. What the post does not say is not on the site: fields are never made up.",
+      },
+      {
+        ru: "Запусти сервис из открытого репозитория github.com/seo-meow/seomeow-open (ключ не нужен): cd extensions/jobs, npm run build -- --channel <канал>, затем npm run serve и открой http://127.0.0.1:8791/. Сайт лежит в out/site: выложи его на своём адресе и укажи его в --public-base, чтобы canonical, sitemap и JSON-LD вели туда.",
+        en: "Run the service from the open repository github.com/seo-meow/seomeow-open (no key needed): cd extensions/jobs, npm run build -- --channel <channel>, then npm run serve and open http://127.0.0.1:8791/. The site is in out/site: publish it on your own address and pass it in --public-base so canonical, sitemap and JSON-LD point there.",
+      },
+      {
+        ru: "Переписанные описания - по желанию: ключ OPENAI_API_KEY или любой совместимый адрес в OPENAI_BASE_URL, в том числе локальная модель. Без ключа описание собирается по шаблону из найденных полей, страницы помечены как демо. С ключом числа, ссылки и имена в описании сверяются с постом.",
+        en: "Rewritten descriptions are optional: an OPENAI_API_KEY or any compatible address in OPENAI_BASE_URL, including a local model. Without a key the description is a template from the found fields, and the pages say it is a demo. With a key, numbers, links and names in the description are checked against the post.",
+      },
+      {
+        ru: "Чего пока нет: страницы /jobs в блоге SeoMeow и кнопки в кабинете (шаг команды), обновления по новому посту (сайт пересобирается командой), проверки, жива ли ссылка для отклика.",
+        en: "Not there yet: a /jobs page in the SeoMeow blog and a dashboard button (the team's step), updates on a new post (the site is rebuilt by a command), a check that the apply link still works.",
+      },
+    ],
+    widget: "settings-preview",
+    devNotes: [
+      {
+        label: { ru: "Статус", en: "Status" },
+        text: {
+          ru: "beta. Работает: сервис extensions/jobs в открытом репозитории - посты через публичный API без рекламы (ADS, USER_ADS) и скрытых модерацией, деление подборок на отдельные вакансии, поля с цитатой из поста, сайт со списком и фильтрами, страницы с JSON-LD JobPosting, sitemap.xml, llms.txt. Канал без блога SeoMeow читается из публичной ленты t.me/s. Проверено 08.12.2026 на живом блоге (105 постов, 16 вакансий) и на двух Telegram-каналах (101 и 43 вакансии). 43 теста офлайн.",
+          en: "beta. Works: the extensions/jobs service in the open repository - posts through the public API without ads (ADS, USER_ADS) and posts hidden by moderation, digests split into separate vacancies, fields with a quote from the post, a site with a list and filters, pages with JSON-LD JobPosting, sitemap.xml, llms.txt. A channel without a SeoMeow blog is read from the public t.me/s preview. Checked on 08.12.2026 on a live blog (105 posts, 16 vacancies) and on two Telegram channels (101 and 43 vacancies). 43 offline tests.",
+        },
+      },
+      {
+        label: { ru: "Google Jobs", en: "Google Jobs" },
+        text: {
+          ru: "JobPosting строится только из полей поста. Без компании и города (или страны для удалёнки) Google вакансию не покажет: страница перечисляет, чего не хватает, и не заполняет догадкой. Устаревшая (старше valid_days) получает noindex и прошедший validThrough, закрытая постом - без разметки.",
+          en: "JobPosting is built only from the post's fields. Without a company and a city (or a country for remote work) Google will not show the vacancy: the page lists what is missing and never guesses. A stale one (older than valid_days) gets noindex and a past validThrough; one the post closed gets no markup.",
+        },
+      },
+    ],
+  },
   avatar: {
     nameEn: "Digital avatar",
     mode: "manual",
@@ -1173,6 +1236,7 @@ export function isDeveloperOnly(ext: ExtensionManifest): boolean {
  * service is on (STARTER_REF: feat/phase-0 until PR #1 is merged), install, run the demo.
  */
 export function developerRunCommand(id: string, demo: string): string {
+  if (GUIDES[id]?.developer?.local) return `cd <worktree> && npm install && cd extensions/${id} && ${demo}`
   return `git clone -b ${STARTER_REF} https://github.com/${STARTER_REPO} && cd seomeow-open && npm install && cd extensions/${id} && ${demo}`
 }
 

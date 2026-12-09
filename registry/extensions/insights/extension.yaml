@@ -77,5 +77,11 @@ settings:
         title: The "What to do next" block in the report
         description: Two or three steps based on the blog's numbers at the end of the report in the bot.
       default: true
+# Live example: the "See an example" button (a marketplace demo built from saved public data, site/insights-demo/).
+examples:
+  - title: { ru: "Канал Aleksandr Palchikov - отчёт за 12 месяцев", en: "Aleksandr Palchikov's channel - a 12-month report" }
+    url: "demo/insights/"
+    note: { ru: "Только открытые данные (лента t.me/s, API блога, подсказки Яндекса и Google), сохранены 8 декабря 2026; без данных кабинета", en: "Public data only (the t.me/s feed, the blog API, Yandex and Google suggestions), saved on 8 December 2026; no dashboard data" }
 homepage: https://seomeow.com
 status: beta
+rank: 120

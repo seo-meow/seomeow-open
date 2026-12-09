@@ -4,6 +4,10 @@ id: comments
 name: Комментарии на сайте
 icon: site/assets/icons/comments.svg
 media: [site/assets/media/comments.svg]
+examples:
+  - title: { ru: "Пост блога с обсуждением из Telegram", en: "A blog post with its Telegram discussion" }
+    url: "demo/comments/"
+    note: { ru: "Настоящий пост блога Alexandr_Palchikov: список в HTML с разметкой, виджет Telegram и что видит поисковик", en: "A real post of the Alexandr_Palchikov blog: the list in HTML with markup, the Telegram widget and what a search engine sees" }
 description:
   ru: "Обсуждение поста из Telegram (ответы в группе обсуждений канала) под этим постом на сайте: официальным виджетом Telegram или списком в HTML страницы с разметкой schema.org Comment внутри BlogPosting. Бета: сервис в открытом репозитории работает без ключа; в блогах SeoMeow включается после решения команды."
   en: "The post's Telegram discussion (replies in the channel's linked discussion group) under that post on the site: as the official Telegram widget or as a list in the page HTML with schema.org Comment markup inside BlogPosting. Beta: the service in the open repository works without a key; on SeoMeow blogs it turns on after a team decision."
@@ -157,3 +161,4 @@ homepage: https://seomeow.com
 # beta: extensions/comments runs against real blogs (public API + Telegram's public discussion
 # widget page); the blog renderer waits for review; the backend does not list the id yet.
 status: beta
+rank: 30

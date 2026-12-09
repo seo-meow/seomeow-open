@@ -51,6 +51,25 @@ the listing stops at `--max-pages`, a second warning says so. Narrow the period 
 A build writes into a sibling work folder and replaces the previous book only when it has finished;
 `--cover-file` is read before anything else, so it may live in the previous build's folder.
 
+## Story mode
+
+`npm run build -- --blog <channel> --plan story --confirm` (or `set structure story`): the model sees
+titles, dates, tags and the first 360 characters of each post, never the full texts, and answers with an
+arc of 5-9 chapters - setup (the sharpest post opens the book), rising, turn, resolution - with catchy
+titles and a bridge of at most two sentences before each chapter. The plan is checked (stage order,
+bridges of 1-2 sentences, no number the chosen posts lack, each post at most once) and retried once;
+a second failure stops the build. In the book a bridge is marked "От редактора" / "Editor's note"
+and the contents go to the end, so the book opens on the hook. The plan is saved to `story-plan.json`
+and rebuilds without a model: `--story-plan <file>`. Flags: `--story-posts MIN-MAX` (default 12-60),
+`--voice-file <txt>` (style rules for titles and bridges), `--exclude-words <txt>` (one word per line:
+posts with any of them stay out of the book and away from the model; keep the file outside the repo).
+
+`set editing typos`: the model fixes typos only and removes obscene words; every edit is checked word
+by word (`typoOnly`) and an overreaching fragment goes back to the original; obscene words left after
+the model are cut locally. With OpenRouter the cost of each call goes to `report.json` (`model_usage`)
+and `SEOMEOW_BOOK_MAX_USD` stops the calls at a limit. Example built on 08.12.2026 from the live blog
+`alexandr-palchikov.seomeow.com`: `site/demos/book/alex/` (31 of 122 posts, 6 chapters, 67 A5 pages).
+
 ## Model providers (optional)
 
 | Provider | Environment | Notes |

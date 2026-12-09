@@ -50,3 +50,4 @@ homepage: https://seomeow.com
 # max.seomeow.com (its webhook host) did not answer on 2026-12-01; the dashboard card, the owner's
 # switch and the start link are in review behind flags.
 status: beta
+rank: 140

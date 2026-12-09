@@ -5,15 +5,17 @@
  *   - no link to github.com/.../blob/main/* while SITE_SHOW_GITHUB_LINKS is off;
  *   - authors and contributors with GitHub avatars, forks, the feedback form, the AI-chat setup modal.
  */
+import { gzipSync } from "node:zlib"
 import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, relative, resolve } from "node:path"
 import type { ExtensionManifest } from "@seomeow/sdk"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 import { INDEX_FILE } from "../../registry/scripts/paths.js"
+import { DEMO_PAGES } from "../demo-pages/index.js"
 import { buildSite } from "../scripts/build.js"
 import { renderMarkdown, resolveLink, slugify } from "../scripts/docs.js"
-import { renderCard } from "../src/catalog.js"
+import { renderCard, renderResults } from "../src/catalog.js"
 import { showGithubLinks } from "../src/config.js"
 import { AGENT_TOOLS, devPrompt, MAX_PROMPT_LINES, SETUP_PROMPT_MAX_LINES, setupPrompt } from "../src/devprompt.js"
 import { DOCS } from "../src/docs.js"
@@ -27,6 +29,7 @@ import {
   feedbackRequest,
   forksOf,
   type RegistryIndex,
+  examplesButton,
   renderBuild,
   renderDetail,
   renderDevModalBody,
@@ -36,6 +39,8 @@ import {
 } from "../src/render.js"
 
 const registry = JSON.parse(readFileSync(INDEX_FILE, "utf8")) as RegistryIndex
+/** The "See an example" pages built from saved public data (site/demo-pages/<id>.ts). */
+const FROM_DATA = Object.keys(DEMO_PAGES)
 const BLOB_MAIN = /https:\/\/github\.com\/seo-meow\/seomeow-open\/(?:blob|tree)\/main\//
 
 const fork: ExtensionManifest = {
@@ -110,6 +115,110 @@ describe("built site: link checker", () => {
     expect(existsSync(join(dist, "docs", "docs.js"))).toBe(true)
     for (const ext of registry.extensions) expect(existsSync(join(dist, "manifests", `${ext.id}.yaml`)), ext.id).toBe(true)
     expect(existsSync(join(dist, "schema", "extension.schema.json"))).toBe(true)
+  })
+
+  it("every marketplace demo an extension links to is in the build; ?v= names a built vacancy", () => {
+    const problems: string[] = []
+    let demos = 0
+    for (const ext of registry.extensions) {
+      for (const e of ext.examples ?? []) {
+        if (/^https:\/\//.test(e.url)) continue
+        demos++
+        const [path, query = ""] = e.url.split("?")
+        const file = join(dist, path!.endsWith("/") ? `${path}index.html` : path!)
+        if (!existsSync(file)) problems.push(`${ext.id}: ${e.url} -> no ${relative(dist, file)}`)
+        const v = new URLSearchParams(query).get("v")
+        if (v && !existsSync(join(dist, path!, "vacancy", v, "index.html"))) problems.push(`${ext.id}: ${e.url} -> no vacancy ${v}`)
+      }
+    }
+    expect(problems).toEqual([])
+    expect(demos).toBeGreaterThanOrEqual(7)
+    expect(registry.extensions.find((e) => e.id === "jobs")?.examples?.length).toBe(3)
+    expect(existsSync(join(dist, "demo", "embed", "seomeow-embed.js"))).toBe(true)
+  })
+
+  it("every demo page loads the fake-door counter from the site root, and the file is there", () => {
+    expect(existsSync(join(dist, "fd-demo.js"))).toBe(true)
+    const pages = ["demo/insights/index.html", "demo/crosspost/index.html", "demo/comments/index.html", "demo/jobs/index.html", ...FROM_DATA.map((id) => `demo/${id}/index.html`)]
+    for (const page of pages) {
+      const html = readFileSync(join(dist, page), "utf8")
+      const src = html.match(/<script src="([^"]*fd-demo\.js)" defer><\/script>/)?.[1]
+      expect(src, page).toBeTruthy()
+      expect(join(dist, dirname(page), src!), page).toBe(join(dist, "fd-demo.js"))
+      expect(html.match(/fd-demo\.js/g), page).toHaveLength(1)
+    }
+    // The marketplace page holds the popup dialog.
+    expect(readFileSync(join(dist, "index.html"), "utf8")).toMatch(/<dialog id="fd-modal"[^>]*aria-labelledby="fd-title"/)
+  })
+
+  it("the pages from saved public data: built with the fake-door counter, scripts by src only kit.js and the site's own fd-demo.js", () => {
+    expect(FROM_DATA.length).toBe(8)
+    for (const id of FROM_DATA) {
+      const html = readFileSync(join(dist, "demo", id, "index.html"), "utf8")
+      const srcs = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1]!)
+      expect(srcs.filter((s) => !/^(\.\.\/)+fd-demo\.js$/.test(s)), id).toEqual(["kit.js"])
+      expect(srcs.filter((s) => /fd-demo\.js$/.test(s)), id).toEqual(["../../fd-demo.js"])
+      expect(existsSync(join(dist, "demo", id, "kit.js")), id).toBe(true)
+    }
+  })
+
+  it("the comments demo: the post with its discussion first, one connect button, the JSON-LD as a tree, the widget only as code", () => {
+    expect(registry.extensions.find((e) => e.id === "comments")?.examples?.map((e) => e.url)).toEqual(["demo/comments/"])
+    const html = readFileSync(join(dist, "demo", "comments", "index.html"), "utf8")
+    expect(html).toContain("Другая игра")
+    expect(html).toContain('class="smc-')
+    expect(html).toContain('"@type":"BlogPosting"')
+    expect(html).toContain('"@type":"Comment"')
+    expect(html).toMatch(/<h1><em>7 комментариев из Telegram<\/em>/)
+    // The first screen: the connect button comes before the post with its comments.
+    expect(html.indexOf("data-connect")).toBeLessThan(html.indexOf('class="smc-discussion"'))
+    expect(html.match(/<a class="btn" href="\.\.\/\.\.\/#\/ext\/comments\?open=setup"/g)).toHaveLength(2)
+    expect(html).toContain("Поисковик получает все 7 комментариев")
+    // The official widget is shown as code: no external script on the page.
+    expect(html).toContain("data-telegram-discussion=&quot;Alexandr_Palchikov/172&quot;")
+    // Only the site's own fake-door counter may load by src (same origin, see fd-demo.js).
+    expect(html).not.toMatch(/<script[^>]+src="(?!(?:\.\.\/)+fd-demo\.js")/)
+    expect(html).not.toMatch(/[\u2013\u2014]/)
+    // Other people on the page: numbered readers only, no names, profile links or photos.
+    expect(html).not.toMatch(/telesco\.pe|data-peer|<img[^>]*data:image/)
+    expect(html.match(/https:\/\/t\.me\/[A-Za-z0-9_]+(?=["'?\s<])/g)?.every((u) => /Alexandr_Palchikov$/i.test(u)) ?? true).toBe(true)
+    const names = [...html.matchAll(/class="smc-name">([^<]*)</g)].map((m) => m[1]!)
+    expect(names.length).toBe(7)
+    for (const n of names) expect(n).toMatch(/^(Читатель \d+|Aleksandr Palchikov)$/)
+    const ldNames = [...html.matchAll(/"@type":"Person","name":"([^"]*)"/g)].map((m) => m[1]!)
+    expect(ldNames.length).toBeGreaterThan(0)
+    for (const n of ldNames) expect(n).toMatch(/^Читатель \d+$/)
+  })
+
+  it("the avatar demo: an answer from the demo blog's posts first, one connect button, every title from the service", () => {
+    const html = readFileSync(join(dist, "demo", "avatar", "report.html"), "utf8")
+    expect(html).toContain("Спроси канал - ответ из его постов.")
+    expect(html).toContain("как продвигать блог в поиске?")
+    expect(html).toContain("Продвижение блога без бюджета")
+    expect(html).toContain("В постах канала ответа нет")
+    expect(html).toContain("×1,65")
+    expect(html).toContain("выдуманный демо-канал")
+    expect(html.indexOf("data-connect")).toBeLessThan(html.indexOf("Ответа в постах нет"))
+    expect(html.match(/<a class="btn" href="\.\.\/\.\.\/#\/ext\/avatar\?open=setup"/g)).toHaveLength(2)
+    // The made-up blog has no real addresses: nothing on the page links to it.
+    expect(html).not.toMatch(/href="https:\/\/demo-avatar/)
+    // Only the site's own fake-door counter may load by src (same origin, see fd-demo.js).
+    expect(html).not.toMatch(/<script[^>]+src="(?!(?:\.\.\/)+fd-demo\.js")/)
+    expect(html).not.toMatch(/[\u2013\u2014]/)
+  })
+
+  it("the embed demo: the real widget first with one button, the code from docs/embed.md, the size measured", () => {
+    const html = readFileSync(join(dist, "demo", "embed", "index.html"), "utf8")
+    expect(html).toMatch(/<seomeow-feed channel="Alexandr_Palchikov"/)
+    expect(html.indexOf("data-connect")).toBeLessThan(html.indexOf("<seomeow-feed"))
+    expect(html.match(/<a class="btn" href="\.\.\/\.\.\/#\/ext\/embed\?open=setup"/g)).toHaveLength(2)
+    expect(readFileSync(join(import.meta.dirname, "..", "..", "docs", "embed.md"), "utf8")).toContain("https://cdn.jsdelivr.net/npm/@seomeow/embed@0.1.0/dist/seomeow-embed.js")
+    expect(html).toContain("cdn.jsdelivr.net/npm/@seomeow/embed@0.1.0/dist/seomeow-embed.js")
+    const kb = Math.max(1, Math.round(gzipSync(readFileSync(join(dist, "demo", "embed", "seomeow-embed.js"))).length / 1024))
+    expect(html).toContain(`около ${kb} КБ`)
+    // Scripts with a source: the widget next to the page and the site's own fake-door counter.
+    expect([...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1]!).filter((s) => !/^(\.\.\/)+fd-demo\.js$/.test(s))).toEqual(["seomeow-embed.js"])
+    expect(html).not.toMatch(/[\u2013\u2014]/)
   })
 
   it("every internal link on every built HTML page resolves", () => {
@@ -400,7 +509,7 @@ describe("extension docs (docs/extensions/<id>.md)", () => {
   })
 
   it("the extension page links its doc (developer block and next to 'Customize'); others do not", () => {
-    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt", "insights", "max-export", "is-ai-ready", "sitemap", "llms-txt", "ads-erid", "comments", "site-sync", "custom-domain", "translate", "book", "avatar", "audio2text"]) {
+    for (const id of ["embed", "rss", "indexnow", "youtube-transcript", "ai-alt", "insights", "max-export", "is-ai-ready", "sitemap", "llms-txt", "ads-erid", "comments", "site-sync", "custom-domain", "translate", "book", "avatar", "audio2text", "jobs"]) {
       for (const lang of LANGS) {
         const html = renderDetail(registry, id, lang)
         expect(html).toContain(`<a class="btn" href="docs/extension-${id}.html" data-ext-doc>`)
@@ -1381,3 +1490,91 @@ describe("feedback form (P0.3)", () => {
     })
   })
 })
+
+describe("\"See an example\" on the extension page", () => {
+  const base = registry.extensions.find((e) => e.id === "rss")!
+  const ex = (n: number): ExtensionManifest["examples"] =>
+    Array.from({ length: n }, (_, i) => ({ title: { ru: `Кейс ${i + 1}`, en: `Case ${i + 1}` }, url: i === 0 ? "https://blog.seomeow.com/rss.xml" : `demo/rss/${i}/`, note: { ru: `Заметка ${i + 1}`, en: `Note ${i + 1}` } }))
+
+  it("no examples: no button", () => {
+    const { examples: _, ...none } = base
+    expect(examplesButton(none, "ru")).toBe("")
+    expect(renderDetail({ ...registry, extensions: [none] }, "rss", "ru")).not.toContain("btn-example")
+  })
+
+  it("one example: a secondary link to it, in a new tab, left of the main button", () => {
+    for (const lang of LANGS) {
+      const html = examplesButton({ ...base, examples: ex(1) }, lang)
+      expect(html).toContain('href="https://blog.seomeow.com/rss.xml"')
+      expect(html).toContain('target="_blank" rel="noopener"')
+      expect(html).toContain(lang === "ru" ? "Посмотреть пример" : "See an example")
+      expect(html).not.toContain("btn-go")
+      expect(html).not.toContain("<details")
+    }
+    const page = renderDetail({ ...registry, extensions: [{ ...base, examples: ex(1) }] }, "rss", "ru")
+    expect(page.indexOf("btn-example")).toBeGreaterThan(-1)
+    expect(page.indexOf("btn-example")).toBeLessThan(page.indexOf("data-connect-jump"))
+  })
+
+  it("several examples: a menu of cases with titles and notes; demo paths stay relative to the site", () => {
+    const html = examplesButton({ ...base, examples: ex(3) }, "en")
+    expect(html).toContain("<details class=\"examples\" data-examples>")
+    expect(html.match(/class="examples-item"/g)).toHaveLength(3)
+    expect(html).toContain("Case 2")
+    expect(html).toContain("Note 3")
+    expect(html).toMatch(/href="(?:dist\/)?demo\/rss\/1\/"/)
+    expect(html.match(/target="_blank"/g)).toHaveLength(3)
+  })
+
+  it("an address that slipped past the schema is dropped, not linked", () => {
+    expect(examplesButton({ ...base, examples: [{ title: { ru: "x", en: "x" }, url: "javascript:alert(1)" }] }, "ru")).toBe("")
+    expect(examplesButton({ ...base, examples: [{ title: { ru: "x", en: "x" }, url: "demo/../x" }] }, "ru")).toBe("")
+  })
+
+  it("the catalog card has no example button", () => {
+    const jobs = registry.extensions.find((e) => e.id === "jobs")!
+    expect(renderCard(jobs, "ru")).not.toContain("btn-example")
+  })
+})
+
+describe("catalog home: one card per extension, live first, then by rank", () => {
+  const ids = (html: string) => {
+    document.body.innerHTML = html
+    return [...document.querySelectorAll<HTMLElement>("[data-ext-id]")].map((el) => el.dataset.extId!)
+  }
+  const LIVE = ["sitemap", "indexnow", "llms-txt", "youtube-transcript", "ads-erid"]
+  const MORE = ["jobs", "crosspost", "translate", "comments", "embed", "site-sync", "custom-domain", "book", "avatar", "audio2text", "rss", "ai-alt", "insights", "is-ai-ready", "max-export"]
+
+  it("every id exactly once in the home DOM, in both languages; no featured or recent shelves", () => {
+    for (const lang of LANGS) {
+      const list = ids(renderHome(registry, lang, EMPTY_FILTERS))
+      expect(list.length, lang).toBe(registry.count)
+      expect(new Set(list).size, lang).toBe(registry.count)
+      expect(document.querySelectorAll("[data-shelf]").length).toBe(2)
+    }
+    expect(renderHome(registry, "ru", EMPTY_FILTERS)).not.toMatch(/Избранное|Недавно добавлены/)
+  })
+
+  it("the default order: the live shelf, then the rest by manifest rank", () => {
+    expect(ids(renderResults(registry, "ru", EMPTY_FILTERS))).toEqual([...LIVE, ...MORE])
+    document.body.innerHTML = renderResults(registry, "ru", EMPTY_FILTERS)
+    const live = document.querySelector('[data-shelf="live"]')!
+    expect(live.querySelector("h2")!.textContent).toContain("Уже работает в вашем блоге")
+    expect(live.querySelector(".shelf-sub")!.textContent).toContain("не с нуля")
+    expect([...live.querySelectorAll<HTMLElement>("[data-ext-id]")].every((el) => LIVE.includes(el.dataset.extId!))).toBe(true)
+    for (const ext of registry.extensions) expect(ext.rank, ext.id).toBeTypeOf("number")
+  })
+
+  it("filters and search keep the same principle: live first, each id once", () => {
+    for (const filters of [{ category: "seo" }, { query: "блог" }, { installed: "off" as const }, { status: "beta" as const }]) {
+      const list = ids(renderResults(registry, "ru", { ...EMPTY_FILTERS, ...filters }))
+      expect(new Set(list).size, JSON.stringify(filters)).toBe(list.length)
+      const byId = new Map(registry.extensions.map((e) => [e.id, e]))
+      const firstOther = list.findIndex((id) => byId.get(id)!.status !== "stable")
+      if (firstOther >= 0) expect(list.slice(firstOther).some((id) => byId.get(id)!.status === "stable"), JSON.stringify(filters)).toBe(false)
+      const ranks = list.filter((id) => byId.get(id)!.status !== "stable").map((id) => byId.get(id)!.rank!)
+      expect(ranks).toEqual([...ranks].sort((a, b) => a - b))
+    }
+  })
+})
+

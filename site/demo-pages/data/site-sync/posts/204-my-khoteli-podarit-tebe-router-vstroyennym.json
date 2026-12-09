@@ -1,0 +1,88 @@
+{
+  "publish_mode": "publish",
+  "action": "created",
+  "post": {
+    "id": "acb70466-9f05-419d-9fcb-9e3ed20814ae",
+    "slug": "204-my-khoteli-podarit-tebe-router-vstroyennym",
+    "title": "\"Мы хотели подарить тебе роутер со встроенным...",
+    "description": "\"Мы хотели подарить тебе роутер со встроенным VPN, но решили подарить то, что точно будет работать в России долго\" - произнесли голоса из...",
+    "html": "<figure><img src=\"https://alexandr-palchikov.seomeow.com/cdn/m/204/p.jpg\" alt=\"\" loading=\"lazy\"></figure>\n<p><em>&quot;Мы хотели подарить тебе роутер со встроенным VPN, но решили подарить то, что точно будет работать в России долго&quot;</em> - произнесли голоса из Франкфурта и Тулы.</p>\n<p>В пункте выдачи была гиря.</p>\n<p>Я приехал на велосипеде.</p>\n<p><strong>Сюрприз.</strong></p>\n<p>Спасибо.</p>",
+    "text": "\"Мы хотели подарить тебе роутер со встроенным VPN, но решили подарить то, что точно будет работать в России долго\" - произнесли голоса из Франкфурта и Тулы.\n\nВ пункте выдачи была гиря.\n\nЯ приехал на велосипеде.\n\nСюрприз.\n\nСпасибо.",
+    "content": {
+      "content": [
+        {
+          "url": "/cdn/m/204/p.jpg",
+          "id": "204",
+          "type": "Image"
+        },
+        {
+          "content": [
+            {
+              "content": [
+                {
+                  "text": "\"Мы хотели подарить тебе роутер со встроенным VPN, но решили подарить то, что точно будет работать в России долго\"",
+                  "type": "Text"
+                }
+              ],
+              "type": "Italic"
+            },
+            {
+              "text": " - произнесли голоса из Франкфурта и Тулы.",
+              "type": "Text"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "text": "В пункте выдачи была гиря.",
+              "type": "Text"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "text": "Я приехал на велосипеде.",
+              "type": "Text"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "content": [
+                {
+                  "text": "Сюрприз.",
+                  "type": "Text"
+                }
+              ],
+              "type": "Bold"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "text": "Спасибо.",
+              "type": "Text"
+            }
+          ],
+          "type": "Paragraph"
+        }
+      ],
+      "type": "Block"
+    },
+    "tags": [],
+    "created_at": "2026-09-03T19:28:47Z",
+    "last_modified_at": "2026-09-03T19:28:47Z",
+    "preview_image": "https://alexandr-palchikov.seomeow.com/cdn/m/204/p.jpg",
+    "read_time_minutes": 1,
+    "seomeow_url": "https://alexandr-palchikov.seomeow.com/post/204-my-khoteli-podarit-tebe-router-vstroyennym",
+    "site_url": null
+  }
+}
