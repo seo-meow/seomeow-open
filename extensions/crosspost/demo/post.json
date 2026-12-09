@@ -1,0 +1,226 @@
+{
+  "source": "https://alexandr-palchikov.seomeow.com/api/v1/posts/111-moy-khak-poslednego-goda",
+  "savedAt": "2026-12-09",
+  "blog": "https://alexandr-palchikov.seomeow.com",
+  "channel": {
+    "source": "https://alexandr-palchikov.seomeow.com/api/v1/channel",
+    "name": "Aleksandr Palchikov",
+    "handle": "alexandr-palchikov"
+  },
+  "image": {
+    "source": "https://alexandr-palchikov.seomeow.com/cdn/m/111/p.jpg",
+    "file": "p111.jpg",
+    "width": 964,
+    "height": 1280
+  },
+  "post": {
+    "id": "9fc9eb18-cc72-4f18-ab45-2151af3761f3",
+    "createdAt": "2025-02-13T16:39:46Z",
+    "lastModifiedAt": "2025-03-10T20:17:35Z",
+    "previewImage": "/cdn/m/111/p.jpg",
+    "slug": "111-moy-khak-poslednego-goda",
+    "content": {
+      "content": [
+        {
+          "url": "/cdn/m/111/p.jpg",
+          "id": "111",
+          "type": "Image"
+        },
+        {
+          "content": [
+            {
+              "content": [
+                {
+                  "text": "Мой хак последнего года",
+                  "type": "Text"
+                }
+              ],
+              "type": "Bold"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "text": "Купил себе CO2 прибор год назад. Помогает лучше высыпаться, и быть более продуктивным. ",
+              "type": "Text"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "text": "Если CO2 в комнате выходит за приемлемую границу, то начинается \"пожарная тревога\" - это однозначный сигнал, что пора открывать окно в Европу. ",
+              "type": "Text"
+            },
+            {
+              "content": [
+                {
+                  "text": "Из минусов",
+                  "type": "Text"
+                }
+              ],
+              "type": "Bold"
+            },
+            {
+              "text": ": иногда, к сожалению, прибор будет и ночью, если душно :)",
+              "type": "Text"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "text": "Самый главный фактор — уровень CO2. Если он высокий, и нет циркуляции воздуха, то просыпаюсь с тяжелой головой и на низкой энергии: потом говорю, что  \"день такой\".",
+              "type": "Text"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "content": [
+                {
+                  "text": "То же самое при работе. ",
+                  "type": "Text"
+                }
+              ],
+              "type": "Bold"
+            },
+            {
+              "text": "\nПереизбыток CO2 роняет продуктивность на 30-50%, если верить научным ",
+              "type": "Text"
+            },
+            {
+              "content": [
+                {
+                  "text": "исследованиям",
+                  "type": "Text"
+                }
+              ],
+              "url": "https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2019GH000237",
+              "type": "TextLink"
+            },
+            {
+              "text": ". ",
+              "type": "Text"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "text": "Повышенные уровнь CO₂  снижает когнитивные функции и продуктивность. \n",
+              "type": "Text"
+            },
+            {
+              "content": [
+                {
+                  "content": [
+                    {
+                      "text": "Исследования",
+                      "type": "Text"
+                    }
+                  ],
+                  "type": "Italic"
+                }
+              ],
+              "url": "https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2019GH000237",
+              "type": "TextLink"
+            },
+            {
+              "content": [
+                {
+                  "text": " показывают, что при концентрации CO₂ около 1400 ppm эффективность принятия решений снижается на 25%, а комплексное стратегическое мышление — примерно на 50% .",
+                  "type": "Text"
+                }
+              ],
+              "type": "Italic"
+            },
+            {
+              "text": " Ощутимо. Отличный уровень 400 - 800 ppm.",
+              "type": "Text"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "text": "Поэтому большие технологические компании уделяют вентиляции большое внимание. ",
+              "type": "Text"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "text": "Дома это наша ответственность :)",
+              "type": "Text"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "text": "\n",
+              "type": "Text"
+            },
+            {
+              "content": [
+                {
+                  "text": "Телеграм Канал Александра Пальчикова",
+                  "type": "Text"
+                }
+              ],
+              "url": "https://alexandr-palchikov.seomeow.com",
+              "channel": {
+                "id": "4e76c929-b497-47bd-b85c-c01f1cfeaf94",
+                "name": "Aleksandr Palchikov",
+                "description": "Строю мосты между СНГ и EU.\nЖиву между Кёльном и Москвой.",
+                "tgLink": "https://t.me/Alexandr_Palchikov",
+                "tgChannelId": -1001295657146,
+                "tgChannelName": "Alexandr_Palchikov",
+                "image": "/cdn/c.jpg",
+                "baseLink": "https://alexandr-palchikov.seomeow.com",
+                "subscribers": 262,
+                "inviteLink": "https://t.me/+O0P08v336X9lODFi"
+              },
+              "type": "SeomeowChannelLink"
+            }
+          ],
+          "type": "Paragraph"
+        }
+      ],
+      "type": "Block"
+    },
+    "description": "Как повышенный уровень CO2 в комнате снижает продуктивность и качество сна?",
+    "title": "Мой хак последнего года",
+    "isShort": false,
+    "isFeatured": false,
+    "readTime": 1,
+    "moderation": [],
+    "action": null,
+    "tags": [
+      {
+        "type": "HASHTAG",
+        "slug": "energiya",
+        "displayName": "#энергия"
+      },
+      {
+        "type": "HASHTAG",
+        "slug": "fakty",
+        "displayName": "#факты"
+      }
+    ],
+    "channelId": "4e76c929-b497-47bd-b85c-c01f1cfeaf94",
+    "indexOverride": null
+  }
+}

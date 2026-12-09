@@ -116,6 +116,12 @@ export function feedbackApiBase(value: string | undefined): string | null {
 }
 
 /**
+ * The closed SeoMeow OSS group in Telegram (join by request, an admin approves). The fake-door popup
+ * (src/fakedoor.ts) sends visitors here from buttons of extensions that are not open yet.
+ */
+export const FAKE_DOOR_GROUP_URL = "https://t.me/+QT3EZ5XkK2ZmNzQy"
+
+/**
  * The SeoMeow community group where authors share their versions. TODO(decision): the link is not
  * known yet; while it is null the "Share in the community" button is shown disabled with "soon".
  */

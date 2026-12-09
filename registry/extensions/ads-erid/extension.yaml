@@ -3,6 +3,10 @@ id: ads-erid
 name: Маркировка рекламы
 icon: site/assets/icons/ads-erid.svg
 media: [site/assets/media/ads-erid.svg]
+examples:
+  - title: { ru: "Пост с erid в Telegram и его нет в блоге", en: "A post with an erid in Telegram, missing on the blog" }
+    url: "demo/ads-erid/"
+    note: { ru: "Публичный канал whrdata, 2 декабря 2026: рекламный пост остался в Telegram, в блоге, карте сайта и llms.txt его нет", en: "The public whrdata channel, 2 December 2026: the ad stays in Telegram and is not on the blog, in the sitemap or in llms.txt" }
 description:
   ru: Находит в постах рекламную маркировку (токен erid в тексте или ссылках, ИНН рекламодателя) и не публикует такие посты в блоге - их нет на сайте, в карте сайта и в llms.txt. В Telegram пост остаётся.
   en: Detects ad labelling in posts (an erid token in the text or links, the advertiser's tax id) and does not publish those posts on the blog - they are not on the site, in the sitemap or in llms.txt. The post stays in Telegram.
@@ -43,3 +47,4 @@ sources: [telegram]
 scopes: [posts:read]
 homepage: https://seomeow.com
 status: stable
+rank: 5

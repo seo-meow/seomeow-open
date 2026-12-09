@@ -1,0 +1,30 @@
+{
+  "savedAt": "2026-12-09",
+  "channel": "whrdata",
+  "telegram": "https://t.me/s/whrdata?before=2973",
+  "blog": "https://whrdata.seomeow.com",
+  "note": "A public channel on SeoMeow (not Alexandr_Palchikov: his channel has no labelled ads). Two posts of 2 December 2026 as Telegram shows them, and whether the blog has them: its sitemap.xml and llms.txt, saved the same day. Post 2970 carries an ad label (erid in a link and #реклама); the blog has 2969 and the next posts, but not 2970. Only the first line of each post is kept.",
+  "posts": [
+    {
+      "id": 2969,
+      "telegram": "https://t.me/whrdata/2969",
+      "date": "2026-12-02T05:04:58Z",
+      "firstLine": "7 уроков внедрения ИИ в развитии персонала от Лемана Про",
+      "erid": null,
+      "blog": "https://whrdata.seomeow.com/post/2969-7-urokov-vnedreniya-ii-razvitii-personala-lemana",
+      "inSitemap": true,
+      "inLlmsTxt": true
+    },
+    {
+      "id": 2970,
+      "telegram": "https://t.me/whrdata/2970",
+      "date": "2026-12-02T09:05:25Z",
+      "firstLine": "Как собрать цифровой профиль сотрудника и использовать его для развития бизнеса?",
+      "erid": "2W5zFHRAmNi",
+      "eridWhere": "link https://tglink.io/61f724a10ab2ca?erid=2W5zFHRAmNi, the post ends with #реклама",
+      "blog": null,
+      "inSitemap": false,
+      "inLlmsTxt": false
+    }
+  ]
+}

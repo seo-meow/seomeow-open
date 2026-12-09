@@ -1,0 +1,7 @@
+{
+  "blog": "https://alexandr-palchikov.seomeow.com",
+  "savedAt": "2026-12-09",
+  "site": "https://example.com",
+  "generatedBy": "cd extensions/site-sync; npm run receiver -- --port 8799 --dir <out> --public-url https://example.com; npm run cli -- set webhook_url http://127.0.0.1:8799/seomeow; npm run sync -- --limit 3 (SEOMEOW_SITE_SYNC_ALLOW_LOCAL=1). The three newest posts of the live blog went by signed webhook to the bundled Node receiver; site/blog/ is what the receiver wrote, posts/ is the payload it got. Changed after the run: picture addresses point at copies in site/img/ instead of the blog CDN, emoji are kept as character references.",
+  "posts": ["205-zdravstvuyet-mirnyy-atom-voyennogo-ii", "204-my-khoteli-podarit-tebe-router-vstroyennym", "203-posledniy-god-rabotayu-nad-proyektom-kotoryy"]
+}

@@ -19,7 +19,20 @@ export interface Provider {
   /** true: no model behind it (the mock). */
   demo: boolean
   complete(system: string, user: string): Promise<string>
+  /** What the calls so far used: tokens, and the cost in USD when the endpoint reports it (OpenRouter does). */
+  usage?(): Usage
 }
+
+export interface Usage {
+  calls: number
+  prompt_tokens: number
+  completion_tokens: number
+  /** null: the endpoint does not report a cost. */
+  cost_usd: number | null
+}
+
+/** Stops a run before its model spend goes over SEOMEOW_BOOK_MAX_USD (only where the cost is reported). */
+export class BudgetError extends Error {}
 
 export class ProviderError extends Error {
   constructor(
@@ -66,6 +79,8 @@ export interface OpenAIOptions {
   fetch?: typeof fetch
   backoffMs?: number[]
   timeoutMs?: number
+  /** Stop calling once the reported cost reaches this many USD. */
+  maxUsd?: number
 }
 
 export function openaiProvider(opts: OpenAIOptions): Provider {
@@ -77,18 +92,23 @@ export function openaiProvider(opts: OpenAIOptions): Provider {
   if (!opts.model && !/api\.openai\.com$/.test(url.hostname)) throw new ConfigError("set SEOMEOW_BOOK_MODEL (or OPENAI_MODEL): the model name of this endpoint")
   const model = opts.model || "gpt-4.1-mini"
   const doFetch = opts.fetch ?? fetch
+  // OpenRouter reports the cost of each call when asked to.
+  const openrouter = /(^|\.)openrouter\.ai$/.test(url.hostname)
+  const used: Usage = { calls: 0, prompt_tokens: 0, completion_tokens: 0, cost_usd: openrouter ? 0 : null }
   return {
     id: "openai",
     model,
     demo: false,
+    usage: () => ({ ...used }),
     complete(system, user) {
+      if (opts.maxUsd !== undefined && used.cost_usd !== null && used.cost_usd >= opts.maxUsd) throw new BudgetError(`the model spend reached ${used.cost_usd.toFixed(2)} USD (limit ${opts.maxUsd}, SEOMEOW_BOOK_MAX_USD)`)
       return withRetries(async () => {
         let res: Response
         try {
           res = await doFetch(url, {
             method: "POST",
             headers: { "content-type": "application/json", ...(opts.apiKey ? { authorization: `Bearer ${opts.apiKey}` } : {}) },
-            body: JSON.stringify({ model, temperature: 0.2, messages: [{ role: "system", content: system }, { role: "user", content: user }] }),
+            body: JSON.stringify({ model, temperature: 0.2, messages: [{ role: "system", content: system }, { role: "user", content: user }], ...(openrouter ? { usage: { include: true } } : {}) }),
             signal: AbortSignal.timeout(opts.timeoutMs ?? 180_000),
           })
         } catch (e) {
@@ -100,7 +120,12 @@ export function openaiProvider(opts: OpenAIOptions): Provider {
         if (!res.ok) throw new ProviderError(`${url.host}: HTTP ${res.status} ${body.slice(0, 200)}`)
         let content: unknown
         try {
-          content = (JSON.parse(body) as { choices?: { message?: { content?: string } }[] }).choices?.[0]?.message?.content
+          const data = JSON.parse(body) as { choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number; cost?: number } }
+          content = data.choices?.[0]?.message?.content
+          used.calls++
+          used.prompt_tokens += data.usage?.prompt_tokens ?? 0
+          used.completion_tokens += data.usage?.completion_tokens ?? 0
+          if (used.cost_usd !== null) used.cost_usd += data.usage?.cost ?? 0
         } catch {
           throw new ProviderError(`${url.host}: the reply is not JSON`)
         }
@@ -174,7 +199,7 @@ export function chooseProvider(env: Record<string, string | undefined>, fetchImp
     case "mock":
       return mockProvider()
     case "openai":
-      return openaiProvider({ apiKey: env.OPENAI_API_KEY, baseUrl: env.OPENAI_BASE_URL, model: model ?? env.OPENAI_MODEL, fetch: fetchImpl })
+      return openaiProvider({ apiKey: env.OPENAI_API_KEY, baseUrl: env.OPENAI_BASE_URL, model: model ?? env.OPENAI_MODEL, fetch: fetchImpl, maxUsd: env.SEOMEOW_BOOK_MAX_USD ? Number(env.SEOMEOW_BOOK_MAX_USD) : undefined })
     case "anthropic":
       return anthropicProvider({ apiKey: env.ANTHROPIC_API_KEY ?? "", model })
     default:

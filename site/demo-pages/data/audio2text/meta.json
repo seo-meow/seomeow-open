@@ -1,0 +1,5 @@
+{
+  "blog": "https://alexandr-palchikov.seomeow.com",
+  "savedAt": "2026-12-09",
+  "generatedBy": "cd extensions/audio2text; npm run enable -- --blog alexandr-palchikov.seomeow.com; npm run scan -- --limit 130 (24 posts with recordings); SEOMEOW_AUDIO2TEXT_WHISPER_MODEL=ggml-large-v3-turbo.bin SEOMEOW_AUDIO2TEXT_LANGUAGE=ru npm run transcribe -- --slug 199-mysli-slukh-segodnyashnemu-dnyu --slug 192-pmef-peterburgemysli-vslukh. Local whisper.cpp, no key, no cost. transcript-*.json is the stored transcript, block-*.html the block the service writes for the post page; nothing edited by hand (whisper wrote \"КМЭФ\" for \"ПМЭФ\": the text is the engine's)."
+}

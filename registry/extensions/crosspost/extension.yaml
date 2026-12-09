@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: crosspost
+name: Кросспостинг
+icon: site/assets/icons/crosspost.svg
+media: [site/assets/media/crosspost.svg]
+examples:
+  - title: { ru: "Один пост на 11 платформах", en: "One post on 11 platforms" }
+    url: demo/crosspost/
+    note: { ru: "Сохранённый публичный пост с фото: вид в каждой сети, треды, формат, время и правка. Ничего не отправляется.", en: "A saved public post with a photo: the look on each network, threads, format, timing and editing. Nothing is sent." }
+description:
+  ru: "Посты блога в форматах 11 платформ. Автоадаптеры: Bluesky, Mastodon, Threads, LinkedIn, Facebook-страницы. VK, MAX, Дзен, ОК, X и Instagram - текст для копирования с объяснением ограничений API. Бета: запуск у себя, dry-run по умолчанию, отправка только с токеном и флагом, журнал против дублей. В кабинете SeoMeow не включается."
+  en: "Blog posts in 11 platform formats. Auto adapters: Bluesky, Mastodon, Threads, LinkedIn, Facebook Pages. VK, MAX, Dzen, OK, X and Instagram offer copyable text with API access restrictions explained. Beta: self-hosted, dry-run by default, sending needs a token and a flag, a journal prevents duplicates. Not available in the SeoMeow dashboard."
+author:
+  name: SeoMeow
+  github: seo-meow
+  url: https://seomeow.com
+contributors: [AleksandrPalchikov]
+version: 0.2.0
+changelog:
+  - version: 0.2.0
+    date: 2026-12-09
+    by: [AleksandrPalchikov]
+    changes:
+      ru:
+        - "Время публикации по каждой площадке: сразу, задержка или дата с часовым поясом. Mastodon и Facebook-страницы откладывают пост сами, остальные - локальная очередь."
+        - "Варианты формата (полностью или тредом, анонс со ссылкой, коротко) и свой текст по площадке с проверкой лимита."
+        - "Пример: настоящие логотипы площадок, вид поста в каждой сети, правка, время и прикрепление файла без отправки."
+        - "Надёжность: журнал по ID поста и в папке пакета, ожидание готовности контейнера Threads, команда reconcile, быстрый проход по новым постам."
+      en:
+        - "Publish time per platform: now, a delay or a date with a time zone. Mastodon and Facebook Pages schedule natively, the rest use a local queue."
+        - "Format variants (full or thread, teaser with a link, short) and custom text per platform with a limit check."
+        - "Example: real platform logos, how the post looks on each network, editing, timing and attaching a file without sending."
+        - "Reliability: journal keyed by post ID and kept in the package folder, waiting for a ready Threads container, a reconcile command, a fast scan of new posts."
+  - version: 0.1.0
+    date: 2026-12-09
+    by: [AleksandrPalchikov]
+    changes:
+      ru:
+        - "Первая локальная бета: пять автоадаптеров, шесть ручных форматов, dry-run, журнал отправки и пример без сети. Живые публикации не проверялись; PR ещё нет."
+      en:
+        - "First local beta: five auto adapters, six manual formats, dry-run, a delivery journal and an offline example. Live publishing has not been tested; no PR yet."
+kind: builtin
+categories: [crossposting, content]
+sources: [telegram]
+scopes: [posts:read]
+settings:
+  type: object
+  properties:
+    dry_run:
+      type: boolean
+      title: Предпросмотр без отправки
+      description: "По умолчанию отправка выключена. Внешний сервис требует отдельный флаг --publish и токены в окружении."
+      x-en:
+        title: Preview without sending
+        description: "Sending is off by default. The external service requires a separate --publish flag and tokens in the environment."
+      default: true
+homepage: https://seomeow.com
+status: beta
+rank: 11

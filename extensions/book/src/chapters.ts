@@ -17,13 +17,19 @@ import type { Structure } from "./state.js"
 export interface Chapter {
   title: string
   posts: PostDetails[]
+  /** Story plan only: the arc stage and the editor's bridge shown before the chapter. */
+  stage?: "setup" | "rising" | "turn" | "resolution"
+  bridge?: string
 }
 
 export interface Plan {
   chapters: Chapter[]
   /** chronological, tags, model, or tags after a model reply that failed the checks. */
-  method: "chronological" | "tags" | "model" | "tags-after-model-error"
+  method: "chronological" | "tags" | "model" | "tags-after-model-error" | "story-model" | "story-file"
   warning?: string
+  /** Story plan only: posts the story leaves out, and the book title the model suggested. */
+  leftOut?: PostDetails[]
+  bookTitle?: string
 }
 
 const MONTHS: Record<string, string[]> = {
@@ -132,7 +138,7 @@ function parseJson(reply: string): unknown {
   }
 }
 
-export async function planChapters(posts: PostDetails[], structure: Structure, lang: string, provider: Provider): Promise<Plan> {
+export async function planChapters(posts: PostDetails[], structure: Exclude<Structure, "story">, lang: string, provider: Provider): Promise<Plan> {
   if (structure === "chronological") return { chapters: chaptersByTime(posts, lang), method: "chronological" }
   if (provider.demo || posts.length < 6) return { chapters: chaptersByTags(posts, lang), method: "tags" }
   const items = posts.map((p, i) => ({ id: i, title: (p.title ?? p.description ?? "").slice(0, 160), tags: (p.tags ?? []).map((t) => t.displayName), date: p.createdAt.slice(0, 10) }))

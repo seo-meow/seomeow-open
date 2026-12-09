@@ -3,6 +3,11 @@ id: avatar
 name: "Цифровой аватар: поговорить с собой"
 icon: site/assets/icons/avatar.svg
 media: [site/assets/media/avatar.svg]
+# Live examples: the "See an example" button on the extension page (an https address that answers, or a marketplace demo path).
+examples:
+  - title: { ru: "Разбор демо-канала", en: "A demo channel report" }
+    url: "demo/avatar/report.html"
+    note: { ru: "Выдуманный демо-канал, правила без модели", en: "A made-up demo channel, rules without a model" }
 description:
   ru: "Вопрос к постам своего канала: ответ только по найденным постам со ссылками, от лица автора или как ассистент; нет ответа в постах - так и сказано. Разбор: теги, тон, как менялся по месяцам, что заходит (просмотры из ленты Telegram), идеи постов. Бета: открытый сервис на компьютере владельца через публичный API; модель по ключу, без ключа - подходящие посты и разбор без модели; инструменты MCP для своего ИИ-чата. Кнопки в кабинете SeoMeow нет. Цена не решена."
   en: "Ask the channel's posts: answers only from the posts found, with links, in the author's voice or as an assistant; no answer in the posts - it says so. Analysis: tags, tone, change by month, what resonates (views from Telegram's preview), post ideas. Beta: an open service on the owner's computer through the public API; a model needs a key, without one the best posts and a model-free analysis; MCP tools for the owner's AI chat. No SeoMeow dashboard button. Pricing not decided."
@@ -142,3 +147,4 @@ settings:
             description: Relies on the posts but speaks in the third person.
 homepage: https://seomeow.com
 status: beta
+rank: 80

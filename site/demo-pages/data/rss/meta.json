@@ -1,0 +1,10 @@
+{
+  "blog": "https://alexandr-palchikov.seomeow.com",
+  "savedAt": "2026-12-09",
+  "source": "https://alexandr-palchikov.seomeow.com/api/v1/posts",
+  "generatedBy": {
+    "service": "rss-server (seo-meow/rss, commit 2ecde36), built locally from source",
+    "command": "docker run -e APP_BACKEND__URL=<copy of the blog's public API> -e APP_SERVICE__REQUIRE_EXTENSION=false -e APP_SERVICE__DEFAULT_HOST=alexandr-palchikov.seomeow.com -e APP_SERVICE__DEFAULT_LIMIT=5 rss-server; curl /rss, /atom, /feed.json; the browser page is /rss with Sec-Fetch-Dest: document",
+    "note": "The blog has the rss extension off, so https://alexandr-palchikov.seomeow.com/rss answers 404 today; these files are what the same service returns for this blog when it is on. Emoji are kept as character references (&#x...;) because the repository has no emoji."
+  }
+}

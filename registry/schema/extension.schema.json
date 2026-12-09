@@ -5,15 +5,29 @@
   "description": "Manifest of a SeoMeow extension (registry/extensions/<id>/extension.yaml).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "name", "description", "author", "kind", "categories", "status"],
+  "required": [
+    "id",
+    "name",
+    "description",
+    "author",
+    "kind",
+    "categories",
+    "status"
+  ],
   "properties": {
-    "$schema": { "type": "string" },
+    "$schema": {
+      "type": "string"
+    },
     "id": {
       "type": "string",
       "pattern": "^[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$",
       "description": "Unique id: lowercase letters, digits and hyphens, 1-50 chars. Must equal the folder name."
     },
-    "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
     "icon": {
       "type": "string",
       "maxLength": 300,
@@ -31,35 +45,127 @@
       },
       "description": "Preview images (16:9) shown on the catalog card and the extension page: https URLs or paths under site/assets/media/."
     },
+    "examples": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "description": "Live examples of what the extension makes, shown as the \"See an example\" button on its page: an https address that answers today, or a path of a demo the marketplace build ships (demo/<id>/...). No made-up addresses.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "url"
+        ],
+        "properties": {
+          "title": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ru",
+              "en"
+            ],
+            "properties": {
+              "ru": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 80
+              },
+              "en": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 80
+              }
+            }
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 300,
+            "pattern": "^(?:https://[A-Za-z0-9.-]+\\.[A-Za-z]{2,}(?:[/?#]\\S*)?|demo/[a-z0-9][a-z0-9._-]*(?:/[A-Za-z0-9._-]+)*/?(?:\\?[A-Za-z0-9._=&-]*)?)$",
+            "not": {
+              "pattern": "(?:^https://(?:[^/]*\\.)?(?:example\\.(?:com|org|net)|localhost|test|invalid)(?:[:/?#]|$))|\\.\\.|//.*//"
+            },
+            "description": "https://... on a real host, or a relative path of a marketplace demo: demo/<id>/... (no \"..\", no leading slash)."
+          },
+          "note": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ru",
+              "en"
+            ],
+            "properties": {
+              "ru": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 160
+              },
+              "en": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 160
+              }
+            }
+          }
+        }
+      }
+    },
     "description": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["ru", "en"],
+      "required": [
+        "ru",
+        "en"
+      ],
       "properties": {
-        "ru": { "type": "string", "minLength": 10, "maxLength": 500 },
-        "en": { "type": "string", "minLength": 10, "maxLength": 500 }
+        "ru": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500
+        },
+        "en": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500
+        }
       }
     },
     "author": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name"],
+      "required": [
+        "name"
+      ],
       "properties": {
-        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
         "github": {
           "type": "string",
           "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$",
           "description": "GitHub login of the author (a person or an organization), without @. The site shows https://github.com/<login>.png as the avatar."
         },
-        "url": { "type": "string", "format": "uri", "pattern": "^https?://" },
-        "email": { "type": "string", "format": "email" }
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://"
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        }
       }
     },
     "contributors": {
       "type": "array",
       "maxItems": 50,
       "uniqueItems": true,
-      "items": { "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$" },
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$"
+      },
       "description": "GitHub logins of the people who worked on the extension's code, most commits first."
     },
     "version": {
@@ -74,26 +180,67 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["version", "date", "by", "changes"],
+        "required": [
+          "version",
+          "date",
+          "by",
+          "changes"
+        ],
         "properties": {
-          "version": { "type": "string", "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$" },
-          "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "YYYY-MM-DD." },
+          "version": {
+            "type": "string",
+            "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "YYYY-MM-DD."
+          },
           "by": {
             "type": "array",
             "minItems": 1,
             "maxItems": 10,
             "uniqueItems": true,
-            "items": { "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$" },
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$"
+            },
             "description": "GitHub logins of the people who made this version."
           },
-          "pr": { "type": "string", "format": "uri", "pattern": "^https://github\\.com/", "description": "The pull request of this version." },
+          "pr": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://github\\.com/",
+            "description": "The pull request of this version."
+          },
           "changes": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["ru", "en"],
+            "required": [
+              "ru",
+              "en"
+            ],
             "properties": {
-              "ru": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "type": "string", "minLength": 3, "maxLength": 300 } },
-              "en": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "type": "string", "minLength": 3, "maxLength": 300 } }
+              "ru": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 12,
+                "items": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 300
+                }
+              },
+              "en": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 12,
+                "items": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 300
+                }
+              }
             }
           }
         }
@@ -106,19 +253,39 @@
     },
     "kind": {
       "type": "string",
-      "enum": ["builtin", "service", "widget"],
+      "enum": [
+        "builtin",
+        "service",
+        "widget"
+      ],
       "description": "builtin: a SeoMeow module; service: an external service; widget: a widget on the owner's site."
     },
     "categories": {
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "type": "string", "enum": ["seo", "geo", "crossposting", "analytics", "content", "embed"] }
+      "items": {
+        "type": "string",
+        "enum": [
+          "seo",
+          "geo",
+          "crossposting",
+          "analytics",
+          "content",
+          "embed"
+        ]
+      }
     },
     "sources": {
       "type": "array",
       "uniqueItems": true,
-      "items": { "type": "string", "enum": ["telegram", "max"] },
+      "items": {
+        "type": "string",
+        "enum": [
+          "telegram",
+          "max"
+        ]
+      },
       "description": "Content sources the extension works with."
     },
     "scopes": {
@@ -126,61 +293,191 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "enum": ["posts:read", "channel:read", "stats:read", "posts:write", "webhooks"]
+        "enum": [
+          "posts:read",
+          "channel:read",
+          "stats:read",
+          "posts:write",
+          "webhooks"
+        ]
       },
       "description": "Permissions the extension asks for on a channel. posts:write and webhooks arrive with wave 2."
     },
     "events": {
       "type": "array",
       "uniqueItems": true,
-      "items": { "type": "string", "enum": ["post.changed", "channel.updated", "member.joined"] },
+      "items": {
+        "type": "string",
+        "enum": [
+          "post.changed",
+          "channel.updated",
+          "member.joined"
+        ]
+      },
       "description": "Webhook events the extension subscribes to (wave 2)."
     },
     "settings": {
       "type": "object",
       "description": "JSON Schema of the extension's settings form.",
-      "required": ["type"],
+      "required": [
+        "type"
+      ],
       "properties": {
-        "type": { "const": "object" },
-        "properties": { "type": "object" },
-        "required": { "type": "array", "items": { "type": "string" } }
+        "type": {
+          "const": "object"
+        },
+        "properties": {
+          "type": "object"
+        },
+        "required": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "endpoints": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "webhook_url": { "type": "string", "format": "uri", "pattern": "^https://" },
-        "setup_url": { "type": "string", "format": "uri", "pattern": "^https://" }
+        "webhook_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "setup_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        }
       }
     },
-    "homepage": { "type": "string", "format": "uri", "pattern": "^https?://" },
-    "repo": { "type": "string", "format": "uri", "pattern": "^https?://" },
-    "license": { "type": "string", "minLength": 2, "maxLength": 64, "description": "SPDX license id." },
-    "status": { "type": "string", "enum": ["stable", "beta", "planned"] },
-    "pricing": { "type": "string", "enum": ["free", "included-basic", "included-pro", "paid"] }
+    "homepage": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://"
+    },
+    "repo": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://"
+    },
+    "license": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 64,
+      "description": "SPDX license id."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "stable",
+        "beta",
+        "planned"
+      ]
+    },
+    "rank": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 999,
+      "description": "Place in the marketplace list, smaller is higher. Live (stable) extensions come first regardless; inside each group, by rank, then by name. Without rank, after every ranked one."
+    },
+    "pricing": {
+      "type": "string",
+      "enum": [
+        "free",
+        "included-basic",
+        "included-pro",
+        "paid"
+      ]
+    }
   },
   "allOf": [
     {
       "if": {
-        "properties": { "kind": { "const": "service" }, "status": { "enum": ["stable", "beta"] } },
-        "required": ["kind", "status"]
+        "properties": {
+          "kind": {
+            "const": "service"
+          },
+          "status": {
+            "enum": [
+              "stable",
+              "beta"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "status"
+        ]
       },
       "then": {
-        "required": ["endpoints"],
-        "properties": { "endpoints": { "anyOf": [{ "required": ["webhook_url"] }, { "required": ["setup_url"] }] } }
+        "required": [
+          "endpoints"
+        ],
+        "properties": {
+          "endpoints": {
+            "anyOf": [
+              {
+                "required": [
+                  "webhook_url"
+                ]
+              },
+              {
+                "required": [
+                  "setup_url"
+                ]
+              }
+            ]
+          }
+        }
       }
     },
     {
-      "if": { "properties": { "events": { "minItems": 1 } }, "required": ["events"] },
+      "if": {
+        "properties": {
+          "events": {
+            "minItems": 1
+          }
+        },
+        "required": [
+          "events"
+        ]
+      },
       "then": {
-        "properties": { "scopes": { "contains": { "const": "webhooks" } } },
-        "required": ["scopes"]
+        "properties": {
+          "scopes": {
+            "contains": {
+              "const": "webhooks"
+            }
+          }
+        },
+        "required": [
+          "scopes"
+        ]
       }
     },
     {
-      "if": { "properties": { "kind": { "enum": ["service", "widget"] } }, "required": ["kind"] },
-      "then": { "required": ["license", "repo"] }
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "service",
+              "widget"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "license",
+          "repo"
+        ]
+      }
     }
   ]
 }

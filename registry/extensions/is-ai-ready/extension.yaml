@@ -3,6 +3,11 @@ id: is-ai-ready
 name: Is AI Ready
 icon: site/assets/icons/is-ai-ready.svg
 media: [site/assets/media/is-ai-ready.svg]
+# Live examples: the "See an example" button on the extension page (an https address that answers, or a marketplace demo path).
+examples:
+  - title: { ru: "Проверка на seomeow.com", en: "The check on seomeow.com" }
+    url: "https://seomeow.com/is-ai-ready"
+    note: { ru: "Страница пока в оформлении GolOps", en: "The page is in GolOps design for now" }
 description:
   ru: "Проверка готовности блога к ИИ-поиску - что видят ИИ-ассистенты и поисковики на главной странице блога (заголовки, описание, разметка, читаемость, robots.txt, sitemap, llms.txt) и что поправить. Запуск из кабинета блога кнопкой «Проверить блог» (бета: кнопка появится после запуска; сама проверка работает по ссылке уже сейчас): проверка открывается на seomeow.com/is-ai-ready, страница пока в оформлении GolOps."
   en: "Checks how ready the blog is for AI search - what AI assistants and search engines see on the blog's main page (headings, description, markup, readability, robots.txt, sitemap, llms.txt) and what to fix. Started from the blog dashboard with \"Проверить блог\" (check the blog; beta: the button appears after launch, the audit itself works by link today): the audit opens at seomeow.com/is-ai-ready, a page still branded GolOps for now."
@@ -74,3 +79,4 @@ homepage: https://seomeow.com
 # 2026-12-01); the dashboard card and the switch are in review behind flags, and the address in the
 # field needs AI_READY_URL_PREFILL in is-ai-ready#55.
 status: beta
+rank: 130

@@ -3,6 +3,14 @@ id: sitemap
 name: Sitemap
 icon: site/assets/icons/sitemap.svg
 media: [site/assets/media/sitemap.svg]
+# Live examples: the "See an example" button on the extension page (an https address that answers, or a marketplace demo path).
+examples:
+  - title: { ru: "sitemap.xml блога Александра Пальчикова", en: "Aleksandr Palchikov's blog sitemap.xml" }
+    url: "https://alexandr-palchikov.seomeow.com/sitemap.xml"
+    note: { ru: "Свежие посты и разделы", en: "Recent posts and sections" }
+  - title: { ru: "sitemap-archive.xml того же блога", en: "sitemap-archive.xml of the same blog" }
+    url: "https://alexandr-palchikov.seomeow.com/sitemap-archive.xml"
+    note: { ru: "Старые посты", en: "Older posts" }
 description:
   ru: Автоматическая карта сайта блога для поисковиков - sitemap.xml со свежими постами и разделами и sitemap-archive.xml со старыми постами, обе в robots.txt. Посты, закрытые от поиска, в карту не попадают.
   en: Automatic sitemap for the blog's search engines - sitemap.xml with recent posts and sections and sitemap-archive.xml with older posts, both named in robots.txt. Posts closed to search are left out.
@@ -80,3 +88,4 @@ sources: [telegram]
 scopes: [posts:read]
 homepage: https://seomeow.com
 status: stable
+rank: 1

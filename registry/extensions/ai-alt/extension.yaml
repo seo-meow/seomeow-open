@@ -3,6 +3,13 @@ id: ai-alt
 name: AI-alt для картинок
 icon: site/assets/icons/ai-alt.svg
 media: [site/assets/media/ai-alt.svg]
+examples:
+  - title: { ru: "Картинка с описанием от ИИ и без него", en: "A picture with an AI description and one without" }
+    url: "demo/ai-alt/"
+    note: { ru: "Что слышит программа экранного доступа на двух постах блога Alexandr_Palchikov; новые описания на паузе с января 2026", en: "What a screen reader hears on two posts of the Alexandr_Palchikov blog; new descriptions paused since January 2026" }
+  - title: { ru: "Пост блога с описанием картинки", en: "A blog post with an image description" }
+    url: "https://alexandr-palchikov.seomeow.com/post/158-shpagat-mezhdu-sibiryu-kelnom-prisazhivaytes"
+    note: { ru: "Атрибут alt у фото: «Пакеты с кедровым кофе и информационные листы на столе.»", en: "The photo's alt attribute: a description of coffee packs and info sheets, in Russian" }
 description:
   ru: 'Описания картинок в постах (атрибут alt), написанные ИИ, - по ним картинки понимают поисковики, ИИ-ассистенты и программы экранного доступа. Бета: новые описания сейчас не создаются (пауза с января 2026), блог показывает только сделанные раньше. Включено для каждого блога по умолчанию; выключение по каналу на ревью.'
   en: 'AI-written descriptions of post images (the alt attribute), so search engines, AI assistants and screen readers understand the images. Beta: new descriptions are not being made now (paused since January 2026), the blog shows only the ones made earlier. On for every blog by default; turning it off per channel is in review.'
@@ -56,3 +63,4 @@ sources: [telegram]
 scopes: [posts:read]
 homepage: https://seomeow.com
 status: beta
+rank: 110

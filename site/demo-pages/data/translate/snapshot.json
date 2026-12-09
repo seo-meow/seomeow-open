@@ -1,0 +1,490 @@
+{
+  "source": "https://alexandr-palchikov.seomeow.com/api/v1/posts/203-posledniy-god-rabotayu-nad-proyektom-kotoryy",
+  "savedAt": "2026-12-09",
+  "blog": "https://alexandr-palchikov.seomeow.com",
+  "generatedBy": {
+    "command": "cd extensions/translate && OPENAI_BASE_URL=https://openrouter.ai/api/v1 OPENAI_MODEL=openai/gpt-4o-mini npx tsx --conditions=source src/cli.ts demo --posts 3 --languages en,de",
+    "provider": "openai",
+    "model": "openai/gpt-4o-mini",
+    "charsSentForThisPost": 3116,
+    "charsSentInRun": 5488,
+    "costUsd": "under 0.01 for the whole run (5488 characters, gpt-4o-mini via OpenRouter)"
+  },
+  "original": {
+    "id": "033dbc40-db1c-4309-b8bb-f1c9327b5138",
+    "createdAt": "2026-09-03T19:25:28Z",
+    "lastModifiedAt": null,
+    "previewImage": "/cdn/m/203/p.jpg",
+    "slug": "203-posledniy-god-rabotayu-nad-proyektom-kotoryy",
+    "content": {
+      "content": [
+        {
+          "url": "/cdn/m/203/p.jpg",
+          "id": "203",
+          "type": "Image"
+        },
+        {
+          "content": [
+            {
+              "text": "Последний год работаю над проектом, который пока находится вне публичного поля.",
+              "type": "Text"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "text": "Однако разговор не о нем.",
+              "type": "Text"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "content": [
+                {
+                  "text": "Древняя аксиома.",
+                  "type": "Text"
+                }
+              ],
+              "type": "Bold"
+            },
+            {
+              "text": "\nПри строительстве чего-либо от стадии \"ой, а давай вот такую штуку сделаем\"  - всего очень дохуя. ",
+              "type": "Text"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "text": "В начальной фазе любители \"с нуля\" часто занимают 8-12 ролей одновременно, где необходимо \"как-то смочь\" и преодолеть первую космическую.",
+              "type": "Text"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "text": "Так вот - я столкнулся с ограничением - только текст и таблицы перестают давать мне целостную картину.",
+              "type": "Text"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "text": "Людей, информации и возможностей - слишком много. \nОднако сложно - вовремя увидеть связь между ними и понять, куда направить внимание, и затем силы, и стоит ли оно того.",
+              "type": "Text"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "text": "Чтобы направлять свой луч внимания в бесконечном информационном пространстве, - написал себе инструмент взаимодействия с внешним миром - вдохновившись фреймворком ру разведчиков. После встречи с экс-разведчиком Андреем Безруковым в кулуарах ПМЭФ.",
+              "type": "Text"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "content": [
+                {
+                  "text": "Зачем?",
+                  "type": "Text"
+                }
+              ],
+              "type": "Bold"
+            },
+            {
+              "text": "\nЧтобы наглядно прям видеть, где между людьми, контекстами и возможностями возникают связи, которые заслуживают внимания. И не скролить для этого таблицы. Не люблю таблицы, - особенно после работы на Deutsche Börse and Mercedes Benz.",
+              "type": "Text"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "text": "Забавно, что последний год в основном проекте мы решаем концептуально похожую задачу - только уже на уровне LLMs, компаний и рынков.",
+              "type": "Text"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "text": "Начинаю обкатку на себе. \nДумаю займет от 1 года. \nЛюбопытно.  ",
+              "type": "Text"
+            }
+          ],
+          "type": "Paragraph"
+        },
+        {
+          "content": [
+            {
+              "content": [
+                {
+                  "text": "Полезный инструмент vs Очень технологично оформленная прокрастинация.",
+                  "type": "Text"
+                }
+              ],
+              "type": "Italic"
+            }
+          ],
+          "type": "Paragraph"
+        }
+      ],
+      "type": "Block"
+    },
+    "description": "Последний год работаю над проектом, который пока находится вне публичного поля.Однако разговор не о нем.Древняя аксиома.\nПри строительстве...",
+    "title": "Последний год работаю над проектом, который...",
+    "nextPost": {
+      "id": "acb70466-9f05-419d-9fcb-9e3ed20814ae",
+      "slug": "204-my-khoteli-podarit-tebe-router-vstroyennym",
+      "title": "\"Мы хотели подарить тебе роутер со встроенным...",
+      "description": "\"Мы хотели подарить тебе роутер со встроенным VPN, но решили подарить то, что точно будет работать в России долго\" - произнесли голоса из...",
+      "summary": "\"Мы хотели подарить тебе роутер со встроенным VPN, но решили подарить то, что точно будет работать в России долго\" - произнесли голоса из Франкфурта и Тулы.\n\nВ пункте выдачи была гиря.\n\nЯ приехал на велосипеде.\n\nСюрприз.\n\nСпасибо.",
+      "previewImage": "/cdn/m/204/p.jpg",
+      "lastModifiedAt": "2026-09-03T19:28:47Z",
+      "action": null,
+      "tags": [],
+      "indexOverride": null
+    },
+    "prevPost": {
+      "id": "bf7ce2ce-ac33-48d4-8dfe-f11323eee239",
+      "slug": "201-luxury-kovorking-svezhem",
+      "title": "Luxury Коворкинг на свежем.",
+      "description": "Luxury Коворкинг на свежем. Работаю я значит над Tech проектом - LLM-ки, статистика, наука, - все дела. Футурист одним словом. А на фоне орет...",
+      "summary": "Luxury Коворкинг на свежем. \n\nРаботаю я значит над Tech проектом - LLM-ки, статистика, наука, - все дела. Футурист одним словом. \n\nА на фоне орет петух. \nПодо мной рыжий пёс. \nНа мне черная кошка Мария.\nВ 22 метрах растут арбузы, огурцы и прочие вкус-вилл радости. \n\nПахнет августовским Летом. \n\nВетер ласкает кожу, Claude касается мыслей, а родное место облизывает душу.\n\nЧто за жизнь \u263a\ufe0f",
+      "previewImage": "/cdn/m/201/p.jpg",
+      "lastModifiedAt": "2026-08-22T13:40:48Z",
+      "action": null,
+      "tags": [],
+      "indexOverride": null
+    },
+    "isShort": false,
+    "isFeatured": false,
+    "readTime": 1,
+    "moderation": [],
+    "action": null,
+    "tags": [],
+    "channelId": "4e76c929-b497-47bd-b85c-c01f1cfeaf94",
+    "indexOverride": null
+  },
+  "translations": {
+    "en": {
+      "slug": "203-posledniy-god-rabotayu-nad-proyektom-kotoryy",
+      "lang": "en",
+      "source_lang": "ru",
+      "source_hash": "4e7f2943b5babd76e2a4df0c93039d98",
+      "title": "For the past year, I've been working on a project that...",
+      "description": "For the past year, I've been working on a project that is currently not in the public eye. However, this isn't about that. An ancient axiom.\nWhen building something...",
+      "content": {
+        "content": [
+          {
+            "url": "/cdn/m/203/p.jpg",
+            "id": "203",
+            "type": "Image"
+          },
+          {
+            "content": [
+              {
+                "text": "For the past year, I've been working on a project that is currently not in the public eye.",
+                "type": "Text"
+              }
+            ],
+            "type": "Paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "However, this isn't about that.",
+                "type": "Text"
+              }
+            ],
+            "type": "Paragraph"
+          },
+          {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "An ancient axiom.",
+                    "type": "Text"
+                  }
+                ],
+                "type": "Bold"
+              },
+              {
+                "text": "\nWhen constructing anything from the stage of \"hey, let's do this thing\" - there are just way too many options. ",
+                "type": "Text"
+              }
+            ],
+            "type": "Paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "In the initial phase, enthusiasts starting from scratch often take on 8-12 roles simultaneously, where they need to \"somehow manage\" and overcome the first hurdle.",
+                "type": "Text"
+              }
+            ],
+            "type": "Paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "So, I encountered a limitation - just text and tables no longer give me a complete picture.",
+                "type": "Text"
+              }
+            ],
+            "type": "Paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "There are too many people, information, and opportunities. \nHowever, it's difficult to see the connections between them in time and understand where to direct attention, and then efforts, and whether it's worth it.",
+                "type": "Text"
+              }
+            ],
+            "type": "Paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "To direct my focus in the endless information space, I wrote myself a tool for interacting with the outside world - inspired by the framework of intelligence operatives. This came after meeting with former intelligence officer Andrey Bezrukov in the corridors of the St. Petersburg International Economic Forum.",
+                "type": "Text"
+              }
+            ],
+            "type": "Paragraph"
+          },
+          {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "Why?",
+                    "type": "Text"
+                  }
+                ],
+                "type": "Bold"
+              },
+              {
+                "text": "\nTo visually see where connections arise between people, contexts, and opportunities that deserve attention, and not to scroll through tables for that. I don't like tables, especially after working at Deutsche Börse and Mercedes Benz.",
+                "type": "Text"
+              }
+            ],
+            "type": "Paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "Interestingly, in the main project over the past year, we are tackling a conceptually similar task - but now at the level of LLMs, companies, and markets.",
+                "type": "Text"
+              }
+            ],
+            "type": "Paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "I'm starting to test it on myself. \nI think it will take about a year. \nCurious.  ",
+                "type": "Text"
+              }
+            ],
+            "type": "Paragraph"
+          },
+          {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "A useful tool vs. A very technologically dressed-up form of procrastination.",
+                    "type": "Text"
+                  }
+                ],
+                "type": "Italic"
+              }
+            ],
+            "type": "Paragraph"
+          }
+        ],
+        "type": "Block"
+      },
+      "provider": "openai",
+      "model": "openai/gpt-4o-mini",
+      "demo": false,
+      "mode": "adapt",
+      "translated_at": "2026-12-09T07:56:03.045Z",
+      "chars": 1558,
+      "warnings": [],
+      "created_at": "2026-09-03T19:25:28Z",
+      "last_modified_at": null,
+      "preview_image": "/cdn/m/203/p.jpg",
+      "tags": []
+    },
+    "de": {
+      "slug": "203-posledniy-god-rabotayu-nad-proyektom-kotoryy",
+      "lang": "de",
+      "source_lang": "ru",
+      "source_hash": "4e7f2943b5babd76e2a4df0c93039d98",
+      "title": "Im letzten Jahr arbeite ich an einem Projekt, das...",
+      "description": "Im letzten Jahr arbeite ich an einem Projekt, das sich bisher außerhalb des öffentlichen Blickfelds befindet. Aber es geht nicht darum. Eine alte Axiom.\nBeim Bau von...",
+      "content": {
+        "content": [
+          {
+            "url": "/cdn/m/203/p.jpg",
+            "id": "203",
+            "type": "Image"
+          },
+          {
+            "content": [
+              {
+                "text": "Im letzten Jahr arbeite ich an einem Projekt, das sich bisher außerhalb des öffentlichen Blickfelds befindet.",
+                "type": "Text"
+              }
+            ],
+            "type": "Paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "Aber es geht nicht darum.",
+                "type": "Text"
+              }
+            ],
+            "type": "Paragraph"
+          },
+          {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "Eine alte Axiom.",
+                    "type": "Text"
+                  }
+                ],
+                "type": "Bold"
+              },
+              {
+                "text": "\nBeim Bau von irgendetwas, von der Phase \"Oh, lass uns so etwas machen\" - gibt es einfach viel zu viel. ",
+                "type": "Text"
+              }
+            ],
+            "type": "Paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "In der Anfangsphase übernehmen Enthusiasten, die \"von Grund auf\" arbeiten, oft 8-12 Rollen gleichzeitig, wo man \"irgendwie klarkommen\" muss und die erste große Hürde überwinden muss.",
+                "type": "Text"
+              }
+            ],
+            "type": "Paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "So bin ich auf eine Einschränkung gestoßen - nur Texte und Tabellen geben mir kein vollständiges Bild.",
+                "type": "Text"
+              }
+            ],
+            "type": "Paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "Es gibt zu viele Menschen, Informationen und Möglichkeiten. \nEs ist jedoch schwierig, rechtzeitig die Verbindungen zwischen ihnen zu erkennen und zu verstehen, wohin man seine Aufmerksamkeit lenken sollte, und ob es sich lohnt, seine Kräfte darauf zu konzentrieren.",
+                "type": "Text"
+              }
+            ],
+            "type": "Paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "Um meinen Fokus im unendlichen Informationsraum zu lenken, habe ich mir ein Werkzeug zur Interaktion mit der Außenwelt geschrieben - inspiriert vom Framework der Geheimdienstler. Nach einem Treffen mit dem ehemaligen Geheimdienstler Andrei Bezrukov in den Hinterzimmern des PMEF.",
+                "type": "Text"
+              }
+            ],
+            "type": "Paragraph"
+          },
+          {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "Warum?",
+                    "type": "Text"
+                  }
+                ],
+                "type": "Bold"
+              },
+              {
+                "text": "\nUm deutlich zu sehen, wo zwischen Menschen, Kontexten und Möglichkeiten Verbindungen entstehen, die Aufmerksamkeit verdienen. Und dafür nicht durch Tabellen scrollen zu müssen. Ich mag keine Tabellen, - besonders nach der Arbeit bei der Deutsche Börse und Mercedes Benz.",
+                "type": "Text"
+              }
+            ],
+            "type": "Paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "Lustig, dass wir im letzten Jahr im Hauptprojekt eine konzeptionell ähnliche Aufgabe lösen - nur auf der Ebene von LLMs, Unternehmen und Märkten.",
+                "type": "Text"
+              }
+            ],
+            "type": "Paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "Ich beginne, es an mir selbst auszuprobieren. \nIch denke, es wird etwa 1 Jahr dauern. \nNeugierig.  ",
+                "type": "Text"
+              }
+            ],
+            "type": "Paragraph"
+          },
+          {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "Nützliches Werkzeug vs. Sehr technologisch gestaltete Prokrastination.",
+                    "type": "Text"
+                  }
+                ],
+                "type": "Italic"
+              }
+            ],
+            "type": "Paragraph"
+          }
+        ],
+        "type": "Block"
+      },
+      "provider": "openai",
+      "model": "openai/gpt-4o-mini",
+      "demo": false,
+      "mode": "adapt",
+      "translated_at": "2026-12-09T07:56:09.967Z",
+      "chars": 1558,
+      "warnings": [],
+      "created_at": "2026-09-03T19:25:28Z",
+      "last_modified_at": null,
+      "preview_image": "/cdn/m/203/p.jpg",
+      "tags": []
+    }
+  }
+}

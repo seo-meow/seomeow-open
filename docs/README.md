@@ -1,7 +1,7 @@
 # Документация / Docs
 
 - [С чего начать](oss/START-HERE.md): путь контрибьютора с ИИ-агентом (Claude Code, Cursor, Codex): клон, MCP, create-seomeow-extension, правила, ревью, метка «Проверено» / start here: contributing with an AI agent
-- [Расширения: статус и документы](extensions/README.md): все 18 расширений, что работает сегодня, где код, задачи / all extensions with status and docs
+- [Расширения: статус и документы](extensions/README.md): все 19 расширений, что работает сегодня, где код, задачи / all extensions with status and docs
 - [Расширение за 15 минут](../templates/extension/README.md): шаблон, подписанные вебхуки, манифест, PR / an extension in 15 minutes
 - [Как выпустить свою версию для других](publish-your-version.md): `--from`, PR в каталог, ревью, метка «Проверено» / release your version of an extension
 - [create-seomeow-extension](../packages/create-extension/README.md): проект одной командой / zero-config project generator

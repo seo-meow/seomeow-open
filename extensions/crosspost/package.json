@@ -1,0 +1,13 @@
+{
+  "name": "@seomeow/crosspost-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "demo": "tsx --conditions=source src/cli.ts demo",
+    "sync": "tsx --conditions=source src/cli.ts sync",
+    "watch": "tsx --conditions=source src/cli.ts watch",
+    "test": "vitest run test",
+    "reconcile": "tsx --conditions=source src/cli.ts reconcile"
+  }
+}

@@ -3,6 +3,10 @@ id: rss
 name: RSS
 icon: site/assets/icons/rss.svg
 media: [site/assets/media/rss.svg]
+examples:
+  - title: { ru: "Ленты блога Александра Пальчикова", en: "Aleksandr Palchikov's blog feeds" }
+    url: "demo/rss/"
+    note: { ru: "RSS, Atom и JSON Feed, которые сервис лент собрал из публичных постов блога 9 декабря 2026; в самом блоге расширение пока выключено", en: "RSS, Atom and JSON Feed the feed service built from the blog's public posts on 9 December 2026; the extension is still off on the blog itself" }
 description:
   ru: "Лента новых постов блога для RSS-читалок, Telegram-ботов и рассылок. В ленте полный текст поста или только его начало со ссылкой на блог."
   en: "A feed of new blog posts for feed readers, Telegram bots and newsletters. Each entry carries the full post or just its opening with a link to the blog."
@@ -69,3 +73,4 @@ settings:
       x-public: true
 homepage: https://seomeow.com
 status: beta
+rank: 100

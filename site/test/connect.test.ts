@@ -219,14 +219,15 @@ describe("the extension page", () => {
 
   it("developer-only: «Для разработчиков» next to «Бета», step 3 runs the service, no dashboard button", () => {
     const ids = registry.extensions.filter((e) => guideFor(e).developer).map((e) => e.id).sort()
-    expect(ids).toEqual(["audio2text", "avatar", "book", "comments", "custom-domain", "site-sync", "translate"])
+    expect(ids).toEqual(["audio2text", "avatar", "book", "comments", "crosspost", "custom-domain", "jobs", "site-sync", "translate"])
     for (const id of ids) {
       const ext = byId(id)
       expect(ext.status, id).toBe("beta")
       const html = renderConnect(ext, "ru", "alpha")
       expect(html, id).toContain("Запустить у себя за 3 шага")
       expect(html, id).toContain("<h3>Запусти у себя</h3>")
-      expect(html, id).toContain(`git clone -b feat/phase-0 https://github.com/seo-meow/seomeow-open &amp;&amp; cd seomeow-open &amp;&amp; npm install &amp;&amp; cd extensions/${id} &amp;&amp; `)
+      if (id === "crosspost") expect(html, id).toContain("cd &lt;worktree&gt; &amp;&amp; npm install &amp;&amp; cd extensions/crosspost &amp;&amp; npm run demo")
+      else expect(html, id).toContain(`git clone -b feat/phase-0 https://github.com/seo-meow/seomeow-open &amp;&amp; cd seomeow-open &amp;&amp; npm install &amp;&amp; cd extensions/${id} &amp;&amp; `)
       expect(html, id).toContain(`href="docs/extension-${id}.html" data-connect-doc`)
       expect(html, id).toContain("В кабинете появится после запуска командой SeoMeow.")
       expect(html, id).not.toContain("data-connect-dashboard")

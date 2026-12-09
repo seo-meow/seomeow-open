@@ -5,7 +5,7 @@
 > - This is the open part of SeoMeow: extension catalog, SDK, MCP server, embed widget, extension template, marketplace site. The SeoMeow core is private and is not here.
 > - Extensions run on the developer's side and use the public API. Never add code that expects to run inside SeoMeow.
 > - Before you say "done": `npm run typecheck && npm run registry:validate && npm test` must pass, and `registry/index.json` must be rebuilt if a manifest changed.
-> - Start here: [docs/oss/START-HERE.md](docs/oss/START-HERE.md) (Russian: clone, MCP, create-seomeow-extension, rules, review, verified badge, community). All 18 extensions with status, code location and docs: [docs/extensions/README.md](docs/extensions/README.md).
+> - Start here: [docs/oss/START-HERE.md](docs/oss/START-HERE.md) (Russian: clone, MCP, create-seomeow-extension, rules, review, verified badge, community). All 19 extensions with status, code location and docs: [docs/extensions/README.md](docs/extensions/README.md).
 
 ## Start here
 
@@ -41,12 +41,13 @@
 | `templates/extension` | extension template: manifest + Node webhook service |
 | `templates/block-starter` | blog-block starter, no dependencies: `npm run dev` = `seomeow dev` (real public blog + blocks in sandboxed frames from another origin, hot reload, `--fixtures` offline), Cloudflare Worker + Vercel function, StackBlitz-ready; links in `site/src/quickstart.ts` (`STARTER_REF` is the only place with the branch) |
 | `site/` | marketplace showcase (plain TS + CSS, esbuild); icons in `site/assets/icons`, previews in `site/assets/media`; repository docs listed in `site/src/docs.ts` are built into `site/dist/docs/<slug>.html` |
+| `workers/fake-door` | fake-door receiver: Cloudflare Worker + D1 for the anonymous button presses and join requests the marketplace sends (`site/src/fakedoor.ts`); not deployed, steps in its README |
 | `docs/` | embed and MCP docs; `docs/oss/START-HERE.md` = contributor guide; `docs/extensions/README.md` = index of all extensions; `docs/extensions/<id>.md` = one doc per catalog extension; `docs/design-system.md` = design tokens and UI rules (values in `site/tokens.css`) |
 
 ## Adding an extension (the usual task)
 
 1. `npx create-seomeow-extension <id>` (or the MCP tool `scaffold_extension`) creates the project outside this repo.
-2. In this repo, add `registry/extensions/<id>/extension.yaml`. Optional: a 24px line icon at `site/assets/icons/<id>.svg` (rules in `site/assets/icons/README.md`) and a 16:9 preview at `site/assets/media/<id>.svg`, referenced by `icon:` and `media:`.
+2. In this repo, add `registry/extensions/<id>/extension.yaml`. Optional: a 24px line icon at `site/assets/icons/<id>.svg` (rules in `site/assets/icons/README.md`) and a 16:9 preview at `site/assets/media/<id>.svg`, referenced by `icon:` and `media:`. Optional `examples:` (the "See an example" button on the extension page): `{title: {ru, en}, url, note?: {ru, en}}`, `url` an https address you checked answers with what the extension makes, or a marketplace demo path `demo/<id>/...` that `npm run site:build` ships (`site/scripts/demos.ts`, samples in `site/demos/<id>/`; pages made from saved public data by running the extension itself in `site/demo-pages/<id>.ts`, data with date and source in `site/demo-pages/data/<id>/`, shell and rules in `site/demo-pages/kit.ts`). No made-up addresses; no live example, no field. `rank:` (1-999, smaller is higher) sets the place in the marketplace list: live (`stable`) extensions are shown first under "Already working on your blog", the rest under "Ready to connect", each by rank; every extension appears once. A new extension gets a rank from the maintainers in its PR.
 3. `npm run registry:validate && npm run registry:build`, then `npm test`.
 4. Open the site and check the card and the extension page.
 5. Commit with `git commit -s` (DCO; CI rejects commits without `Signed-off-by`).

@@ -59,6 +59,14 @@ export interface ChangelogEntry {
   changes: { ru: string[]; en: string[] }
 }
 
+/** A live example of what the extension makes: the "See an example" button on its page. */
+export interface ExtensionExample {
+  title: LocalizedText
+  /** https address, or a marketplace demo path relative to the site (`demo/<id>/...`). */
+  url: string
+  note?: LocalizedText
+}
+
 export interface ExtensionManifest {
   $schema?: string
   id: string
@@ -67,6 +75,8 @@ export interface ExtensionManifest {
   icon?: string
   /** Preview images (16:9): https URLs or repository paths under `site/assets/media/`. */
   media?: string[]
+  /** Live examples: https addresses or marketplace demo paths (`demo/<id>/...`). */
+  examples?: ExtensionExample[]
   description: LocalizedText
   author: ExtensionAuthor
   /** GitHub logins of the people who worked on the code, most commits first. */
@@ -89,6 +99,8 @@ export interface ExtensionManifest {
   /** SPDX license id. Required for `service` and `widget`. */
   license?: string
   status: ExtensionStatus
+  /** Place in the marketplace list, smaller is higher (1-999). Live (stable) ones come first regardless. */
+  rank?: number
   pricing?: ExtensionPricing
 }
 
@@ -99,6 +111,7 @@ export const MANIFEST_FIELDS = [
   "name",
   "icon",
   "media",
+  "examples",
   "description",
   "author",
   "contributors",
@@ -116,6 +129,7 @@ export const MANIFEST_FIELDS = [
   "repo",
   "license",
   "status",
+  "rank",
   "pricing",
 ] as const satisfies readonly (keyof ExtensionManifest)[]
 
