@@ -1,0 +1,79 @@
+# Managed by Terraform in seo-meow/infra (github/dependabot.tf). Do not edit here:
+# Terraform reverts changes on the next apply. Change `dependabot` in github/repositories.tf.
+#
+# Version updates come weekly, in grouped PRs: `minor-and-patch` and `major`.
+# Security updates do not wait for the schedule: Dependabot opens them on the day of the
+# advisory (org security config `seo-meow`). `cooldown` and `open-pull-requests-limit` do not
+# apply to them. Majors stay out of the `security` group, so a breaking fix gets its own PR.
+"updates":
+- "commit-message":
+    "include": "scope"
+    "prefix": "chore"
+  "cooldown":
+    "default-days": 7
+  "directories":
+  - "/"
+  "groups":
+    "major":
+      "applies-to": "version-updates"
+      "patterns":
+      - "*"
+      "update-types":
+      - "major"
+    "minor-and-patch":
+      "applies-to": "version-updates"
+      "patterns":
+      - "*"
+      "update-types":
+      - "minor"
+      - "patch"
+    "security":
+      "applies-to": "security-updates"
+      "patterns":
+      - "*"
+      "update-types":
+      - "minor"
+      - "patch"
+  "open-pull-requests-limit": 3
+  "package-ecosystem": "github-actions"
+  "schedule":
+    "day": "monday"
+    "interval": "weekly"
+    "time": "06:00"
+    "timezone": "Europe/Moscow"
+- "commit-message":
+    "include": "scope"
+    "prefix": "chore"
+  "cooldown":
+    "default-days": 7
+  "directories":
+  - "/"
+  "groups":
+    "major":
+      "applies-to": "version-updates"
+      "patterns":
+      - "*"
+      "update-types":
+      - "major"
+    "minor-and-patch":
+      "applies-to": "version-updates"
+      "patterns":
+      - "*"
+      "update-types":
+      - "minor"
+      - "patch"
+    "security":
+      "applies-to": "security-updates"
+      "patterns":
+      - "*"
+      "update-types":
+      - "minor"
+      - "patch"
+  "open-pull-requests-limit": 3
+  "package-ecosystem": "npm"
+  "schedule":
+    "day": "monday"
+    "interval": "weekly"
+    "time": "06:00"
+    "timezone": "Europe/Moscow"
+"version": 2
