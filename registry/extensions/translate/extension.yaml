@@ -1,0 +1,108 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: translate
+name: Перевод блога на другие языки
+icon: site/assets/icons/translate.svg
+media: [site/assets/media/translate.svg]
+description:
+  ru: "Версии блога на выбранных языках (<канал>.seomeow.com/en/...): свои страницы, hreflang, карта сайта и llms.txt на каждый язык, чтобы канал находили поиск и ИИ-ассистенты в других странах. Перевод с адаптацией под культуру и списком терминов, которые не переводятся. Бета: открытый сервис переводит посты через публичный API и собирает эти страницы; модель - по ключу, без ключа демо-режим. В самом блоге адресов /en/ пока нет. Цена не решена: отдельно или в Basic."
+  en: "Versions of the blog in the chosen languages (<channel>.seomeow.com/en/...): their own pages, hreflang, a sitemap and llms.txt per language, so search and AI assistants in other countries find the channel. Translation adapted to the culture, with terms that stay untranslated. Beta: an open service translates posts through the public API and builds these pages; the model needs a key, demo mode without one. The blog itself has no /en/ addresses yet. Pricing not decided: add-on or Basic."
+author:
+  name: SeoMeow
+  github: seo-meow
+  url: https://seomeow.com
+# Contributors: add your GitHub login here with your first PR to this extension.
+contributors: [AleksandrPalchikov]
+# Update history: Dates and authors: seomeow-open extensions/translate commits, PR #1.
+version: 0.1.0
+changelog:
+  - version: 0.1.0
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Первая версия (бета): открытый сервис переводит посты через публичный API, с адаптацией и списком терминов, которые не переводятся"
+        - "Страницы на каждом языке с hreflang, картой сайта и llms.txt"
+        - "Модель подключается по ключу, без ключа демо-режим; в самом блоге адресов /en/ пока нет"
+      en:
+        - "First version (beta): the open service translates posts through the public API, with adaptation and a list of terms that stay untranslated"
+        - "Pages per language with hreflang, a sitemap and llms.txt"
+        - "The model is plugged in with a key, a demo without one; the blog itself has no /en/ addresses yet"
+kind: builtin
+categories: [content, geo, seo]
+sources: [telegram]
+scopes: [posts:read, channel:read]
+settings:
+  type: object
+  required: [languages]
+  properties:
+    languages:
+      type: array
+      title: Языки перевода
+      description: На какие языки переводить блог.
+      x-en:
+        title: Target languages
+        description: Languages to translate the blog into.
+      minItems: 1
+      uniqueItems: true
+      items:
+        type: string
+        enum: [en, de, es, fr, it, pt, tr, ar, zh, hi, kk, uz, ru]
+    source_language:
+      type: string
+      title: Язык канала
+      description: "Код языка постов по ISO 639-1 (ru, en, uz...). auto - определить по последним постам. От него зависят атрибут lang страниц оригинала и ссылки hreflang."
+      x-en:
+        title: Channel language
+        description: "The ISO 639-1 code of the posts' language (ru, en, uz...). auto detects it from recent posts. It sets the lang attribute of the original pages and the hreflang links."
+      default: auto
+      pattern: "^(auto|[a-z]{2})$"
+      examples: [ru]
+    mode:
+      type: string
+      title: Как переводить
+      x-en:
+        title: Translation mode
+      default: adapt
+      oneOf:
+        - const: adapt
+          title: Адаптировать
+          description: "С учётом культурных особенностей: идиомы, примеры, единицы измерения, обращения."
+          x-en:
+            title: Adapt
+            description: Takes cultural specifics into account, such as idioms, examples, units and forms of address.
+        - const: literal
+          title: Точный перевод
+          description: Близко к исходному тексту.
+          x-en:
+            title: Literal
+            description: Stays close to the original text.
+    glossary:
+      type: array
+      title: Не переводить
+      description: "Термины, которые остаются как есть: названия брендов, продуктов, имена."
+      x-en:
+        title: Do not translate
+        description: Terms kept as they are, such as brand and product names.
+      uniqueItems: true
+      items:
+        type: string
+        minLength: 1
+        maxLength: 100
+    auto_translate_new:
+      type: boolean
+      title: Переводить новые посты автоматически
+      x-en:
+        title: Translate new posts automatically
+      default: true
+    translate_history:
+      type: boolean
+      title: Перевести уже опубликованные посты
+      description: "Перевод архива запускается только после подтверждения в кабинете: там видно, сколько постов и знаков уйдёт в перевод."
+      x-en:
+        title: Translate already published posts
+        description: "The archive is translated only after a confirmation in the dashboard, which shows how many posts and characters it takes."
+      default: false
+homepage: https://seomeow.com
+status: beta
+pricing: paid

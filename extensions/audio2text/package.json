@@ -1,0 +1,20 @@
+{
+  "name": "@seomeow/ext-audio2text",
+  "version": "0.1.1",
+  "private": true,
+  "description": "The audio2text extension as a separate service: finds the posts of a SeoMeow blog that hold a voice message, round video, audio or video through the public API and the blog CDN, transcribes each recording once with a pluggable speech engine (mock without one, local whisper.cpp, any OpenAI-compatible /audio/transcriptions endpoint) and writes the transcript block (HTML), schema.org JSON-LD and a resource JSON for the blog.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "cli": "tsx --conditions=source src/cli.ts",
+    "status": "tsx --conditions=source src/cli.ts status",
+    "enable": "tsx --conditions=source src/cli.ts enable",
+    "disable": "tsx --conditions=source src/cli.ts disable",
+    "scan": "tsx --conditions=source src/cli.ts scan",
+    "transcribe": "tsx --conditions=source src/cli.ts transcribe",
+    "build": "tsx --conditions=source src/cli.ts build",
+    "demo": "tsx --conditions=source src/cli.ts demo",
+    "test": "cd ../.. && vitest run extensions/audio2text"
+  }
+}

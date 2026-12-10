@@ -1,0 +1,235 @@
+name: Release
+
+# A tag v<major>.<minor>.<patch> releases everything from the tagged commit (it must be on main):
+#   npm    @seomeow/sdk, @seomeow/embed, @seomeow/mcp, create-seomeow-extension at the tag version,
+#          through npm trusted publishing (OIDC, no long-lived token), with provenance while the
+#          repository is public; versions already on npm are skipped
+#   image  the marketplace showcase -> hb.alesharik.com/seomeow/seomeow-open:<version> and :latest
+# A pull request that touches the release path runs the same jobs as a dry run: nothing is
+# published or pushed. Checklist for the team: RELEASE.md.
+#
+# Supply chain: every action is pinned to a commit (the tag in the comment is what it was), npm
+# authenticates with a short-lived OIDC token that only a real tag run uses for publishing, and no
+# workflow expression is pasted into a shell script. Who may push a v* tag is a
+# repository setting: see "Защита релиза" in RELEASE.md.
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - .github/dockerfiles/**
+      - .dockerignore
+      - scripts/release/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  REGISTRY_HOST: hb.alesharik.com
+  IMAGE: hb.alesharik.com/seomeow/seomeow-open
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+      tagged: ${{ steps.version.outputs.tagged }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        # Keeps the read-only checkout token: "Tag is on main" fetches main below. This job has no secrets.
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install
+        run: npm ci
+
+      # v1.2.3 -> 1.2.3; a pull request uses the committed version. A tag that is not v<semver> fails here.
+      - name: Version from the tag
+        id: version
+        run: |
+          set -o pipefail
+          node scripts/release/version.mjs from-ref "$GITHUB_REF" | tee -a "$GITHUB_OUTPUT"
+
+      # Released code is reviewed code: the tag must point at a commit on main.
+      - name: Tag is on main
+        if: steps.version.outputs.tagged == 'true'
+        run: |
+          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::Tag $GITHUB_REF_NAME points at $(git rev-parse HEAD), which is not on main. Delete the tag and tag a commit on main."
+            exit 1
+          fi
+
+      - name: Typecheck
+        run: npm run typecheck
+      - name: No emoji
+        run: npm run check:emoji
+      - name: Validate registry
+        run: npm run registry:validate
+      - name: Registry index is up to date
+        run: |
+          npm run registry:build
+          git diff --exit-code -- registry/index.json || (echo "::error::registry/index.json is stale: run npm run registry:build and commit it" && exit 1)
+      - name: Build
+        run: npm run build
+      - name: Test
+        run: npm test
+
+  npm:
+    needs: check
+    runs-on: ubuntu-latest # trusted publishing works only on GitHub-hosted runners
+    # No GitHub environment: it was not available while the repository was private on the Free plan.
+    # The repository is public now, so one with reviewers can be added; until then manual approval, if
+    # wanted, is npm staged publishing (RELEASE.md).
+    permissions:
+      contents: read
+      id-token: write # OIDC: npm trusted publishing and provenance
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      # Trusted publishing needs Node >= 22.14 and npm >= 11.5.1; .nvmrc (20) stays for the other jobs.
+      # No dependency cache in the publishing job (npm docs: never use caching in release builds).
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: npm with trusted publishing
+        run: |
+          npm install -g npm@11.21.2
+          echo "node $(node --version), npm $(npm --version)"
+      - name: Install
+        run: npm ci
+      - name: Set the release version
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: node scripts/release/version.mjs set "$VERSION"
+      - name: Build
+        run: npm run build
+      # The hash of the file that is about to be published, for the pinned CDN snippet (integrity=).
+      - name: Embed integrity (SRI)
+        run: node scripts/release/embed-integrity.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Publish
+        env:
+          # OIDC is the way in; NPM_TOKEN is only an optional fallback for a tag run, if the secret is set.
+          # A pull request dry run never sees it.
+          NODE_AUTH_TOKEN: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && secrets.NPM_TOKEN || '' }}
+          RELEASE_DRY_RUN: ${{ needs.check.outputs.tagged != 'true' }}
+          REPO_PRIVATE: ${{ github.event.repository.private }}
+        run: node scripts/release/publish.mjs
+
+  image:
+    needs: check
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      PRERELEASE: ${{ needs.check.outputs.prerelease }}
+      TAGGED: ${{ needs.check.outputs.tagged }}
+      # Public address of the marketplace: repository variable SITE_URL, else the default in site/src/config.ts.
+      SITE_URL: ${{ vars.SITE_URL }}
+      # 1 once the repository is public: shows "Open on GitHub" links. Off by default (private repo = 404).
+      SITE_SHOW_GITHUB_LINKS: ${{ vars.SITE_SHOW_GITHUB_LINKS }}
+      # Backend base for the feedback form (POST <base>/api/v1/extensions/{id}/feedback); empty = form explains it opens after launch.
+      SITE_FEEDBACK_API_BASE: ${{ vars.SITE_FEEDBACK_API_BASE }}
+    steps:
+      # Full history: the "recently added" shelf reads when each manifest was added.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Build the site and the embed iframe page
+        run: |
+          npm run site:build
+          npm run build -w @seomeow/embed
+
+      - name: Image tags
+        id: tags
+        run: |
+          {
+            echo "list<<EOF"
+            echo "$IMAGE:$VERSION"
+            # A pre-release (1.2.3-rc.1) never moves latest.
+            if [ "$PRERELEASE" != "true" ]; then echo "$IMAGE:latest"; fi
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - name: Login to Harbor
+        if: needs.check.outputs.tagged == 'true'
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ${{ env.REGISTRY_HOST }}
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      # Same as seo-meow/blogs: one build, both tags, registry cache (not type=gha: every tag is a new ref).
+      # Pull requests build and load the image locally to smoke-test it, and push nothing.
+      - name: Build and push docker image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: ./
+          file: ./.github/dockerfiles/Dockerfile
+          push: ${{ needs.check.outputs.tagged == 'true' }}
+          load: ${{ needs.check.outputs.tagged != 'true' }}
+          tags: ${{ steps.tags.outputs.list }}
+          build-args: |
+            RELEASE=${{ env.VERSION }}
+          cache-from: ${{ needs.check.outputs.tagged == 'true' && format('type=registry,ref={0}:buildcache', env.IMAGE) || '' }}
+          cache-to: ${{ needs.check.outputs.tagged == 'true' && format('type=registry,ref={0}:buildcache,mode=max,image-manifest=true,oci-mediatypes=true,ignore-error=true', env.IMAGE) || '' }}
+          provenance: false
+
+      - name: Smoke test the image (pull request)
+        if: needs.check.outputs.tagged != 'true'
+        run: |
+          docker run -d --name site -p 8080:8080 "$IMAGE:$VERSION"
+          for _ in $(seq 1 20); do curl -fsS http://127.0.0.1:8080/healthz && break; sleep 1; done
+          check() { # path, expected content type prefix
+            ct=$(curl -fsS -o /dev/null -w '%{content_type}' "http://127.0.0.1:8080$1")
+            case "$ct" in "$2"*) echo "$1: $ct" ;; *) echo "::error::$1 is '$ct', expected $2"; exit 1 ;; esac
+          }
+          check / text/html
+          check /registry/index.json application/json
+          check /registry.json application/json
+          check /embed/iframe.html text/html
+          check /embed/seomeow-embed.js application/javascript
+          check /llms.txt text/plain
+          check /docs/extension-guide.html text/html
+          check /docs/mcp.html text/html
+          check /docs/agents.html text/html
+          check /manifests/rss.yaml text/plain
+          curl -fsS -D - -o /dev/null http://127.0.0.1:8080/embed/iframe.html | grep -i "frame-ancestors \*"
+          curl -fsS -D - -o /dev/null http://127.0.0.1:8080/ | grep -i "frame-ancestors 'self'"
+          curl -fsS -D - -o /dev/null http://127.0.0.1:8080/assets/seomeow-logo.png | grep -i "content-security-policy: default-src 'none'"
+          docker rm -f site
+
+      - name: Summary
+        env:
+          TAGS: ${{ steps.tags.outputs.list }}
+        run: |
+          {
+            if [ "$TAGGED" = "true" ]; then
+              echo "## Image pushed"
+            else
+              echo "## Image built and checked (dry run, not pushed)"
+            fi
+            echo '```'
+            echo "$TAGS"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

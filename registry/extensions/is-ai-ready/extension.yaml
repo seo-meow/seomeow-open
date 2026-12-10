@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: is-ai-ready
+name: Is AI Ready
+icon: site/assets/icons/is-ai-ready.svg
+media: [site/assets/media/is-ai-ready.svg]
+description:
+  ru: "Проверка готовности блога к ИИ-поиску - что видят ИИ-ассистенты и поисковики на главной странице блога (заголовки, описание, разметка, читаемость, robots.txt, sitemap, llms.txt) и что поправить. Запуск из кабинета блога кнопкой «Проверить блог» (бета: кнопка появится после запуска; сама проверка работает по ссылке уже сейчас): проверка открывается на seomeow.com/is-ai-ready, страница пока в оформлении GolOps."
+  en: "Checks how ready the blog is for AI search - what AI assistants and search engines see on the blog's main page (headings, description, markup, readability, robots.txt, sitemap, llms.txt) and what to fix. Started from the blog dashboard with \"Проверить блог\" (check the blog; beta: the button appears after launch, the audit itself works by link today): the audit opens at seomeow.com/is-ai-ready, a page still branded GolOps for now."
+author:
+  name: SeoMeow
+  github: seo-meow
+  url: https://seomeow.com
+# Contributors: GitHub logins by number of commits to seo-meow/is-ai-ready (with the branch of
+# seo-meow/is-ai-ready#55), as of 2026-12-01. Commits inherited from the template the
+# repository was imported from (before 2025-11-22) and bots do not count; rule: registry/contributors.json.
+contributors: [AlexanderAbramovPav, alesharik, AleksandrPalchikov]
+# Update history: Dates and authors: seo-meow/is-ai-ready commits (team commits from 2025-11-22) and PRs #40, #46 (open #55), seomeow-open PR #1.
+version: 0.4.0
+changelog:
+  - version: 0.4.0
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Запуск из кабинета блога кнопкой «Проверить блог» с адресом блога в поле (на ревью, за флагом)"
+        - "Страница расширения на витрине и документ для разработчиков"
+      en:
+        - "Started from the blog dashboard with the Check the blog button and the blog address filled in (in review, behind a flag)"
+        - "The extension page in the catalog and a developer doc"
+  - version: 0.3.1
+    date: 2026-11-23
+    by: [AlexanderAbramovPav]
+    pr: https://github.com/seo-meow/is-ai-ready/pull/46
+    changes:
+      ru:
+        - "Проверка открывает сайты с редиректом между адресом с www и без"
+      en:
+        - "The check opens sites that redirect between the www and bare address"
+  - version: 0.3.0
+    date: 2026-11-15
+    by: [AlexanderAbramovPav]
+    pr: https://github.com/seo-meow/is-ai-ready/pull/40
+    changes:
+      ru:
+        - "Разметка FAQPage и QAPage больше не даёт баллов: оценка структуры данных пересчитана"
+      en:
+        - "FAQPage and QAPage markup no longer earns points: the structured data score is rebalanced"
+  - version: 0.2.0
+    date: 2026-08-07
+    by: [AlexanderAbramovPav]
+    changes:
+      ru:
+        - "ИИ-анализ снова работает: отчёт точнее и быстрее"
+      en:
+        - "The AI analysis works again: the report is more accurate and faster"
+  - version: 0.1.0
+    date: 2025-11-22
+    by: [AlexanderAbramovPav, alesharik]
+    changes:
+      ru:
+        - "Появилось в продукте: проверка готовности сайта к ИИ-поиску на seomeow.com/is-ai-ready (дата по первому коммиту команды)"
+      en:
+        - "Arrived in the product: the AI search readiness check at seomeow.com/is-ai-ready (date of the team's first commit)"
+kind: builtin
+categories: [geo, seo]
+sources: [telegram]
+# channel:read: the dashboard card takes the channel's blog address (baseLink). The audit itself
+# does not call the SeoMeow API: it reads the blog's public pages, as any crawler does. No events,
+# no settings.
+scopes: [channel:read]
+homepage: https://seomeow.com
+# beta: the audit works today at seomeow.com/is-ai-ready (checked on a blog subdomain on
+# 2026-12-01); the dashboard card and the switch are in review behind flags, and the address in the
+# field needs AI_READY_URL_PREFILL in is-ai-ready#55.
+status: beta

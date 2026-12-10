@@ -1,0 +1,19 @@
+{
+  "name": "seomeow-block-starter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SeoMeow blog blocks: see your block on a real SeoMeow blog in seconds, deploy to Cloudflare Workers or Vercel.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=20.19" },
+  "bin": { "seomeow": "bin/seomeow.js" },
+  "scripts": {
+    "dev": "node bin/seomeow.js dev",
+    "dev:offline": "node bin/seomeow.js dev --fixtures",
+    "start": "node bin/seomeow.js dev",
+    "test": "node --test",
+    "build": "node scripts/build.js",
+    "deploy:cloudflare": "npx wrangler@4 deploy",
+    "preview:cloudflare": "npx wrangler@4 dev --port 8790"
+  }
+}

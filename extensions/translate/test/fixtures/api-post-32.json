@@ -1,0 +1,31 @@
+{
+  "id": "p32",
+  "channelId": "00000000-0000-0000-0000-0000000000bb",
+  "slug": "32-korotko",
+  "createdAt": "2026-11-29T18:00:00Z",
+  "lastModifiedAt": "2026-11-29T18:00:00Z",
+  "previewImage": null,
+  "title": "Коротко.",
+  "description": "Скоро расскажем.",
+  "content": {
+    "type": "Root",
+    "content": [
+      {
+        "type": "Paragraph",
+        "content": [
+          {
+            "type": "Text",
+            "text": "Скоро расскажем."
+          }
+        ]
+      }
+    ]
+  },
+  "isShort": false,
+  "isFeatured": false,
+  "readTime": 1,
+  "moderation": [],
+  "action": null,
+  "tags": [],
+  "indexOverride": null
+}

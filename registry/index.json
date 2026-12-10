@@ -1,0 +1,2587 @@
+{
+  "schema_version": 1,
+  "count": 18,
+  "extensions": [
+    {
+      "id": "ads-erid",
+      "name": "Маркировка рекламы",
+      "icon": "site/assets/icons/ads-erid.svg",
+      "media": [
+        "site/assets/media/ads-erid.svg"
+      ],
+      "description": {
+        "ru": "Находит в постах рекламную маркировку (токен erid в тексте или ссылках, ИНН рекламодателя) и не публикует такие посты в блоге - их нет на сайте, в карте сайта и в llms.txt. В Telegram пост остаётся.",
+        "en": "Detects ad labelling in posts (an erid token in the text or links, the advertiser's tax id) and does not publish those posts on the blog - they are not on the site, in the sitemap or in llms.txt. The post stays in Telegram."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "github": "seo-meow",
+        "url": "https://seomeow.com"
+      },
+      "contributors": [
+        "alesharik"
+      ],
+      "version": "0.2.0",
+      "changelog": [
+        {
+          "version": "0.2.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "В каталоге расширений метка «Основа, всегда включено»: выключить нельзя ни в кабинете, ни через API расширений (на ревью, за флагом)",
+              "Страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "In the extension catalog it carries the Core, always on label: it cannot be turned off in the dashboard or through the extensions API (in review, behind a flag)",
+              "The extension page in the catalog and a developer doc"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2025-10-19",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Появилось в продукте: пост с рекламной маркировкой erid не публикуется в блоге, в Telegram он остаётся (дата по первому коммиту)"
+            ],
+            "en": [
+              "Arrived in the product: a post with an erid ad label is not published on the blog and stays in Telegram (date of the first commit)"
+            ]
+          }
+        }
+      ],
+      "kind": "builtin",
+      "categories": [
+        "content"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read"
+      ],
+      "homepage": "https://seomeow.com",
+      "status": "stable"
+    },
+    {
+      "id": "ai-alt",
+      "name": "AI-alt для картинок",
+      "icon": "site/assets/icons/ai-alt.svg",
+      "media": [
+        "site/assets/media/ai-alt.svg"
+      ],
+      "description": {
+        "ru": "Описания картинок в постах (атрибут alt), написанные ИИ, - по ним картинки понимают поисковики, ИИ-ассистенты и программы экранного доступа. Бета: новые описания сейчас не создаются (пауза с января 2026), блог показывает только сделанные раньше. Включено для каждого блога по умолчанию; выключение по каналу на ревью.",
+        "en": "AI-written descriptions of post images (the alt attribute), so search engines, AI assistants and screen readers understand the images. Beta: new descriptions are not being made now (paused since January 2026), the blog shows only the ones made earlier. On for every blog by default; turning it off per channel is in review."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "github": "seo-meow",
+        "url": "https://seomeow.com"
+      },
+      "contributors": [
+        "alesharik",
+        "AleksandrPalchikov"
+      ],
+      "version": "0.3.0",
+      "changelog": [
+        {
+          "version": "0.3.0",
+          "date": "2026-11-30",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Статус бета: пауза в создании новых описаний указана прямо",
+              "Включено по умолчанию; выключение по каналу написано и на ревью (бета): после выключения описания на сайте не показываются",
+              "Страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "Beta status: the pause in writing new descriptions is stated plainly",
+              "On by default; turning it off per channel is written and in review (beta): once off, the descriptions are not shown on the site",
+              "The extension page in the catalog and a developer doc"
+            ]
+          }
+        },
+        {
+          "version": "0.2.0",
+          "date": "2026-01-04",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Создание новых описаний поставлено на паузу; готовые описания остаются в блоге"
+            ],
+            "en": [
+              "Writing new descriptions is paused; existing descriptions stay on the blog"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2025-08-06",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Появилось в продукте: ИИ пишет описание (alt) картинок в постах с учётом текста поста и канала (дата по первому коммиту)"
+            ],
+            "en": [
+              "Arrived in the product: AI writes the alt text of post images using the post and channel text (date of the first commit)"
+            ]
+          }
+        }
+      ],
+      "kind": "builtin",
+      "categories": [
+        "seo",
+        "content"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read"
+      ],
+      "homepage": "https://seomeow.com",
+      "status": "beta"
+    },
+    {
+      "id": "audio2text",
+      "name": "Аудио и видео в текст",
+      "icon": "site/assets/icons/audio2text.svg",
+      "media": [
+        "site/assets/media/audio2text.svg"
+      ],
+      "description": {
+        "ru": "Расшифровка голосовых, кружков, аудио и видео из постов канала в текст под постом: запись можно прочитать без звука, а поисковики и ИИ-ассистенты видят её содержание. Бета: открытый сервис находит записи через публичный API и CDN блога, расшифровывает их выбранным движком (локальный whisper.cpp без ключа или совместимый с OpenAI API по ключу; без движка демо) и готовит блок расшифровки и разметку для страницы поста. В самом блоге блока пока нет. Цена не решена.",
+        "en": "Voice messages, round videos, audio and video from channel posts as text under the post: readable without sound and visible to search engines and AI assistants. Beta: an open service finds recordings through the public API and the blog CDN, transcribes them with the chosen engine (local whisper.cpp, no key, or an OpenAI-compatible API; a demo without one) and prepares the transcript block and markup for the post page. The blog shows no block yet. Pricing not decided."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "github": "seo-meow",
+        "url": "https://seomeow.com"
+      },
+      "contributors": [
+        "AleksandrPalchikov"
+      ],
+      "version": "0.1.1",
+      "changelog": [
+        {
+          "version": "0.1.1",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Блог запоминается: enable, scan или transcribe с --blog сохраняют адрес, build, hide, show и status берут его; блога по умолчанию нет, без него команды останавливаются и ничего не запрашивают",
+              "Выключение удаляет вывод всех блогов с расшифровками, включение возвращает каждый из сохранённого",
+              "Платный внешний движок выбирается только явно (SEOMEOW_AUDIO2TEXT_PROVIDER=openai): ключ OPENAI_API_KEY в окружении сам по себе не используется",
+              "Граница архива - первое включение, она сохраняется при выключении и включении; посты за время выключения - новые"
+            ],
+            "en": [
+              "The blog is remembered: enable, scan or transcribe with --blog save it and build, hide, show and status use it; there is no default blog, so without one the commands stop and request nothing",
+              "Turning it off removes the output of every blog with transcripts, turning it on brings each back from storage",
+              "A paid remote engine is chosen only explicitly (SEOMEOW_AUDIO2TEXT_PROVIDER=openai): an OPENAI_API_KEY in the environment is not used on its own",
+              "The archive boundary is the first switch-on and survives disable and enable; posts published while off count as new"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Первая версия (бета): открытый сервис находит голосовые, кружки и видео в постах через публичный API и CDN блога",
+              "Расшифровка движком на выбор: локальный whisper.cpp (запись не уходит с машины) или совместимый с OpenAI API; без движка демо",
+              "Блок расшифровки (HTML), разметка AudioObject и VideoObject с transcript и ресурс для блога; в самом блоге блока пока нет"
+            ],
+            "en": [
+              "First version (beta): the open service finds voice messages, round videos and videos in posts through the public API and the blog CDN",
+              "Transcription with an engine of choice: local whisper.cpp (the recording stays on the machine) or an OpenAI-compatible API; a demo without an engine",
+              "The transcript block (HTML), AudioObject and VideoObject markup with transcript, and a resource for the blog; the blog itself shows no block yet"
+            ]
+          }
+        }
+      ],
+      "kind": "builtin",
+      "categories": [
+        "content",
+        "geo",
+        "seo"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read"
+      ],
+      "settings": {
+        "type": "object",
+        "properties": {
+          "media_kinds": {
+            "type": "array",
+            "title": "Что расшифровывать",
+            "description": "Только записи в постах с подписью: голосовое или кружок без текста сегодня не становится постом в блоге.",
+            "x-en": {
+              "title": "What to transcribe",
+              "description": "Only recordings in posts with a caption: a voice message or round video without text does not become a blog post today."
+            },
+            "default": [
+              "voice",
+              "video_note"
+            ],
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "oneOf": [
+                {
+                  "const": "voice",
+                  "title": "Голосовые",
+                  "x-en": {
+                    "title": "Voice messages"
+                  }
+                },
+                {
+                  "const": "video_note",
+                  "title": "Кружки",
+                  "x-en": {
+                    "title": "Round videos"
+                  }
+                },
+                {
+                  "const": "audio",
+                  "title": "Аудиофайлы",
+                  "description": "Подкасты и записи эфиров. У музыки расшифровка бесполезна.",
+                  "x-en": {
+                    "title": "Audio files",
+                    "description": "Podcasts and recorded streams. A transcript of music is of no use."
+                  }
+                },
+                {
+                  "const": "video",
+                  "title": "Видео",
+                  "description": "Видео, загруженные в Telegram. Ссылки на YouTube расшифровывает расширение youtube-transcript.",
+                  "x-en": {
+                    "title": "Videos",
+                    "description": "Videos uploaded to Telegram. YouTube links are transcribed by the youtube-transcript extension."
+                  }
+                }
+              ]
+            }
+          },
+          "max_duration_minutes": {
+            "type": "integer",
+            "title": "Самая длинная запись, минут",
+            "description": "Записи длиннее не расшифровываются: от длины зависит цена.",
+            "x-en": {
+              "title": "Longest recording, minutes",
+              "description": "Longer recordings are not transcribed: the price depends on the length."
+            },
+            "minimum": 1,
+            "maximum": 60,
+            "default": 10
+          },
+          "display": {
+            "type": "string",
+            "title": "Как показывать в блоге",
+            "x-en": {
+              "title": "How the blog shows it"
+            },
+            "default": "collapsed",
+            "oneOf": [
+              {
+                "const": "collapsed",
+                "title": "Свёрнуто под постом",
+                "description": "Текст есть в HTML страницы, читатель раскрывает его нажатием.",
+                "x-en": {
+                  "title": "Collapsed under the post",
+                  "description": "The text is in the page HTML; the reader opens it with a click."
+                }
+              },
+              {
+                "const": "expanded",
+                "title": "Развёрнуто",
+                "description": "Текст сразу виден под постом.",
+                "x-en": {
+                  "title": "Expanded",
+                  "description": "The text is shown under the post right away."
+                }
+              }
+            ]
+          },
+          "transcribe_archive": {
+            "type": "boolean",
+            "title": "Расшифровать уже опубликованные посты",
+            "description": "Посты, опубликованные до включения расширения. С платным внешним движком запускается только после подтверждения, где видно, сколько записей уйдёт в расшифровку (в открытом сервисе - флаг --confirm).",
+            "x-en": {
+              "title": "Transcribe already published posts",
+              "description": "Posts published before the extension was turned on. With a paid remote engine it starts only after a confirmation that shows how many recordings it takes (--confirm in the open service)."
+            },
+            "default": false
+          }
+        }
+      },
+      "homepage": "https://seomeow.com",
+      "status": "beta"
+    },
+    {
+      "id": "avatar",
+      "name": "Цифровой аватар: поговорить с собой",
+      "icon": "site/assets/icons/avatar.svg",
+      "media": [
+        "site/assets/media/avatar.svg"
+      ],
+      "description": {
+        "ru": "Вопрос к постам своего канала: ответ только по найденным постам со ссылками, от лица автора или как ассистент; нет ответа в постах - так и сказано. Разбор: теги, тон, как менялся по месяцам, что заходит (просмотры из ленты Telegram), идеи постов. Бета: открытый сервис на компьютере владельца через публичный API; модель по ключу, без ключа - подходящие посты и разбор без модели; инструменты MCP для своего ИИ-чата. Кнопки в кабинете SeoMeow нет. Цена не решена.",
+        "en": "Ask the channel's posts: answers only from the posts found, with links, in the author's voice or as an assistant; no answer in the posts - it says so. Analysis: tags, tone, change by month, what resonates (views from Telegram's preview), post ideas. Beta: an open service on the owner's computer through the public API; a model needs a key, without one the best posts and a model-free analysis; MCP tools for the owner's AI chat. No SeoMeow dashboard button. Pricing not decided."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "github": "seo-meow",
+        "url": "https://seomeow.com"
+      },
+      "contributors": [
+        "AleksandrPalchikov"
+      ],
+      "version": "0.1.1",
+      "changelog": [
+        {
+          "version": "0.1.1",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Блог запоминается: index --blog сохраняет адрес, ask, report, serve и status берут его; блога по умолчанию нет, без index --blog команды останавливаются и ничего не скачивают",
+              "Файл .env в папке сервиса читается (переменные окружения главнее); status показывает, какие имена взяты из него",
+              "Файлы разбора с правами 0600, как посты; недоступный провайдер модели назван прямо"
+            ],
+            "en": [
+              "The blog is remembered: index --blog saves it and ask, report, serve and status use it; there is no default blog, so without index --blog the commands stop and download nothing",
+              "The .env file in the service folder is read (the environment wins); status lists the names taken from it",
+              "Report files with mode 0600, like the posts; an unreachable model provider is named plainly"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Первая версия: открытый сервис extensions/avatar сохраняет посты канала через публичный API (без рекламы ADS, USER_ADS и скрытых модерацией) и ищет по ним локально (BM25, любое из слов, без ключа)",
+              "Ответ только по найденным постам со ссылками на них: модель по ключу (OpenAI-совместимый адрес, локальная модель или Claude), проверка источников, дословных цитат и ссылок в тексте; без ключа и при непрошедшей проверке - самые подходящие посты",
+              "Разбор канала без модели: теги и сквозные слова, тон по счётчикам, месяцы, ушедшие и новые темы, что заходит по просмотрам из t.me/s, идеи с опорой на посты; идеи моделью по --with-model",
+              "Приватная страница чата на 127.0.0.1 и инструменты avatar_find_posts и avatar_channel_report в MCP-сервере (включаются SEOMEOW_MCP_AVATAR=1)"
+            ],
+            "en": [
+              "First version: the open extensions/avatar service saves the channel's posts through the public API (without ADS, USER_ADS ads and posts hidden by moderation) and searches them locally (BM25, any of the words, no key)",
+              "Answers only from the posts found, with links to them: a model with a key (an OpenAI-compatible address, a local model or Claude), checks on sources, verbatim quotes and links in the text; without a key or when the checks fail, the most relevant posts",
+              "A channel analysis with no model: tags and recurring words, tone by counters, months, themes that went quiet or rose, what resonates by views from t.me/s, ideas grounded in posts; model ideas with --with-model",
+              "A private chat page on 127.0.0.1 and the avatar_find_posts and avatar_channel_report tools in the MCP server (on with SEOMEOW_MCP_AVATAR=1)"
+            ]
+          }
+        }
+      ],
+      "kind": "builtin",
+      "categories": [
+        "analytics",
+        "content"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read",
+        "channel:read",
+        "stats:read"
+      ],
+      "settings": {
+        "type": "object",
+        "properties": {
+          "visibility": {
+            "type": "string",
+            "title": "Кто видит аватар",
+            "x-en": {
+              "title": "Who sees the avatar"
+            },
+            "default": "private",
+            "oneOf": [
+              {
+                "const": "private",
+                "title": "Только владелец канала",
+                "x-en": {
+                  "title": "Channel owner only"
+                }
+              },
+              {
+                "const": "public_on_blog",
+                "title": "Читатели блога",
+                "description": "Не собрано: позже, отдельным решением команды. Читателям аватар отвечает только как ассистент, с пометкой «ответ ИИ» и ссылками на посты, не от лица автора. Сервис с этим значением не отвечает и называет причину.",
+                "x-en": {
+                  "title": "Blog readers",
+                  "description": "Not built: later, by a separate team decision. Readers get answers only as an assistant, marked as an AI answer and linking the posts, never in the author's voice. With this value the service does not answer and says why."
+                }
+              }
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "title": "На что опираться",
+            "description": "Посты, которые SeoMeow отметил как рекламу, не используются.",
+            "x-en": {
+              "title": "Answers rely on",
+              "description": "Posts SeoMeow marked as ads are not used."
+            },
+            "default": [
+              "posts"
+            ],
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "oneOf": [
+                {
+                  "const": "posts",
+                  "title": "Посты",
+                  "x-en": {
+                    "title": "Posts"
+                  }
+                },
+                {
+                  "const": "comments",
+                  "title": "Комментарии",
+                  "description": "После выхода расширения comments и решения команды о персональных данных комментаторов: сегодня комментарии не хранятся.",
+                  "x-en": {
+                    "title": "Comments",
+                    "description": "Once the comments extension ships and the team decides on commenters' personal data: comments are not stored today."
+                  }
+                }
+              ]
+            }
+          },
+          "analysis_reports": {
+            "type": "array",
+            "title": "Отчёты",
+            "description": "Собираются по команде, не по расписанию. «Что заходит» - по просмотрам постов: в открытом сервисе из публичной ленты Telegram (t.me/s), в кабинете - по просмотрам в блоге после шага команды.",
+            "x-en": {
+              "title": "Reports",
+              "description": "Built on request, not on a schedule. What resonates uses post views: in the open service from Telegram's public preview (t.me/s), in the dashboard from blog views after the team's step."
+            },
+            "default": [
+              "themes",
+              "tone",
+              "evolution",
+              "resonance",
+              "ideas"
+            ],
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "oneOf": [
+                {
+                  "const": "themes",
+                  "title": "Темы",
+                  "x-en": {
+                    "title": "Themes"
+                  }
+                },
+                {
+                  "const": "tone",
+                  "title": "Тон и ценности",
+                  "x-en": {
+                    "title": "Tone and values"
+                  }
+                },
+                {
+                  "const": "evolution",
+                  "title": "Как менялся",
+                  "x-en": {
+                    "title": "How it changed"
+                  }
+                },
+                {
+                  "const": "resonance",
+                  "title": "Что заходит",
+                  "x-en": {
+                    "title": "What resonates"
+                  }
+                },
+                {
+                  "const": "ideas",
+                  "title": "Идеи постов",
+                  "x-en": {
+                    "title": "Post ideas"
+                  }
+                }
+              ]
+            }
+          },
+          "persona_strictness": {
+            "type": "string",
+            "title": "Как отвечать",
+            "x-en": {
+              "title": "How it answers"
+            },
+            "default": "close_to_author",
+            "oneOf": [
+              {
+                "const": "close_to_author",
+                "title": "От лица автора",
+                "description": "Близко к голосу и позициям автора. Только для владельца канала.",
+                "x-en": {
+                  "title": "As the author",
+                  "description": "Close to the author's voice and positions. For the channel owner only."
+                }
+              },
+              {
+                "const": "assistant",
+                "title": "Как ассистент",
+                "description": "Опирается на посты, но говорит от третьего лица.",
+                "x-en": {
+                  "title": "As an assistant",
+                  "description": "Relies on the posts but speaks in the third person."
+                }
+              }
+            ]
+          }
+        }
+      },
+      "homepage": "https://seomeow.com",
+      "status": "beta"
+    },
+    {
+      "id": "book",
+      "name": "Книга из Telegram-канала",
+      "icon": "site/assets/icons/book.svg",
+      "media": [
+        "site/assets/media/book.svg"
+      ],
+      "description": {
+        "ru": "Книга из постов канала за период или по тегам: главы по темам или по месяцам, редактура моделью по желанию (модель старается сохранить голос, правки перечитать), обложка из названия и аватара. EPUB, PDF A5 и PDF для типографии с вылетами 3 мм. Реклама не попадает; если постов больше 400, сервис пишет «первые N из M». Бета: открытый сервис собирает книгу через публичный API; модель - по ключу, без ключа демо без редактуры. Кнопки в кабинете SeoMeow пока нет. Цена не решена.",
+        "en": "A book from the channel's posts for a period or by tags: chapters by topic or by month, optional AI editing (the model tries to keep the voice; reread the edits), a cover from the title and avatar. EPUB, A5 PDF and a print PDF with 3 mm bleed. Ads never go in; over 400 posts, the service says 'the first N of M'. Beta: an open service builds the book through the public API; the model needs a key, a demo without editing otherwise. No button in the SeoMeow dashboard yet. Pricing not decided."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "github": "seo-meow",
+        "url": "https://seomeow.com"
+      },
+      "contributors": [
+        "AleksandrPalchikov"
+      ],
+      "version": "0.1.1",
+      "changelog": [
+        {
+          "version": "0.1.1",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Обрезка больше не молчит: если подходящих постов больше --max-posts (400), estimate и build пишут «первые N из M», то же в report.json и на странице «О книге»; предупреждение и при обрыве списка на --max-pages",
+              "Прошлая книга заменяется только после успешной сборки; своя обложка читается до любых изменений и может лежать в папке прошлой сборки",
+              "Тексты о редактуре без обещания сохранить голос автора: модель старается, правки нужно перечитать"
+            ],
+            "en": [
+              "No silent cut: with more matching posts than --max-posts (400), estimate and build say 'the first N of M', as do report.json and the about page; a warning also when the listing stops at --max-pages",
+              "The previous book is replaced only after a successful build; an uploaded cover is read before anything changes and may live in the previous build's folder",
+              "Editing texts no longer promise to keep the author's voice: the model tries, the edits need rereading"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Первая версия: открытый сервис extensions/book собирает книгу из постов канала через публичный API - за период, по тегам или из всех",
+              "Реклама (ADS, USER_ADS) и скрытые модерацией посты в книгу не попадают; главы по месяцам, по тегам или планом модели",
+              "EPUB 3, который проходит EPUBCheck, HTML для печати, PDF A5 и PDF с вылетами 3 мм через headless Chromium; обложка из названия и аватара канала",
+              "Редактура моделью по желанию: без ключа демо, с ключом только после --confirm и с проверками чисел, ссылок и длины"
+            ],
+            "en": [
+              "First version: the open extensions/book service builds a book from the channel's posts through the public API - for a period, by tags or from all of them",
+              "Ads (ADS, USER_ADS) and posts hidden by moderation stay out; chapters by month, by tags or by a model plan",
+              "An EPUB 3 that passes EPUBCheck, print HTML, an A5 PDF and a PDF with 3 mm bleed through headless Chromium; a cover from the channel's title and avatar",
+              "Optional AI editing: a demo without a key, with a key only after --confirm and with checks on numbers, links and length"
+            ]
+          }
+        }
+      ],
+      "kind": "builtin",
+      "categories": [
+        "content"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read",
+        "channel:read"
+      ],
+      "settings": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "object",
+            "title": "Какие посты",
+            "description": "Пусто: все посты канала. Посты, которые SeoMeow отметил как рекламу, в книгу не попадают. Пересланные из других каналов исключаются, когда у поста есть признак пересылки; у старых постов он может не определиться, а в открытом API его пока нет, поэтому пересланные посты стоит проверить вручную.",
+            "x-en": {
+              "title": "Which posts",
+              "description": "Empty: all of the channel's posts. Posts SeoMeow marked as ads never go into the book. Posts forwarded from other channels are left out when the post carries a forward mark; older posts may have none, and the open API has no such mark yet, so forwarded posts are worth checking by hand."
+            },
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date",
+                "title": "С даты",
+                "description": "Дата создания поста, включительно (UTC).",
+                "x-en": {
+                  "title": "From",
+                  "description": "The post's creation date, inclusive (UTC)."
+                }
+              },
+              "to": {
+                "type": "string",
+                "format": "date",
+                "title": "По дату",
+                "description": "Включительно (UTC).",
+                "x-en": {
+                  "title": "To",
+                  "description": "Inclusive (UTC)."
+                }
+              },
+              "tags": {
+                "type": "array",
+                "title": "Теги",
+                "description": "Пост попадает в книгу, если у него есть хотя бы один из этих тегов (slug тега, как в адресе /tags/<slug>).",
+                "x-en": {
+                  "title": "Tags",
+                  "description": "A post goes into the book if it has at least one of these tags (the tag slug, as in the /tags/<slug> address)."
+                },
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "structure": {
+            "type": "string",
+            "title": "Как собрать главы",
+            "x-en": {
+              "title": "Chapters"
+            },
+            "default": "thematic",
+            "oneOf": [
+              {
+                "const": "thematic",
+                "title": "По темам",
+                "description": "С моделью - план глав по заголовкам и тегам; без модели - по тегам.",
+                "x-en": {
+                  "title": "By topic",
+                  "description": "With a model, a chapter plan from titles and tags; without one, by tags."
+                }
+              },
+              {
+                "const": "chronological",
+                "title": "По времени",
+                "description": "По месяцам, по годам, если постов больше 200.",
+                "x-en": {
+                  "title": "Chronologically",
+                  "description": "By month; by year when there are more than 200 posts."
+                }
+              }
+            ]
+          },
+          "editing": {
+            "type": "string",
+            "title": "Редактура",
+            "x-en": {
+              "title": "Editing"
+            },
+            "default": "light",
+            "oneOf": [
+              {
+                "const": "as_is",
+                "title": "Как есть",
+                "x-en": {
+                  "title": "As is"
+                }
+              },
+              {
+                "const": "light",
+                "title": "Бережно",
+                "description": "Опечатки, повторы, пунктуация. Нужен ключ модели; без ключа убираются только лишние пробелы.",
+                "x-en": {
+                  "title": "Light",
+                  "description": "Typos, repetition, punctuation. Needs a model key; without one only extra spaces are removed."
+                }
+              },
+              {
+                "const": "deep",
+                "title": "Глубоко",
+                "description": "Плотнее текст и структура. Модель старается сохранить голос автора, но может стереть разговорные слова и поменять смысл - правки нужно перечитать.",
+                "x-en": {
+                  "title": "Deep",
+                  "description": "Tighter text and structure. The model tries to keep the author's voice but may drop colloquial words or change the meaning, so the edits need rereading."
+                }
+              }
+            ]
+          },
+          "formats": {
+            "type": "array",
+            "title": "Форматы",
+            "x-en": {
+              "title": "Formats"
+            },
+            "default": [
+              "pdf",
+              "epub"
+            ],
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "oneOf": [
+                {
+                  "const": "pdf",
+                  "title": "PDF для чтения",
+                  "x-en": {
+                    "title": "PDF for reading"
+                  }
+                },
+                {
+                  "const": "epub",
+                  "title": "EPUB для читалок",
+                  "x-en": {
+                    "title": "EPUB for e-readers"
+                  }
+                },
+                {
+                  "const": "print_pdf",
+                  "title": "PDF для типографии",
+                  "x-en": {
+                    "title": "Print-ready PDF"
+                  }
+                }
+              ]
+            }
+          },
+          "cover": {
+            "type": "string",
+            "title": "Обложка",
+            "x-en": {
+              "title": "Cover"
+            },
+            "default": "auto",
+            "oneOf": [
+              {
+                "const": "auto",
+                "title": "Сгенерировать",
+                "x-en": {
+                  "title": "Generate"
+                }
+              },
+              {
+                "const": "upload",
+                "title": "Своя обложка",
+                "description": "Свой файл JPEG или PNG до 10 МБ: в открытом сервисе - флаг --cover-file, в кабинете - после шага команды.",
+                "x-en": {
+                  "title": "Custom cover",
+                  "description": "A JPEG or PNG file up to 10 MB: --cover-file in the open service, in the dashboard after the team's step."
+                }
+              }
+            ]
+          },
+          "language": {
+            "type": "string",
+            "title": "Язык книги",
+            "description": "source: язык канала. Код ISO 639-1 (en, de...) - книга на другом языке, только после выхода расширения translate.",
+            "x-en": {
+              "title": "Book language",
+              "description": "source: the channel's language. An ISO 639-1 code (en, de...) makes a book in another language, only once the translate extension is out."
+            },
+            "default": "source",
+            "pattern": "^(source|[a-z]{2})$"
+          }
+        }
+      },
+      "homepage": "https://seomeow.com",
+      "status": "beta"
+    },
+    {
+      "id": "comments",
+      "name": "Комментарии на сайте",
+      "icon": "site/assets/icons/comments.svg",
+      "media": [
+        "site/assets/media/comments.svg"
+      ],
+      "description": {
+        "ru": "Обсуждение поста из Telegram (ответы в группе обсуждений канала) под этим постом на сайте: официальным виджетом Telegram или списком в HTML страницы с разметкой schema.org Comment внутри BlogPosting. Бета: сервис в открытом репозитории работает без ключа; в блогах SeoMeow включается после решения команды.",
+        "en": "The post's Telegram discussion (replies in the channel's linked discussion group) under that post on the site: as the official Telegram widget or as a list in the page HTML with schema.org Comment markup inside BlogPosting. Beta: the service in the open repository works without a key; on SeoMeow blogs it turns on after a team decision."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "github": "seo-meow",
+        "url": "https://seomeow.com"
+      },
+      "contributors": [
+        "AleksandrPalchikov"
+      ],
+      "version": "0.2.0",
+      "changelog": [
+        {
+          "version": "0.2.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/4",
+          "changes": {
+            "ru": [
+              "Список в стиле блога SeoMeow: карточки, монограммы, метка «Автор», светлая и тёмная тема по переключателю блога",
+              "У каждого комментария кнопка «Ответить»: открывает в Telegram именно эту ветку",
+              "Ветка, где ответил автор, стоит первой с пометкой «Ответ автора»",
+              "Фото комментаторов из Telegram по умолчанию (настройка «Фото комментаторов»): сервис хранит копию у себя, временные ссылки Telegram на страницу не попадают",
+              "Счётчик комментариев в заголовке; вёрстка проверена на ширинах от 280 до 2560 px",
+              "Исправлено: на светлой странице список больше не становится тёмным из-за системной темы"
+            ],
+            "en": [
+              "The list in the SeoMeow blog style: cards, monograms, an Author badge, light and dark by the blog's switch",
+              "Every comment has Reply: it opens that very thread in Telegram",
+              "A thread the author answered goes first, marked Author's answer",
+              "Commenters' Telegram photos by default (Commenter photos setting): the service keeps its own copy, Telegram's temporary links never reach the page",
+              "A comment count in the header; the layout is checked at widths from 280 to 2560 px",
+              "Fixed: on a light page the list no longer turns dark because of the system theme"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Первая версия: обсуждение поста из Telegram под постом, виджетом Telegram или списком в HTML с разметкой schema.org Comment",
+              "Настройки имён, ссылок, модерации и лимита; скрытие комментария вместе с ответами"
+            ],
+            "en": [
+              "First version: the post's Telegram discussion under the post, as the Telegram widget or a list in the HTML with schema.org Comment markup",
+              "Name, link, moderation and limit settings; hiding a comment hides its replies"
+            ]
+          }
+        }
+      ],
+      "kind": "builtin",
+      "categories": [
+        "content",
+        "seo",
+        "geo"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read",
+        "channel:read"
+      ],
+      "settings": {
+        "type": "object",
+        "properties": {
+          "view": {
+            "type": "string",
+            "title": "Как показывать обсуждение",
+            "x-en": {
+              "title": "How the discussion is shown"
+            },
+            "default": "telegram_widget",
+            "oneOf": [
+              {
+                "const": "telegram_widget",
+                "title": "Виджет Telegram",
+                "description": "Официальный виджет обсуждения от Telegram. Имена и аватары показывает Telegram, настройки имён и модерации к нему не применяются.",
+                "x-en": {
+                  "title": "Telegram widget",
+                  "description": "The official Telegram discussion widget. Telegram shows the names and avatars; the name and moderation settings do not apply to it."
+                }
+              },
+              {
+                "const": "list",
+                "title": "Список в HTML страницы",
+                "description": "Комментарии в самой странице, с разметкой для поисковиков и настройками имён, ссылок и модерации ниже.",
+                "x-en": {
+                  "title": "List in the page HTML",
+                  "description": "Comments in the page itself, with markup for search engines and the name, link and moderation settings below."
+                }
+              }
+            ]
+          },
+          "show_names": {
+            "type": "string",
+            "title": "Имена комментаторов",
+            "x-en": {
+              "title": "Commenter names"
+            },
+            "default": "first_name",
+            "oneOf": [
+              {
+                "const": "full",
+                "title": "Полное имя",
+                "description": "Имя и фамилия, как в Telegram.",
+                "x-en": {
+                  "title": "Full name",
+                  "description": "First and last name, as in Telegram."
+                }
+              },
+              {
+                "const": "first_name",
+                "title": "Только имя",
+                "description": "Без фамилии.",
+                "x-en": {
+                  "title": "First name only",
+                  "description": "Without the last name."
+                }
+              },
+              {
+                "const": "anonymous",
+                "title": "Анонимно",
+                "description": "«Читатель» вместо имени.",
+                "x-en": {
+                  "title": "Anonymous",
+                  "description": "“Reader” instead of a name."
+                }
+              }
+            ]
+          },
+          "min_length": {
+            "type": "integer",
+            "title": "Минимальная длина комментария",
+            "description": "Короткие реплики вроде «+» и «спасибо» не показываются.",
+            "x-en": {
+              "title": "Minimum comment length",
+              "description": "Short replies such as “+” or “thanks” are hidden."
+            },
+            "minimum": 0,
+            "maximum": 500,
+            "default": 10
+          },
+          "hide_links": {
+            "type": "boolean",
+            "title": "Скрывать ссылки в комментариях",
+            "description": "Если выключить, ссылки останутся с пометкой rel=\"ugc nofollow\".",
+            "x-en": {
+              "title": "Hide links in comments",
+              "description": "When off, links stay with rel=\"ugc nofollow\"."
+            },
+            "default": true
+          },
+          "moderation": {
+            "type": "string",
+            "title": "Модерация",
+            "x-en": {
+              "title": "Moderation"
+            },
+            "default": "auto_spam_filter",
+            "oneOf": [
+              {
+                "const": "auto_spam_filter",
+                "title": "Автоматический спам-фильтр",
+                "description": "Комментарий виден сразу; правила скрывают очевидный спам (ссылки-приглашения, повторы одного текста, слишком короткие реплики), владелец может скрыть любой вместе с ответами на него.",
+                "x-en": {
+                  "title": "Automatic spam filter",
+                  "description": "A comment shows at once; rules hide obvious spam (invite links, the same text repeated, replies that are too short), and the owner can hide any comment together with its replies."
+                }
+              },
+              {
+                "const": "manual",
+                "title": "Вручную",
+                "description": "Комментарий появляется на сайте после одобрения владельцем канала.",
+                "x-en": {
+                  "title": "Manual",
+                  "description": "A comment appears on the blog after the channel owner approves it."
+                }
+              }
+            ]
+          },
+          "max_per_post": {
+            "type": "integer",
+            "title": "Комментариев под постом, не больше",
+            "x-en": {
+              "title": "Maximum comments per post"
+            },
+            "minimum": 1,
+            "maximum": 500,
+            "default": 50
+          },
+          "show_avatars": {
+            "type": "boolean",
+            "title": "Фото комментаторов",
+            "description": "Фото профиля из Telegram рядом с именем. Сервис хранит копию у себя. В режиме «Анонимно» фото не показывается.",
+            "x-en": {
+              "title": "Commenter photos",
+              "description": "The Telegram profile photo next to the name. The service keeps its own copy. With anonymous names no photo is shown."
+            },
+            "default": true
+          }
+        }
+      },
+      "homepage": "https://seomeow.com",
+      "status": "beta"
+    },
+    {
+      "id": "custom-domain",
+      "name": "Свой домен",
+      "icon": "site/assets/icons/custom-domain.svg",
+      "media": [
+        "site/assets/media/custom-domain.svg"
+      ],
+      "description": {
+        "ru": "Блог канала открывается на своём домене (например blog.example.com) вместо поддомена seomeow.com: CNAME-запись на адрес блога, проверка DNS, сертификат только для проверенного домена. Бета: открытый сервис проверяет домен и готовит конфигурацию Caddy, Traefik или nginx (проверено вживую). На краю сети SeoMeow пока не включено: сегодня блог открывается на своём домене только за своим сервером. Canonical пока на поддомене.",
+        "en": "The channel's blog opens on a domain of its own (for example blog.example.com) instead of a seomeow.com subdomain: a CNAME record to the blog, a DNS check, a certificate only for a checked domain. Beta: an open service checks the domain and generates a Caddy, Traefik or nginx config (run live). Not on at SeoMeow's edge yet: today the blog opens on its own domain only behind the owner's server. Canonical stays on the subdomain for now."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "github": "seo-meow",
+        "url": "https://seomeow.com"
+      },
+      "contributors": [
+        "AleksandrPalchikov"
+      ],
+      "version": "0.1.0",
+      "changelog": [
+        {
+          "version": "0.1.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Первая версия (бета): открытый сервис проверяет DNS домена (CNAME на адрес блога), сертификат только для проверенного домена",
+              "Готовые конфигурации Caddy, Traefik и nginx, проверены вживую",
+              "На краю сети SeoMeow пока не включено, canonical пока на поддомене; страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "First version (beta): the open service checks the domain's DNS (a CNAME to the blog address), a certificate only for a checked domain",
+              "Ready Caddy, Traefik and nginx configs, checked live",
+              "Not on at the SeoMeow edge yet, canonical stays on the subdomain; the extension page in the catalog and a developer doc"
+            ]
+          }
+        }
+      ],
+      "kind": "builtin",
+      "categories": [
+        "seo"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "channel:read"
+      ],
+      "homepage": "https://seomeow.com",
+      "status": "beta",
+      "settings": {
+        "type": "object",
+        "required": [
+          "domain"
+        ],
+        "properties": {
+          "domain": {
+            "type": "string",
+            "format": "hostname",
+            "title": "Домен блога",
+            "description": "Без https:// и без пути. Лучше поддомен своего сайта (blog.example.com): на него ставится CNAME-запись. Корневой домен (example.com) - через A-записи на адреса блога и TXT-запись _seomeow-verify с кодом.",
+            "x-en": {
+              "title": "Blog domain",
+              "description": "No https:// and no path. A subdomain of the owner's site works best (blog.example.com): it takes a CNAME record. A root domain (example.com) - through A records to the blog's addresses and a _seomeow-verify TXT record with a code."
+            },
+            "examples": [
+              "blog.example.com"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "embed",
+      "name": "Канал на вашем сайте",
+      "icon": "site/assets/icons/embed.svg",
+      "media": [
+        "site/assets/media/embed.svg"
+      ],
+      "description": {
+        "ru": "Лента последних постов канала на любом сайте: готовый код из кабинета вставляется в Tilda, WordPress или любой конструктор. Посты ведут на страницы блога.",
+        "en": "The channel's latest posts on any website: the ready-made code from the dashboard goes into Tilda, WordPress or any site builder. Posts link to the blog's pages."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "github": "seo-meow",
+        "url": "https://seomeow.com"
+      },
+      "contributors": [
+        "AleksandrPalchikov"
+      ],
+      "version": "0.1.0",
+      "changelog": [
+        {
+          "version": "0.1.0",
+          "date": "2026-11-30",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Первая версия (бета): виджет <seomeow-feed> с лентой последних постов канала для любого сайта, посты ведут на страницы блога",
+              "Если автор выключил расширение, на месте ленты надпись «выключено автором»",
+              "Пакет в npm пока не опубликован; включение по каналу и страница с кодом в кабинете на ревью"
+            ],
+            "en": [
+              "First version (beta): the <seomeow-feed> widget with the channel's latest posts for any site; posts link to the blog pages",
+              "When the author turns the extension off, the widget says it is turned off by the author",
+              "The npm package is not published yet; the per-channel switch and the code page in the dashboard are in review"
+            ]
+          }
+        }
+      ],
+      "kind": "builtin",
+      "categories": [
+        "embed",
+        "seo"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read",
+        "channel:read"
+      ],
+      "settings": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "title": "Сколько постов показывать",
+            "x-en": {
+              "title": "Number of posts"
+            },
+            "minimum": 1,
+            "maximum": 20,
+            "default": 5
+          },
+          "theme": {
+            "type": "string",
+            "title": "Тема",
+            "x-en": {
+              "title": "Theme"
+            },
+            "default": "auto",
+            "oneOf": [
+              {
+                "const": "auto",
+                "title": "Как на устройстве читателя",
+                "x-en": {
+                  "title": "Follows the reader's device"
+                }
+              },
+              {
+                "const": "light",
+                "title": "Светлая",
+                "x-en": {
+                  "title": "Light"
+                }
+              },
+              {
+                "const": "dark",
+                "title": "Тёмная",
+                "x-en": {
+                  "title": "Dark"
+                }
+              }
+            ]
+          },
+          "lang": {
+            "type": "string",
+            "title": "Язык подписей",
+            "x-en": {
+              "title": "Language of the labels"
+            },
+            "default": "ru",
+            "oneOf": [
+              {
+                "const": "ru",
+                "title": "Русский",
+                "x-en": {
+                  "title": "Russian"
+                }
+              },
+              {
+                "const": "en",
+                "title": "Английский",
+                "x-en": {
+                  "title": "English"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "homepage": "https://seomeow.com",
+      "license": "Apache-2.0",
+      "status": "beta"
+    },
+    {
+      "id": "indexnow",
+      "name": "IndexNow",
+      "icon": "site/assets/icons/indexnow.svg",
+      "media": [
+        "site/assets/media/indexnow.svg"
+      ],
+      "description": {
+        "ru": "Сообщает поисковикам о новых и изменённых постах по протоколу IndexNow (Яндекс, Bing и другие участники протокола), а Google получает обновлённую карту сайта, чтобы страницы индексировались быстрее. Включено для каждого блога по умолчанию; выключение по каналу на ревью, пока работает у всех.",
+        "en": "Notifies search engines about new and updated posts via the IndexNow protocol (Yandex, Bing and other participating engines) and sends Google the updated sitemap, so pages get indexed faster. On for every blog by default; turning it off per channel is in review, for now it works for everyone."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "github": "seo-meow",
+        "url": "https://seomeow.com"
+      },
+      "contributors": [
+        "alesharik",
+        "AlexanderAbramovPav",
+        "ArmoredGull",
+        "AleksandrPalchikov"
+      ],
+      "version": "0.4.0",
+      "changelog": [
+        {
+          "version": "0.4.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Включено для каждого блога по умолчанию; выключение по каналу написано и на ревью (бета): посты выключенного канала в поисковики не уходят",
+              "Страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "On for every blog by default; turning it off per channel is written and in review (beta): posts of a channel that turned it off are not sent",
+              "The extension page in the catalog and a developer doc"
+            ]
+          }
+        },
+        {
+          "version": "0.3.1",
+          "date": "2026-11-30",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "pr": "https://github.com/seo-meow/indexnow/pull/19",
+          "changes": {
+            "ru": [
+              "Каждый запрос к поисковикам и к Google ограничен 30 секундами: зависший ответ больше не задерживает отправку"
+            ],
+            "en": [
+              "Every request to the search engines and to Google has a 30 s limit: a hanging answer no longer holds up sending"
+            ]
+          }
+        },
+        {
+          "version": "0.3.0",
+          "date": "2026-11-22",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "pr": "https://github.com/seo-meow/indexnow/pull/11",
+          "changes": {
+            "ru": [
+              "Исправлена отправка в Naver и Amazon; Internet Archive отключён, потому что его API недоступен",
+              "Отключённый поисковик пропускается без лишних запросов"
+            ],
+            "en": [
+              "Sending to Naver and Amazon fixed; Internet Archive switched off because its API is unreachable",
+              "A switched-off engine is skipped without extra requests"
+            ]
+          }
+        },
+        {
+          "version": "0.2.2",
+          "date": "2026-10-28",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "pr": "https://github.com/seo-meow/indexnow/pull/2",
+          "changes": {
+            "ru": [
+              "Окончательный отказ поисковика (403, 422) больше не повторяется, а записывается предупреждением"
+            ],
+            "en": [
+              "A final refusal from an engine (403, 422) is no longer retried and is logged as a warning"
+            ]
+          }
+        },
+        {
+          "version": "0.2.1",
+          "date": "2025-12-13",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Повторные попытки при сбоях сети и при ответе 429 Too Many Requests"
+            ],
+            "en": [
+              "Retries on network failures and on 429 Too Many Requests"
+            ]
+          }
+        },
+        {
+          "version": "0.2.0",
+          "date": "2025-07-26",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Новые и изменённые посты отправляются по протоколу IndexNow: Яндекс, Bing и другие участники протокола"
+            ],
+            "en": [
+              "New and changed posts are sent over IndexNow: Yandex, Bing and the other members of the protocol"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2025-04-09",
+          "by": [
+            "alesharik",
+            "ArmoredGull"
+          ],
+          "changes": {
+            "ru": [
+              "Появилось в продукте: Google получает обновлённую карту сайта блога (дата по истории коммитов сервиса индексации)"
+            ],
+            "en": [
+              "Arrived in the product: Google gets the blog's updated sitemap (date from the commit history of the indexing service)"
+            ]
+          }
+        }
+      ],
+      "kind": "builtin",
+      "categories": [
+        "seo"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read"
+      ],
+      "homepage": "https://seomeow.com",
+      "status": "stable"
+    },
+    {
+      "id": "insights",
+      "name": "Аналитика, подсказки и следующие шаги",
+      "icon": "site/assets/icons/insights.svg",
+      "media": [
+        "site/assets/media/insights.svg"
+      ],
+      "description": {
+        "ru": "Короткий отчёт о том, как растёт блог: просмотры, заходы из поисковиков, переходы в Telegram, самые сильные посты и что сделать дальше. Отчёт приходит в бота раз в два месяца (или раз в месяц), а в аналитике кабинета рядом с цифрами появляются подсказки. Бета - рассылка и подсказки запускаются; после запуска включено для каждого блога, частота и выключение - в кабинете.",
+        "en": "A short report on how the blog grows: views, visits from search, clicks to Telegram, the strongest posts and what to do next. The report arrives in the bot every two months (or monthly), and hints appear next to the numbers in the dashboard analytics. Beta - the report and the hints are launching; after launch it is on for every blog, the frequency and turning it off are in the dashboard."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "github": "seo-meow",
+        "url": "https://seomeow.com"
+      },
+      "contributors": [
+        "AleksandrPalchikov"
+      ],
+      "version": "0.1.0",
+      "changelog": [
+        {
+          "version": "0.1.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Первая версия (бета): отчёт о росте блога в бота раз в два месяца или раз в месяц и подсказки рядом с цифрами в аналитике кабинета",
+              "Код написан и покрыт тестами, на ревью; отчёт пока никому не отправлялся, подсказки выключены флагом",
+              "Страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "First version (beta): a report on the blog's growth in the bot every two months or every month, and hints next to the numbers in the dashboard analytics",
+              "The code is written and tested, in review; no report has been sent yet, hints are behind a flag",
+              "The extension page in the catalog and a developer doc"
+            ]
+          }
+        }
+      ],
+      "kind": "builtin",
+      "categories": [
+        "analytics",
+        "content"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "channel:read",
+        "posts:read",
+        "stats:read"
+      ],
+      "settings": {
+        "type": "object",
+        "properties": {
+          "digest_frequency": {
+            "type": "string",
+            "title": "Отчёт в бота",
+            "x-en": {
+              "title": "Report in the bot"
+            },
+            "default": "every_2_months",
+            "oneOf": [
+              {
+                "const": "every_2_months",
+                "title": "Раз в два месяца",
+                "x-en": {
+                  "title": "Every two months"
+                }
+              },
+              {
+                "const": "monthly",
+                "title": "Раз в месяц",
+                "x-en": {
+                  "title": "Monthly"
+                }
+              },
+              {
+                "const": "off",
+                "title": "Не присылать",
+                "x-en": {
+                  "title": "Off"
+                }
+              }
+            ]
+          },
+          "dashboard_hints": {
+            "type": "boolean",
+            "title": "Подсказки в аналитике кабинета",
+            "description": "Короткая подсказка рядом с цифрой, например при низкой доле поиска.",
+            "x-en": {
+              "title": "Hints in the dashboard analytics",
+              "description": "A short hint next to a number, for example when the share of search is low."
+            },
+            "default": true
+          },
+          "recommendations": {
+            "type": "boolean",
+            "title": "Блок «Что сделать дальше» в отчёте",
+            "description": "Два-три шага на основе цифр блога в конце отчёта в боте.",
+            "x-en": {
+              "title": "The \"What to do next\" block in the report",
+              "description": "Two or three steps based on the blog's numbers at the end of the report in the bot."
+            },
+            "default": true
+          }
+        }
+      },
+      "homepage": "https://seomeow.com",
+      "status": "beta"
+    },
+    {
+      "id": "is-ai-ready",
+      "name": "Is AI Ready",
+      "icon": "site/assets/icons/is-ai-ready.svg",
+      "media": [
+        "site/assets/media/is-ai-ready.svg"
+      ],
+      "description": {
+        "ru": "Проверка готовности блога к ИИ-поиску - что видят ИИ-ассистенты и поисковики на главной странице блога (заголовки, описание, разметка, читаемость, robots.txt, sitemap, llms.txt) и что поправить. Запуск из кабинета блога кнопкой «Проверить блог» (бета: кнопка появится после запуска; сама проверка работает по ссылке уже сейчас): проверка открывается на seomeow.com/is-ai-ready, страница пока в оформлении GolOps.",
+        "en": "Checks how ready the blog is for AI search - what AI assistants and search engines see on the blog's main page (headings, description, markup, readability, robots.txt, sitemap, llms.txt) and what to fix. Started from the blog dashboard with \"Проверить блог\" (check the blog; beta: the button appears after launch, the audit itself works by link today): the audit opens at seomeow.com/is-ai-ready, a page still branded GolOps for now."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "github": "seo-meow",
+        "url": "https://seomeow.com"
+      },
+      "contributors": [
+        "AlexanderAbramovPav",
+        "alesharik",
+        "AleksandrPalchikov"
+      ],
+      "version": "0.4.0",
+      "changelog": [
+        {
+          "version": "0.4.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Запуск из кабинета блога кнопкой «Проверить блог» с адресом блога в поле (на ревью, за флагом)",
+              "Страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "Started from the blog dashboard with the Check the blog button and the blog address filled in (in review, behind a flag)",
+              "The extension page in the catalog and a developer doc"
+            ]
+          }
+        },
+        {
+          "version": "0.3.1",
+          "date": "2026-11-23",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "pr": "https://github.com/seo-meow/is-ai-ready/pull/46",
+          "changes": {
+            "ru": [
+              "Проверка открывает сайты с редиректом между адресом с www и без"
+            ],
+            "en": [
+              "The check opens sites that redirect between the www and bare address"
+            ]
+          }
+        },
+        {
+          "version": "0.3.0",
+          "date": "2026-11-15",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "pr": "https://github.com/seo-meow/is-ai-ready/pull/40",
+          "changes": {
+            "ru": [
+              "Разметка FAQPage и QAPage больше не даёт баллов: оценка структуры данных пересчитана"
+            ],
+            "en": [
+              "FAQPage and QAPage markup no longer earns points: the structured data score is rebalanced"
+            ]
+          }
+        },
+        {
+          "version": "0.2.0",
+          "date": "2026-08-07",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "changes": {
+            "ru": [
+              "ИИ-анализ снова работает: отчёт точнее и быстрее"
+            ],
+            "en": [
+              "The AI analysis works again: the report is more accurate and faster"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2025-11-22",
+          "by": [
+            "AlexanderAbramovPav",
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Появилось в продукте: проверка готовности сайта к ИИ-поиску на seomeow.com/is-ai-ready (дата по первому коммиту команды)"
+            ],
+            "en": [
+              "Arrived in the product: the AI search readiness check at seomeow.com/is-ai-ready (date of the team's first commit)"
+            ]
+          }
+        }
+      ],
+      "kind": "builtin",
+      "categories": [
+        "geo",
+        "seo"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "channel:read"
+      ],
+      "homepage": "https://seomeow.com",
+      "status": "beta"
+    },
+    {
+      "id": "llms-txt",
+      "name": "llms.txt",
+      "icon": "site/assets/icons/llms-txt.svg",
+      "media": [
+        "site/assets/media/llms-txt.svg"
+      ],
+      "description": {
+        "ru": "Файл /llms.txt на адресе блога — описание канала и навигация по постам в формате, удобном для ИИ-ассистентов и ИИ-поиска.",
+        "en": "An /llms.txt file on the blog that describes the channel and lists its posts in a format convenient for AI assistants and AI search."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "github": "seo-meow",
+        "url": "https://seomeow.com"
+      },
+      "contributors": [
+        "AlexanderAbramovPav"
+      ],
+      "version": "0.3.0",
+      "changelog": [
+        {
+          "version": "0.3.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "В каталоге расширений метка «Основа, всегда включено»: выключить нельзя ни в кабинете, ни через API расширений (на ревью, за флагом)",
+              "Страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "In the extension catalog it carries the Core, always on label: it cannot be turned off in the dashboard or through the extensions API (in review, behind a flag)",
+              "The extension page in the catalog and a developer doc"
+            ]
+          }
+        },
+        {
+          "version": "0.2.0",
+          "date": "2026-11-09",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "pr": "https://github.com/seo-meow/blogs/pull/32",
+          "changes": {
+            "ru": [
+              "Посты, закрытые от поиска (короткие, реклама, розыгрыши, анонсы чужих статей), в llms.txt не попадают",
+              "Ручная настройка индексации поста учитывается и в llms.txt; у несуществующего блога файл отвечает 404"
+            ],
+            "en": [
+              "Posts closed to search (short ones, ads, giveaways, announcements of other sites' articles) stay out of llms.txt",
+              "A post's manual index setting applies to llms.txt too; an unknown blog answers 404"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2025-11-16",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "changes": {
+            "ru": [
+              "Появилось в продукте: файл /llms.txt на адресе блога с описанием канала и списком постов (дата по первому коммиту)"
+            ],
+            "en": [
+              "Arrived in the product: /llms.txt at the blog address with the channel description and a list of posts (date of the first commit)"
+            ]
+          }
+        }
+      ],
+      "kind": "builtin",
+      "categories": [
+        "geo",
+        "seo"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read",
+        "channel:read"
+      ],
+      "homepage": "https://seomeow.com",
+      "status": "stable"
+    },
+    {
+      "id": "max-export",
+      "name": "Экспорт в MAX",
+      "icon": "site/assets/icons/max-export.svg",
+      "media": [
+        "site/assets/media/max-export.svg"
+      ],
+      "description": {
+        "ru": "Разовый перенос истории Telegram-канала в канал MAX - текст с оформлением, фото, видео, документы, группы медиа и закреплённые сообщения. Запуск из кабинета блога кнопкой «Открыть бота в MAX» (бета: кнопка появится после запуска, ссылки на бота пока нет). Новые посты сами в MAX не попадают - постоянный кросспостинг будет отдельным расширением.",
+        "en": "One-time transfer of a Telegram channel's history to a MAX channel - formatted text, photos, videos, documents, media groups and pinned messages. Started from the blog dashboard with \"Open the bot in MAX\" (beta: the button appears after launch, the bot link is not public yet). New posts do not go to MAX on their own - continuous cross-posting will be a separate extension."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "github": "seo-meow",
+        "url": "https://seomeow.com"
+      },
+      "contributors": [
+        "alesharik",
+        "AleksandrPalchikov"
+      ],
+      "version": "0.2.0",
+      "changelog": [
+        {
+          "version": "0.2.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Запуск из кабинета блога кнопкой «Открыть бота в MAX» (на ревью, за флагом)",
+              "Перенос только в свой канал MAX: чужой канал бот отклоняет; переключатель проверяется ещё раз перед стартом",
+              "Страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "Started from the blog dashboard with the Open the bot in MAX button (in review, behind a flag)",
+              "Export only into the owner's own MAX channel: the bot refuses someone else's; the switch is checked again before the start",
+              "The extension page in the catalog and a developer doc"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2026-03-30",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Первая версия бота: разовый перенос истории Telegram-канала в канал MAX (дата по первому релизу бота)"
+            ],
+            "en": [
+              "First version of the bot: a one-time move of a Telegram channel's history into a MAX channel (date of the bot's first release)"
+            ]
+          }
+        }
+      ],
+      "kind": "builtin",
+      "categories": [
+        "crossposting"
+      ],
+      "sources": [
+        "telegram",
+        "max"
+      ],
+      "scopes": [
+        "channel:read"
+      ],
+      "homepage": "https://seomeow.com",
+      "status": "beta"
+    },
+    {
+      "id": "rss",
+      "name": "RSS",
+      "icon": "site/assets/icons/rss.svg",
+      "media": [
+        "site/assets/media/rss.svg"
+      ],
+      "description": {
+        "ru": "Лента новых постов блога для RSS-читалок, Telegram-ботов и рассылок. В ленте полный текст поста или только его начало со ссылкой на блог.",
+        "en": "A feed of new blog posts for feed readers, Telegram bots and newsletters. Each entry carries the full post or just its opening with a link to the blog."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "github": "seo-meow",
+        "url": "https://seomeow.com"
+      },
+      "contributors": [
+        "P40b0s",
+        "AleksandrPalchikov",
+        "alesharik",
+        "AlexanderAbramovPav"
+      ],
+      "version": "0.2.0",
+      "changelog": [
+        {
+          "version": "0.2.0",
+          "date": "2026-11-30",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Ленты RSS, Atom и JSON Feed проходят валидатор W3C и работают с текущим API блога (на ревью, не развёрнуто)",
+              "Настройки: сколько постов в ленте, полный текст или начало со ссылкой на блог",
+              "Ссылки на ленты в блоге за флагом; страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "RSS, Atom and JSON Feed pass the W3C validator and work with the current blog API (in review, not deployed)",
+              "Settings: how many posts in the feed, full text or the start with a link to the blog",
+              "Feed links on the blog are behind a flag; the extension page in the catalog and a developer doc"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2025-10-31",
+          "by": [
+            "P40b0s",
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Первая версия сервиса лент: RSS, Atom и JSON Feed из постов блога; в продукте не развёрнута"
+            ],
+            "en": [
+              "First version of the feed service: RSS, Atom and JSON Feed from the blog's posts; not deployed in the product"
+            ]
+          }
+        }
+      ],
+      "kind": "builtin",
+      "categories": [
+        "content",
+        "seo"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read",
+        "channel:read"
+      ],
+      "settings": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "title": "Сколько последних постов в ленте",
+            "x-en": {
+              "title": "Number of latest posts in the feed"
+            },
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20,
+            "x-public": true
+          },
+          "full_content": {
+            "type": "boolean",
+            "title": "Полный текст постов",
+            "description": "Если выключено, в ленте только начало поста и ссылка «Читать в блоге».",
+            "x-en": {
+              "title": "Full text of posts",
+              "description": "When off, the feed carries only the opening of each post and a \"Read on the blog\" link."
+            },
+            "default": true,
+            "x-public": true
+          }
+        }
+      },
+      "homepage": "https://seomeow.com",
+      "status": "beta"
+    },
+    {
+      "id": "site-sync",
+      "name": "Контент на свой сайт",
+      "icon": "site/assets/icons/site-sync.svg",
+      "media": [
+        "site/assets/media/site-sync.svg"
+      ],
+      "description": {
+        "ru": "Каждый новый или изменённый пост целиком попадает на сайт владельца канала отдельной страницей: подписанным вебхуком с полным постом. Готовые приёмники: WordPress (плагин), Next.js, Express и любой сервер на Node. Бета: доставка работает как отдельный открытый сервис по публичному API блога; в кабинете SeoMeow переключателя пока нет. Страница SeoMeow остаётся в поиске; canonical и редирект на сайт - только после подтверждения владения доменом, блог их пока не применяет.",
+        "en": "Every new or edited post goes to the channel owner's website in full, as a page of its own: a signed webhook with the whole post. Ready receivers: WordPress (a plugin), Next.js, Express and any Node server. Beta: delivery works as a separate open service over the blog's public API; the SeoMeow dashboard has no switch for it yet. The SeoMeow page stays in search; canonical and redirect to the site only after the domain ownership check, and the blog does not apply them yet."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "github": "seo-meow",
+        "url": "https://seomeow.com"
+      },
+      "contributors": [
+        "AleksandrPalchikov"
+      ],
+      "version": "0.1.1",
+      "changelog": [
+        {
+          "version": "0.1.1",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Исправления по итогам независимого ревью кода: проверка адреса блога, пределы размера тела запроса, слаги «.» и «..» отклоняются",
+              "Проверено вживую с Next.js и Express"
+            ],
+            "en": [
+              "Fixes from an independent code review: the blog address check, request body limits, \".\" and \"..\" slugs refused",
+              "Checked live with Next.js and Express"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Первая версия (бета): каждый новый или изменённый пост целиком уходит на сайт владельца подписанным вебхуком",
+              "Готовые приёмники: плагин WordPress, Next.js, Express и любой сервер на Node; проверка владения доменом",
+              "В кабинете SeoMeow переключателя пока нет; страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "First version (beta): every new or changed post goes to the owner's site in full as a signed webhook",
+              "Ready receivers: a WordPress plugin, Next.js, Express and any Node server; domain ownership check",
+              "No switch in the SeoMeow dashboard yet; the extension page in the catalog and a developer doc"
+            ]
+          }
+        }
+      ],
+      "kind": "builtin",
+      "categories": [
+        "seo",
+        "content"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read",
+        "channel:read",
+        "webhooks"
+      ],
+      "events": [
+        "post.changed"
+      ],
+      "settings": {
+        "type": "object",
+        "required": [
+          "site_url",
+          "delivery"
+        ],
+        "properties": {
+          "site_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "Адрес сайта",
+            "x-en": {
+              "title": "Website address"
+            },
+            "examples": [
+              "https://example.com"
+            ]
+          },
+          "webhook_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "Адрес вебхука",
+            "description": "Куда сервис site-sync отправляет пост при доставке «Вебхук» или «WordPress». Только https.",
+            "x-en": {
+              "title": "Webhook address",
+              "description": "Where the site-sync service sends the post for the Webhook or WordPress delivery. https only."
+            },
+            "examples": [
+              "https://example.com/api/seomeow"
+            ]
+          },
+          "post_url_pattern": {
+            "type": "string",
+            "title": "Адрес страницы поста",
+            "description": "{slug} заменится на адрес поста. Нужен для canonical и редиректа, если сайт не вернул адрес страницы в ответе на вебхук.",
+            "x-en": {
+              "title": "Post page address",
+              "description": "{slug} is replaced with the post's slug. Needed for canonical and redirect when the site does not return the page address in its webhook response."
+            },
+            "examples": [
+              "https://example.com/blog/{slug}"
+            ]
+          },
+          "delivery": {
+            "type": "string",
+            "title": "Как доставлять",
+            "x-en": {
+              "title": "Delivery"
+            },
+            "default": "webhook",
+            "oneOf": [
+              {
+                "const": "webhook",
+                "title": "Вебхук",
+                "description": "Сервис site-sync опрашивает открытый API блога и отправляет полный пост на адрес вебхука после публикации и правки, с подписью HMAC. Сегодня сервис запускает владелец сайта; сам SeoMeow вебхуки пока не отправляет.",
+                "x-en": {
+                  "title": "Webhook",
+                  "description": "The site-sync service polls the blog's open API and sends the full post to the webhook address after it is published or edited, signed with HMAC. Today the site owner runs the service; SeoMeow itself sends no webhooks yet."
+                }
+              },
+              {
+                "const": "wordpress",
+                "title": "WordPress",
+                "description": "Плагин WordPress принимает тот же вебхук от сервиса site-sync и создаёт запись. Пароли от сайта не нужны и не хранятся.",
+                "x-en": {
+                  "title": "WordPress",
+                  "description": "A WordPress plugin receives the same webhook from the site-sync service and creates the post. No site passwords are needed or stored."
+                }
+              },
+              {
+                "const": "api_pull",
+                "title": "Забирать по API",
+                "description": "Сервер сайта сам запрашивает посты через открытый API, без вебхуков.",
+                "x-en": {
+                  "title": "Pull via API",
+                  "description": "The site's server requests posts itself through the open API, without webhooks."
+                }
+              },
+              {
+                "const": "rss_pull",
+                "title": "Забирать из RSS",
+                "description": "Для сайтов, которые умеют импорт RSS. Нужно включённое расширение rss.",
+                "x-en": {
+                  "title": "Pull from RSS",
+                  "description": "For sites that can import RSS. Needs the rss extension turned on."
+                }
+              }
+            ]
+          },
+          "publish_mode": {
+            "type": "string",
+            "title": "Как публиковать",
+            "x-en": {
+              "title": "Publishing"
+            },
+            "default": "publish",
+            "oneOf": [
+              {
+                "const": "publish",
+                "title": "Сразу публиковать",
+                "x-en": {
+                  "title": "Publish right away"
+                }
+              },
+              {
+                "const": "draft",
+                "title": "Черновиком",
+                "description": "Публикация после проверки владельцем.",
+                "x-en": {
+                  "title": "As a draft",
+                  "description": "Published after the owner reviews it."
+                }
+              }
+            ]
+          },
+          "seomeow_indexing": {
+            "type": "string",
+            "title": "Где индексировать",
+            "x-en": {
+              "title": "Where to index"
+            },
+            "default": "keep",
+            "oneOf": [
+              {
+                "const": "keep",
+                "title": "И SeoMeow, и сайт владельца",
+                "description": "Обе страницы в поиске.",
+                "x-en": {
+                  "title": "Both SeoMeow and the owner's site",
+                  "description": "Both pages stay in search."
+                }
+              },
+              {
+                "const": "canonical_to_site",
+                "title": "Сайт владельца основной",
+                "description": "Страница на SeoMeow остаётся для читателей, rel=canonical ведёт на страницу сайта владельца, пост уходит из sitemap, llms.txt и IndexNow SeoMeow. Только после подтверждения владения и когда страница поста на сайте отвечает 200.",
+                "x-en": {
+                  "title": "The owner's site is the main one",
+                  "description": "The SeoMeow page stays for readers, rel=canonical points to the page on the owner's site, and the post leaves SeoMeow's sitemap, llms.txt and IndexNow. Only after the ownership check and once the post's page on the site answers 200."
+                }
+              },
+              {
+                "const": "redirect_to_site",
+                "title": "Только сайт владельца",
+                "description": "Адреса постов на SeoMeow отдают 301 на страницы сайта владельца (после тех же проверок), главная и списки SeoMeow - noindex, посты уходят из sitemap, llms.txt и IndexNow SeoMeow. Адреса своего сайта в IndexNow отправляет сам сайт.",
+                "x-en": {
+                  "title": "Only the owner's site",
+                  "description": "SeoMeow post URLs return 301 to the owner's pages (after the same checks), SeoMeow's home and lists are noindex, and posts leave SeoMeow's sitemap, llms.txt and IndexNow. The site submits its own URLs to IndexNow itself."
+                }
+              }
+            ]
+          },
+          "ownership_verification": {
+            "type": "string",
+            "title": "Подтверждение владения сайтом",
+            "description": "Нужно до canonical или редиректа, чтобы никто не перенаправил чужой контент на свой сайт: TXT-запись _seomeow-verify.<домен> или мета-тег на главной странице сайта с кодом из кабинета.",
+            "x-en": {
+              "title": "Site ownership check",
+              "description": "Required before canonical or redirect, so nobody can point someone else's content to their site: a TXT record at _seomeow-verify.<domain> or a meta tag on the site's home page with the code from the dashboard."
+            },
+            "oneOf": [
+              {
+                "const": "dns_txt",
+                "title": "TXT-запись в DNS",
+                "x-en": {
+                  "title": "DNS TXT record"
+                }
+              },
+              {
+                "const": "meta_tag",
+                "title": "Мета-тег на сайте",
+                "x-en": {
+                  "title": "Meta tag on the site"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "homepage": "https://seomeow.com",
+      "status": "beta"
+    },
+    {
+      "id": "sitemap",
+      "name": "Sitemap",
+      "icon": "site/assets/icons/sitemap.svg",
+      "media": [
+        "site/assets/media/sitemap.svg"
+      ],
+      "description": {
+        "ru": "Автоматическая карта сайта блога для поисковиков - sitemap.xml со свежими постами и разделами и sitemap-archive.xml со старыми постами, обе в robots.txt. Посты, закрытые от поиска, в карту не попадают.",
+        "en": "Automatic sitemap for the blog's search engines - sitemap.xml with recent posts and sections and sitemap-archive.xml with older posts, both named in robots.txt. Posts closed to search are left out."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "github": "seo-meow",
+        "url": "https://seomeow.com"
+      },
+      "contributors": [
+        "alesharik",
+        "AlexanderAbramovPav"
+      ],
+      "version": "0.5.0",
+      "changelog": [
+        {
+          "version": "0.5.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "В каталоге расширений метка «Основа, всегда включено»: выключить нельзя ни в кабинете, ни через API расширений (на ревью, за флагом)",
+              "Страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "In the extension catalog it carries the Core, always on label: it cannot be turned off in the dashboard or through the extensions API (in review, behind a flag)",
+              "The extension page in the catalog and a developer doc"
+            ]
+          }
+        },
+        {
+          "version": "0.4.1",
+          "date": "2026-11-23",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "pr": "https://github.com/seo-meow/blogs/pull/47",
+          "changes": {
+            "ru": [
+              "Посты, закрытые от поиска (короткие, реклама, розыгрыши), и страница /privacy в карту не попадают",
+              "У блога без открытых постов в карте только главная страница"
+            ],
+            "en": [
+              "Posts closed to search (short ones, ads, giveaways) and the /privacy page stay out of the map",
+              "A blog with no open posts lists only its home page"
+            ]
+          }
+        },
+        {
+          "version": "0.4.0",
+          "date": "2026-11-05",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "pr": "https://github.com/seo-meow/blogs/pull/19",
+          "changes": {
+            "ru": [
+              "Две карты: sitemap.xml со свежими постами и разделами и sitemap-archive.xml со старыми постами, обе в robots.txt",
+              "Честная дата изменения у каждой страницы; подборки только с открытыми постами, без страниц пагинации; пустой карта не бывает"
+            ],
+            "en": [
+              "Two maps: sitemap.xml with recent posts and sections, sitemap-archive.xml with older posts, both in robots.txt",
+              "An honest last-modified date for every page; tags only with open posts, no pagination pages; the map is never empty"
+            ]
+          }
+        },
+        {
+          "version": "0.3.0",
+          "date": "2025-10-18",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Файл robots.txt со ссылкой на карту сайта и директивой Host"
+            ],
+            "en": [
+              "robots.txt with a link to the sitemap and the Host directive"
+            ]
+          }
+        },
+        {
+          "version": "0.2.0",
+          "date": "2025-07-26",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Карта обновляется при новом или изменённом посте, а изменение уходит в сервис индексации"
+            ],
+            "en": [
+              "The map updates on a new or changed post, and the change goes to the indexing service"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2025-03-16",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Появилось в продукте: карта сайта sitemap.xml для блога канала (дата по первому коммиту сервиса карт)"
+            ],
+            "en": [
+              "Arrived in the product: a sitemap.xml for the channel's blog (date of the first commit of the sitemap service)"
+            ]
+          }
+        }
+      ],
+      "kind": "builtin",
+      "categories": [
+        "seo"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read"
+      ],
+      "homepage": "https://seomeow.com",
+      "status": "stable"
+    },
+    {
+      "id": "translate",
+      "name": "Перевод блога на другие языки",
+      "icon": "site/assets/icons/translate.svg",
+      "media": [
+        "site/assets/media/translate.svg"
+      ],
+      "description": {
+        "ru": "Версии блога на выбранных языках (<канал>.seomeow.com/en/...): свои страницы, hreflang, карта сайта и llms.txt на каждый язык, чтобы канал находили поиск и ИИ-ассистенты в других странах. Перевод с адаптацией под культуру и списком терминов, которые не переводятся. Бета: открытый сервис переводит посты через публичный API и собирает эти страницы; модель - по ключу, без ключа демо-режим. В самом блоге адресов /en/ пока нет. Цена не решена: отдельно или в Basic.",
+        "en": "Versions of the blog in the chosen languages (<channel>.seomeow.com/en/...): their own pages, hreflang, a sitemap and llms.txt per language, so search and AI assistants in other countries find the channel. Translation adapted to the culture, with terms that stay untranslated. Beta: an open service translates posts through the public API and builds these pages; the model needs a key, demo mode without one. The blog itself has no /en/ addresses yet. Pricing not decided: add-on or Basic."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "github": "seo-meow",
+        "url": "https://seomeow.com"
+      },
+      "contributors": [
+        "AleksandrPalchikov"
+      ],
+      "version": "0.1.0",
+      "changelog": [
+        {
+          "version": "0.1.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Первая версия (бета): открытый сервис переводит посты через публичный API, с адаптацией и списком терминов, которые не переводятся",
+              "Страницы на каждом языке с hreflang, картой сайта и llms.txt",
+              "Модель подключается по ключу, без ключа демо-режим; в самом блоге адресов /en/ пока нет"
+            ],
+            "en": [
+              "First version (beta): the open service translates posts through the public API, with adaptation and a list of terms that stay untranslated",
+              "Pages per language with hreflang, a sitemap and llms.txt",
+              "The model is plugged in with a key, a demo without one; the blog itself has no /en/ addresses yet"
+            ]
+          }
+        }
+      ],
+      "kind": "builtin",
+      "categories": [
+        "content",
+        "geo",
+        "seo"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read",
+        "channel:read"
+      ],
+      "settings": {
+        "type": "object",
+        "required": [
+          "languages"
+        ],
+        "properties": {
+          "languages": {
+            "type": "array",
+            "title": "Языки перевода",
+            "description": "На какие языки переводить блог.",
+            "x-en": {
+              "title": "Target languages",
+              "description": "Languages to translate the blog into."
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "en",
+                "de",
+                "es",
+                "fr",
+                "it",
+                "pt",
+                "tr",
+                "ar",
+                "zh",
+                "hi",
+                "kk",
+                "uz",
+                "ru"
+              ]
+            }
+          },
+          "source_language": {
+            "type": "string",
+            "title": "Язык канала",
+            "description": "Код языка постов по ISO 639-1 (ru, en, uz...). auto - определить по последним постам. От него зависят атрибут lang страниц оригинала и ссылки hreflang.",
+            "x-en": {
+              "title": "Channel language",
+              "description": "The ISO 639-1 code of the posts' language (ru, en, uz...). auto detects it from recent posts. It sets the lang attribute of the original pages and the hreflang links."
+            },
+            "default": "auto",
+            "pattern": "^(auto|[a-z]{2})$",
+            "examples": [
+              "ru"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "title": "Как переводить",
+            "x-en": {
+              "title": "Translation mode"
+            },
+            "default": "adapt",
+            "oneOf": [
+              {
+                "const": "adapt",
+                "title": "Адаптировать",
+                "description": "С учётом культурных особенностей: идиомы, примеры, единицы измерения, обращения.",
+                "x-en": {
+                  "title": "Adapt",
+                  "description": "Takes cultural specifics into account, such as idioms, examples, units and forms of address."
+                }
+              },
+              {
+                "const": "literal",
+                "title": "Точный перевод",
+                "description": "Близко к исходному тексту.",
+                "x-en": {
+                  "title": "Literal",
+                  "description": "Stays close to the original text."
+                }
+              }
+            ]
+          },
+          "glossary": {
+            "type": "array",
+            "title": "Не переводить",
+            "description": "Термины, которые остаются как есть: названия брендов, продуктов, имена.",
+            "x-en": {
+              "title": "Do not translate",
+              "description": "Terms kept as they are, such as brand and product names."
+            },
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "auto_translate_new": {
+            "type": "boolean",
+            "title": "Переводить новые посты автоматически",
+            "x-en": {
+              "title": "Translate new posts automatically"
+            },
+            "default": true
+          },
+          "translate_history": {
+            "type": "boolean",
+            "title": "Перевести уже опубликованные посты",
+            "description": "Перевод архива запускается только после подтверждения в кабинете: там видно, сколько постов и знаков уйдёт в перевод.",
+            "x-en": {
+              "title": "Translate already published posts",
+              "description": "The archive is translated only after a confirmation in the dashboard, which shows how many posts and characters it takes."
+            },
+            "default": false
+          }
+        }
+      },
+      "homepage": "https://seomeow.com",
+      "status": "beta",
+      "pricing": "paid"
+    },
+    {
+      "id": "youtube-transcript",
+      "name": "Расшифровка YouTube",
+      "icon": "site/assets/icons/youtube-transcript.svg",
+      "media": [
+        "site/assets/media/youtube-transcript.svg"
+      ],
+      "description": {
+        "ru": "Если в посте есть ссылка на видео YouTube, под видео в блоге появляется его полная расшифровка текстом - видео можно прочитать, а не только посмотреть. Включено для каждого блога по умолчанию; выключение по каналу на ревью, пока работает у всех. Цена уточняется: сейчас работает бесплатно для всех блогов.",
+        "en": "When a post links a YouTube video, the blog shows the video's full transcript as text under it, so the video can be read, not only watched. On for every blog by default; turning it off per channel is in review, for now it works for everyone. Price to be confirmed: today it works free of charge for every blog."
+      },
+      "author": {
+        "name": "SeoMeow",
+        "github": "seo-meow",
+        "url": "https://seomeow.com"
+      },
+      "contributors": [
+        "alesharik",
+        "AlexanderAbramovPav",
+        "AleksandrPalchikov"
+      ],
+      "version": "0.2.0",
+      "changelog": [
+        {
+          "version": "0.2.0",
+          "date": "2026-12-01",
+          "by": [
+            "AleksandrPalchikov"
+          ],
+          "pr": "https://github.com/seo-meow/seomeow-open/pull/1",
+          "changes": {
+            "ru": [
+              "Включено для каждого блога по умолчанию; выключение по каналу написано и на ревью (бета): после выключения расшифровки на сайте не показываются",
+              "Платное расширение",
+              "Страница расширения на витрине и документ для разработчиков"
+            ],
+            "en": [
+              "On for every blog by default; turning it off per channel is written and in review (beta): once off, transcripts are not shown on the site",
+              "A paid extension",
+              "The extension page in the catalog and a developer doc"
+            ]
+          }
+        },
+        {
+          "version": "0.1.2",
+          "date": "2026-12-01",
+          "by": [
+            "AlexanderAbramovPav"
+          ],
+          "pr": "https://github.com/seo-meow/backend/pull/44",
+          "changes": {
+            "ru": [
+              "Временный сбой сервиса расшифровки повторяется, а не помечает видео ошибкой навсегда"
+            ],
+            "en": [
+              "A temporary failure of the transcript service is retried instead of failing the video for good"
+            ]
+          }
+        },
+        {
+          "version": "0.1.1",
+          "date": "2026-03-12",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Длинные расшифровки и недоступные для воспроизведения видео обрабатываются без сбоев"
+            ],
+            "en": [
+              "Long transcripts and unplayable videos are handled without failures"
+            ]
+          }
+        },
+        {
+          "version": "0.1.0",
+          "date": "2026-01-04",
+          "by": [
+            "alesharik"
+          ],
+          "changes": {
+            "ru": [
+              "Появилось в продукте: под видео YouTube из поста в блоге его расшифровка текстом (дата по первому релизу сервиса расшифровки)"
+            ],
+            "en": [
+              "Arrived in the product: a text transcript under a YouTube video from the post on the blog (date of the first release of the transcript service)"
+            ]
+          }
+        }
+      ],
+      "kind": "builtin",
+      "categories": [
+        "content",
+        "seo",
+        "geo"
+      ],
+      "sources": [
+        "telegram"
+      ],
+      "scopes": [
+        "posts:read"
+      ],
+      "homepage": "https://seomeow.com",
+      "status": "stable",
+      "pricing": "paid"
+    }
+  ]
+}

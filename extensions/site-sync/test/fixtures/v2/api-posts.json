@@ -1,0 +1,60 @@
+{
+  "posts": [
+    {
+      "id": "p13",
+      "slug": "13-fourth-post",
+      "title": "Fourth post",
+      "description": "Fourth post - short description.",
+      "summary": "Fourth post",
+      "previewImage": "/cdn/m/13/p.jpg",
+      "lastModifiedAt": "2026-12-01T07:00:00Z",
+      "action": null,
+      "tags": [
+        {
+          "type": "HASHTAG",
+          "slug": "news",
+          "displayName": "news"
+        }
+      ],
+      "indexOverride": null
+    },
+    {
+      "id": "p12",
+      "slug": "12-third-post",
+      "title": "Third post",
+      "description": "Third post - short description.",
+      "summary": "Third post",
+      "previewImage": "/cdn/m/12/p.jpg",
+      "lastModifiedAt": "2026-12-01T08:05:00Z",
+      "action": null,
+      "tags": [
+        {
+          "type": "HASHTAG",
+          "slug": "news",
+          "displayName": "news"
+        },
+        {
+          "type": "HASHTAG",
+          "slug": "ai",
+          "displayName": "ai"
+        }
+      ],
+      "indexOverride": null
+    },
+    {
+      "id": "p11",
+      "slug": "11-second-post",
+      "title": "Second post (edited)",
+      "description": "Second post (edited) - short description.",
+      "summary": "Second post (edited)",
+      "previewImage": null,
+      "lastModifiedAt": "2026-12-01T08:00:00Z",
+      "action": null,
+      "tags": [],
+      "indexOverride": null
+    }
+  ],
+  "nextPage": null,
+  "prevPage": null,
+  "totalPosts": 3
+}

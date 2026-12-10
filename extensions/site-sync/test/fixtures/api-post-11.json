@@ -1,0 +1,46 @@
+{
+  "id": "p11",
+  "channelId": "00000000-0000-0000-0000-0000000000aa",
+  "slug": "11-second-post",
+  "createdAt": "2026-11-29T09:00:00Z",
+  "lastModifiedAt": "2026-11-29T09:00:00Z",
+  "previewImage": null,
+  "title": "Second post",
+  "description": "Second post - short description.",
+  "content": {
+    "type": "Root",
+    "content": [
+      {
+        "type": "Paragraph",
+        "content": [
+          {
+            "type": "Text",
+            "text": "Version one of the second post."
+          }
+        ]
+      },
+      {
+        "type": "Paragraph",
+        "content": [
+          {
+            "type": "TextLink",
+            "url": "javascript:alert(1)",
+            "content": [
+              {
+                "type": "Text",
+                "text": "bad link"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "isShort": false,
+  "isFeatured": false,
+  "readTime": 1,
+  "moderation": [],
+  "action": null,
+  "tags": [],
+  "indexOverride": null
+}

@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: ai-alt
+name: AI-alt для картинок
+icon: site/assets/icons/ai-alt.svg
+media: [site/assets/media/ai-alt.svg]
+description:
+  ru: 'Описания картинок в постах (атрибут alt), написанные ИИ, - по ним картинки понимают поисковики, ИИ-ассистенты и программы экранного доступа. Бета: новые описания сейчас не создаются (пауза с января 2026), блог показывает только сделанные раньше. Включено для каждого блога по умолчанию; выключение по каналу на ревью.'
+  en: 'AI-written descriptions of post images (the alt attribute), so search engines, AI assistants and screen readers understand the images. Beta: new descriptions are not being made now (paused since January 2026), the blog shows only the ones made earlier. On for every blog by default; turning it off per channel is in review.'
+author:
+  name: SeoMeow
+  github: seo-meow
+  url: https://seomeow.com
+# Contributors: SeoMeow team logins by number of commits to seo-meow/backend
+# modules/post/resource-image-ai-alt, including backend PR #37 (per-channel switch), as of
+# 2026-11-30. All of them are team members (checked 2026-12-01); rule: registry/contributors.json.
+contributors: [alesharik, AleksandrPalchikov]
+# Update history: Dates and authors: seo-meow/backend modules/post/resource-image-ai-alt commits (first 2025-08-06), seomeow-open PR #1.
+version: 0.3.0
+changelog:
+  - version: 0.3.0
+    date: 2026-11-30
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Статус бета: пауза в создании новых описаний указана прямо"
+        - "Включено по умолчанию; выключение по каналу написано и на ревью (бета): после выключения описания на сайте не показываются"
+        - "Страница расширения на витрине и документ для разработчиков"
+      en:
+        - "Beta status: the pause in writing new descriptions is stated plainly"
+        - "On by default; turning it off per channel is written and in review (beta): once off, the descriptions are not shown on the site"
+        - "The extension page in the catalog and a developer doc"
+  - version: 0.2.0
+    date: 2026-01-04
+    by: [alesharik]
+    changes:
+      ru:
+        - "Создание новых описаний поставлено на паузу; готовые описания остаются в блоге"
+      en:
+        - "Writing new descriptions is paused; existing descriptions stay on the blog"
+  - version: 0.1.0
+    date: 2025-08-06
+    by: [alesharik]
+    changes:
+      ru:
+        - "Появилось в продукте: ИИ пишет описание (alt) картинок в постах с учётом текста поста и канала (дата по первому коммиту)"
+      en:
+        - "Arrived in the product: AI writes the alt text of post images using the post and channel text (date of the first commit)"
+kind: builtin
+categories: [seo, content]
+sources: [telegram]
+# Builtin: the core keeps an AI alt text per post image (backend post-resource,
+# post-resource-image-ai-alt) and the blog puts it into the image's alt attribute. Making new
+# alt texts is paused in the core (the task is not scheduled since January 2026), so the status
+# is beta. No events (they mean webhooks) and no settings: only on or off per channel.
+scopes: [posts:read]
+homepage: https://seomeow.com
+status: beta

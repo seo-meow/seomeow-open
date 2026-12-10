@@ -1,0 +1,8 @@
+# The showcase image copies only prebuilt files (see .github/dockerfiles/Dockerfile).
+*
+!.github/dockerfiles/nginx.conf
+!site/dist/
+!registry/index.json
+!registry/schema/extension.schema.json
+!packages/embed/dist/iframe.html
+!packages/embed/dist/seomeow-embed.js

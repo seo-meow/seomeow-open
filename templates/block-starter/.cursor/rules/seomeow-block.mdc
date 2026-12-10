@@ -1,0 +1,17 @@
+---
+description: SeoMeow blog block contract and security rules (defineBlock, slots, public api)
+globs: src/blocks/**/*.js
+alwaysApply: true
+---
+
+Follow AGENTS.md in the project root. Key rules:
+
+- One block = one file in `src/blocks/`, `export default defineBlock({ id, title: { ru, en }, slots, minHeight, load({ api, post, slot, lang, env }), render({ data, post, slot, lang, state }), css, script, submit })`, listed in `src/blocks/index.js`.
+- Slots: `site-header` (max 120 px), `post-bottom`, `sidebar`, `site-footer`. No `head`.
+- `render` returns `` html`...` `` from `src/lib/html.js` (auto-escaped). Links: `safeHref()` plus `target="_blank" rel="noopener"`. Images: `safeSrc()`.
+- Data only from the public `api`: `channel()`, `posts(n)`, `post(slug)`, `postsByTag(tag, n)`, `tags()`, `postUrl(slug)`, `asset(path)`. No view counts in the API.
+- The block runs in a sandboxed iframe with an opaque origin: no external scripts, styles or fonts, no `parent`/`top` access, no storage, no cookies.
+- No secrets in code: use `env` (wrangler vars or Vercel env). Never render `env` values.
+- Do not edit `src/lib/frame-contract.js`, `src/lib/headers.js`, `src/lib/safe-fetch.js`, `src/lib/single-origin.js`, `src/app.js`, `dev/host.js`. No npm dependencies. No emoji.
+- Style: `.sm-card .sm-title .sm-muted .sm-btn` and CSS variables (`--cta`, `--border`, `--radius`...), never hard-coded colors.
+- Check: `npm run dev` (preview on :4300, tick "Показать слоты"), `npm test`, `npm run build`.

@@ -1,0 +1,7 @@
+{
+  "id": "00000000-0000-0000-0000-0000000000aa",
+  "name": "Demo Site Channel",
+  "description": "A made-up channel for site-sync tests",
+  "username": "demo_site",
+  "subscribers": 10
+}

@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: youtube-transcript
+name: Расшифровка YouTube
+icon: site/assets/icons/youtube-transcript.svg
+media: [site/assets/media/youtube-transcript.svg]
+description:
+  ru: 'Если в посте есть ссылка на видео YouTube, под видео в блоге появляется его полная расшифровка текстом - видео можно прочитать, а не только посмотреть. Включено для каждого блога по умолчанию; выключение по каналу на ревью, пока работает у всех. Цена уточняется: сейчас работает бесплатно для всех блогов.'
+  en: 'When a post links a YouTube video, the blog shows the video''s full transcript as text under it, so the video can be read, not only watched. On for every blog by default; turning it off per channel is in review, for now it works for everyone. Price to be confirmed: today it works free of charge for every blog.'
+author:
+  name: SeoMeow
+  github: seo-meow
+  url: https://seomeow.com
+# Contributors: SeoMeow team logins by number of commits to seo-meow/transcript and seo-meow/backend
+# modules/post/resource*, modules/transcript, including backend PR #37 (per-channel switch), as of
+# 2026-11-30. All of them are team members (checked 2026-12-01); rule: registry/contributors.json.
+contributors: [alesharik, AlexanderAbramovPav, AleksandrPalchikov]
+# Update history: Dates and authors: seo-meow/transcript commits and tags (1.0.0 on 2026-01-04), seo-meow/backend modules/transcript and PR #44, seomeow-open PR #1.
+version: 0.2.0
+changelog:
+  - version: 0.2.0
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Включено для каждого блога по умолчанию; выключение по каналу написано и на ревью (бета): после выключения расшифровки на сайте не показываются"
+        - "Платное расширение"
+        - "Страница расширения на витрине и документ для разработчиков"
+      en:
+        - "On for every blog by default; turning it off per channel is written and in review (beta): once off, transcripts are not shown on the site"
+        - "A paid extension"
+        - "The extension page in the catalog and a developer doc"
+  - version: 0.1.2
+    date: 2026-12-01
+    by: [AlexanderAbramovPav]
+    pr: https://github.com/seo-meow/backend/pull/44
+    changes:
+      ru:
+        - "Временный сбой сервиса расшифровки повторяется, а не помечает видео ошибкой навсегда"
+      en:
+        - "A temporary failure of the transcript service is retried instead of failing the video for good"
+  - version: 0.1.1
+    date: 2026-03-12
+    by: [alesharik]
+    changes:
+      ru:
+        - "Длинные расшифровки и недоступные для воспроизведения видео обрабатываются без сбоев"
+      en:
+        - "Long transcripts and unplayable videos are handled without failures"
+  - version: 0.1.0
+    date: 2026-01-04
+    by: [alesharik]
+    changes:
+      ru:
+        - "Появилось в продукте: под видео YouTube из поста в блоге его расшифровка текстом (дата по первому релизу сервиса расшифровки)"
+      en:
+        - "Arrived in the product: a text transcript under a YouTube video from the post on the blog (date of the first release of the transcript service)"
+kind: builtin
+categories: [content, seo, geo]
+sources: [telegram]
+# Builtin: the core itself fetches the transcript of each YouTube link of a post (backend
+# post-resource, transcript service) and the blog shows it under the video. No events (they mean
+# webhooks) and no settings: only on or off per channel. A third-party version would read posts
+# with posts:read and add its text through the API of wave 2.
+scopes: [posts:read]
+homepage: https://seomeow.com
+status: stable
+pricing: paid

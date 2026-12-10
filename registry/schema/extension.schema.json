@@ -1,0 +1,186 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://seomeow.com/schemas/extension.schema.json",
+  "title": "SeoMeow extension manifest",
+  "description": "Manifest of a SeoMeow extension (registry/extensions/<id>/extension.yaml).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "description", "author", "kind", "categories", "status"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$",
+      "description": "Unique id: lowercase letters, digits and hyphens, 1-50 chars. Must equal the folder name."
+    },
+    "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "icon": {
+      "type": "string",
+      "maxLength": 300,
+      "pattern": "^(?:https://\\S+|site/assets/icons/[a-z0-9][a-z0-9-]*\\.(?:svg|png))$",
+      "description": "Icon: an https URL, or a path in this repository under site/assets/icons/ (24px line icon, see site/assets/icons/README.md)."
+    },
+    "media": {
+      "type": "array",
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 300,
+        "pattern": "^(?:https://\\S+|site/assets/media/[a-z0-9][a-z0-9-]*\\.(?:svg|png|jpg|webp))$"
+      },
+      "description": "Preview images (16:9) shown on the catalog card and the extension page: https URLs or paths under site/assets/media/."
+    },
+    "description": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ru", "en"],
+      "properties": {
+        "ru": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "en": { "type": "string", "minLength": 10, "maxLength": 500 }
+      }
+    },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "github": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$",
+          "description": "GitHub login of the author (a person or an organization), without @. The site shows https://github.com/<login>.png as the avatar."
+        },
+        "url": { "type": "string", "format": "uri", "pattern": "^https?://" },
+        "email": { "type": "string", "format": "email" }
+      }
+    },
+    "contributors": {
+      "type": "array",
+      "maxItems": 50,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$" },
+      "description": "GitHub logins of the people who worked on the extension's code, most commits first."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+      "description": "Current version of the extension (semver MAJOR.MINOR.PATCH). Equals the first changelog entry when there is one."
+    },
+    "changelog": {
+      "type": "array",
+      "maxItems": 50,
+      "description": "Update history, newest first: what changed in each version and who did it. The extension page shows it with the contributors' GitHub avatars.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["version", "date", "by", "changes"],
+        "properties": {
+          "version": { "type": "string", "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$" },
+          "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "YYYY-MM-DD." },
+          "by": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$" },
+            "description": "GitHub logins of the people who made this version."
+          },
+          "pr": { "type": "string", "format": "uri", "pattern": "^https://github\\.com/", "description": "The pull request of this version." },
+          "changes": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ru", "en"],
+            "properties": {
+              "ru": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "type": "string", "minLength": 3, "maxLength": 300 } },
+              "en": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "type": "string", "minLength": 3, "maxLength": 300 } }
+            }
+          }
+        }
+      }
+    },
+    "forked_from": {
+      "type": "string",
+      "pattern": "^[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$",
+      "description": "id of the catalog extension this one started from (npx create-seomeow-extension --from <id>). Must be another extension in the registry."
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["builtin", "service", "widget"],
+      "description": "builtin: a SeoMeow module; service: an external service; widget: a widget on the owner's site."
+    },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "enum": ["seo", "geo", "crossposting", "analytics", "content", "embed"] }
+    },
+    "sources": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "enum": ["telegram", "max"] },
+      "description": "Content sources the extension works with."
+    },
+    "scopes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["posts:read", "channel:read", "stats:read", "posts:write", "webhooks"]
+      },
+      "description": "Permissions the extension asks for on a channel. posts:write and webhooks arrive with wave 2."
+    },
+    "events": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "enum": ["post.changed", "channel.updated", "member.joined"] },
+      "description": "Webhook events the extension subscribes to (wave 2)."
+    },
+    "settings": {
+      "type": "object",
+      "description": "JSON Schema of the extension's settings form.",
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "object" },
+        "properties": { "type": "object" },
+        "required": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "endpoints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "webhook_url": { "type": "string", "format": "uri", "pattern": "^https://" },
+        "setup_url": { "type": "string", "format": "uri", "pattern": "^https://" }
+      }
+    },
+    "homepage": { "type": "string", "format": "uri", "pattern": "^https?://" },
+    "repo": { "type": "string", "format": "uri", "pattern": "^https?://" },
+    "license": { "type": "string", "minLength": 2, "maxLength": 64, "description": "SPDX license id." },
+    "status": { "type": "string", "enum": ["stable", "beta", "planned"] },
+    "pricing": { "type": "string", "enum": ["free", "included-basic", "included-pro", "paid"] }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "kind": { "const": "service" }, "status": { "enum": ["stable", "beta"] } },
+        "required": ["kind", "status"]
+      },
+      "then": {
+        "required": ["endpoints"],
+        "properties": { "endpoints": { "anyOf": [{ "required": ["webhook_url"] }, { "required": ["setup_url"] }] } }
+      }
+    },
+    {
+      "if": { "properties": { "events": { "minItems": 1 } }, "required": ["events"] },
+      "then": {
+        "properties": { "scopes": { "contains": { "const": "webhooks" } } },
+        "required": ["scopes"]
+      }
+    },
+    {
+      "if": { "properties": { "kind": { "enum": ["service", "widget"] } }, "required": ["kind"] },
+      "then": { "required": ["license", "repo"] }
+    }
+  ]
+}

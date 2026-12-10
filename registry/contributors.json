@@ -1,0 +1,58 @@
+{
+  "$comment": "Who may appear on the showcase: in an extension's contributors and in the by of its changelog. A person is listed here only with real commits in the seo-meow organisation's repositories that belong to that extension (this repository and the extension's service). Authors of third-party open source projects that code was taken from or that a template is based on are not listed, and neither are commits inherited from such a project before it was imported into seo-meow. Bots are never listed. registry/test/registry.test.ts checks every login in contributors and by against this file. team: a SeoMeow team member; an outside developer (team: false) names the extensions each source counts for and may appear only on those. commits: commits by that login on the repository's default branch (seomeow-open: feat/phase-0), counted on the checked date with gh api repos/<repo>/commits; for an open pull request the count says so in note.",
+  "contributors": [
+    {
+      "login": "AleksandrPalchikov",
+      "team": true,
+      "sources": [
+        { "repo": "seo-meow/seomeow-open", "commits": 87, "checked": "2026-12-01" },
+        { "repo": "seo-meow/backend", "commits": 6, "checked": "2026-12-01" },
+        { "repo": "seo-meow/rss", "commits": 6, "checked": "2026-12-01", "note": "open PR #8" },
+        { "repo": "seo-meow/indexnow", "commits": 2, "checked": "2026-12-01", "note": "open PR #22" }
+      ]
+    },
+    {
+      "login": "alesharik",
+      "team": true,
+      "sources": [
+        { "repo": "seo-meow/backend", "commits": 263, "checked": "2026-12-01" },
+        { "repo": "seo-meow/post-bot", "commits": 75, "checked": "2026-12-01" },
+        { "repo": "seo-meow/indexnow", "commits": 37, "checked": "2026-12-01" },
+        { "repo": "seo-meow/crawl-bot", "commits": 36, "checked": "2026-12-01" },
+        { "repo": "seo-meow/sitemapper", "commits": 28, "checked": "2026-12-01" },
+        { "repo": "seo-meow/tg-to-max-bot", "commits": 26, "checked": "2026-12-01" },
+        { "repo": "seo-meow/transcript", "commits": 11, "checked": "2026-12-01" },
+        { "repo": "seo-meow/blogs", "commits": 6, "checked": "2026-12-01" },
+        { "repo": "seo-meow/is-ai-ready", "commits": 4, "checked": "2026-12-01" },
+        { "repo": "seo-meow/rss", "commits": 3, "checked": "2026-12-01" }
+      ]
+    },
+    {
+      "login": "AlexanderAbramovPav",
+      "team": true,
+      "sources": [
+        { "repo": "seo-meow/blogs", "commits": 205, "checked": "2026-12-01" },
+        { "repo": "seo-meow/is-ai-ready", "commits": 81, "checked": "2026-12-01" },
+        { "repo": "seo-meow/backend", "commits": 68, "checked": "2026-12-01" },
+        { "repo": "seo-meow/post-bot", "commits": 31, "checked": "2026-12-01" },
+        { "repo": "seo-meow/indexnow", "commits": 17, "checked": "2026-12-01" },
+        { "repo": "seo-meow/crawl-bot", "commits": 7, "checked": "2026-12-01" },
+        { "repo": "seo-meow/rss", "commits": 1, "checked": "2026-12-01" }
+      ]
+    },
+    {
+      "login": "P40b0s",
+      "team": false,
+      "sources": [
+        { "repo": "seo-meow/rss", "commits": 21, "checked": "2026-12-01", "extensions": ["rss"], "note": "2025-10-28 to 2025-10-31, made in seo-meow/rss on top of its initial commit; tag v0.1.0-beta" }
+      ]
+    },
+    {
+      "login": "ArmoredGull",
+      "team": false,
+      "sources": [
+        { "repo": "seo-meow/indexnow", "commits": 2, "checked": "2026-12-01", "extensions": ["indexnow"], "note": "2025-04-03 and 2025-04-08, the Google sitemap part (indexer-google)" }
+      ]
+    }
+  ]
+}

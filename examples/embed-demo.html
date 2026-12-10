@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SeoMeow embed demo</title>
+<style>
+  :root{color-scheme:light dark;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{margin:0 auto;max-width:1100px;padding:24px 16px;line-height:1.5}
+  h1{font-size:1.6rem;margin:0 0 4px} h2{font-size:1.15rem;margin:32px 0 8px}
+  p.lead{margin:0 0 16px;opacity:.8}
+  form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  input,select,button{font:inherit;padding:6px 10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;align-items:start}
+  code{font-size:.85em;background:rgba(127,127,127,.15);padding:1px 4px;border-radius:4px}
+  iframe{width:100%;border:0;min-height:200px}
+</style>
+</head>
+<body>
+<h1>SeoMeow embed: канал на вашем сайте</h1>
+<p class="lead">Демо трёх способов встраивания. Соберите пакет (<code>npm run build</code>) и откройте страницу через локальный сервер: <code>npx serve .</code> или <code>python3 -m http.server</code> в корне репозитория.</p>
+
+<form id="controls">
+  <label>Канал <input id="channel" value="Alexandr_Palchikov" size="22"></label>
+  <label>Постов <input id="limit" type="number" min="1" max="20" value="3" style="width:4em"></label>
+  <label>Язык <select id="lang"><option>ru</option><option>en</option></select></label>
+  <button type="submit">Показать</button>
+</form>
+
+<div class="grid">
+  <section>
+    <h2>1. Web component, светлая тема</h2>
+    <p><code>&lt;seomeow-feed channel="…" limit="3" theme="light"&gt;</code></p>
+    <seomeow-feed class="demo" channel="Alexandr_Palchikov" limit="3" theme="light" lang="ru"></seomeow-feed>
+  </section>
+  <section>
+    <h2>2. Тег script, тёмная тема</h2>
+    <p><code>&lt;script src="…/seomeow-embed.js" data-channel="…" data-theme="dark"&gt;</code></p>
+    <div id="script-slot"></div>
+  </section>
+  <section>
+    <h2>3. iframe (Tilda, WordPress), авто-тема</h2>
+    <p><code>&lt;iframe src="…/iframe.html?channel=…"&gt;</code></p>
+    <iframe id="frame" title="Посты канала" loading="lazy"></iframe>
+  </section>
+</div>
+
+<script src="../packages/embed/dist/seomeow-embed.js" data-channel="Alexandr_Palchikov" data-limit="3" data-theme="dark" data-lang="ru" data-target="#script-slot"></script>
+<script>
+  var IFRAME = "../packages/embed/dist/iframe.html";
+  var frame = document.getElementById("frame");
+  window.addEventListener("message", function (event) {
+    if (event.data && event.data.type === "seomeow:resize" && event.source === frame.contentWindow) {
+      frame.style.height = event.data.height + "px";
+    }
+  });
+  function apply() {
+    var channel = document.getElementById("channel").value.trim();
+    var limit = document.getElementById("limit").value;
+    var lang = document.getElementById("lang").value;
+    document.querySelectorAll("seomeow-feed").forEach(function (feed) {
+      feed.setAttribute("lang", lang);
+      feed.setAttribute("limit", limit);
+      feed.setAttribute("channel", channel);
+    });
+    frame.src = IFRAME + "?" + new URLSearchParams({ channel: channel, limit: limit, theme: "auto", lang: lang });
+  }
+  document.getElementById("controls").addEventListener("submit", function (event) { event.preventDefault(); apply(); });
+  apply();
+</script>
+</body>
+</html>

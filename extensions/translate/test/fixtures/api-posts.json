@@ -1,0 +1,49 @@
+{
+  "posts": [
+    {
+      "id": "p32",
+      "slug": "32-korotko",
+      "title": "Коротко.",
+      "description": "Скоро расскажем.",
+      "summary": "Скоро расскажем.",
+      "previewImage": null,
+      "lastModifiedAt": "2026-11-29T18:00:00Z",
+      "action": null,
+      "tags": [],
+      "indexOverride": null
+    },
+    {
+      "id": "p31",
+      "slug": "31-pochemu-perevod-a-ne-pereskaz",
+      "title": "Почему перевод, а не пересказ",
+      "description": "Читатели из других стран ищут на своём языке. Разбираем, что значит адаптировать текст, а не переводить слово в слово.",
+      "summary": "Читатели из других стран ищут на своём языке. Разбираем, что значит адаптировать текст, а не переводить слово в слово.",
+      "previewImage": null,
+      "lastModifiedAt": "2026-11-26T08:00:00Z",
+      "action": null,
+      "tags": [],
+      "indexOverride": null
+    },
+    {
+      "id": "p30",
+      "slug": "30-kak-my-zapustili-blog",
+      "title": "Как мы запустили блог на SeoMeow",
+      "description": "Как канал в Telegram стал блогом на SeoMeow: что сделали за неделю и что получилось.",
+      "summary": "Как канал в Telegram стал блогом на SeoMeow: что сделали за неделю и что получилось.",
+      "previewImage": "/cdn/m/30/p.jpg",
+      "lastModifiedAt": "2026-11-20T09:00:00Z",
+      "action": null,
+      "tags": [
+        {
+          "type": "HASHTAG",
+          "slug": "zapusk",
+          "displayName": "запуск"
+        }
+      ],
+      "indexOverride": null
+    }
+  ],
+  "nextPage": null,
+  "prevPage": null,
+  "totalPosts": 3
+}

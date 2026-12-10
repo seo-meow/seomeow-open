@@ -21,6 +21,7 @@
 - Статус честный: `planned`, пока сервис не работает; `beta`, пока есть известные ограничения.
 - Запрашивайте только нужные `scopes`.
 - Код расширения живёт в вашем репозитории и на ваших серверах. В этот репозиторий попадает только манифест.
+- На странице встроенного расширения («Контрибьюторы» и история обновлений) показаны все, у кого есть коммиты в репозиториях seo-meow этого расширения: этот репозиторий и сервис расширения, команда и внешние разработчики. Авторы сторонних открытых проектов, из которых взят код или шаблон, и боты не показываются. Логины и источники - в `registry/contributors.json`.
 
 ### Как сообщить об уязвимости
 Не в открытых issues. См. [SECURITY.md](SECURITY.md).
@@ -41,3 +42,5 @@
 5. Open a PR. The SeoMeow team reviews the manifest and links; after review the extension gets the `verified` label.
 
 Keep the status honest, request only the scopes you need. Your extension's code stays in your repository and on your servers; only the manifest lands here.
+
+A built-in extension's page (Contributors and the update history) credits everyone with commits in that extension's seo-meow repositories: this one and the extension's service, team and outside developers alike. Authors of third-party open source projects the code or a template came from, and bots, are not shown. Logins and their sources: `registry/contributors.json`.

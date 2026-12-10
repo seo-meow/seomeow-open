@@ -1,0 +1,167 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: site-sync
+name: Контент на свой сайт
+icon: site/assets/icons/site-sync.svg
+media: [site/assets/media/site-sync.svg]
+description:
+  ru: "Каждый новый или изменённый пост целиком попадает на сайт владельца канала отдельной страницей: подписанным вебхуком с полным постом. Готовые приёмники: WordPress (плагин), Next.js, Express и любой сервер на Node. Бета: доставка работает как отдельный открытый сервис по публичному API блога; в кабинете SeoMeow переключателя пока нет. Страница SeoMeow остаётся в поиске; canonical и редирект на сайт - только после подтверждения владения доменом, блог их пока не применяет."
+  en: "Every new or edited post goes to the channel owner's website in full, as a page of its own: a signed webhook with the whole post. Ready receivers: WordPress (a plugin), Next.js, Express and any Node server. Beta: delivery works as a separate open service over the blog's public API; the SeoMeow dashboard has no switch for it yet. The SeoMeow page stays in search; canonical and redirect to the site only after the domain ownership check, and the blog does not apply them yet."
+author:
+  name: SeoMeow
+  github: seo-meow
+  url: https://seomeow.com
+# Contributors: add your GitHub login here with your first PR to this extension.
+contributors: [AleksandrPalchikov]
+# Update history: Dates and authors: seomeow-open extensions/site-sync commits, PR #1.
+version: 0.1.1
+changelog:
+  - version: 0.1.1
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Исправления по итогам независимого ревью кода: проверка адреса блога, пределы размера тела запроса, слаги «.» и «..» отклоняются"
+        - "Проверено вживую с Next.js и Express"
+      en:
+        - "Fixes from an independent code review: the blog address check, request body limits, \".\" and \"..\" slugs refused"
+        - "Checked live with Next.js and Express"
+  - version: 0.1.0
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Первая версия (бета): каждый новый или изменённый пост целиком уходит на сайт владельца подписанным вебхуком"
+        - "Готовые приёмники: плагин WordPress, Next.js, Express и любой сервер на Node; проверка владения доменом"
+        - "В кабинете SeoMeow переключателя пока нет; страница расширения на витрине и документ для разработчиков"
+      en:
+        - "First version (beta): every new or changed post goes to the owner's site in full as a signed webhook"
+        - "Ready receivers: a WordPress plugin, Next.js, Express and any Node server; domain ownership check"
+        - "No switch in the SeoMeow dashboard yet; the extension page in the catalog and a developer doc"
+kind: builtin
+categories: [seo, content]
+sources: [telegram]
+scopes: [posts:read, channel:read, webhooks]
+events: [post.changed]
+settings:
+  type: object
+  required: [site_url, delivery]
+  properties:
+    site_url:
+      type: string
+      format: uri
+      title: Адрес сайта
+      x-en:
+        title: Website address
+      examples: [https://example.com]
+    webhook_url:
+      type: string
+      format: uri
+      title: Адрес вебхука
+      description: "Куда сервис site-sync отправляет пост при доставке «Вебхук» или «WordPress». Только https."
+      x-en:
+        title: Webhook address
+        description: "Where the site-sync service sends the post for the Webhook or WordPress delivery. https only."
+      examples: [https://example.com/api/seomeow]
+    post_url_pattern:
+      type: string
+      title: Адрес страницы поста
+      description: "{slug} заменится на адрес поста. Нужен для canonical и редиректа, если сайт не вернул адрес страницы в ответе на вебхук."
+      x-en:
+        title: Post page address
+        description: "{slug} is replaced with the post's slug. Needed for canonical and redirect when the site does not return the page address in its webhook response."
+      examples: ["https://example.com/blog/{slug}"]
+    delivery:
+      type: string
+      title: Как доставлять
+      x-en:
+        title: Delivery
+      default: webhook
+      oneOf:
+        - const: webhook
+          title: Вебхук
+          description: "Сервис site-sync опрашивает открытый API блога и отправляет полный пост на адрес вебхука после публикации и правки, с подписью HMAC. Сегодня сервис запускает владелец сайта; сам SeoMeow вебхуки пока не отправляет."
+          x-en:
+            title: Webhook
+            description: "The site-sync service polls the blog's open API and sends the full post to the webhook address after it is published or edited, signed with HMAC. Today the site owner runs the service; SeoMeow itself sends no webhooks yet."
+        - const: wordpress
+          title: WordPress
+          description: Плагин WordPress принимает тот же вебхук от сервиса site-sync и создаёт запись. Пароли от сайта не нужны и не хранятся.
+          x-en:
+            title: WordPress
+            description: A WordPress plugin receives the same webhook from the site-sync service and creates the post. No site passwords are needed or stored.
+        - const: api_pull
+          title: Забирать по API
+          description: Сервер сайта сам запрашивает посты через открытый API, без вебхуков.
+          x-en:
+            title: Pull via API
+            description: The site's server requests posts itself through the open API, without webhooks.
+        - const: rss_pull
+          title: Забирать из RSS
+          description: Для сайтов, которые умеют импорт RSS. Нужно включённое расширение rss.
+          x-en:
+            title: Pull from RSS
+            description: For sites that can import RSS. Needs the rss extension turned on.
+    publish_mode:
+      type: string
+      title: Как публиковать
+      x-en:
+        title: Publishing
+      default: publish
+      oneOf:
+        - const: publish
+          title: Сразу публиковать
+          x-en:
+            title: Publish right away
+        - const: draft
+          title: Черновиком
+          description: Публикация после проверки владельцем.
+          x-en:
+            title: As a draft
+            description: Published after the owner reviews it.
+    # Default keep: canonical or redirect to pages that may not exist yet would drop the post from search.
+    # They apply per post only after the domain check passed and the post page on the site answered 200.
+    seomeow_indexing:
+      type: string
+      title: Где индексировать
+      x-en:
+        title: Where to index
+      default: keep
+      oneOf:
+        - const: keep
+          title: И SeoMeow, и сайт владельца
+          description: Обе страницы в поиске.
+          x-en:
+            title: Both SeoMeow and the owner's site
+            description: Both pages stay in search.
+        - const: canonical_to_site
+          title: Сайт владельца основной
+          description: Страница на SeoMeow остаётся для читателей, rel=canonical ведёт на страницу сайта владельца, пост уходит из sitemap, llms.txt и IndexNow SeoMeow. Только после подтверждения владения и когда страница поста на сайте отвечает 200.
+          x-en:
+            title: The owner's site is the main one
+            description: The SeoMeow page stays for readers, rel=canonical points to the page on the owner's site, and the post leaves SeoMeow's sitemap, llms.txt and IndexNow. Only after the ownership check and once the post's page on the site answers 200.
+        - const: redirect_to_site
+          title: Только сайт владельца
+          description: Адреса постов на SeoMeow отдают 301 на страницы сайта владельца (после тех же проверок), главная и списки SeoMeow - noindex, посты уходят из sitemap, llms.txt и IndexNow SeoMeow. Адреса своего сайта в IndexNow отправляет сам сайт.
+          x-en:
+            title: Only the owner's site
+            description: SeoMeow post URLs return 301 to the owner's pages (after the same checks), SeoMeow's home and lists are noindex, and posts leave SeoMeow's sitemap, llms.txt and IndexNow. The site submits its own URLs to IndexNow itself.
+    ownership_verification:
+      type: string
+      title: Подтверждение владения сайтом
+      description: "Нужно до canonical или редиректа, чтобы никто не перенаправил чужой контент на свой сайт: TXT-запись _seomeow-verify.<домен> или мета-тег на главной странице сайта с кодом из кабинета."
+      x-en:
+        title: Site ownership check
+        description: "Required before canonical or redirect, so nobody can point someone else's content to their site: a TXT record at _seomeow-verify.<domain> or a meta tag on the site's home page with the code from the dashboard."
+      oneOf:
+        - const: dns_txt
+          title: TXT-запись в DNS
+          x-en:
+            title: DNS TXT record
+        - const: meta_tag
+          title: Мета-тег на сайте
+          x-en:
+            title: Meta tag on the site
+homepage: https://seomeow.com
+status: beta

@@ -1,0 +1,5 @@
+{
+  "installDependencies": false,
+  "startCommand": "npm run dev",
+  "env": { "SEOMEOW_DEV_CHANNEL": "Alexandr_Palchikov", "SEOMEOW_DEV_SINGLE_ORIGIN": "1" }
+}

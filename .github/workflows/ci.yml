@@ -15,8 +15,10 @@ jobs:
       matrix:
         node: [20, 22]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -24,6 +26,14 @@ jobs:
         run: npm ci
       - name: Typecheck
         run: npm run typecheck
+      - name: No emoji
+        run: npm run check:emoji
+      - name: Validate registry
+        run: npm run registry:validate
+      - name: Registry index is up to date
+        run: |
+          npm run registry:build
+          git diff --exit-code -- registry/index.json || (echo "registry/index.json is stale: run npm run registry:build and commit it" && exit 1)
       - name: Build
         run: npm run build
       - name: Test
@@ -33,13 +43,17 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Check Signed-off-by on every commit
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           missing=0
-          for sha in $(git rev-list ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}); do
+          for sha in $(git rev-list "$BASE_SHA..$HEAD_SHA"); do
             if ! git log -1 --format=%B "$sha" | grep -q '^Signed-off-by: '; then
               echo "Commit $sha has no Signed-off-by line (use git commit -s)"
               missing=1

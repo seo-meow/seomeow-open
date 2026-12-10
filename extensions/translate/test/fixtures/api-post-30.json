@@ -1,0 +1,122 @@
+{
+  "id": "p30",
+  "channelId": "00000000-0000-0000-0000-0000000000bb",
+  "slug": "30-kak-my-zapustili-blog",
+  "createdAt": "2026-11-20T09:00:00Z",
+  "lastModifiedAt": "2026-11-20T09:00:00Z",
+  "previewImage": "/cdn/m/30/p.jpg",
+  "title": "Как мы запустили блог на SeoMeow",
+  "description": "Как канал в Telegram стал блогом на SeoMeow: что сделали за неделю и что получилось.",
+  "content": {
+    "type": "Root",
+    "content": [
+      {
+        "type": "Image",
+        "id": "30",
+        "url": "/cdn/m/30/p.jpg"
+      },
+      {
+        "type": "Paragraph",
+        "content": [
+          {
+            "type": "Bold",
+            "content": [
+              {
+                "type": "Text",
+                "text": "SeoMeow"
+              }
+            ]
+          },
+          {
+            "type": "Text",
+            "text": " превращает посты канала в Telegram в статьи блога. Мы подключили канал в понедельник, а к пятнице блог уже был в поиске."
+          }
+        ]
+      },
+      {
+        "type": "Paragraph",
+        "content": [
+          {
+            "type": "Text",
+            "text": "Подробности на "
+          },
+          {
+            "type": "TextLink",
+            "url": "https://example.org/launch?a=1&b=2",
+            "content": [
+              {
+                "type": "Text",
+                "text": "нашем сайте"
+              }
+            ]
+          },
+          {
+            "type": "Text",
+            "text": ", вопросы пишите в "
+          },
+          {
+            "type": "Mention",
+            "text": "@demo_channel"
+          },
+          {
+            "type": "Text",
+            "text": "."
+          }
+        ]
+      },
+      {
+        "type": "Heading",
+        "content": [
+          {
+            "type": "Text",
+            "text": "Что сделали"
+          }
+        ]
+      },
+      {
+        "type": "Paragraph",
+        "content": [
+          {
+            "type": "Text",
+            "text": "Проверили карту сайта, настроили описание и запустили демо командой:"
+          }
+        ]
+      },
+      {
+        "type": "Pre",
+        "content": [
+          {
+            "type": "Text",
+            "text": "npm run demo -- --posts 3"
+          }
+        ]
+      },
+      {
+        "type": "Paragraph",
+        "content": [
+          {
+            "type": "Text",
+            "text": "Результат: 12 тысяч показов за первый месяц. Не было печали, да черти накачали: теперь отвечаем на письма из Германии. "
+          },
+          {
+            "type": "Hashtag",
+            "text": "#запуск"
+          }
+        ]
+      }
+    ]
+  },
+  "isShort": false,
+  "isFeatured": false,
+  "readTime": 1,
+  "moderation": [],
+  "action": null,
+  "tags": [
+    {
+      "type": "HASHTAG",
+      "slug": "zapusk",
+      "displayName": "запуск"
+    }
+  ],
+  "indexOverride": null
+}

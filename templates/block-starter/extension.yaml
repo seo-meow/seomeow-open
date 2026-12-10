@@ -1,0 +1,18 @@
+# SeoMeow extension manifest. Schema: registry/schema/extension.schema.json in seo-meow/seomeow-open.
+# The deployed service also serves it at /.well-known/seomeow-extension.yaml.
+id: my-extension
+name: My blocks
+description:
+  ru: Блоки для страниц блога канала - подписка, похожие посты и форма заявки.
+  en: Blocks for the channel's blog pages - subscribe, related posts and a lead form.
+author:
+  name: Your Name
+  # github: your-login
+  url: https://example.com
+kind: widget
+categories: [embed]
+scopes: [posts:read, channel:read]
+homepage: https://example.com
+repo: https://github.com/your-org/my-extension
+license: Apache-2.0
+status: planned

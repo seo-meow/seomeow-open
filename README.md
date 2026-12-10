@@ -17,7 +17,9 @@
 | `packages/sdk` | `@seomeow/sdk`: типизированный клиент публичного API (`/api/v1`), типы манифеста, проверка подписи вебхука |
 | `packages/embed` | `@seomeow/embed`: лента канала на любом сайте (`<seomeow-feed>`, `<script>`, iframe) |
 | `packages/mcp` | `@seomeow/mcp`: MCP-сервер для Claude, Cursor и других агентов (stdio) |
+| `packages/create-extension` | `npx create-seomeow-extension <id>`: проект расширения одной командой |
 | `templates/extension` | шаблон расширения: манифест и минимальный сервис на Node |
+| `site/` | витрина маркетплейса: каталог, страницы расширений, «Сделать своё» (`npm run site:build`); адрес после деплоя: https://extensions.seomeow.com (не утверждён) |
 | `docs/` | инструкции: эмбед, MCP, как сделать расширение |
 
 ## Публичный API
@@ -41,7 +43,11 @@ npm test
 
 - Лента канала на сайте: [docs/embed.md](docs/embed.md)
 - MCP-сервер в Claude Code, Claude Desktop, Cursor: [docs/mcp.md](docs/mcp.md)
-- Своё расширение за 15 минут: [templates/extension/README.md](templates/extension/README.md)
+- Своё расширение за 15 минут: [templates/extension/README.md](templates/extension/README.md) или одной командой `npx create-seomeow-extension <id>`
+- Дизайн-система витрины (токены, компоненты, правила доступности): [docs/design-system.md](docs/design-system.md)
+- Витрина маркетплейса: `npm run site:build`, затем `python3 -m http.server 8787` и http://127.0.0.1:8787/site/
+- С чего начать контрибьютору (с ИИ-агентом): [docs/oss/START-HERE.md](docs/oss/START-HERE.md); все расширения со статусом и документами: [docs/extensions/README.md](docs/extensions/README.md)
+- Для ИИ-агентов: [AGENTS.md](AGENTS.md); для веб-чатов с ИИ: [site/llms.txt](site/llms.txt)
 
 ## Как устроены расширения
 

@@ -17,6 +17,7 @@ Phase 0: read-only public API, no changes to the SeoMeow core.
 | `packages/embed` | `@seomeow/embed`: a channel feed on any website (`<seomeow-feed>`, `<script>`, iframe) |
 | `packages/mcp` | `@seomeow/mcp`: MCP server for Claude, Cursor and other agents (stdio) |
 | `templates/extension` | extension template: manifest plus a minimal Node service |
+| `site/` | marketplace showcase (`npm run site:build`); address after deploy: https://extensions.seomeow.com (not final yet) |
 | `docs/` | guides: embed, MCP, building an extension |
 
 ## Public API
@@ -40,6 +41,7 @@ npm test
 
 - Channel feed on your site: [docs/embed.md](docs/embed.md)
 - MCP server in Claude Code, Claude Desktop, Cursor: [docs/mcp.md](docs/mcp.md)
+- Showcase design system (tokens, components, accessibility rules, in Russian): [docs/design-system.md](docs/design-system.md)
 - Your own extension in 15 minutes: [templates/extension/README.md](templates/extension/README.md)
 
 ## Extension kinds
@@ -57,3 +59,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions are accepted under the DCO
 ## License
 
 [Apache-2.0](LICENSE).
+
+## Marketplace site and AI agents
+
+- Marketplace showcase: `npm run site:build`, then `python3 -m http.server 8787` and open http://127.0.0.1:8787/site/
+- New extension in one command: `npx create-seomeow-extension <id>`
+- Contributor guide with an AI agent (in Russian): [docs/oss/START-HERE.md](docs/oss/START-HERE.md); all extensions with status and docs: [docs/extensions/README.md](docs/extensions/README.md)
+- For AI coding agents: [AGENTS.md](AGENTS.md); for web AI chats: [site/llms.txt](site/llms.txt)

@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../schema/extension.schema.json
+id: insights
+name: "Аналитика, подсказки и следующие шаги"
+icon: site/assets/icons/insights.svg
+media: [site/assets/media/insights.svg]
+description:
+  ru: "Короткий отчёт о том, как растёт блог: просмотры, заходы из поисковиков, переходы в Telegram, самые сильные посты и что сделать дальше. Отчёт приходит в бота раз в два месяца (или раз в месяц), а в аналитике кабинета рядом с цифрами появляются подсказки. Бета - рассылка и подсказки запускаются; после запуска включено для каждого блога, частота и выключение - в кабинете."
+  en: "A short report on how the blog grows: views, visits from search, clicks to Telegram, the strongest posts and what to do next. The report arrives in the bot every two months (or monthly), and hints appear next to the numbers in the dashboard analytics. Beta - the report and the hints are launching; after launch it is on for every blog, the frequency and turning it off are in the dashboard."
+author:
+  name: SeoMeow
+  github: seo-meow
+  url: https://seomeow.com
+# Contributors: SeoMeow team logins by number of commits to seo-meow/blogs PR #62, #61, #63,
+# seo-meow/post-bot PR #34 and seo-meow/backend PR #37 (insights default-on), as of 2026-11-30.
+# All of them are team members (checked 2026-12-01); rule: registry/contributors.json.
+contributors: [AleksandrPalchikov]
+# Update history: Dates and authors: seomeow-open PR #1, seo-meow/blogs PRs #61, #62, seo-meow/post-bot PR #34 (in review).
+version: 0.1.0
+changelog:
+  - version: 0.1.0
+    date: 2026-12-01
+    by: [AleksandrPalchikov]
+    pr: https://github.com/seo-meow/seomeow-open/pull/1
+    changes:
+      ru:
+        - "Первая версия (бета): отчёт о росте блога в бота раз в два месяца или раз в месяц и подсказки рядом с цифрами в аналитике кабинета"
+        - "Код написан и покрыт тестами, на ревью; отчёт пока никому не отправлялся, подсказки выключены флагом"
+        - "Страница расширения на витрине и документ для разработчиков"
+      en:
+        - "First version (beta): a report on the blog's growth in the bot every two months or every month, and hints next to the numbers in the dashboard analytics"
+        - "The code is written and tested, in review; no report has been sent yet, hints are behind a flag"
+        - "The extension page in the catalog and a developer doc"
+kind: builtin
+categories: [analytics, content]
+sources: [telegram]
+# Builtin, three parts: blogs renders and checks the digest text (front-api/insights-digest) and
+# shows the analytics hints; post-bot schedules and sends the digest; the backend keeps the
+# switch and the settings (default-on: a channel that never saved it gets the digest). No events
+# (they mean webhooks). The settings are read by post-bot (digest_frequency, recommendations)
+# and by the dashboard (dashboard_hints); none is public, the blog's readers see nothing.
+scopes: [channel:read, posts:read, stats:read]
+settings:
+  type: object
+  properties:
+    digest_frequency:
+      type: string
+      title: Отчёт в бота
+      x-en:
+        title: Report in the bot
+      default: every_2_months
+      oneOf:
+        - const: every_2_months
+          title: Раз в два месяца
+          x-en:
+            title: Every two months
+        - const: monthly
+          title: Раз в месяц
+          x-en:
+            title: Monthly
+        - const: off
+          title: Не присылать
+          x-en:
+            title: Off
+    dashboard_hints:
+      type: boolean
+      title: Подсказки в аналитике кабинета
+      description: Короткая подсказка рядом с цифрой, например при низкой доле поиска.
+      x-en:
+        title: Hints in the dashboard analytics
+        description: A short hint next to a number, for example when the share of search is low.
+      default: true
+    recommendations:
+      type: boolean
+      title: Блок «Что сделать дальше» в отчёте
+      description: Два-три шага на основе цифр блога в конце отчёта в боте.
+      x-en:
+        title: The "What to do next" block in the report
+        description: Two or three steps based on the blog's numbers at the end of the report in the bot.
+      default: true
+homepage: https://seomeow.com
+status: beta

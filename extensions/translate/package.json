@@ -1,0 +1,22 @@
+{
+  "name": "@seomeow/ext-translate",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The translate extension as a separate service: reads a SeoMeow blog's posts through the public API, translates title, description and text into the chosen languages with cultural adaptation and a do-not-translate glossary through a pluggable model provider (mock without a key, any OpenAI-compatible endpoint, Claude), and writes static pages with hreflang, a sitemap and llms.txt per language.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "cli": "tsx --conditions=source src/cli.ts",
+    "status": "tsx --conditions=source src/cli.ts status",
+    "enable": "tsx --conditions=source src/cli.ts enable",
+    "disable": "tsx --conditions=source src/cli.ts disable",
+    "estimate": "tsx --conditions=source src/cli.ts estimate",
+    "translate": "tsx --conditions=source src/cli.ts translate",
+    "sync": "tsx --conditions=source src/cli.ts sync",
+    "build": "tsx --conditions=source src/cli.ts build",
+    "serve": "tsx --conditions=source src/cli.ts serve",
+    "demo": "tsx --conditions=source src/cli.ts demo",
+    "test": "cd ../.. && vitest run extensions/translate"
+  }
+}

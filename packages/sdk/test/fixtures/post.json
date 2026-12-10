@@ -1,0 +1,27 @@
+{
+  "id": "8a1f0f1e-1c1d-4d0e-9a51-0f0c1e2d3a01",
+  "channelId": "0b6f6a52-6a35-4d34-9a64-2f2b3f9c1e01",
+  "createdAt": "2026-11-19T18:00:00Z",
+  "lastModifiedAt": "2026-11-20T10:15:00Z",
+  "previewImage": "/cdn/m/42/p.jpg",
+  "slug": "42-kak-my-zapustili-blog",
+  "title": "Как мы запустили блог из Telegram-канала",
+  "description": "Канал стал сайтом за вечер: страницы постов, теги и поиск.",
+  "content": {
+    "content": [
+      { "url": "/cdn/m/42/p.jpg", "id": "42", "type": "Image" },
+      { "content": [{ "content": [{ "text": "Как мы запустили блог из Telegram-канала.", "type": "Text" }], "type": "Bold" }], "type": "Paragraph" },
+      { "content": [{ "text": "Канал стал сайтом за вечер. ", "type": "Text" }, { "url": "https://seomeow.com", "content": [{ "text": "SeoMeow", "type": "Text" }], "type": "TextLink" }], "type": "Paragraph" }
+    ],
+    "type": "Block"
+  },
+  "nextPost": null,
+  "prevPost": null,
+  "isShort": true,
+  "isFeatured": false,
+  "readTime": 1,
+  "moderation": [],
+  "action": null,
+  "tags": [{ "type": "HASHTAG", "slug": "zapusk", "displayName": "#запуск" }],
+  "indexOverride": null
+}

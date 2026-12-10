@@ -1,0 +1,12 @@
+{
+  "id": "0b6f6a52-6a35-4d34-9a64-2f2b3f9c1e01",
+  "name": "Demo Channel",
+  "description": "Заметки о продукте и маркетинге.\nНовые посты каждую неделю.",
+  "tgLink": "https://t.me/Demo_Channel",
+  "tgChannelId": -1001000000001,
+  "tgChannelName": "Demo_Channel",
+  "image": "/cdn/c.jpg",
+  "baseLink": "https://demo-channel.seomeow.com",
+  "subscribers": 1280,
+  "inviteLink": "https://t.me/+AbCdEfGhIjK"
+}
